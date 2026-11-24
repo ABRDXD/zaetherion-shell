@@ -1,4 +1,5 @@
 """Offscreen Idle studies with the same palette selection input used by the native view."""
+import argparse
 import json
 import os
 from pathlib import Path
@@ -44,7 +45,45 @@ def render(bundle, entry, form, palettes, frames):
     return captures
 
 
+def render_reading(bundle, form, palettes):
+    # One real second of display time per fixture second: 00:09 -> 00:07,
+    # a media hold at 00:07, then a release and the next second.
+    frames, durations = [], []
+    def append(elapsed, phase, reason, ms, **options):
+        frames.append(dict(frame(phase, reason, **options), elapsed=elapsed))
+        durations.append(ms)
+
+    for tick in range(16):
+        append(141 + tick/8, 0, "active", 125)
+    duration = 510 if form == "fluid" else 400
+    count = round(duration / 25)
+    for i in range(count+1):
+        t = i/count
+        phase = 4*t**3 if t<0.5 else 1-(-2*t+2)**3/2
+        append(143, phase, "media", round(duration/count) if i<count else 1100)
+    held = len(frames)-1
+    for i in range(count+1):
+        t = i/count
+        phase = 4*t**3 if t<0.5 else 1-(-2*t+2)**3/2
+        append(143+t*duration/1000, 1-phase, "active", round(duration/count))
+    for tick in range(9):
+        append(143+duration/1000+tick/8, 0, "active", 125)
+    end = len(frames)
+    append(143, -1, "media", 0, reduced=True)
+    append(143, -1, "media", 0, reduced=True, palette="crimson")
+    append(143, -1, "media", 0, reduced=True)
+    shots = render(bundle, bundle / "IdleStudy.qml", form, palettes, frames)
+    assert shots[end].tobytes() == shots[held].tobytes() == shots[end+2].tobytes()
+    assert shots[end+1].tobytes() != shots[held].tobytes()
+    shots[held].save(HERE / f"{form}-reading-held.png")
+    shots[0].save(HERE / f"{form}-reading.webp", save_all=True,
+                  append_images=shots[1:end], lossless=True, duration=durations[:end], loop=0)
+
+
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--reading", action="store_true", help="render the live reading variation")
+    options = parser.parse_args()
     with tempfile.TemporaryDirectory() as directory:
         bundle = Path(directory)
         for module in ("view", "adapters", "core"):
@@ -55,6 +94,9 @@ def main():
         entries = catalogue(*(bundle / key for key in ("presets", "themes", "generated")))
         palettes = {key: entries["amoled:"+key]["colors"] for key in ("ice", "crimson")}
         for form in ("angular", "fluid"):
+            if options.reading:
+                render_reading(bundle, form, palettes)
+                continue
             duration = 510 if form == "fluid" else 400
             count = round(duration / 25)
             def eased(i):

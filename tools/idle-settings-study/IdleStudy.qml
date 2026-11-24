@@ -35,6 +35,7 @@ Scope {
                 x: fixture.fluid ? 284 : 238; y: 32; width: parent.width-x-40; height: parent.height-64
                 reason: fixture.frames[fixture.frame].reason
                 sample: fixture.frames[fixture.frame].sample
+                elapsed: fixture.frames[fixture.frame].elapsed ?? -1
                 stayAwake: fixture.awake || reason === "caffeine"
                 reduced: fixture.frames[fixture.frame].reduced === true
                 onToggleRequested: fixture.awake = !fixture.awake

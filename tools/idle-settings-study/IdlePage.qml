@@ -8,6 +8,7 @@ Item {
     required property string reason
     required property bool stayAwake
     property real sample: -1
+    property real elapsed: -1
     signal toggleRequested()
     readonly property bool inhibited: stayAwake || reason==="media" || reason==="app"
     property real hold: inhibited ? 1 : 0
@@ -33,15 +34,28 @@ Item {
     }
     Rectangle { y: 378; width: parent.width; height: 1; color: Design.line }
     Copy {
+        visible: page.elapsed < 0
         y: 397; text: page.stayAwake ? "Paused by Stay awake" : page.reason==="media" ? "Paused by media playback"
                        : page.reason==="app" ? "Paused by an application" : "Idle timer active"
         font.pixelSize: Design.readout; font.weight: Font.DemiBold
         color: page.inhibited ? Design.accent : Design.ink
     }
     Copy {
+        visible: page.elapsed < 0
         y: 437; color: Design.muted
         text: page.stayAwake ? "Turn off Stay awake to release this hold." : page.reason==="media" ? "The timer resumes when playback stops."
             : page.reason==="app" ? "The timer resumes when the application releases its hold." : "The screen locks before sleep."
+    }
+    Loader {
+        active: page.elapsed >= 0
+        y: 379; width: parent.width; height: 105
+        sourceComponent: NextReading {
+            elapsed: page.elapsed
+            deadline: 150
+            nextAction: "Dim display"
+            holdReason: page.stayAwake ? "Held by Stay awake" : page.reason === "media" ? "Held by playback"
+                : page.reason === "app" ? "Held by application" : ""
+        }
     }
     Rectangle { y: 485; width: parent.width; height: 1; color: Design.line }
     Copy { y: 509; text: "Stay awake"; font.weight: Font.DemiBold }

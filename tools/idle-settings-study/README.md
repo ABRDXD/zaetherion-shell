@@ -30,3 +30,18 @@ application and Stay awake fixtures exercise the status line.
 
 The four readings are elapsed idle thresholds under Z38. The study does not
 write timeouts. Claude B supplies inhibition and Stay awake state after review.
+
+## Next action reading · review variation
+
+[Angular motion](angular-reading.webp) · [Fluid motion](fluid-reading.webp).
+Compare the original pause gestures above with the version that places live
+time beneath the four thresholds. The fixture starts at 02:21 of inactivity.
+The scale advances under a fixed index; the flag marks Dim at 02:30. Playback
+holds the reading at 00:07 remaining. Release advances the fixture clock
+again. The elapsed value comes from the host. The study makes no change to
+idle timing or inhibitor policy.
+
+Run `python tools/idle-settings-study/render.py --reading` for these two
+animations and their held-state stills. Both read the palette through Design.
+The reduced-motion hold goes directly to the same state. This variation
+awaits the owner's review before native extraction.
