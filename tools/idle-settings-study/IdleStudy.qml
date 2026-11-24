@@ -31,14 +31,33 @@ Scope {
                 Component { id: cutline; SettingsNavigation { sections: fixture.sections; section: "idle" } }
                 Component { id: limb; LimbNavigation { sections: fixture.sections; section: "idle" } }
             }
-            IdlePage {
+            Loader {
+                id: content
                 x: fixture.fluid ? 284 : 238; y: 32; width: parent.width-x-40; height: parent.height-64
-                reason: fixture.frames[fixture.frame].reason
-                sample: fixture.frames[fixture.frame].sample
-                elapsed: fixture.frames[fixture.frame].elapsed ?? -1
-                stayAwake: fixture.awake || reason === "caffeine"
-                reduced: fixture.frames[fixture.frame].reduced === true
-                onToggleRequested: fixture.awake = !fixture.awake
+                readonly property var stateFrame: fixture.frames[fixture.frame]
+                sourceComponent: fixture.frames[0].room === true ? roomPage : previousPage
+                Component {
+                    id: roomPage
+                    IdleRoom {
+                        reason: content.stateFrame.reason
+                        sample: content.stateFrame.sample
+                        elapsed: content.stateFrame.elapsed
+                        stayAwake: fixture.awake || reason === "caffeine"
+                        reduced: content.stateFrame.reduced === true
+                        onToggleRequested: fixture.awake = !fixture.awake
+                    }
+                }
+                Component {
+                    id: previousPage
+                    IdlePage {
+                        reason: content.stateFrame.reason
+                        sample: content.stateFrame.sample
+                        elapsed: content.stateFrame.elapsed ?? -1
+                        stayAwake: fixture.awake || reason === "caffeine"
+                        reduced: content.stateFrame.reduced === true
+                        onToggleRequested: fixture.awake = !fixture.awake
+                    }
+                }
             }
         }
     }

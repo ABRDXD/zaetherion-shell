@@ -45,3 +45,26 @@ Run `python tools/idle-settings-study/render.py --reading` for these two
 animations and their held-state stills. Both read the palette through Design.
 The reduced-motion hold goes directly to the same state. This variation
 awaits the owner's review before native extraction.
+
+## Idle built around the Timers panels
+
+| Form | Running | Hold and release | Held |
+| --- | --- | --- | --- |
+| Angular | [Still](angular-panel.png) | [Motion](angular-panel.webp) | [Still](angular-panel-held.png) |
+| Fluid | [Still](fluid-panel.png) | [Motion](fluid-panel.webp) | [Still](fluid-panel-held.png) |
+
+Angular uses the native TemporalContours component from AngularTimers and the
+same opaque Plane for its countdown. The contour sources follow the time left
+until Dim and Lock. On hold the four deadline rows seat along the cut and the
+field settles behind the fixed reading. Fluid borrows the composition of
+FluidTimers: the reading in open sky, the controls on the planet face and a
+curved horizon. Here the horizon carries the four deadlines. Media playback
+eclipses the ringed planet; release uncovers it as the countdown resumes.
+
+Both show media playback, application holds and the fixture Stay awake control
+together. To reproduce the two loops, both endpoint stills, the reduced-motion
+hold and the palette swap, run `python tools/idle-settings-study/render.py --panel`.
+The fixture uses the repository's Ice and Crimson palette entries. The
+proposed surface takes its colours from Design. Presentation code is in
+IdleRoom.qml and IdleSky.qml. Native idle timing and inhibitor state belong
+to Claude B after approval.

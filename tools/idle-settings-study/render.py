@@ -45,12 +45,12 @@ def render(bundle, entry, form, palettes, frames):
     return captures
 
 
-def render_reading(bundle, form, palettes):
+def render_reading(bundle, form, palettes, room=False):
     # One real second of display time per fixture second: 00:09 -> 00:07,
     # a media hold at 00:07, then a release and the next second.
     frames, durations = [], []
     def append(elapsed, phase, reason, ms, **options):
-        frames.append(dict(frame(phase, reason, **options), elapsed=elapsed))
+        frames.append(dict(frame(phase, reason, **options), elapsed=elapsed, room=room))
         durations.append(ms)
 
     for tick in range(16):
@@ -75,14 +75,18 @@ def render_reading(bundle, form, palettes):
     shots = render(bundle, bundle / "IdleStudy.qml", form, palettes, frames)
     assert shots[end].tobytes() == shots[held].tobytes() == shots[end+2].tobytes()
     assert shots[end+1].tobytes() != shots[held].tobytes()
-    shots[held].save(HERE / f"{form}-reading-held.png")
-    shots[0].save(HERE / f"{form}-reading.webp", save_all=True,
+    name = "panel" if room else "reading"
+    shots[held].save(HERE / f"{form}-{name}-held.png")
+    if room:
+        shots[0].save(HERE / f"{form}-panel.png")
+    shots[0].save(HERE / f"{form}-{name}.webp", save_all=True,
                   append_images=shots[1:end], lossless=True, duration=durations[:end], loop=0)
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--reading", action="store_true", help="render the live reading variation")
+    parser.add_argument("--panel", action="store_true", help="render the room-based composition")
     options = parser.parse_args()
     with tempfile.TemporaryDirectory() as directory:
         bundle = Path(directory)
@@ -94,8 +98,8 @@ def main():
         entries = catalogue(*(bundle / key for key in ("presets", "themes", "generated")))
         palettes = {key: entries["amoled:"+key]["colors"] for key in ("ice", "crimson")}
         for form in ("angular", "fluid"):
-            if options.reading:
-                render_reading(bundle, form, palettes)
+            if options.reading or options.panel:
+                render_reading(bundle, form, palettes, options.panel)
                 continue
             duration = 510 if form == "fluid" else 400
             count = round(duration / 25)
