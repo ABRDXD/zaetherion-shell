@@ -1,4 +1,8 @@
-# Idle Settings · visual review
+# Idle Settings · approved Angular and Fluid panels
+
+Both Timers-based panels are approved. The reusable page is
+[IdleSettings.qml](../../view/idle/IdleSettings.qml). The native handoff and
+reference renders are under **Approved Idle panels** below.
 
 | Form | Playback holds and releases idle | Ice | Crimson |
 | --- | --- | --- | --- |
@@ -46,7 +50,7 @@ animations and their held-state stills. Both read the palette through Design.
 The reduced-motion hold goes directly to the same state. This variation
 awaits the owner's review before native extraction.
 
-## Idle built around the Timers panels
+## Approved Idle panels
 
 | Form | Running | Hold and release | Held |
 | --- | --- | --- | --- |
@@ -65,6 +69,30 @@ Both show media playback, application holds and the fixture Stay awake control
 together. To reproduce the two loops, both endpoint stills, the reduced-motion
 hold and the palette swap, run `python tools/idle-settings-study/render.py --panel`.
 The fixture uses the repository's Ice and Crimson palette entries. The
-proposed surface takes its colours from Design. Presentation code is in
-IdleRoom.qml and IdleSky.qml. Native idle timing and inhibitor state belong
-to Claude B after approval.
+native component reads Design directly, including changes while visible.
+
+### Native handoff to Claude B
+
+Import `qs.view.idle` and load `IdleSettings` as the Idle section, inside
+the existing Cutline or Limb navigation. The component owns the Idle heading.
+Bind the content width and honour its implicit height in the section's scroll
+area. It stacks the Angular countdown above its rows below 660 px and wraps
+the inhibitors below 390 px. Destroy the page when the section closes.
+
+| Input or signal | Host contract |
+| --- | --- |
+| `elapsedSeconds` | Current authoritative idle duration in seconds. A negative value gives an unavailable reading. Supply the held reading during inhibition. |
+| `nextStage` | Index of the upcoming Z38 action. Dim, Lock, Screen off and Suspend use 0–3. Supply −1 when no action is pending. |
+| `mediaPlaying`, `applicationInhibited`, `stayAwake` | Independent booleans. Each inhibitor remains visible and any active inhibitor holds the panel. |
+| `reducedMotion` | Bind the host's motion setting. The page snaps directly to its held or released appearance when true. |
+| `stayAwakeRequested(enabled)` | Forward the request to the authoritative control and feed the result back through `stayAwake`. |
+
+Claude B owns the Settings route, idle state and actions, integration tests
+and merge. The fixture supplies sample progress for the reference animations.
+In native use the component animates its own hold transition.
+
+For visual parity, compare the offscreen results against the six
+`*-panel*` assets at `5cd2483`. Verify the two endpoint stills, the countdown
+freezing at seven seconds, the reveal on release and the selected palette.
+Run `QT_LOGGING_RULES=qml.debug=true python tools/cuetest.py IdleSettingsTest.qml`
+for both forms' deadline, inhibitor, compact-layout and request-signal checks.

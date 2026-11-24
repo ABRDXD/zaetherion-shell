@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell
 import qs.view.ui
 import qs.view.shell
+import qs.view.idle
 
 Scope {
     id: fixture
@@ -38,13 +39,15 @@ Scope {
                 sourceComponent: fixture.frames[0].room === true ? roomPage : previousPage
                 Component {
                     id: roomPage
-                    IdleRoom {
-                        reason: content.stateFrame.reason
-                        sample: content.stateFrame.sample
-                        elapsed: content.stateFrame.elapsed
-                        stayAwake: fixture.awake || reason === "caffeine"
-                        reduced: content.stateFrame.reduced === true
-                        onToggleRequested: fixture.awake = !fixture.awake
+                    IdleSettings {
+                        mediaPlaying: content.stateFrame.reason === "media" || content.stateFrame.both === true
+                        applicationInhibited: content.stateFrame.reason === "app" || content.stateFrame.both === true
+                        elapsedSeconds: content.stateFrame.elapsed
+                        nextStage: content.stateFrame.stage ?? 0
+                        stayAwake: fixture.awake || content.stateFrame.reason === "caffeine"
+                        reducedMotion: content.stateFrame.sample >= 0 || content.stateFrame.reduced === true
+                        holdProgress: content.stateFrame.sample >= 0 ? content.stateFrame.sample : paused ? 1 : 0
+                        onStayAwakeRequested: enabled => fixture.awake = enabled
                     }
                 }
                 Component {

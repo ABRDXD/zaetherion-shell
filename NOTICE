@@ -227,7 +227,7 @@ Idle Settings study (tools/idle-settings-study): original QML schedule drawings
 and motion, using the repository's SettingsNavigation, LimbNavigation, Design
 and FluidTokens. Preview colours come from core/palette_catalog.py.
 
-Idle panel variation (tools/idle-settings-study/IdleRoom.qml, IdleSky.qml):
+Approved Idle panels (view/idle/IdleSettings.qml, view/idle/IdleSky.qml):
 uses the original ZÆTHERION TemporalContours, Plane and SettingsRule components.
 The original ringed-planet eclipse drawing follows the horizon and countdown
 composition of view/fluid/FluidTimers.qml and TimersSky.qml.
