@@ -35,6 +35,8 @@ Scope {
                 id: digits
                 x: 40; y: 20
                 text: "9:59"
+                // A readout already on screen (past its settling window).
+                settled: true
                 font.family: "Inter"; font.pixelSize: UI.Design.display * 2; font.weight: Font.ExtraLight // scale: as large as the Fluid Timers clock
                 color: "#eef5fa"
                 duration: 600
@@ -64,6 +66,10 @@ Scope {
                             check("reduced.swaps", slots().every(s => s.t === 1) && digits.text === "9:58", {});
                             Motion.reduced = false;
                             // A readout changed and torn down at once: its deferred step must not outlive it (no TypeError).
+                            // A readout just made whose real value arrives at once swaps: it doesn't roll while its room fills in.
+                            const fresh = Qt.createQmlObject("import qs.view.ui as UI; UI.RollingDigits { text: '00' }", digits.parent);
+                            fresh.text = "07";
+                            Qt.callLater(() => { check("loading.swaps", !Motion.activeNames.includes("digits.roll"), Motion.activeNames); fresh.destroy(); });
                             const doomed = Qt.createQmlObject("import qs.view.ui as UI; UI.RollingDigits { text: '1' }", digits.parent);
                             doomed.text = "2";
                             doomed.destroy();
