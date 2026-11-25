@@ -64,10 +64,10 @@ Item {
     signal interactive()
     signal loaded()
 
-    function show(requested) {
+    function show(requested, via) {
         page = requested;
         if (dashboard.item && (dashboard.item.currentPage !== requested || !dashboard.item.shownSlot.item))
-            dashboard.item.navigate(requested);
+            dashboard.item.navigate(requested, via);
     }
     function focusCommandLine() {
         dashboard.item?.focusCommandLine();

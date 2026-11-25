@@ -93,7 +93,12 @@ class ViewTests(ViewHarness):
         self.assertEqual(self.view.client.sent[-1]["data"]["fly"], "wifi")
         await self.view.command("open", None, fly="")
         self.assertEqual(self.view.client.sent[-1]["data"]["fly"], "")
-        for bad in ({"screen": "x" * 65}, {"screen": "eDP\n1"}, {"screen": 3}, {"focus": "tasks"}, {"fly": "x" * 65}, {"fly": "a\nb"}):
+        await self.view.command("open", "media", via="key")
+        self.assertEqual(self.view.client.sent[-1]["data"]["via"], "key")  # typed: the short path (Z233)
+        await self.view.command("open", "media")
+        self.assertNotIn("via", self.view.client.sent[-1]["data"])
+        for bad in ({"screen": "x" * 65}, {"screen": "eDP\n1"}, {"screen": 3}, {"focus": "tasks"}, {"fly": "x" * 65}, {"fly": "a\nb"},
+                    {"via": "mouse"}):
             with self.subTest(bad=bad), self.assertRaises(OpError):
                 await self.view.command("open", "home", **bad)
 

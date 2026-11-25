@@ -20,7 +20,7 @@ class FakeView:
         self.state, self.open, self.page = "ready", True, "home"
         self.client = None
 
-    async def command(self, action, page=None, from_=None, query=None, fly=None, settings=None):
+    async def command(self, action, page=None, from_=None, query=None, fly=None, settings=None, via=None):
         self.commands.append((action, page, "fly", fly) if fly is not None else (action, page, "settings", settings) if settings
                              else (action, page) if query is None else (action, page, query))
         self.open = action != "close"

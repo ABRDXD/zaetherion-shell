@@ -111,7 +111,7 @@ Scope {
         function onCommand(action, page, from, extra) {
             coldProbe.mark("command");
             const placement = { from: from, screen: extra?.screen ?? "" };
-            if (action === "open" || action === "page") root.openPage(page || root.currentPage, placement);
+            if (action === "open" || action === "page") root.openPage(page || root.currentPage, placement, extra?.via);
             // go <moon>: the orbit opens over the room and keys that moon (docs/ORBIT.md, "type to fly").
             if (action === "open" && extra?.settings) Host.openSettings(extra.settings);
             if (action === "open" && extra?.fly !== undefined) body.shell?.flyTo(extra.fly);
@@ -137,7 +137,8 @@ Scope {
         return true;
     }
 
-    function openPage(page, placement) {
+    // `via` "key": typed, so a room switch takes the short path (Z233).
+    function openPage(page, placement, via) {
         const screenName = placement?.screen || root.host.workspaces.focusedScreen;
         const from = placement?.from;
         if (from && screenName)
@@ -150,7 +151,7 @@ Scope {
             root.islandFrom = from ?? root.islandRect;
         }
         currentPage = page;
-        body.show(page);
+        body.show(page, via);
         opened = true;
         // Every open focuses the command line (Q3), from the clock, Super+` or the CLI.
         body.armInteractive();

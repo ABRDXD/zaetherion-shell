@@ -59,7 +59,9 @@ class Context:
         return self.core.clock.now()
 
     async def room(self, page: str) -> Result:
-        await self.core.view.command("open", page)
+        # Typed in the view (the command line, the launcher) is the keyboard: the short path (Z233). The CLI and
+        # the island's clicks keep the flight.
+        await self.core.view.command("open", page, via="key" if self.source == "view" else None)
         return Result(f"→ {ROOM_LABELS.get(page, page)}", "info", {"page": page})
 
     async def orbit(self, target: str) -> Result:

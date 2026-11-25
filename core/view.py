@@ -176,7 +176,7 @@ class ViewManager:
 
     async def command(self, action: str, page: str | None = None, from_=None, query: str | None = None,
                       screen: str | None = None, focus: str | None = None, fly: str | None = None,
-                      settings: str | None = None):
+                      settings: str | None = None, via: str | None = None):
         if page is not None and page not in PAGES:
             raise OpError("bad-args", f"page must be one of {', '.join(PAGES)}")
         if from_ is not None and not (isinstance(from_, dict) and all(isinstance(from_.get(k), (int, float)) for k in ("x", "y", "width", "height"))):
@@ -189,6 +189,8 @@ class ViewManager:
             raise OpError("bad-args", "focus must be cmdline")
         if fly is not None and not (isinstance(fly, str) and len(fly) <= 64 and fly.isprintable()):
             raise OpError("bad-args", "fly must be a moon's name of at most 64 printable characters")
+        if via not in (None, "key"):
+            raise OpError("bad-args", "via must be key")
         if settings not in (None, *SETTINGS_SECTIONS):
             raise OpError("bad-args", f"settings must be one of {', '.join(SETTINGS_SECTIONS)}")
         command = {"action": action, "page": page, "from": from_}
@@ -201,7 +203,9 @@ class ViewManager:
         if settings:
             command["settings"] = settings  # wall, theme: FART's settings open at that section (Z177)
         if fly is not None:
-            command["fly"] = fly  # go <moon>: the view opens the orbit and keys that moon ("" the orbit alone)
+            command["fly"] = fly
+        if via:
+            command["via"] = via  # typed: a room switch from the keyboard takes the short path (Z233)  # go <moon>: the view opens the orbit and keys that moon ("" the orbit alone)
         if self.client and not self.client.closed:
             self._send(command)
         elif action != "close" or self.state != "absent" or self.queued is not None:

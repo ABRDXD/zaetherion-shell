@@ -81,7 +81,7 @@ Scope {
         if (message.event === "view.command") {
             const data = message.data || {};
             const extra = {};
-            for (const key of ["screen", "focus", "query", "fly", "settings"])
+            for (const key of ["screen", "focus", "query", "fly", "settings", "via"])
                 if (data[key] !== undefined) extra[key] = data[key];
             root.command(data.action || "", data.page || "", data.from || null, extra);
         } else if (message.event === "view.host") {

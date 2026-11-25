@@ -14,10 +14,12 @@ from core.verbs.system import VERBS as SYSTEM
 class FakeView:
     def __init__(self):
         self.commands = []
+        self.vias = []
         self.state, self.open = "ready", True
 
-    async def command(self, action, page=None, from_=None):
+    async def command(self, action, page=None, from_=None, via=None):
         self.commands.append((action, page))
+        self.vias.append(via)
         if action == "close":
             self.open = False
 
@@ -186,6 +188,10 @@ class VolTests(Harness):
         result = await self.run_line("vol")
         self.assertEqual((result["line"], result["tone"]), ("→ Devices", "info"))
         self.assertEqual(self.core.view.commands, [("open", "devices")])
+        # From the terminal it keeps the flight; typed in the view it is the keyboard's short path (Z233).
+        self.assertEqual(self.core.view.vias, [None])
+        await self.run_line("vol", source="view")
+        self.assertEqual(self.core.view.vias, [None, "key"])
 
     async def test_muted_and_unavailable(self):
         self.core.hostcalls.values[("audio", "output")]["muted"] = True
