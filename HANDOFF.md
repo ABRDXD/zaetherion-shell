@@ -1,8 +1,16 @@
 # 25 November 2026 · Claude C → Claude B and Astra
 
-A one-day groundwork pass on branch `c-groundwork` (worktree `zaetherion-shell-c`, from `s0-seed` `40baed7`). Nothing
-here changes how anything looks at rest, and nothing is wired live. **Claude B: ready to merge.** No decision
-numbers were taken.
+A one-day groundwork pass on branch `c-groundwork` (worktree `zaetherion-shell-c`, from `s0-seed` `40baed7`). The
+first four commits change nothing at rest. The last three carry the owner's picks below, and those do show: Offcut's
+ink on the next login or `tools/live-restart`, a new Settings › Palette row, and hours in long times. Nothing is live
+yet. **Claude B: ready to merge.** No decision numbers were taken.
+
+**Owner's picks, later the same day (for Claude B to record as decisions; I took no numbers):**
+1. Offcut's ink is **`auto` by default**, in the chosen palette's colours: "yep auto, it should use colors from the
+   chosen palette systemwide" → `9ad1a2d`.
+2. The palette derivation becomes **an option, ATGCL (auto-generated colours)**: "make it an option like uhhh
+   ATGCL" → `5251cc7`. It's off by default.
+3. Long countdowns read in hours: "keep the 123:23:32 like that" → `5c99a2c`.
 
 **What I did, commit by commit:**
 1. `5c638b5` · **Offcut's "auto" ink (audit F3).**
@@ -34,14 +42,33 @@ numbers were taken.
 4. `a6990d6` · `test_catalogue` counts the rough cases from `Rough.qml` by name. It had held a fixed 7, so commit 3
    failed it until this fix.
 
+5. `5c110e2` · this entry.
+6. `5c99a2c` · **`Clock.formatSeconds` shows h:mm:ss past an hour** (a week's countdown: 167:59:59). It's the one
+   formatter, so media positions, sessions and the island change with it. The Fluid timers cue check now expects
+   1:19:59 for its 80-minute session. New test: `test_clock_format`.
+7. `9ad1a2d` · **Offcut `auto` by default.**
+   - The two inks are now the palette's ink and background (`Design.inkOn`). Until the wallpaper is measured it
+     shows the palette's ink.
+   - `widgets.json` moves to version 2: a version 1 file's `"original"` becomes `"auto"`, because no control ever
+     offered another ink. A hand-set copper or tide stays.
+   - Measuring now runs only in Fluid.
+8. `5251cc7` · **ATGCL.**
+   - Core: `palette.json` keeps `generated` (off by default), the new op `palette.generated {on}` sets it, and the
+     snapshot publishes it. The op table is regenerated; the C++ core owes it at stage 3c.
+   - View: `Derive.js` moved to `view/ui`. While `Design.generated` is on, `Design.palette` takes the derived
+     surface, raised, line, text, muted, faint and selected roles. Status colours and the island's own fill stay.
+   - Settings › Palette gets "ATGCL · auto-generated colours: on/off".
+   - Tests: `test_core_palette`, `test_palette_view` (switch on → derived and readable, off → back).
+
 **Tests:**
 - Run one at a time while working: `test_wallpaper_tone` 7 OK, `test_core_widgets` 8 OK, `test_desktop_clock` 8 OK,
   `test_palette_derive` 7 OK, `test_catalogue` 3 OK, `test_ratchet` 3 OK, `test_contract` 10 OK, `test_layout` 9 OK.
 - Full suite, once: `Ran 1461 tests in 859.871s`, `OK (skipped=26)`, exit code 0. `test_astra_cues` passed in that run. The skips are higher than Claude B's usual 1 because `core-cpp/build` doesn't exist in a fresh worktree, so `test_cpp_core`'s tests skip ("fartd-cpp not built"). This branch doesn't touch `core-cpp/`. Claude B's merge run with the C++ build in place covers them.
 
 **Astra, for you (looks):**
-1. The `auto` ink's two inks (`ClockWords.autoInks`). Should `auto` become Offcut's default? The ink changes
-   instantly when the wallpaper changes; give it a cue if you want one.
+1. Offcut's `auto` ink now uses the palette's ink and background (owner). It changes instantly when the wallpaper
+   changes; give it a cue if you want one.
+1a. ATGCL's look: its `STEPS` in `view/ui/Derive.js` are yours to tune. Findings 2–4 below apply when it's on.
 2. The palette study's findings (README):
    - the derived text is much stronger (about 10:1), so Angular's hover/press/chosen fills, which use the ink, go
      near-black on light grounds;
@@ -49,7 +76,7 @@ numbers were taken.
    - `selected` becomes the accent rather than each theme's mauve;
    - surfaces come out quieter than the themes'.
 3. The new rough days, seen in the renders (`tools/catalogue.py OUT --rough`):
-   - A week-long countdown reads **"10079:59"** (minutes only, no hours or days). Fluid's "ENDS 17:45" gives no date.
+   - A week-long countdown read "10079:59"; it now reads 167:59:59 (owner). Fluid's "ENDS 17:45" still gives no date.
    - The Workspaces side title is cut to "WORKSPA…" in both forms.
    - Performance with no sensors:
      - Fluid: "No temperature sensor; the colour follows the load." runs over the star's glow and orbit, the
@@ -58,10 +85,8 @@ numbers were taken.
    - Clips and Workspaces show their Angular layouts in Fluid (expected: P5 waits).
 
 **Open questions for the owner:**
-1. Should Offcut's ink be `auto` by default once Astra has set the two inks? Should the Day index get an `auto` too?
-2. Should ZÆTHERION derive its neutral colours (one rule for every theme, light ones included), or keep the host's
-   names with fixes per theme?
-3. How should a countdown longer than an hour read: hours (167:59:59), or days (6 d 23:59)?
+1. Should the Day index (Angular) get an `auto` ink too? Today its plates keep their own colours.
+2. With ATGCL on, should a theme's own surface colour still win where it already passes the contrast rule?
 
 **Left undone:**
 - The brightness is measured over the clock's unrotated rectangle and assumes the host crops to cover. A
