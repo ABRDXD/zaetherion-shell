@@ -63,9 +63,13 @@ Scope {
                     check("inbox.read", band.slabs.length === 0 && band.hang === 0 && band.ticks.every(t => !t.unread) && band.ticks.length === 6,
                           { slabs: band.slabs.length, hang: band.hang });
                     shot("inbox-clear", () => {
-                        console.log("CUE_ACTIVE", Motion.active, JSON.stringify(Motion.activeNames));
-                        console.log("CUE_DONE");
-                        Qt.exit(0);
+                        // Nothing keeps running once things settle: checked after the longest finite motion a
+                        // change can start here (the unread count rolling, Motion.readout), so a stuck one still shows.
+                        after(Motion.readout + 150, () => {
+                            console.log("CUE_ACTIVE", Motion.active, JSON.stringify(Motion.activeNames));
+                            console.log("CUE_DONE");
+                            Qt.exit(0);
+                        });
                     });
                 });
             });
