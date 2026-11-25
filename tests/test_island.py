@@ -69,6 +69,10 @@ class IslandFrameTests(unittest.TestCase):
             "hover fans out who is waiting", "the count gives way to the list", "a hard flick sends it off",
             "the Inbox keeps a flicked notice", "a small flick springs back", "one left waiting"))
 
+    def test_angular_cut_lands_in_one_piece(self):
+        self.run_fixture("CutTogetherTest.qml", ("angular cut at rest", "arrival lands in one piece",
+            "departure lands in one piece"))
+
     def test_right_click_dismisses_and_card_hover_pauses(self):
         self.run_fixture("DismissTest.qml", ("right-click is idle without a notification", "default showing time is 1 s",
             "right-click takes only the right button", "right-click removes it from the island",

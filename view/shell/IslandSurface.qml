@@ -262,8 +262,16 @@ FocusScope {
     // The launcher folds the same way: dragged toward the screen's edge it resists, past the threshold it folds.
     property real foldTravel: 0
     readonly property real fold: Rubber.stretch(foldTravel) * 0.5
-    width: implicitWidth
-    height: implicitHeight
+    // The Cut moves both axes on one plan (audit G4): the new size is taken in one step, once both sides have
+    // settled, so width and height read the same change and the outline lands in one piece. (Taken at once, the
+    // width started before the new height was known and landed 64–80 ms early.) Without the Cut it follows at once.
+    property size extent: Qt.size(implicitWidth, implicitHeight)
+    function takeExtent(): void { extent = Qt.size(implicitWidth, implicitHeight); }
+    onImplicitWidthChanged: cutGeometry ? Qt.callLater(takeExtent) : takeExtent()
+    onImplicitHeightChanged: cutGeometry ? Qt.callLater(takeExtent) : takeExtent()
+    Component.onCompleted: takeExtent()
+    width: cutGeometry ? extent.width : implicitWidth
+    height: cutGeometry ? extent.height : implicitHeight
 
     // The launcher and the island share this silhouette. Sample the endpoints when the
     // size changes so a reversal takes its travel from the currently drawn shape.
@@ -276,12 +284,13 @@ FocusScope {
         property real sizeChange: 0
         property bool departing: false
         onTargetValueChanged: {
-            const dw = island.implicitWidth - island.width;
-            const dh = island.implicitHeight - island.height;
+            const to = island.cutGeometry ? island.extent : Qt.size(island.implicitWidth, island.implicitHeight);
+            const dw = to.width - island.width;
+            const dh = to.height - island.height;
             travel = Math.max(Math.abs(dw) / 2, Math.abs(dh));
-            sizeChange = Math.max(Math.abs(dw) / Math.max(1, island.width, island.implicitWidth),
-                                  Math.abs(dh) / Math.max(1, island.height, island.implicitHeight));
-            departing = island.implicitWidth * island.implicitHeight < island.width * island.height;
+            sizeChange = Math.max(Math.abs(dw) / Math.max(1, island.width, to.width),
+                                  Math.abs(dh) / Math.max(1, island.height, to.height));
+            departing = to.width * to.height < island.width * island.height;
         }
         NumberAnimation {
             duration: extent.island.cutGeometry ? Motion.cutDuration(extent.travel, extent.sizeChange, extent.departing)
