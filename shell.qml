@@ -82,7 +82,12 @@ ShellRoot {
         wanted: root.islandWanted
         workspaces: adapter.workspaces
         core: client
-        onOpenSettings: section => { root.showPanel("devices"); Host.openSettings(section); }
+        // Settings over the last room shown (Z232, audit F16: it landed on Devices), once the menu has gone, so
+        // the hand-over reads as one move. (When the menu folds, P4.2, this waits for the fold's end.)
+        onOpenSettings: section => Qt.callLater(() => {
+            root.showPanel(panel.currentPage || "home");
+            Host.openSettings(section);
+        })
     }
 
     LazyLoader {
