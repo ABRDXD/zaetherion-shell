@@ -28,7 +28,8 @@ RECORD = ROOT / "tests/catalogue"
 SHEET = ROOT / "tools/catalogue/Sheet.qml"
 ROUGH = ROOT / "tools/catalogue/Rough.qml"
 # QML errors a rough day must not raise (tests/test_catalogue.py).
-ERRORS = ("TypeError", "ReferenceError", "Binding loop", "Unable to assign", "Cannot read property")
+ERRORS = ("TypeError", "ReferenceError", "Binding loop", "Unable to assign", "Cannot read property",
+          "ROUGH_CASE_ERROR")  # a case whose own setup threw
 FORMS = ("angular", "fluid")
 # Catppuccin's published values (MIT), mapped through the roles tools/shots.py uses.
 PALETTES = {

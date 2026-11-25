@@ -20,7 +20,9 @@ log = logging.getLogger("fart.widgets")
 COLUMNS = 12
 WIDGETS = {"clock": {"minSpan": 3}}
 DEFAULT_POSE = {"column": 2, "span": 8, "y": 0.42, "angle": 0}
-FACE = {"spacing": "original", "date": "full", "hours": 24, "ink": "original"}
+# The ink is "auto" (owner, 25 Nov): the palette's ink or background, whichever reads on the wallpaper.
+FACE = {"spacing": "original", "date": "full", "hours": 24, "ink": "auto"}
+VERSION = 2
 DEFAULT_LAYOUT = "Default"
 MAX_LAYOUTS = 12
 MAX_MONITORS = 16
@@ -72,9 +74,13 @@ class Widgets:
         layout = saved.get("layout")
         face = saved.get("face")
         face = face if isinstance(face, dict) else {}
+        # Version 1 files hold "original" as the old default ink: no control ever offered another, so it moves to
+        # the new default ("auto"). Copper and tide, set by hand, stay.
+        if saved.get("version", 1) == 1 and face.get("ink") == "original":
+            face = {**face, "ink": "auto"}
         shown = saved.get("shown")
         self.state = {
-            "version": 1,
+            "version": VERSION,
             "shown": shown if isinstance(shown, bool) else True,
             "layout": layout if isinstance(layout, str) and layout in layouts else DEFAULT_LAYOUT,
             "layouts": layouts,
@@ -84,7 +90,7 @@ class Widgets:
     @staticmethod
     def _face_choices(key):
         return {"spacing": ("close", "original", "wide"), "date": ("full", "short"), "hours": (12, 24),
-                "ink": ("original", "copper", "tide")}[key]
+                "ink": ("original", "copper", "tide", "auto")}[key]
 
     def snapshot(self) -> dict:
         layout = self.state["layouts"][self.state["layout"]]

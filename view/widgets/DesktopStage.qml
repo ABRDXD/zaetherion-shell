@@ -22,6 +22,19 @@ Item {
     property real presence: 1
     // Hide / Show widgets fades through the appear part (P4.3; audit F1: a `visible:` flip).
     Appear { id: widgetsIn; shown: root.widgets?.shown !== false; scope: root; name: "desktop.widgets" }
+    // The applied wallpaper (the core's `wallpaper.applied`), measured under the clock only while Offcut (Fluid)
+    // shows the "auto" ink (audit F3); -1 while unknown.
+    property string wallpaper: ""
+    readonly property real wallpaperTone: tone.item?.measured ? tone.item.tone : -1
+    Loader {
+        id: tone
+        active: root.wallpaper !== "" && Design.fluid && root.widgets?.face?.ink === "auto"
+        sourceComponent: WallpaperTone {
+            source: root.wallpaper
+            screen: Qt.size(root.width, root.height)
+            region: root.clockRect
+        }
+    }
     // A right-click on the bare desktop asks for the desktop menu there (Z86).
     signal menuRequested(point at)
 
@@ -44,5 +57,6 @@ Item {
         opacity: widgetsIn.value * root.presence
         transform: widgetsIn.shift
         face: root.widgets?.face ?? ({})
+        wallpaperTone: root.wallpaperTone
     }
 }

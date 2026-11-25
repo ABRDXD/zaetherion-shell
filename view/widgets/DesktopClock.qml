@@ -9,6 +9,8 @@ import qs.view.ui
 Item {
     id: root
     property var face: ({})
+    // The wallpaper's brightness under the clock (DesktopStage's WallpaperTone), -1 while unknown.
+    property real wallpaperTone: -1
     property date now: Clock.date
     property bool fluid: Design.fluid
     // The login (Z55) drives these; at rest they are settled.
@@ -40,7 +42,8 @@ Item {
         }
         Component {
             id: offcut
-            OffcutFace { dayFamily: root.dayFamily; detailFamily: root.detailFamily; now: root.now; settings: root.face }
+            OffcutFace { dayFamily: root.dayFamily; detailFamily: root.detailFamily; now: root.now; settings: root.face
+                         wallpaperTone: root.wallpaperTone }
         }
     }
 }

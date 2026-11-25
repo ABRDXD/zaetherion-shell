@@ -21,6 +21,8 @@ class PaletteViewTests(unittest.TestCase):
             shutil.copy2(ROOT / "tests/fixtures/palette/PickerTest.qml", bundle / "shell.qml")
             for name in ("home", "runtime", "config", "state", "cache"):
                 (base / name).mkdir(mode=0o700)
+            # ATGCL is the view's own preference (ViewState, preferences.json), saved on.
+            (base / "state/preferences.json").write_text('{"version": 1, "generatedColours": true}')
             env = {k: v for k, v in os.environ.items() if not k.startswith("FART_")}
             env.update(HOME=str(base / "home"), XDG_RUNTIME_DIR=str(base / "runtime"),
                 XDG_CONFIG_HOME=str(base / "config"), XDG_STATE_HOME=str(base / "state"), XDG_CACHE_HOME=str(base / "cache"),
@@ -32,6 +34,6 @@ class PaletteViewTests(unittest.TestCase):
             output = run.stdout + run.stderr
             self.assertEqual(run.returncode, 0, output)
             self.assertIn("PALETTE_DONE", output)
-            self.assertEqual(output.count("PALETTE_PASS"), 6, output)
+            self.assertEqual(output.count("PALETTE_PASS"), 10, output)
             for error in ("PALETTE_FAIL", "ReferenceError", "TypeError", "Binding loop", "Unable to assign"):
                 self.assertNotIn(error, output)

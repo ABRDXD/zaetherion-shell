@@ -182,6 +182,7 @@ Scope {
                     item.screen = slot.modelData;
                     item.stage.presence = Qt.binding(() => deskIn.value);
                     item.widgets = Qt.binding(() => root.core?.widgetsData ?? null);
+                    item.stage.wallpaper = Qt.binding(() => root.core?.wallpaperData?.applied ?? "");
                     item.stage.clockHidden = Qt.binding(() => slot.arriving || !root.arrivalChecked);
                 }
             }
@@ -198,6 +199,7 @@ Scope {
                         id: fixtureStage
                         anchors.fill: parent
                         widgets: root.core?.widgetsData ?? null
+                        wallpaper: root.core?.wallpaperData?.applied ?? ""
                         monitor: slot.monitor
                         clockHidden: slot.arriving
                         presence: deskIn.value
