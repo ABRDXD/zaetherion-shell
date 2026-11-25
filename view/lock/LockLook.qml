@@ -19,11 +19,7 @@ QtObject {
     readonly property color paper: Qt.tint(ink, Qt.alpha(accent, 0.12))
     readonly property color onPaper: base
     readonly property color onAccent: readable(accent)
-    function readable(c) {
-        const lin = v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
-        const l = 0.2126 * lin(c.r) + 0.7152 * lin(c.g) + 0.0722 * lin(c.b);
-        return l > 0.22 ? "#25232f" : "#f3efdc";
-    }
+    function readable(c) { return Design.inkOn(c, "#25232f", "#f3efdc"); }
     readonly property int small: 13
     readonly property int body: 18
     readonly property int track: 21

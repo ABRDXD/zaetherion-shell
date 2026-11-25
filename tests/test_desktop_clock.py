@@ -122,8 +122,14 @@ class Helpers(unittest.TestCase):
     def test_the_accent_follows_the_theme_and_its_ink_stays_readable(self):
         said = node(library("ClockWords.js") + '''
             console.log(JSON.stringify([ink("original", false, "#3fd6c0"), ink(undefined, false, "#ff5c8a"), ink("tide", false, "#3fd6c0"),
-                ink("original", true, "#3fd6c0"), inkOn(1, 0.82, 0.39), inkOn(0.1, 0.1, 0.3), inkOn(1, 1, 1), inkOn(0, 0, 0)]));''')
-        self.assertEqual(said, ["#3fd6c0", "#ff5c8a", "#81dece", "#30294d", "#25232f", "#f3efdc", "#25232f", "#f3efdc"])
+                ink("original", true, "#3fd6c0")]));''')
+        self.assertEqual(said, ["#3fd6c0", "#ff5c8a", "#81dece", "#30294d"])
+        # Text on the accent: the shared rule (view/ui/Contrast.js, audit S2), the inks these faces have always used.
+        contrast = (ROOT / "view/ui/Contrast.js").read_text().replace(".pragma library", "")
+        said = node(contrast + '''
+            const on = g => inkOn(g, "#25232f", "#f3efdc");
+            console.log(JSON.stringify([on({ r: 1, g: 0.82, b: 0.39 }), on({ r: 0.1, g: 0.1, b: 0.3 }), on("#ffffff"), on("#000000")]));''')
+        self.assertEqual(said, ["#25232f", "#f3efdc", "#25232f", "#f3efdc"])
         for name in ("DesktopMenu.qml", "DesktopEditor.qml", "LoginSequence.qml"):
             self.assertNotIn("#ffd064", (ROOT / "view/widgets" / name).read_text(), name)
 

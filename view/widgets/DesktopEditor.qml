@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import qs.view.ui
-import "ClockWords.js" as Words
 import "DesktopGrid.js" as Grid
 
 // Edit widgets (Z46, Z86; Astra's tools/widget-editor-study, owner's picks 24 Nov: A · Chase in Angular,
@@ -39,7 +38,7 @@ FocusScope {
     readonly property color paper: fluid ? "#efedf8" : "#f3efdc"
     // The study's amber (Angular) and lilac (Fluid) follow the theme's accent; text on it stays readable.
     readonly property color signal: Design.accent
-    readonly property color signalInk: Words.inkOn(signal.r, signal.g, signal.b)
+    readonly property color signalInk: Design.inkOn(signal, "#25232f", "#f3efdc")
     readonly property color quiet: fluid ? "#c4c0d4" : "#bcc1c0"
     readonly property string sans: fluid ? "Noto Sans" : "Roboto Condensed"
     readonly property string mono: "DejaVu Sans Mono"

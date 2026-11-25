@@ -52,9 +52,3 @@ function ink(choice, fluid, accent) {
     return inks[choice] || inks.original;
 }
 
-// Dark or light ink for text drawn on a colour (r, g, b in 0-1), by its relative luminance.
-function inkOn(r, g, b) {
-    function lin(c) { return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
-    var l = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
-    return l > 0.22 ? "#25232f" : "#f3efdc";
-}

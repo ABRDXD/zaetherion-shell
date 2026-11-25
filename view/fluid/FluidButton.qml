@@ -36,7 +36,7 @@ Button {
         text: root.text
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
-        color: root.primary ? FluidTokens.base : FluidTokens.ink
+        color: root.primary ? Design.readable(FluidTokens.base, FluidTokens.accent) : FluidTokens.ink
         elide: Text.ElideRight
     }
 }

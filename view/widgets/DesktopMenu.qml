@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import qs.view.ui
-import "ClockWords.js" as Words
 
 FocusScope {
     id: menu
@@ -20,7 +19,7 @@ FocusScope {
     property int current: 0
     // Angular's amber band and Fluid's lilac highlight follow the theme's accent (owner, 24 Nov).
     property color accent: Design.accent
-    readonly property color onAccent: Words.inkOn(accent.r, accent.g, accent.b)
+    readonly property color onAccent: Design.inkOn(accent, "#25232f", "#f3efdc")
     implicitWidth: fluid ? 232 : 242
     implicitHeight: 2 * inset + labels.length * rowHeight
     Accessible.role: Accessible.PopupMenu

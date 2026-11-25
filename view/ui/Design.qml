@@ -3,6 +3,7 @@ import qs.view.contract
 import qs.view.shell
 import QtQuick
 import Quickshell
+import "Contrast.js" as Contrast
 
 Singleton {
     id: root
@@ -90,6 +91,18 @@ Singleton {
         return value <= 0.04045 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4);
     }
 
+    // The one contrast rule (audit S2, view/ui/Contrast.js), mirroring the core's 4.5:1 lift.
+    function contrast(a: color, b: color): real { return Contrast.contrast(a, b); }
+    // `fg` as it is when it reads on every ground (one colour or a list); else moved the least way that does.
+    function readable(fg: color, grounds: var): color { return Contrast.readable(fg, grounds); }
+    // Of two inks (by default the palette's background and ink), the one that reads on `ground`, lifted if needed.
+    function inkOn(ground: color, dark: var, light: var): color {
+        return Contrast.inkOn(ground, dark ?? background, light ?? ink);
+    }
+    readonly property color onAccent: inkOn(accent)
+
+    // Without the core's island colour: the darkest blue role, else the darkest role, that the ink reads on (audit
+    // F21: on light palettes the darkest role was the text itself, and the clock vanished).
     function darkestIslandRole(colors: var): color {
         let darkest = background;
         let darkestBlue = null;
@@ -97,6 +110,7 @@ Singleton {
         let lowBlue = Infinity;
         for (const value of Object.values(colors)) {
             const candidate = Qt.color(value);
+            if (Contrast.contrast(candidate, ink) < Contrast.TEXT_CONTRAST) continue;
             const luminance = 0.2126 * linearChannel(candidate.r)
                             + 0.7152 * linearChannel(candidate.g)
                             + 0.0722 * linearChannel(candidate.b);

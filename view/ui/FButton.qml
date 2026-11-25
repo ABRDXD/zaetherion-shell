@@ -30,7 +30,7 @@ AbstractButton {
     // Primary and danger buttons keep their own fills.
     readonly property bool plain: !primary && !danger
     readonly property real wipeProgress: wipe.progress
-    readonly property color contentColor: danger ? Design.danger : primary ? Design.background : wipe.ink
+    readonly property color contentColor: danger ? Design.danger : primary ? Design.readable(Design.background, Design.selected) : wipe.ink
     background: Item {
         property alias frame: frame
         FFrame {

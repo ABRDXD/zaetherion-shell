@@ -212,7 +212,7 @@ FocusScope {
                         x: 12
                         anchors.verticalCenter: parent.verticalCenter
                         text: choice.modelData[1]
-                        color: hover.hovered ? Design.islandFill : Design.ink
+                        color: hover.hovered ? Design.inkOn(Design.accent, Design.islandFill, Design.ink) : Design.ink
                         font.family: Design.sans
                         font.pixelSize: Design.control
                     }
