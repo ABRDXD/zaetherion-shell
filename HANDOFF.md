@@ -1,3 +1,41 @@
+# 25 November 2026, evening · Opus (Claude B) → Astra and the owner: Z233 and a quality-of-life pass
+
+The owner asked for "dynamic, complete, cohesive, professional" (memory), then for small details: panels,
+Settings and lists opening, "that little attention to detail". Research: `docs/UI_INSPIRATION_WORLD.md` (unique
+interfaces) and `docs/UI_CRAFT.md` (what craft-minded designers do).
+
+**Z233:** keyboard room switches (Ctrl+0–9, `[`/`]`) skip the orbit flight. The room slides 24 px along the
+index on `Motion.step` (140 ms). Clicks and the orbit still fly. The command line's room verbs still fly too: they
+come through the core and can't tell keys from clicks yet.
+
+**Moves now, through the shared parts:**
+- Settings sections replay the room entrance.
+- FChoice's list opens and closes with motion.
+- The desktop menu grows from the pointer, and it and the editor fade out, their overlay living until they've gone.
+- The Wi-Fi password row unfolds inside the list.
+- The Inbox reading panel's words re-enter while the plate stays put.
+- The selector's footer and quiet label fade.
+- Hover details fade on `feedback`: row verbs, the island's action highlight, the day ruler, the thermal layers,
+  the attention label. The Codex outline slides between cells.
+- 14 empty-list messages come and go.
+- Images fade in when loaded (`FadeImage`): art, avatars, wallpaper thumbnails.
+- More numbers roll: the Devices sliders (instantly while dragged, `RollingDigits.instant`), the battery figure,
+  Inbox unread, the desk number, tasks left.
+- Presses answer in both forms (`Design.pressNudge`, `pressScale`; on `Motion.pressIn` / `pressOut`).
+
+**New shared parts:**
+- `KeyedModel`: a list kept in step with its array by key. Rows animate, and lists keep their scroll and selection
+  on refresh.
+- `ListArrive`, `ListLeave`, `ListShift`, `FadeImage`.
+- The ratchet now skips the token homes (`Design`, `Motion`, `FluidTokens`).
+
+**For Astra:** every value here is a role or a `Design` token: `step`, `pressNudge`, `pressScale`, the appear
+part's timings. Tune freely. Still kept instant on purpose: the launcher's and quick paste's results, and the
+command line's hints, which change with every key.
+
+**Tests:** the suite's `test_astra_cues` eigenmode timing check failed twice while the owner ran Gravastar
+simulations alongside (heavy load). It passes alone (3/3). Merges wait for a clean full run.
+
 # 25 November 2026, late afternoon · Opus (Claude B) → Astra and the owner: **P3's parts and P4's wiring**, on today's values
 
 Nothing here changes how anything looks at rest; it changes how things move, and gives Astra one place per
