@@ -24,6 +24,13 @@ class Catalogue(unittest.TestCase):
             shutil.rmtree(out)
         self.assertEqual(problems, [], "a shared part changed; if meant, record it: tools/catalogue.py --update")
 
+    def test_rough_days_render_without_qml_errors(self):
+        # Long names, nothing playing, an empty or crowded inbox, offline, many desks (P2.4): the rooms must cope.
+        with tempfile.TemporaryDirectory(prefix="zaetherion-rough-check-") as tmp:
+            images, errors = catalogue.render_rough(Path(tmp))
+        self.assertEqual(errors, [])
+        self.assertEqual(len(images), 7 * len(catalogue.FORMS), sorted(images))
+
     def test_an_unchanged_sheet_reads_as_unchanged(self):
         sheet = catalogue.RECORD / "angular-Mocha.png"
         self.assertEqual(catalogue.changed_share(sheet, sheet), 0.0)

@@ -1424,13 +1424,16 @@ Item {
             Layout.preferredHeight: 20
             FText {
                 anchors.left: parent.left
-                width: parent.width * 0.29
+                // Elided before the hints begin (a rough day's long network name ran into them).
+                width: Math.max(0, Math.min(parent.width * 0.29, hints.visible ? hints.x - 3 * Design.baseline : Infinity))
+                elide: Text.ElideRight
                 text: (root.host.network.name || (root.host.network.kind === "ethernet" ? "ETHERNET" : "OFFLINE")).toUpperCase()
                 technical: true
                 font.pixelSize: Design.caption
                 color: Design.faint
             }
             FText {
+                id: hints
                 anchors.horizontalCenter: parent.horizontalCenter
                 visible: root.width > 850
                 text: "CTRL + 0—9   NAVIGATE   ·   CTRL + M   THE ORBIT   ·   CTRL + W   THE DESKS"

@@ -4,6 +4,7 @@
     python3 tools/catalogue.py OUT_DIR             # render the four sheets into OUT_DIR
     python3 tools/catalogue.py OUT_DIR --check     # also compare with tests/catalogue/ (before / after / diff into OUT_DIR)
     python3 tools/catalogue.py --update            # record today's sheets in tests/catalogue/
+    python3 tools/catalogue.py OUT_DIR --rough     # rough days: rooms on long / empty / many / offline / no-art data
 
 Offscreen, on the fixture, reduced motion (settled states). Each sheet is <form>-<palette>.png: one row per part
 (tools/catalogue/Sheet.qml lists them), columns rest · pressed · focus · disabled · long text. Hover waits for P3.1.
@@ -25,6 +26,9 @@ from smoke import ROOT, prepare  # noqa: E402
 
 RECORD = ROOT / "tests/catalogue"
 SHEET = ROOT / "tools/catalogue/Sheet.qml"
+ROUGH = ROOT / "tools/catalogue/Rough.qml"
+# QML errors a rough day must not raise (tests/test_catalogue.py).
+ERRORS = ("TypeError", "ReferenceError", "Binding loop", "Unable to assign", "Cannot read property")
 FORMS = ("angular", "fluid")
 # Catppuccin's published values (MIT), mapped through the roles tools/shots.py uses.
 PALETTES = {
@@ -44,21 +48,45 @@ TOLERANCE = 8
 THRESHOLD = 40
 
 
-def render_rows(form: str, palette: str, out: Path) -> list[tuple[str, Path]]:
+def run_harness(harness: Path, form: str, palette: str, out: Path) -> str:
+    """Run a catalogue harness offscreen with its job; return the view's log."""
     with tempfile.TemporaryDirectory(prefix="zaetherion-catalogue-") as tmp:
         base = Path(tmp)
-        env, _, _ = prepare(base, SHEET.read_text())
+        env, _, _ = prepare(base, harness.read_text())
         runtime = base / "runtime"
         runtime.mkdir(mode=0o700)
-        rows = base / "rows"
-        rows.mkdir()
         env.update(XDG_RUNTIME_DIR=str(runtime),
-                   CATALOGUE=json.dumps({"form": form, "colors": PALETTES[palette], "out": str(rows)}))
+                   CATALOGUE=json.dumps({"form": form, "colors": PALETTES[palette], "out": str(out)}))
         run = subprocess.run(["qs", "--no-color", "--log-rules", "qml.debug=true", "-p", env["FART_VIEW_ENTRY"]],
-                             env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=120)
+                             env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=180)
         log = run.stdout + run.stderr
         if "CATALOGUE_DONE" not in log:
-            raise RuntimeError(f"{form}-{palette}: the sheet didn't finish\n{log[-3000:]}")
+            raise RuntimeError(f"{harness.name} {form}-{palette}: didn't finish\n{log[-3000:]}")
+        return log
+
+
+def render_rough(out: Path, palette: str = "Mocha") -> tuple[dict[str, Path], list[str]]:
+    """Each rough day, in both forms: (images by name, the QML errors the view logged)."""
+    out.mkdir(parents=True, exist_ok=True)
+    images, errors = {}, []
+    for form in FORMS:
+        with tempfile.TemporaryDirectory(prefix="zaetherion-rough-") as tmp:
+            log = run_harness(ROUGH, form, palette, Path(tmp))
+            errors += [f"{form}: {line.strip()}" for line in log.splitlines() if any(e in line for e in ERRORS)]
+            for line in log.splitlines():
+                if "CATALOGUE_ROUGH" in line:
+                    name, saved = line.split("CATALOGUE_ROUGH", 1)[1].split()[:2]
+                    if saved == "true":
+                        target = out / f"rough-{form}-{name}.png"
+                        shutil.copy(Path(tmp) / f"{name}.png", target)
+                        images[target.name] = target
+    return images, errors
+
+
+def render_rows(form: str, palette: str, out: Path) -> list[tuple[str, Path]]:
+    with tempfile.TemporaryDirectory(prefix="zaetherion-rows-") as tmp:
+        rows = Path(tmp)
+        log = run_harness(SHEET, form, palette, rows)
         names = []
         for line in log.splitlines():
             if "CATALOGUE_ROW" in line:
@@ -142,6 +170,7 @@ def main() -> int:
     parser.add_argument("out", type=Path, nargs="?")
     parser.add_argument("--check", action="store_true", help="compare with tests/catalogue/")
     parser.add_argument("--update", action="store_true", help="record today's sheets in tests/catalogue/")
+    parser.add_argument("--rough", action="store_true", help="render the rough days instead (for review)")
     args = parser.parse_args()
     if args.update:
         RECORD.mkdir(exist_ok=True)
@@ -150,6 +179,11 @@ def main() -> int:
         return 0
     if args.out is None:
         parser.error("OUT_DIR is needed unless --update")
+    if args.rough:
+        images, errors = render_rough(args.out.resolve())
+        print("\n".join(str(path) for path in images.values()))
+        print("\n".join(errors) or "no QML errors")
+        return 1 if errors else 0
     sheets = render(args.out.resolve())
     print("\n".join(str(path) for path in sheets.values()))
     if args.check:

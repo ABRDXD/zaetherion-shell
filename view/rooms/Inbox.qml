@@ -43,12 +43,18 @@ ColumnLayout {
             font.weight: Font.Black
             font.letterSpacing: -5
         }
+        // Takes the room between the number and the switches; the senders' line elides there (a rough day's long
+        // names widened the whole room past the panel, and the sky with it).
         ColumnLayout {
             Layout.alignment: Qt.AlignBottom
             Layout.bottomMargin: 12
+            Layout.fillWidth: true
+            Layout.minimumWidth: 0
             spacing: 4
             FText { text: root.inbox.dnd ? "UNREAD · QUIET ON" : "UNREAD"; technical: true; color: Design.accent }
             FText {
+                Layout.fillWidth: true
+                elide: Text.ElideRight
                 text: Sky.unreadLine(root.items)
                 headline: true
                 font.pixelSize: Design.readout
@@ -56,7 +62,6 @@ ColumnLayout {
                 font.capitalization: Font.MixedCase
             }
         }
-        Item { Layout.fillWidth: true }
         FButton {
             Layout.alignment: Qt.AlignTop
             label: root.inbox.dnd ? "Quiet on" : "Quiet off"
