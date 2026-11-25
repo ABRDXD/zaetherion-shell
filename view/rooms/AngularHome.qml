@@ -193,13 +193,18 @@ ColumnLayout {
                 RowLayout {
                     id: clockRow
                     anchors.fill: parent
-                    FText {
+                    // The clock rolls its digits on each change (Z232, the readout role), set as FText's headline.
+                    RollingDigits {
                         id: clockFace
+                        objectName: "home.clock"
                         text: Clock.hourStr + ":" + Clock.minuteStr
-                        headline: true
+                        font.family: Design.sans
+                        font.capitalization: Font.AllUppercase
+                        font.features: ({ "tnum": 1 })
                         font.pixelSize: root.width < 740 ? Design.headline : Design.display // scale: narrow-room breakpoint
                         font.weight: Font.ExtraLight
                         font.letterSpacing: -3
+                        sheared: font.pixelSize >= 32
                         // Idle: the clock breathes in the accent, once every two seconds (MONTAGE.md §4.5).
                         color: Qt.tint(Design.ink, Qt.alpha(Design.accent, 0.55 * (0.5 - 0.5 * Math.cos(2 * Math.PI * breath.phase))))
                         IdleLoop { id: breath; scope: clockFace; name: "home.clock"; period: 2400 }

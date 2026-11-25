@@ -314,14 +314,20 @@ Item {
         active: root.wings && root.live
         sourceComponent: SystemClock { precision: SystemClock.Seconds }
     }
-    FText {
+    // The clock rolls its digits on each change (Z232, the readout role), set as FText's headline voice sets it.
+    RollingDigits {
         id: clock
+        objectName: "islandClock"
         visible: !root.mediaView
         anchors.centerIn: parent
-        headline: true
+        font.family: Design.sans
         font.weight: Font.Bold
         font.pixelSize: Design.readout
+        font.letterSpacing: -0.8
+        font.capitalization: Font.AllUppercase
+        font.features: ({ "tnum": 1 })
         sheared: !Design.fluid
+        color: Design.ink
         text: seconds.item ? Qt.formatTime(seconds.item.date, "HH:mm:ss") : Clock.hourStr + ":" + Clock.minuteStr
     }
 

@@ -32,14 +32,16 @@ GridLayout {
             Layout.fillWidth: true
             spacing: FluidTokens.unit
             Caption { text: Qt.formatDate(Clock.date, "dddd, d MMMM"); font.capitalization: Font.AllUppercase }
-            FluidText {
+            // The clock rolls its digits on each change (Z232, the readout role).
+            RollingDigits {
                 objectName: "home.clock"
-                Layout.fillWidth: true
                 text: Clock.hourStr + ":" + Clock.minuteStr
+                font.family: FluidTokens.sans
                 font.pixelSize: FluidTokens.clock
                 font.weight: Font.Light
                 font.features: ({"tnum":1})
                 font.letterSpacing: -2
+                color: FluidTokens.ink
             }
             FluidText { text: "A clear view of your day."; font.pixelSize: FluidTokens.heading }
             Caption {

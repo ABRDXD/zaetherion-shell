@@ -19,10 +19,13 @@ Item {
     property real tracking: font.letterSpacing
     property bool sheared: false
     // Digits share one width (tabular), so a rolling digit never nudges its neighbours; anything else is its own width.
-    readonly property real advance: fm.advanceWidth("0")
+    // advanceWidth() is a call, which a binding can't watch: reading fm.font here re-measures when the font changes
+    // (without it, widths stayed at the default font's and set figures cramped; caught by P4.5's island compare).
+    readonly property real advance: fm.font.pixelSize > 0 ? fm.advanceWidth("0") : fm.advanceWidth("0")
     function widthOf(c: string): real {
         const shown = font.capitalization === Font.AllUppercase ? c.toUpperCase() : c;
-        return (/[0-9]/.test(c) ? advance : fm.advanceWidth(shown)) + tracking;
+        // advanceWidth already carries the font's letter spacing; `tracking` adds only what differs from it.
+        return (/[0-9]/.test(c) ? advance : fm.font && fm.advanceWidth(shown)) + tracking - font.letterSpacing;
     }
     transform: Matrix4x4 {
         matrix: Qt.matrix4x4(1, root.sheared ? Design.shear : 0, 0, -(root.sheared ? Design.shear : 0) * root.height / 2,
