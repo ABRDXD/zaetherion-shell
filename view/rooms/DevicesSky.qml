@@ -127,12 +127,18 @@ Item {
         anchors.top: planet.bottom
         anchors.topMargin: root.half * 0.42 * root.tilt
         z: 2
-        FText {
+        // The battery's figure rolls as it changes (Z232: percentages roll), set as FText's headline voice sets it.
+        RollingDigits {
             anchors.horizontalCenter: parent.horizontalCenter
             text: root.battery.available ? L.percent(root.battery.level > 1 ? root.battery.level / 100 : root.battery.level) + "%" : "AC"
-            headline: true
+            font.family: Design.sans
+            font.letterSpacing: -0.8
+            font.capitalization: Font.AllUppercase
+            font.features: ({ "tnum": 1 })
             font.pixelSize: Design.figure
             font.weight: Font.Black
+            sheared: font.pixelSize >= 32
+            color: Design.ink
         }
         FText {
             anchors.horizontalCenter: parent.horizontalCenter

@@ -18,6 +18,9 @@ Item {
     // As FText draws it: letter spacing between slots, and Angular's −12° shear on large numerals.
     property real tracking: font.letterSpacing
     property bool sheared: false
+    // Swap without rolling while the value is under direct manipulation (a slider being dragged): a readout that
+    // follows the hand must keep up with it.
+    property bool instant: false
     // Digits share one width (tabular), so a rolling digit never nudges its neighbours; anything else is its own width.
     // advanceWidth() is a call, which a binding can't watch: reading fm.font here re-measures when the font changes
     // (without it, widths stayed at the default font's and set figures cramped; caught by P4.5's island compare).
@@ -65,7 +68,7 @@ Item {
             property real t: 1          // 0 → 1: the leaving glyph goes, the new one arrives
             property int dir: -1        // this roll's direction
             onGlyphChanged: {
-                if (!digit || shown === glyph || !Motion.live(root)) { shown = glyph; leaving = ""; t = 1; return; }
+                if (!digit || shown === glyph || !Motion.live(root) || root.instant) { shown = glyph; leaving = ""; t = 1; return; }
                 dir = root.directionNow();
                 leaving = shown;
                 shown = glyph;

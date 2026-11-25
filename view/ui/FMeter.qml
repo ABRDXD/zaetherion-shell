@@ -27,9 +27,17 @@ ColumnLayout {
             font.pixelSize: Design.body
             color: Design.muted
         }
-        FText {
+        // The level rolls when it changes from elsewhere (Z232: percentages roll), and follows at once while
+        // the slider is dragged. Set as FText's technical voice sets it.
+        RollingDigits {
+            objectName: "meterLevel"
             text: Math.round(slider.value) + "%"
-            technical: true
+            instant: slider.pressed
+            font.family: Design.mono
+            font.pixelSize: Design.caption
+            font.letterSpacing: 0.7
+            font.capitalization: Font.AllUppercase
+            font.features: ({ "tnum": 1 })
             color: root.muted ? Design.faint : Design.ink
         }
     }
