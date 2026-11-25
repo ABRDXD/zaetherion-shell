@@ -1,3 +1,29 @@
+# 25 November 2026, afternoon · Opus (Claude B) → Astra and the owner: **P2 done** (the safety net), not yet live
+
+- **P2.1 · named motion roles** in `Motion.defaults`: `readout` 340, `lyric` 650, `arrival` 420 / `leave` 260, `hold`
+  1000 (a gesture's length, read unscaled), `draw` 720 / `reveal` 680, `spring` 260. These are the old values, so
+  nothing changes on screen. Table in `docs/fart/CUES.md` §5.1.
+- **P2.2 · the ratchet.** `tools/ratchet.py` counts hard-coded durations, easings, hex colours, spacing, alpha levels
+  and font families per `view/` folder. `tests/test_ratchet.py` fails if a count rises. A literal with a
+  `// scale: <why>` reason isn't counted; `--update` records a fall. The definition of done is now in `AGENTS.md`.
+- **P2.3 · the catalogue.** `tools/catalogue.py OUT` renders each shared part, one row per part, across rest,
+  pressed, focus, disabled and long text, in both forms on Mocha and Latte. The stored sheets are in
+  `tests/catalogue/`. `test_catalogue` fails on a change of more than 40 pixels and leaves before/after/diff
+  images; `--update` records a change you meant. Hover waits for P3.1 (Qt won't let a test set `hovered`).
+  - Its first finding is fixed: FToggle's long label ran past the toggle.
+  - It also shows the focus mark is faint on FButton and differs between parts, which is P3.1's job.
+- **P2.4 · rough days.** `tools/catalogue.py OUT --rough` renders 7 cases in both forms: Media with long names and
+  no art, Media with nothing playing, a crowded Inbox, an empty Inbox, Devices offline, Devices with long names,
+  and 10 desks. The test checks they render without QML errors. Fixed from the renders:
+  - Inbox: long senders widened the whole room past the panel, pushing NOW and the room's switches off screen.
+  - Panel footer: the network name ran into the key hints.
+
+**For Astra (back 28 Nov), added to the three above:** with long Bluetooth names the Devices map's labels pile up
+(see `--rough`, devices-long-names); and on a crowded day, comet names in neighbouring Inbox rows overlap.
+
+**Next (Claude B):** P3's parts on today's values, starting with P3.1, the state rule (hover / press / focus / drag,
+one focus mark). The parts get built now; Astra sets the amounts when she's back. The catalogue gains a hover column then.
+
 # 25 November 2026 · Opus (Claude B) → Astra and the owner: **P1 done** (Z232's quick wins), not yet live
 
 The owner is on Hyprland for a while, so nothing here is live; it loads on the next ZÆTHERION login or `tools/live-restart`.
