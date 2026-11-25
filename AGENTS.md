@@ -44,4 +44,13 @@ Scrub DMS fixtures (Z113) and grep before every push.
 - Add no dependency without a concrete benefit.
 - Record every derived file and third-party asset in NOTICE, including DMS's MIT notice for adapted QML.
 
+**A surface is done when (Z232, docs/POLISH_PLAN.md):**
+- it's built from the shared parts (`view/ui`; `view/fluid` only where the layout really differs);
+- its colours, sizes, spacing, durations and easings come from `Design` / `Motion` roles. A literal needs a
+  `// scale: <why>` reason on its line. `tests/test_ratchet.py` counts the rest per folder and fails if a count
+  rises (`tools/ratchet.py` shows them; `--update` records a fall);
+- text on a colour goes through `Design.readable` / `Design.inkOn` (4.5:1), never a private threshold;
+- it appears in the catalogue in every state, in both forms, on a dark and a light palette (P2.3, once it exists);
+- every state change on it moves through a shared cue, or is listed as deliberately instant.
+
 **Checkpoints.** At a coherent checkpoint, update HANDOFF with changes, verification, remaining work and the exact next task, and close the GitHub issues whose acceptance items passed.

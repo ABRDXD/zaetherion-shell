@@ -1,0 +1,106 @@
+{
+ "contract": {
+  "alpha": 1,
+  "colour": 0,
+  "duration": 0,
+  "easing": 0,
+  "family": 0,
+  "spacing": 0
+ },
+ "cues": {
+  "alpha": 0,
+  "colour": 0,
+  "duration": 17,
+  "easing": 25,
+  "family": 0,
+  "spacing": 0
+ },
+ "faces": {
+  "alpha": 0,
+  "colour": 0,
+  "duration": 0,
+  "easing": 0,
+  "family": 0,
+  "spacing": 2
+ },
+ "fluid": {
+  "alpha": 38,
+  "colour": 0,
+  "duration": 4,
+  "easing": 3,
+  "family": 0,
+  "spacing": 0
+ },
+ "lock": {
+  "alpha": 11,
+  "colour": 5,
+  "duration": 1,
+  "easing": 5,
+  "family": 0,
+  "spacing": 14
+ },
+ "overdrive": {
+  "alpha": 32,
+  "colour": 0,
+  "duration": 21,
+  "easing": 7,
+  "family": 0,
+  "spacing": 20
+ },
+ "rooms": {
+  "alpha": 64,
+  "colour": 5,
+  "duration": 9,
+  "easing": 7,
+  "family": 0,
+  "spacing": 228
+ },
+ "satellites": {
+  "alpha": 0,
+  "colour": 0,
+  "duration": 0,
+  "easing": 0,
+  "family": 0,
+  "spacing": 3
+ },
+ "selector": {
+  "alpha": 0,
+  "colour": 14,
+  "duration": 0,
+  "easing": 0,
+  "family": 0,
+  "spacing": 0
+ },
+ "shell": {
+  "alpha": 59,
+  "colour": 1,
+  "duration": 16,
+  "easing": 22,
+  "family": 0,
+  "spacing": 41
+ },
+ "strata": {
+  "alpha": 8,
+  "colour": 6,
+  "duration": 2,
+  "easing": 3,
+  "family": 0,
+  "spacing": 2
+ },
+ "ui": {
+  "alpha": 15,
+  "colour": 34,
+  "duration": 0,
+  "easing": 1,
+  "family": 1,
+  "spacing": 22
+ },
+ "widgets": {
+  "alpha": 4,
+  "colour": 46,
+  "duration": 1,
+  "easing": 0,
+  "family": 6,
+  "spacing": 6
+ }
+}
