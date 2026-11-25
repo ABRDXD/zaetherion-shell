@@ -21,6 +21,9 @@ Singleton {
     property bool fullscreen: false
     // The Media room's spectrum band, while something plays.
     property bool visualiserEnabled: true
+    // ATGCL, auto-generated colours (owner, 25 Nov): Design derives every surface, line and text role from the
+    // palette's background and accent. The view's own preference, kept here rather than in the core (owner). Off at first.
+    property bool generatedColours: false
     property var visited: []
     // The days (YYYY-MM-DD) the field archive was opened with its fiction on: the survey log's day count.
     property var surveyDays: []
@@ -144,6 +147,7 @@ Singleton {
     onLoreEnabledChanged: persist()
     onFullscreenChanged: persist()
     onVisualiserEnabledChanged: persist()
+    onGeneratedColoursChanged: persist()
     onOrbitAnglesChanged: persist()
     Timer {
         id: save
@@ -155,6 +159,7 @@ Singleton {
                                                             lore: root.loreEnabled,
                                                             fullscreen: root.fullscreen,
                                                             visualiser: root.visualiserEnabled,
+                                                            generatedColours: root.generatedColours,
                                                             visited: root.visited,
                                                             surveyDays: root.surveyDays,
                                                             fieldBook: root.fieldBook,
@@ -178,6 +183,7 @@ Singleton {
                 root.loreEnabled = data.lore === true;
                 root.fullscreen = data.fullscreen === true;
                 root.visualiserEnabled = data.visualiser !== false;
+                root.generatedColours = data.generatedColours === true;
                 root.visited = Array.isArray(data.visited) ? data.visited.filter(p => typeof p
                                                                                       === "string").slice(0,
                                                                                                           16) : [];

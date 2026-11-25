@@ -19,7 +19,7 @@ PENDING_OPS = {
     "3b": ("notif.dismiss", "notif.clear", "notif.dnd", "notif.serve", "notif.ingest", "notif.image", "notif.closed",
            "apps.index", "launcher.query", "launcher.launch", "launcher.act", "launcher.configure", "launcher.forget",
            "launcher.page"),
-    "3c": ("palette.list", "palette.choose", "palette.preview", "palette.cancel", "palette.generated", "wallpaper.list", "wallpaper.preview",
+    "3c": ("palette.list", "palette.choose", "palette.preview", "palette.cancel", "wallpaper.list", "wallpaper.preview",
            "wallpaper.cancel", "wallpaper.colours", "wallpaper.folder", "wallpaper.choose", "wallpaper.report",
            "wallpaper.typeset", "hosttheme.report", "presets.save", "presets.rename", "presets.delete", "presets.preview",
            "presets.cancel", "presets.apply"),

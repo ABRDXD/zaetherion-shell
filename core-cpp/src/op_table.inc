@@ -9,7 +9,6 @@ R"optable({
   {"op":"palette.choose","peer":"peer","params":[{"name":"name"}],"varkw":null},
   {"op":"palette.preview","peer":"peer","params":[{"name":"name"}],"varkw":null},
   {"op":"palette.cancel","peer":"peer","params":[],"varkw":null},
-  {"op":"palette.generated","peer":"peer","params":[{"name":"on"}],"varkw":null},
   {"op":"wallpaper.list","peer":"peer","params":[],"varkw":null},
   {"op":"wallpaper.preview","peer":"peer","params":[{"name":"name"}],"varkw":null},
   {"op":"wallpaper.cancel","peer":"peer","params":[],"varkw":null},

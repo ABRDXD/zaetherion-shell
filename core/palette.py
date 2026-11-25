@@ -29,9 +29,6 @@ class Palette:
         if isinstance(name, str) and name.startswith(MADE) and isinstance(made, dict) and isinstance(made.get("colors"), dict):
             self.add_made(name, str(made.get("name") or name[len(MADE):]), made["colors"])
         self.name = name if isinstance(name, str) and name in self.entries else DEFAULT
-        # ATGCL, auto-generated colours (owner, 25 Nov): the view derives every surface, line and text role from the
-        # palette's background and accent (view/ui/Derive.js). Off unless asked for.
-        self.generated = isinstance(saved, dict) and saved.get("generated") is True
 
     def add_made(self, key: str, name: str, colors: dict) -> str:
         """A generated palette ("wall:<path>"); the newest few are kept, plus whichever is saved or previewed."""
@@ -61,36 +58,22 @@ class Palette:
     def snapshot(self) -> dict:
         active = self.preview or self.name
         return dict(name=self.name, effective=active, preview=self.preview is not None,
-                    colors=dict(self.entries[active]["colors"]), savedColors=dict(self.entries[self.name]["colors"]),
-                    generated=self.generated)
+                    colors=dict(self.entries[active]["colors"]), savedColors=dict(self.entries[self.name]["colors"]))
 
     def choose(self, name: str) -> dict:
         selected = self.resolve(name)
         changed = selected != self.name or self.preview is not None
+        if selected != self.name:
+            entry = self.entries[selected]
+            made = {"made": {"name": entry["name"], "colors": entry["colors"]}} if selected.startswith(MADE) else {}
+            write_json(self.path, {"name": selected, **made})
         saved = selected != self.name
         self.name, self.preview, self.owner = selected, None, None
-        if saved:
-            self._save()
         if changed:
             self.on_change()
         if saved:
             self.on_choose()
         return self.snapshot()
-
-    def set_generated(self, on) -> dict:
-        """ATGCL on or off; kept with the choice."""
-        if not isinstance(on, bool):
-            raise bad_args("generated takes true or false")
-        if on != self.generated:
-            self.generated = on
-            self._save()
-            self.on_change()
-        return self.snapshot()
-
-    def _save(self):
-        entry = self.entries[self.name]
-        made = {"made": {"name": entry["name"], "colors": entry["colors"]}} if self.name.startswith(MADE) else {}
-        write_json(self.path, {"name": self.name, **made, **({"generated": True} if self.generated else {})})
 
     def preview_name(self, name: str, owner) -> dict:
         selected = self.resolve(name)

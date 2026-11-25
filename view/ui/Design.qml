@@ -28,10 +28,10 @@ Singleton {
     property var theme: ({ colors: {} })
     // The core selection overrides host colours; fixtures without a core retain their source.
     property var selection: null
-    // ATGCL, auto-generated colours (owner, 25 Nov; the core's `palette.generated`, Settings › Palette): every
-    // surface, line and text role derived from the palette's background and accent (Derive.js). Its other roles
-    // (status colours, the island's own fill) stay as the palette gives them.
-    property bool generated: false
+    // ATGCL, auto-generated colours (owner, 25 Nov; the view's preference ViewState.generatedColours, Settings ›
+    // Palette): every surface, line and text role derived from the palette's background and accent (Derive.js). Its
+    // other roles (status colours, the island's own fill) stay as the palette gives them.
+    readonly property bool generated: ViewState.generatedColours
     readonly property var chosen: selection ?? theme.colors
     readonly property var palette: generated
         ? Object.assign({}, chosen, Derive.asPalette(Derive.derive(String(chosen.background ?? "#000000"),

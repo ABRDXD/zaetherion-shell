@@ -32,12 +32,6 @@ ShellRoot {
         paletteData: root.saved
         function request(op, args, callback) {
             if (op === "palette.list") { callback(true, root.choices); return; }
-            if (op === "palette.generated") {
-                root.saved = Object.assign({}, root.saved, { generated: args.on });
-                paletteData = Object.assign({}, paletteData, { generated: args.on });
-                if (callback) callback(true, paletteData);
-                return;
-            }
             if (op === "palette.cancel") paletteData = root.saved;
             else {
                 const entry = root.choices.find(item => item.id === args.name);
@@ -66,7 +60,11 @@ ShellRoot {
         repeat: true
         onTriggered: {
             switch (root.stage++) {
-            case 0: picker.active = true; break;
+            case 0:
+                // The test saved ATGCL on in preferences.json: the view loads it, then turns it off for what follows.
+                root.check(ViewState.loaded && ViewState.generatedColours && Design.generated, "ATGCL loads from the view's preferences");
+                ViewState.generatedColours = false;
+                picker.active = true; break;
             case 1:
                 root.check(Design.accent.toString() === "#ffffff", "initial stored palette");
                 picker.moveSelection(1); break;

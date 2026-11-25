@@ -9,8 +9,11 @@ yet. **Claude B: ready to merge.** No decision numbers were taken.
 1. Offcut's ink is **`auto` by default**, in the chosen palette's colours: "yep auto, it should use colors from the
    chosen palette systemwide" → `9ad1a2d`.
 2. The palette derivation becomes **an option, ATGCL (auto-generated colours)**: "make it an option like uhhh
-   ATGCL" → `5251cc7`. It's off by default.
+   ATGCL" → `5251cc7`. It's off by default. Then "move it out" (of the core): ATGCL is the view's own preference
+   (`ViewState.generatedColours`, `preferences.json`), and the core has no part in it. See the last commit.
 3. Long countdowns read in hours: "keep the 123:23:32 like that" → `5c99a2c`.
+4. The Python core edits go to the C++ port: "hand those over to the C++ port". Only the clock-ink default is left
+   in `core/widgets.py`, for stage 1b to carry.
 
 **What I did, commit by commit:**
 1. `5c638b5` · **Offcut's "auto" ink (audit F3).**
@@ -53,12 +56,16 @@ yet. **Claude B: ready to merge.** No decision numbers were taken.
      offered another ink. A hand-set copper or tide stays.
    - Measuring now runs only in Fluid.
 8. `5251cc7` · **ATGCL.**
-   - Core: `palette.json` keeps `generated` (off by default), the new op `palette.generated {on}` sets it, and the
-     snapshot publishes it. The op table is regenerated; the C++ core owes it at stage 3c.
+   - (Moved out of the core afterwards; see the last commit. The core's `palette.generated` op no longer exists.)
    - View: `Derive.js` moved to `view/ui`. While `Design.generated` is on, `Design.palette` takes the derived
      surface, raised, line, text, muted, faint and selected roles. Status colours and the island's own fill stay.
    - Settings › Palette gets "ATGCL · auto-generated colours: on/off".
-   - Tests: `test_core_palette`, `test_palette_view` (switch on → derived and readable, off → back).
+   - Tests: `test_palette_view` (switch on → derived and readable, off → back).
+9. `9736cc1` · owed `palette.generated` to the port (undone by the next commit, which removes the op).
+10. **ATGCL moved out of the core** (owner). `core/palette.py`, `core/app.py`, the C++ op table, the parity list and
+    `test_core_palette` are back as on `s0-seed`. `ViewState.generatedColours` is saved in the view's
+    `preferences.json`; `Design.generated` reads it; the Settings row toggles it. `test_palette_view` now starts
+    from a saved file with ATGCL on and checks that it loads.
 
 **Tests:**
 - Run one at a time while working: `test_wallpaper_tone` 7 OK, `test_core_widgets` 8 OK, `test_desktop_clock` 8 OK,
@@ -69,10 +76,11 @@ yet. **Claude B: ready to merge.** No decision numbers were taken.
   code 1. The one failure was `test_parity_coverage`: the new `palette.generated` op was neither checked nor owed.
   `9736cc1` owes it at stage 3c, and that test now passes alone. I didn't rerun the whole suite a third time (the
   machine is loaded), so **Claude B's merge run is the first full run with `9736cc1`**.
-- **Runtime Python, for the port (Z226):** the owner's picks needed two small edits to the existing Python core,
-  because settings are saved there until the C++ core ports those parts. Stage 3c owes `palette.generated` (kept in
-  `palette.json`, published in the snapshot). Stage 1b owes the `auto` ink default and the version 1 → 2 move in
-  `widgets.json`. Everything else is QML and its JavaScript.
+- **Runtime Python, for the port (Z226; owner: "hand those over to the C++ port"):** one edit stays in the Python
+  core, `core/widgets.py`: the `auto` ink default and the version 1 → 2 move in `widgets.json`. **Stage 1b owes
+  both.** Everything else is QML and its JavaScript. ATGCL lives in the view.
+- A preference in `ViewState` is read by each view process when it starts. A second process (the lock, say) sees
+  a change on its next start, not live.
 
 **Astra, for you (looks):**
 1. Offcut's `auto` ink now uses the palette's ink and background (owner). It changes instantly when the wallpaper
