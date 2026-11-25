@@ -292,7 +292,16 @@ FocusScope {
                                   Math.abs(dh) / Math.max(1, island.height, to.height));
             departing = to.width * to.height < island.width * island.height;
         }
-        NumberAnimation {
+        // Fluid springs (Motion's flow role, P3.2): a notice dismissed while the island still grows turns back
+        // smoothly instead of reversing at full speed in one frame (audit G4). The Cut and reduced motion keep curves.
+        // The Tween's own animation, one of two (neither is started by code).
+        animation: extent.island.motionLevel === "all" && !extent.island.cutGeometry ? extent.flow : extent.curve
+        property SpringAnimation flow: SpringAnimation {
+            spring: Motion.flowSpring
+            damping: Motion.flowDamping
+            epsilon: Motion.roles.flow.epsilon
+        }
+        property NumberAnimation curve: NumberAnimation {
             duration: extent.island.cutGeometry ? Motion.cutDuration(extent.travel, extent.sizeChange, extent.departing)
                 : Motion.emphasis
             easing.type: extent.island.cutGeometry ? (extent.departing ? Motion.cutOut : Motion.cutIn)

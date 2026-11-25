@@ -156,6 +156,7 @@ The token values keep today's numbers, so the migration is visually neutral. Ret
 | `lyric` | 650 | inline 650 | The lock's lyrics scrolling a line (OutCubic). P2.1 |
 | `draw` | 720 | `LauncherLayout.drawMs` | The launcher's orbit drawing in; its `reveal`, 680 (`revealMs`): flare, headline, scenery. P2.1 |
 | `hold` | 1000 | inline 1000 | A press-and-hold gesture's length (the lock's power hold). A timing, read unscaled (`Motion.roles.hold.duration`). P2.1 |
+| `flow` | spring 12, damping 0.6 | the island's `emphasis` curve in Fluid | Fluid's retargetable motion: a spring keeps its speed when its target moves. Fitted to the old curve (same ~1% overshoot, settles within a frame). `Motion.flowSpring` / `flowDamping` honour `timeScale` (stiffness ÷ k², damping ÷ k). P3.2 |
 
 `Motion.<token>` returns the **effective** value: `round(base × timeScale)`, or 0 when reduced. `Motion.base.<token>` holds the raw number. `timeScale` defaults to 1. The fixture harness sets 10 so timing assertions tolerate frame jitter (section 10). It can also be used live, for slow-motion inspection. Tokens for timing that is not animation (the 600 ms ignite hold, the 3 s track satellite dwell, the 1 s discovery whisper) are added by the milestones that use them (M8, M5, M15), not now.
 

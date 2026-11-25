@@ -112,7 +112,11 @@ Singleton {
         // The launcher's orbit drawing in on open; `reveal`: its flare, headline and scenery arriving.
         draw: { duration: 720, easing: Easing.OutCubic, reveal: 680 },
         // A stretched shape springing back, or settling after a commit (Rubber: the island's pull, the launcher's fold).
-        spring: { duration: 260, easing: Easing.OutBack }
+        spring: { duration: 260, easing: Easing.OutBack },
+        // Fluid's retargetable motion (P3.2, audit G4): a spring keeps its speed when its target moves mid-flight,
+        // where a curve restarts at its own speed and snaps. Fitted offscreen to the island's old curve (emphasis,
+        // OutBack 0.55 over 220 ms on a 300 px move): the same ~1% overshoot, settled within a frame of it.
+        flow: { spring: 12, damping: 0.6, epsilon: 0.25 }
     })
     readonly property var roles: {
         const result = {};
@@ -147,6 +151,9 @@ Singleton {
     readonly property int draw: scaled(roles.draw.duration)
     readonly property int reveal: scaled(roles.draw.reveal)
     readonly property int spring: scaled(roles.spring.duration)
+    // A spring has no duration: slowing time by k is stiffness / k² and damping / k (checked offscreen).
+    readonly property real flowSpring: roles.flow.spring / (root.timeScale * root.timeScale)
+    readonly property real flowDamping: roles.flow.damping / root.timeScale
     // How long a transient label (the track-change satellite) stays readable. Not motion, so reduced
     // motion keeps it; the harness's timeScale still shortens it.
     readonly property int dwell: Math.round(3000 * root.timeScale)

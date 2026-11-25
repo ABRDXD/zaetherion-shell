@@ -67,6 +67,21 @@ QS_IMPORTS = {"view": re.compile(r"^qs\.(view|core\.client)\b"),
 RAW_MOTION = re.compile(r"\b(SequentialAnimation|ParallelAnimation|ScriptAction|PauseAnimation)\b|^\s*Behavior\s+on\b|loops:\s*Animation\.Infinite", re.M)
 SHADERS = re.compile(r"\b(ShaderEffect|ShaderEffectSource|MultiEffect)\b")
 SPRING_IN_TWEEN = re.compile(r"Tween on \w+\s*\{\s*(?:scope:[^\n]*\s*)?SpringAnimation\b")
+# A Tween defined as a component (`component ExtentTween: Tween { … }`) gates the springs inside it as well.
+TWEEN_COMPONENT = re.compile(r"\bcomponent \w+:\s*Tween\s*\{")
+
+
+def springs_in_tween_components(text: str) -> int:
+    count = 0
+    for start in TWEEN_COMPONENT.finditer(text):
+        depth, i = 0, start.end() - 1
+        while i < len(text):
+            depth += {"{": 1, "}": -1}.get(text[i], 0)
+            if depth == 0:
+                break
+            i += 1
+        count += text[start.end():i].count("SpringAnimation")
+    return count
 NAMED_ANIMATION = re.compile(r"\b(?:Number|Color|Rotation)Animation(?:\s+on\s+\w+)?\s*\{\s*id:\s*(\w+)|"
                              r"\b(?:Number|Color|Rotation)Animation(?:\s+on\s+\w+)?\s*\{\s*\n\s*id:\s*(\w+)")
 LOOPING_CUE = re.compile(r"\bPulse\s*\{[^{}]*?\brepeat:\s*([^\n;]+)")
@@ -114,7 +129,8 @@ class ContractTests(unittest.TestCase):
             text = qml.read_text()
             if not rel.startswith("view/cues/"):
                 self.assertIsNone(RAW_MOTION.search(text), f"{rel}: raw animation outside view/cues")
-                self.assertEqual(text.count("SpringAnimation"), len(SPRING_IN_TWEEN.findall(text)), f"{rel}: spring outside a Tween")
+                self.assertEqual(text.count("SpringAnimation"), len(SPRING_IN_TWEEN.findall(text)) + springs_in_tween_components(text),
+                                 f"{rel}: spring outside a Tween")
             if not rel.startswith("view/strata/"):
                 self.assertIsNone(SHADERS.search(text), f"{rel}: shader outside view/strata")
             # Silent is still (Z146): a repeating cue outside Overdrive's own files breathes only in Overdrive.
