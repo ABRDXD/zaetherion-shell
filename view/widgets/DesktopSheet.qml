@@ -13,6 +13,8 @@ FocusScope {
     property var widgets: null
     property string wallpaper: ""
     property bool fluid: Design.fluid
+    // How far the sheet's arrival or leaving has come (DesktopWidgets' appear part): 0 gone … 1 here.
+    property real presence: 1
     signal dismissed()
     signal openSettings(string section)
     signal placed(var pose)
@@ -50,6 +52,10 @@ FocusScope {
         active: root.mode === "menu"
         x: Math.max(0, Math.min(root.at.x, root.width - width))
         y: Math.max(0, Math.min(root.at.y, root.height - height))
+        // It grows from the pointer's corner as it fades in, and shrinks back into it as it leaves.
+        opacity: root.presence
+        scale: 0.96 + 0.04 * root.presence
+        transformOrigin: Item.TopLeft
         focus: active
         onLoaded: item.forceActiveFocus()
         sourceComponent: DesktopMenu {
@@ -64,6 +70,7 @@ FocusScope {
     Loader {
         id: editorLoader
         anchors.fill: parent
+        opacity: root.presence
         active: root.mode === "edit"
         focus: active
         onLoaded: item.forceActiveFocus()

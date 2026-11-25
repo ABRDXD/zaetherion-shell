@@ -139,7 +139,13 @@ ColumnLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
-            model: root.bluetooth.devices
+            model: KeyedModel { source: root.bluetooth.devices }
+            // Rows arrive, leave and close ranks with motion, and the list keeps its place on refresh (KeyedModel).
+            add: ListArrive {}
+            remove: ListLeave {}
+            displaced: ListShift {}
+            move: ListShift {}
+            moveDisplaced: ListShift {}
             ScrollBar.vertical: ScrollBar {}
             delegate: DeviceRow {
                 id: paired
@@ -232,7 +238,13 @@ ColumnLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
-            model: root.scanning ? root.bluetooth.nearby : []
+            model: KeyedModel { source: root.scanning ? root.bluetooth.nearby : [] }
+            // Rows arrive, leave and close ranks with motion, and the list keeps its place on refresh (KeyedModel).
+            add: ListArrive {}
+            remove: ListLeave {}
+            displaced: ListShift {}
+            move: ListShift {}
+            moveDisplaced: ListShift {}
             ScrollBar.vertical: ScrollBar {}
             delegate: DeviceRow {
                 id: found

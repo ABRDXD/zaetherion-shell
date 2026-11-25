@@ -18,6 +18,14 @@ SettingsSideRow {
     property bool digits: false
     signal submitted(string secret)
     signal cancelled()
+    // Opened inside a list (`unfolds`), the row grows open and folds shut through the appear part instead of
+    // shoving the rows below it at once; bind `visible: present` so it stays while folding.
+    property bool unfolds: false
+    readonly property bool present: rowIn.present
+    Appear { id: rowIn; shown: root.shown; scope: root.parent; name: "settings.secret" }
+    Layout.preferredHeight: unfolds ? implicitHeight * rowIn.value : -1
+    opacity: unfolds ? rowIn.value : 1
+    clip: unfolds
 
     onShownChanged: { field.text = ""; if (shown) field.forceActiveFocus(); }
     function submit() {

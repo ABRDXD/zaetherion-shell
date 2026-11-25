@@ -19,6 +19,15 @@ Item {
     property string section: "palette"
     readonly property var sections: [["palette", "PALETTE"], ["wallpaper", "WALLPAPER"], ["presets", "PRESETS"], ["island", "ISLAND"], ["notifications", "NOTIFICATIONS"], ["clips", "CLIPS"], ["wifi", "WI-FI"], ["bluetooth", "BLUETOOTH"]]
     signal sectionPicked(string section)
+    onSectionChanged: pageIn.replay()
+    Cue {
+        id: pageIn
+        name: "settings.page"
+        on: true
+        scope: root
+        enter: Motion.navigate
+        easing: Motion.roles.navigate.easing
+    }
     readonly property real openHeight: Math.max(0, Math.min(620, parent.height - Design.baseline * 20))
     readonly property real reveal: arrival.value
     signal closed
@@ -75,7 +84,13 @@ Item {
                 }
             }
         }
+        // The page arrives as a room does when the section changes (audit F8: it swapped in one frame): it fades
+        // up from the navigate role's opacity and drifts its travel, and a quick run of sections retargets.
         ColumnLayout {
+            id: page
+            readonly property var role: Motion.roles.navigate
+            opacity: role.fromOpacity + (1 - role.fromOpacity) * pageIn.value
+            transform: Translate { x: page.role.travel * (1 - pageIn.value) }
             Layout.fillWidth: true
             Layout.fillHeight: true
             Layout.topMargin: Design.fluid ? FluidTokens.gap : 0

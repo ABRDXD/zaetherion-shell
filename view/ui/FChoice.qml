@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import qs.view.cues
 
 ComboBox {
     id: root
@@ -75,6 +76,15 @@ ComboBox {
         y: root.height
         width: root.width
         padding: 1
+        // The list opens as the shared appear part does: up from 6 px on the navigate beat, and leaves quicker
+        // on the opposite curve (it popped). Reduced motion: the scaled durations are 0.
+        enter: Transition {
+            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Motion.navigate; easing.type: Motion.roles.navigate.easing }
+            NumberAnimation { property: "y"; from: root.height - Motion.roles.navigate.travel; to: root.height; duration: Motion.navigate; easing.type: Motion.roles.navigate.easing }
+        }
+        exit: Transition {
+            NumberAnimation { property: "opacity"; from: 1; to: 0; duration: Motion.feedback; easing.type: Motion.cutOut }
+        }
         background: Rectangle {
             color: Design.surface
             border.color: Design.line

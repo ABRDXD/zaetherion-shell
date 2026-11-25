@@ -86,9 +86,17 @@ Scope {
             readonly property var sheet: overlay.item?.sheet ?? fixtureOverlay.item?.sheet ?? null
             property string sheetMode: ""  // "", "menu" or "edit"
             property point sheetAt
+            // The menu and editor come and go through the appear part (audit F4: they popped). The overlay stays
+            // alive while they leave; a sheet made already open would start at its end, so the cue lives here.
+            Appear { id: sheetIn; shown: slot.sheetMode !== ""; name: "desktop.sheet" }
             Connections {
                 target: slot.stage
-                function onMenuRequested(at) { slot.sheetAt = at; slot.sheetMode = "menu"; }
+                function onMenuRequested(at) {
+                    slot.sheetAt = at;
+                    slot.sheetMode = "menu";
+                    // Asked again while the last one leaves: the same sheet, at the new place.
+                    if (slot.sheet) slot.dress(slot.sheet);
+                }
             }
             Connections {
                 target: slot.sheet
@@ -100,6 +108,7 @@ Scope {
             function dress(sheet) {
                 sheet.mode = slot.sheetMode;
                 sheet.at = slot.sheetAt;
+                sheet.presence = Qt.binding(() => sheetIn.value);
                 sheet.widgets = Qt.binding(() => root.core?.widgetsData ?? null);
                 sheet.wallpaper = Qt.binding(() => root.core?.wallpaperData?.applied ?? "");
             }
@@ -147,13 +156,13 @@ Scope {
             }
             LazyLoader {
                 id: overlay
-                active: slot.sheetMode !== "" && !root.fixture
+                active: sheetIn.present && !root.fixture
                 source: Qt.resolvedUrl("DesktopOverlay.qml")
                 onItemChanged: if (item) { item.screen = slot.modelData; slot.dress(item.sheet); }
             }
             LazyLoader {
                 id: fixtureOverlay
-                active: slot.sheetMode !== "" && root.fixture
+                active: sheetIn.present && root.fixture
                 onItemChanged: if (item) slot.dress(item.sheet)
                 FloatingWindow {
                     readonly property alias sheet: fixtureSheet

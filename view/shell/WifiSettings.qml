@@ -186,7 +186,13 @@ ColumnLayout {
                 Layout.fillHeight: true
                 clip: true
                 spacing: 0
-                model: root.nearby
+                model: KeyedModel { source: root.nearby }
+                // Rows arrive, leave and close ranks with motion, and the list keeps its place on refresh (KeyedModel).
+                add: ListArrive {}
+                remove: ListLeave {}
+                displaced: ListShift {}
+                move: ListShift {}
+                moveDisplaced: ListShift {}
                 ScrollBar.vertical: SettingsScrollBar { flick: nearbyList }
                 delegate: ColumnLayout {
                     id: entry
@@ -210,7 +216,8 @@ ColumnLayout {
                         Layout.fillWidth: true
                         Layout.topMargin: Design.baseline * 2
                         Layout.bottomMargin: Design.baseline * 2
-                        visible: shown
+                        unfolds: true
+                        visible: present
                         shown: root.joining === entry.modelData.id && root.active
                         action: "Join"
                         onSubmitted: secret => { root.joining = ""; root.network.join(entry.modelData.id, secret, false); }

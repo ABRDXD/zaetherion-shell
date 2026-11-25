@@ -35,7 +35,11 @@ Halo 1.0 Halo.qml
 Hatch 1.0 Hatch.qml
 HostLease 1.0 HostLease.qml
 IslandFrame 1.0 IslandFrame.qml
+KeyedModel 1.0 KeyedModel.qml
 LineWaveform 1.0 LineWaveform.qml
+ListArrive 1.0 ListArrive.qml
+ListLeave 1.0 ListLeave.qml
+ListShift 1.0 ListShift.qml
 MaterialSymbol 1.0 MaterialSymbol.qml
 PaletteBinding 1.0 PaletteBinding.qml
 Palimpsest 1.0 Palimpsest.qml

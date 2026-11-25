@@ -140,7 +140,13 @@ ColumnLayout {
                     anchors.leftMargin: 16
                     anchors.bottomMargin: 18
                     clip: true
-                    model: root.shown
+                    model: KeyedModel { source: root.shown }
+                    // Rows arrive, leave and close ranks with motion, and the list keeps its place on refresh (KeyedModel).
+                    add: ListArrive {}
+                    remove: ListLeave {}
+                    displaced: ListShift {}
+                    move: ListShift {}
+                    moveDisplaced: ListShift {}
                     spacing: 0
                     boundsBehavior: Flickable.StopAtBounds
                     ScrollBar.vertical: ScrollBar {}
