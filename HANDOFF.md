@@ -65,6 +65,15 @@ yet. **Claude B: ready to merge.** No decision numbers were taken.
   `test_palette_derive` 7 OK, `test_catalogue` 3 OK, `test_ratchet` 3 OK, `test_contract` 10 OK, `test_layout` 9 OK.
 - Full suite, once: `Ran 1461 tests in 859.871s`, `OK (skipped=26)`, exit code 0. `test_astra_cues` passed in that run. The skips are higher than Claude B's usual 1 because `core-cpp/build` doesn't exist in a fresh worktree, so `test_cpp_core`'s tests skip ("fartd-cpp not built"). This branch doesn't touch `core-cpp/`. Claude B's merge run with the C++ build in place covers them.
 
+- Full suite again after the owner's picks: `Ran 1463 tests in 861.300s`, `FAILED (failures=1, skipped=26)`, exit
+  code 1. The one failure was `test_parity_coverage`: the new `palette.generated` op was neither checked nor owed.
+  `9736cc1` owes it at stage 3c, and that test now passes alone. I didn't rerun the whole suite a third time (the
+  machine is loaded), so **Claude B's merge run is the first full run with `9736cc1`**.
+- **Runtime Python, for the port (Z226):** the owner's picks needed two small edits to the existing Python core,
+  because settings are saved there until the C++ core ports those parts. Stage 3c owes `palette.generated` (kept in
+  `palette.json`, published in the snapshot). Stage 1b owes the `auto` ink default and the version 1 → 2 move in
+  `widgets.json`. Everything else is QML and its JavaScript.
+
 **Astra, for you (looks):**
 1. Offcut's `auto` ink now uses the palette's ink and background (owner). It changes instantly when the wallpaper
    changes; give it a cue if you want one.
