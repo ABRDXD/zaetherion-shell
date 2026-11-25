@@ -242,7 +242,10 @@ Item {
                 anchors.fill: parent
                 radius: Design.fluid ? Design.roundSmall : 0
                 color: Design.hover
-                visible: act.hovered || act.activeFocus
+                // A hover detail fades on the feedback beat instead of popping (quality-of-life pass).
+                Appear { id: actHoverIn; shown: act.hovered || act.activeFocus; enter: Motion.feedback; name: "hover.detail" }
+                visible: actHoverIn.present
+                opacity: actHoverIn.value
             }
             Rectangle {
                 anchors.bottom: parent.bottom

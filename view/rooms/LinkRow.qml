@@ -1,3 +1,4 @@
+import qs.view.cues
 import qs.view.ui
 import QtQuick
 import QtQuick.Controls
@@ -95,7 +96,10 @@ AbstractButton {
             color: root.current ? Design.accent : Design.muted
         }
         FText {
-            visible: root.verb !== "" && (root.hovered || root.activeFocus)
+            // A hover detail fades on the feedback beat instead of popping (quality-of-life pass).
+            Appear { id: verbIn; shown: root.verb !== "" && (root.hovered || root.activeFocus); enter: Motion.feedback; name: "hover.detail" }
+            visible: verbIn.present
+            opacity: verbIn.value
             text: "→ " + root.verb
             technical: true
             color: Design.ink

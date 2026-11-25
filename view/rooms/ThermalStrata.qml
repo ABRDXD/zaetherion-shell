@@ -1,3 +1,4 @@
+import qs.view.cues
 import qs.view.ui
 import QtQuick
 import "Geology.js" as G
@@ -21,7 +22,10 @@ Item {
             opacity: 0.18 + 0.6 * modelData.tone
             HoverHandler { id: layerHover }
             FText {
-                visible: layerHover.hovered && Number.isFinite(parent.modelData.temp)
+                // A hover detail fades on the feedback beat instead of popping (quality-of-life pass).
+                Appear { id: tempIn; shown: layerHover.hovered && Number.isFinite(parent.modelData.temp); enter: Motion.feedback; name: "hover.detail" }
+                visible: tempIn.present
+                opacity: tempIn.value
                 x: -implicitWidth - 6
                 y: (parent.height - implicitHeight) / 2
                 text: Math.round(parent.modelData.temp) + "°C"

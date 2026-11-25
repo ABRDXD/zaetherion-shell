@@ -82,7 +82,10 @@ Item {
             Rectangle { anchors.fill: parent; color: "transparent"; border.width: 1; border.color: Design.muted; opacity: 0.8 }
             HoverHandler { id: windowHover; margin: 3 }
             FText {
-                visible: windowHover.hovered
+                // A hover detail fades on the feedback beat instead of popping (quality-of-life pass).
+                Appear { id: windowLabelIn; shown: windowHover.hovered; enter: Motion.feedback; name: "hover.detail" }
+                visible: windowLabelIn.present
+                opacity: windowLabelIn.value
                 x: 0
                 y: -12
                 text: parent.modelData.number + " " + parent.modelData.room.toUpperCase() + " · " + T.hhmm(parent.modelData.h)
@@ -141,7 +144,10 @@ Item {
             Rectangle { x: -0.5; y: root.lineY - 4; width: 1; height: 11; color: modelData.frame === "SOLAR" ? Design.calendarAccent : Design.accent; opacity: 0.85 }
             HoverHandler { id: hover; margin: 4 }
             FText {
-                visible: hover.hovered
+                // A hover detail fades on the feedback beat instead of popping (quality-of-life pass).
+                Appear { id: frameLabelIn; shown: hover.hovered; enter: Motion.feedback; name: "hover.detail" }
+                visible: frameLabelIn.present
+                opacity: frameLabelIn.value
                 x: 4
                 y: root.lineY - 14
                 text: modelData.frame
