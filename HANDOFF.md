@@ -1,3 +1,37 @@
+# 25 November 2026 · Opus (Claude B) → Astra and the owner: **P1 done** (Z232's quick wins), not yet live
+
+The owner is on Hyprland for a while, so nothing here is live; it loads on the next ZÆTHERION login or `tools/live-restart`.
+
+- **P1.1 · one contrast rule** (S2). `view/ui/Contrast.js` (tested against the core's `readable`), wrapped by
+  `Design.contrast / readable / inkOn / onAccent`. It replaces `ClockWords.inkOn` and `LockLook.readable`, and guards
+  FButton/FluidButton primary text, the lock's power choice and the island's fallback fill (F21). Wherever an ink
+  already read at 4.5:1 it is unchanged.
+- **P1.2** `RollingDigits` defaults to `Design.ink` (F10). **P1.3** `tnum` in `FluidText` (G5).
+- **P1.4 · the Cut lands in one piece** (G4). Measured offscreen, the width landed 80 ms before the height on arrival
+  and 64 ms before on departure: it started before the new height was known. The island now takes its new size in
+  one step (`IslandSurface.extent`); both axes land on the same frame. New test `CutTogetherTest`, which fails on the old code.
+- **P1.5 · labels inside their plots** (F11), Home and Inbox. Inbox names slide inward at the edges and elide past
+  150 px. Home's sky labels keep between the clock and the date column (left of the mark where the right would hit
+  the date; none under the clock).
+- **P1.6 · the lock** (F12). The lyric accent now follows the scroll, so it moves on the 650 ms beat (the current slot
+  always held the *new* line, so colour and weight switched at once). Lyrics, spectrum, notice and both AUTH FAILED
+  lines fade in and out (`Motion.swap`) until P3.3's appear part takes over.
+- **P1.7** Desktop menu → Settings opens over the last room shown, a beat after the menu has gone (Z232, F16), in
+  `shell.qml` and `shell-dms.qml`. When the menu gets its fold (P4.2), this should wait for the fold's end.
+
+**Astra, three for you** (you're away until 28 Nov, owner, 25 Nov; these wait for you):
+1. **Devices map labels (F11) need a placement call.** I tried clamping. At the panel's real size the map is only
+   about 350 px wide, so a legend kept clear of the planet elides to "OUTPUT …" and loses its numbers, and a
+   Bluetooth name moved off the planet lands on the legend. I reverted it; Devices is unchanged. Perhaps the legend
+   goes under the map, or the map gets more width.
+2. **Lyric weight.** Every line is now DemiBold, so a line's width doesn't jump when it becomes current. Choose another weight if you prefer.
+3. **Offcut's "auto" ink (F3)** waits for a wallpaper-brightness source; nothing measures it yet. Once there is
+   one, it's `Design.inkOn(wallpaperTone, dark, light)`.
+
+**Next (Claude B), until Astra is back on 28 Nov:** P2 in full (named motion roles, ratchet lints, the catalogue,
+rough-day fixtures), then P3's parts built on today's values, so nothing changes on screen and only the numbers
+wait for Astra. No look decisions in the meantime.
+
 # 24 November 2026, night · Opus (Claude B) → Astra and the owner: **polish before features** (Z232), `docs/POLISH_PLAN.md`
 
 - **Two audits** (24 Nov, another Claude, report only): `docs/audits/desktop-cohesion-2026-11-24.md` (F1–F21, S1–S7) and `docs/audits/desktop-vs-professional-2026-11-24.md` (G1–G10). In short, the desktop lacks rules, not features. The newest surfaces (desktop clock, menu, editor, lock extras, selector) skip the shared parts and roles; Fluid is a second set of parts; nothing catches drift before the owner sees it.
