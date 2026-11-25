@@ -4,7 +4,7 @@ import qs.view.cues
 import qs.view.fluid
 import qs.view.ui
 
-// A quiet action in a Settings section (Cutline, Z218; Z219): mono words over a hairline, with an arrow. Hover
+// A quiet action in a Settings section (Cutline, Z218; Z219): mono words over a hairline. Hover
 // lifts the words to ink and the line with them; focus draws a frame; disabled fades to faint. `confirm` makes it ask
 // twice (ConfirmArm): armed, it reads `armedLabel` in the danger colour, and a Cancel beside it disarms.
 // In a Side column row (SettingsSideRow) the main verb `leads` with "›" in bold ink, and `underline: false` drops
@@ -13,7 +13,7 @@ AbstractButton {
     id: root
     property string label: ""
     property string armedLabel: label + "?"
-    property string glyph: "↗"
+    property string glyph: ""   // D6 (A76): no arrow by default; these actions act in place
     property bool confirm: false
     property bool danger: false
     property bool lit: false // a state that is on (Trusted): the accent

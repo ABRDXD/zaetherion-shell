@@ -234,7 +234,7 @@ ColumnLayout {
                     wrapMode: Text.Wrap
                     aside: true
                     color: Design.faint
-                    text: !root.network.available ? "DMS is offline." : root.network.wifiEnabled ? "listening for networks…" : "wi-fi is off. nothing to hear."
+                    text: !root.network.available ? "DMS is offline." : root.network.wifiEnabled ? "Looking for networks…" : "Wi-Fi is off. Turn it on to see networks."
                 }
             }
             SettingsAction {
@@ -327,7 +327,7 @@ ColumnLayout {
                     width: parent.width
                     aside: true
                     color: Design.faint
-                    text: "nothing saved."
+                    text: "No saved networks yet."
                 }
             }
             SettingsText { visible: root.network.vpns.length > 0; text: "VPN"; technical: true; color: Design.muted }

@@ -139,7 +139,8 @@ ColumnLayout {
             Layout.preferredWidth: 1
             Layout.alignment: Qt.AlignTop
             spacing: Design.baseline * 2
-            SettingsText { text: "PRIVATE APPS · NO PICTURES KEPT"; technical: true; color: Design.accent }
+            SettingsText { text: "PRIVATE APPS"; technical: true; color: Design.accent }
+            SettingsText { text: "No pictures are kept from these apps."; technical: true; aside: true; color: Design.muted }
             SettingsText {
                 // An empty list's message comes and goes through the appear part (it popped as lists emptied and filled).
                 Appear { id: privateAppsEmptyIn; shown: root.privateApps.length === 0; name: "empty.state" }
@@ -230,7 +231,7 @@ ColumnLayout {
         visible: !root.inboxUp && root.error === ""
         text: "The inbox is offline. Its settings come back with it."
         technical: true
-        font.capitalization: Font.MixedCase
+        aside: true
         color: Design.muted
     }
     SettingsText {

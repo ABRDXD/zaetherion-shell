@@ -59,7 +59,6 @@ ColumnLayout {
         Layout.fillWidth: true
         text: Design.fluid ? (root.displayLabel === "WI-FI" ? "Wi-Fi" : root.displayLabel.charAt(0) + root.displayLabel.slice(1).toLowerCase()) : root.displayLabel
         technical: true
-        horizontalAlignment: Design.fluid || root.compact ? Text.AlignLeft : Text.AlignHCenter
         color: Design.muted
     }
 
@@ -67,7 +66,7 @@ ColumnLayout {
         id: reading
 
         objectName: "current-" + root.key
-        Layout.alignment: root.compact ? Qt.AlignLeft : Qt.AlignHCenter
+        Layout.alignment: Qt.AlignLeft   // D3: one left edge per column
         Layout.fillWidth: Design.fluid
         Layout.maximumWidth: root.width
         Layout.preferredWidth: Math.min(root.width, implicitWidth)
@@ -85,11 +84,12 @@ ColumnLayout {
     SettingsText {
         Layout.fillWidth: true
         visible: root.note !== ""
-        text: root.note
+        // D2: a note explains, so it's set in sentence case (the aside voice), not shouted with the label.
+        text: root.note.charAt(0).toUpperCase() + root.note.slice(1)
         technical: true
+        aside: true
         color: Design.muted
         wrapMode: Text.WordWrap
-        horizontalAlignment: Design.fluid || root.compact ? Text.AlignLeft : Text.AlignHCenter
     }
 
     Loader {

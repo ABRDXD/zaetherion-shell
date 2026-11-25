@@ -95,7 +95,7 @@ Item {
         visible: !!root.last?.running
         text: "IRQ " + Math.round(root.last?.total ?? 0) + "/S" + ((root.last?.spikes ?? []).length ? " · " + root.last.spikes.join(" ").toUpperCase() : "")
         technical: true
-        font.pixelSize: 9   // scale: the rain's figures
+        font.pixelSize: Design.caption   // D7: chart figures on the caption role
         color: Design.faint
         opacity: Motion.drive
         voice: "kernel"

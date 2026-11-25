@@ -30,7 +30,7 @@ Item {
                 y: (parent.height - implicitHeight) / 2
                 text: Math.round(parent.modelData.temp) + "°C"
                 technical: true
-                font.pixelSize: 9   // scale: a layer's figure
+                font.pixelSize: Design.caption   // D7: chart figures on the caption role
                 color: Design.muted
             }
         }
@@ -42,7 +42,7 @@ Item {
         y: root.height + 3
         text: "STRATA"
         technical: true
-        font.pixelSize: 9   // scale: a layer's figure
+        font.pixelSize: Design.caption   // D7: chart figures on the caption role
         color: Design.faint
     }
 }

@@ -154,7 +154,7 @@ Rectangle {
                             visible: line !== ""
                             text: line
                             technical: true
-                            font.pixelSize: 9   // scale: a note's metadata, under its label
+                            font.pixelSize: Design.caption   // D7: chart figures on the caption role
                             color: Design.faint
                         }
                         // The note's text. The team's records and the unsigned note are copies of copies: a red

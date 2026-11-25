@@ -368,7 +368,7 @@ Item {
         id: figure
         visible: false
         technical: true
-        font.pixelSize: 9   // scale: a dimension's figure, set under a caption
+        font.pixelSize: Design.caption   // D7: chart figures on the caption role
     }
     function startSurvey(r) {
         dir = r.x + r.width / 2 >= fx ? 1 : -1;
@@ -437,10 +437,10 @@ Item {
                 Rectangle { x: -0.5; y: -4.5; width: 2; height: 2; color: mark.modelData.error ? Design.danger : Design.accent }
                 FText {
                     x: 7
-                    y: -11
+                    y: -implicitHeight - 2
                     text: "S " + mark.modelData.station + (mark.modelData.error ? " ?" : "")
                     technical: true
-                    font.pixelSize: 9   // scale: a station number, smaller than a caption, off the ground
+                    font.pixelSize: Design.caption   // D7: chart figures on the caption role
                     color: mark.modelData.error ? Design.danger : Design.faint
                 }
             }
@@ -566,7 +566,7 @@ Item {
                 y: drafting.d?.spot?.y ?? 0
                 text: root.reading + (drafting.d && drafting.d.kind ? "  " + drafting.d.kind : "")
                 technical: true
-                font.pixelSize: 9   // scale: a dimension's figure, set under a caption
+                font.pixelSize: Design.caption   // D7: chart figures on the caption role
                 color: drafting.ink
                 opacity: drafting.drawn
             }

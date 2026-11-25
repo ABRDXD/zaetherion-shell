@@ -11,6 +11,8 @@ ColumnLayout {
     signal moved(real value)
     signal iconClicked
     spacing: 8
+    // D9: disabled fades the whole meter, as SettingsAction and the chips do (the icon alone dimmed before).
+    opacity: enabled ? 1 : 0.45
     RowLayout {
         Layout.fillWidth: true
         FButton {
@@ -19,13 +21,14 @@ ColumnLayout {
             implicitHeight: 28
             implicitWidth: 30
             selected: root.muted
+            opacity: 1   // the meter's own fade covers it; FButton's would compound
             onClicked: root.iconClicked()
         }
         FText {
             text: root.label
             Layout.fillWidth: true
             font.pixelSize: Design.body
-            color: Design.muted
+            color: root.muted ? Design.faint : Design.muted
         }
         // The level rolls when it changes from elsewhere (Z232: percentages roll), and follows at once while
         // the slider is dragged. Set as FText's technical voice sets it.
@@ -72,7 +75,8 @@ ColumnLayout {
             width: 18
             height: 18
             radius: 1
-            color: Design.ink
+            // D9: muted, the handle goes quiet with the fill, so the meter reads as silenced at a glance.
+            color: root.muted ? Design.faint : Design.ink
         }
     }
 }

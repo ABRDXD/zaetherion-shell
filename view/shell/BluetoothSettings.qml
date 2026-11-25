@@ -199,7 +199,7 @@ ColumnLayout {
                 width: parent.width
                 aside: true
                 color: Design.faint
-                text: !root.bluetooth.available ? "DMS is offline." : root.bluetooth.enabled ? "no one paired. yet." : "bluetooth is off."
+                text: !root.bluetooth.available ? "DMS is offline." : root.bluetooth.enabled ? "No devices paired yet. Scan to find one." : "Bluetooth is off. Turn it on to pair a device."
             }
         }
         Repeater {
@@ -274,7 +274,7 @@ ColumnLayout {
                 wrapMode: Text.Wrap
                 aside: true
                 color: Design.faint
-                text: root.scanning ? "looking for devices… put yours in pairing mode." : "scan to find new devices."
+                text: root.scanning ? "Looking for devices… Put yours in pairing mode." : "Scan to find new devices."
             }
         }
     }

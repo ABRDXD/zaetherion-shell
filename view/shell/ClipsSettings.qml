@@ -85,9 +85,15 @@ ColumnLayout {
 
     // ---- The history (DMS's).
     SettingsText {
-        text: "HISTORY · KEPT BY DMS"
+        text: "HISTORY"
         technical: true
         color: Design.accent
+    }
+    SettingsText {
+        text: "Kept by DMS."
+        technical: true
+        aside: true
+        color: Design.muted
     }
     SettingsText {
         visible: root.history === null

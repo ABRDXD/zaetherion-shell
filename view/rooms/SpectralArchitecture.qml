@@ -77,7 +77,7 @@ Item {
         text: root.hushed ? "SILENCE · IN REGISTER" : root.section ? "SECTION " + String(root.section.index).padStart(2, "0") + " · BASS " + Math.round(root.section.shares[0] * 100)
                              + " · TREBLE " + Math.round(root.section.shares[2] * 100) + " · " + root.to.length + (root.to.length === 1 ? " COLUMN" : " CUTS") : ""
         technical: true
-        font.pixelSize: 9   // scale: a section's figures, under a caption
+        font.pixelSize: Design.caption   // D7: chart figures on the caption role
         color: Design.faint
         opacity: Motion.drive * 0.8
     }

@@ -53,14 +53,21 @@ ColumnLayout {
     }
     FText {
         visible: !Design.fluid
-        text: "AT REST · HOVER SHOWS EVERYTHING"
+        text: "AT REST"
         technical: true
         color: Design.accent
+    }
+    FText {
+        visible: !Design.fluid
+        text: "Hover shows everything."
+        technical: true
+        aside: true
+        color: Design.muted
     }
     SettingChoices {
         Layout.fillWidth: true
         label: "AT REST"
-        displayLabel: Design.fluid ? "Preset" : label
+        displayLabel: Design.fluid ? "Preset" : "PRESET"   // A23: not "AT REST" again under the AT REST heading
         value: root.preset
         unlistedLabel: root.rest !== null ? "Custom" : "—"
         options: ["today", "a", "b", "c"].map(preset => [preset, (preset === "today" ? "All" : preset.toUpperCase()) + " · " + Rest.PRESET_NOTES[preset]])

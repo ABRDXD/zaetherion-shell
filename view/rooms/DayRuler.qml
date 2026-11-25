@@ -65,7 +65,7 @@ Item {
                 y: root.lineY + 3
                 text: modelData.label
                 technical: true
-                font.pixelSize: 9   // scale: the ruler's hour figures
+                font.pixelSize: Design.caption   // D7: chart figures on the caption role
                 color: Design.faint
             }
         }
@@ -87,10 +87,10 @@ Item {
                 visible: windowLabelIn.present
                 opacity: windowLabelIn.value
                 x: 0
-                y: -12
+                y: -implicitHeight - 1
                 text: parent.modelData.number + " " + parent.modelData.room.toUpperCase() + " · " + T.hhmm(parent.modelData.h)
                 technical: true
-                font.pixelSize: 9   // scale: the ruler's hour figures
+                font.pixelSize: Design.caption   // D7: chart figures on the caption role
                 color: Design.muted
             }
         }
@@ -114,10 +114,10 @@ Item {
     FText {
         visible: root.overdrive && Number.isFinite(root.lst)
         anchors.right: parent.right
-        y: root.lineY - 12
+        y: root.lineY - implicitHeight - 1
         text: "SIDEREAL " + T.hhmm(root.lst)
         technical: true
-        font.pixelSize: 9   // scale: the ruler's hour figures
+        font.pixelSize: Design.caption   // D7: chart figures on the caption role
         color: Design.accent
         opacity: 0.8 * Motion.drive
     }
@@ -149,10 +149,10 @@ Item {
                 visible: frameLabelIn.present
                 opacity: frameLabelIn.value
                 x: 4
-                y: root.lineY - 14
+                y: root.lineY - implicitHeight - 3
                 text: modelData.frame
                 technical: true
-                font.pixelSize: 9   // scale: the ruler's hour figures
+                font.pixelSize: Design.caption   // D7: chart figures on the caption role
                 color: Design.muted
             }
         }

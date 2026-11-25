@@ -38,8 +38,7 @@ Item {
         from: 0
         to: 1
         duration: Math.round(Motion.reveal / 2)
-        easing.type: Easing.OutBack
-        easing.overshoot: Motion.overshoot
+        easing.type: Motion.roles.arrival.easing   // D5 (A62): arrives without overshoot
     }
     Activity { name: "launcher.birth"; running: birth.running }
     Timer {

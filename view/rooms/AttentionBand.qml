@@ -57,10 +57,10 @@ Item {
         visible: labelIn.present
         opacity: labelIn.value
         x: Math.min(root.span - implicitWidth, (root.slabs.find(s => s.app === root.labelled)?.x ?? 0))
-        y: -12
+        y: -implicitHeight - 1
         text: root.labelled.toUpperCase() + " · " + (root.slabs.find(s => s.app === root.labelled)?.unread ?? 0) + " UNREAD"
         technical: true
-        font.pixelSize: 9   // scale: the band's figures
+        font.pixelSize: Design.caption   // D7: chart figures on the caption role
         color: Design.muted
     }
     // The score: a day of arrivals.
@@ -76,8 +76,8 @@ Item {
             color: modelData.unread ? Design.accent : Design.faint
         }
     }
-    FText { x: 0; y: 34; text: "24 H"; technical: true; font.pixelSize: 9; color: Design.faint }   // scale: the band's figures
-    FText { x: root.span - implicitWidth; y: 34; text: "NOW"; technical: true; font.pixelSize: 9; color: Design.faint }   // scale: the band's figures
+    FText { x: 0; y: 34; text: "24 H"; technical: true; font.pixelSize: Design.caption; color: Design.faint }   // D7: the caption role
+    FText { x: root.span - implicitWidth; y: 34; text: "NOW"; technical: true; font.pixelSize: Design.caption; color: Design.faint }   // D7: the caption role
     // The debt's overhang at the right edge.
     Plane {
         visible: root.hang > 0
@@ -95,7 +95,7 @@ Item {
         y: -implicitHeight - 1
         text: "DEBT " + root.debt.toFixed(1)
         technical: true
-        font.pixelSize: 9   // scale: the band's figures
+        font.pixelSize: Design.caption   // D7: chart figures on the caption role
         color: Design.muted
     }
 }

@@ -55,8 +55,7 @@ Item {
         target: root
         property: "spin"
         duration: Motion.scaled(Layout.swingMs)
-        easing.type: Easing.OutBack
-        easing.overshoot: Motion.overshoot
+        easing.type: Motion.roles.arrival.easing   // D5 (A62): arrives without overshoot
     }
     Activity { name: "launcher.swing"; running: swing.running }
     property var shownResults: null
