@@ -112,7 +112,9 @@ Singleton {
         // The launcher's orbit drawing in on open; `reveal`: its flare, headline and scenery arriving.
         draw: { duration: 720, easing: Easing.OutCubic, reveal: 680 },
         // A stretched shape springing back, or settling after a commit (Rubber: the island's pull, the launcher's fold).
-        spring: { duration: 260, easing: Easing.OutBack },
+        // `ratio`: the damping ratio of the spring a released drag rides (springStep), tuned so a still release
+        // settles in about `duration` with OutBack's small overshoot; a flick carries its speed in (P3, G4).
+        spring: { duration: 260, easing: Easing.OutBack, ratio: 0.6 },
         // Fluid's retargetable motion (P3.2, audit G4): a spring keeps its speed when its target moves mid-flight,
         // where a curve restarts at its own speed and snaps. Fitted offscreen to the island's old curve (emphasis,
         // OutBack 0.55 over 220 ms on a 300 px move): the same ~1% overshoot, settled within a frame of it.
@@ -155,6 +157,20 @@ Singleton {
     readonly property int draw: scaled(roles.draw.duration)
     readonly property int reveal: scaled(roles.draw.reveal)
     readonly property int spring: scaled(roles.spring.duration)
+    // One step of the drag spring towards 0: x (px) and v (px/ms) after `dt` ms. Settles in about the spring role's
+    // (scaled) duration: ω = 4 / (ζ·T), stiffness ω², damping 2ζω. Semi-implicit Euler in ≤ 4 ms sub-steps.
+    function springStep(x: real, v: real, dt: real): var {
+        const T = Math.max(1, spring), zeta = roles.spring.ratio ?? 0.6;
+        const w = 4 / (zeta * T), k = w * w, c = 2 * zeta * w;
+        let left = Math.min(64, Math.max(0, dt));
+        while (left > 0) {
+            const h = Math.min(4, left);
+            v += (-k * x - c * v) * h;
+            x += v * h;
+            left -= h;
+        }
+        return { x: x, v: v };
+    }
     // A spring has no duration: slowing time by k is stiffness / k² and damping / k (checked offscreen).
     readonly property real flowSpring: roles.flow.spring / (root.timeScale * root.timeScale)
     readonly property real flowDamping: roles.flow.damping / root.timeScale

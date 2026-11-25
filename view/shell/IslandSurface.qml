@@ -237,18 +237,40 @@ FocusScope {
     property real pull: 0
     property real pullTravel: 0
     readonly property bool pullCommits: Rubber.committed(pullTravel)
-    NumberAnimation { id: pullBack; target: root; property: "pull"; to: 0; duration: Motion.spring; easing.type: Motion.roles.spring.easing }
+    // Let go, the island rides a spring back to rest that starts with the drag's own speed (Motion.springStep):
+    // a still release settles as the old spring-back did; a flick carries its momentum in (UI_CRAFT: Apple, Freiberg).
+    property real pullVelocity: 0     // px/ms along the pull, smoothed while dragging
+    property real springVelocity: 0   // px/ms of the spring once released
+    property double lastPullAt: 0
+    FrameAnimation {
+        id: pullBack
+        running: false
+        onTriggered: {
+            const s = Motion.springStep(root.pull, root.springVelocity, frameTime * 1000);
+            root.pull = s.x;
+            root.springVelocity = s.v;
+            if (Math.abs(s.x) < 0.25 && Math.abs(s.v) < 0.005) { root.pull = 0; running = false; }
+        }
+    }
     Activity { name: "island.pull"; running: pullBack.running }
     function pullBy(travel: real): void {
-        pullBack.stop();
+        pullBack.running = false;
+        const now = Date.now(), before = pull;
         pullTravel = Math.max(0, travel);
         pull = Rubber.stretch(pullTravel);
+        const dt = now - lastPullAt;
+        pullVelocity = lastPullAt > 0 && dt > 0 && dt < 100 ? 0.6 * pullVelocity + 0.4 * (pull - before) / dt : 0;
+        lastPullAt = now;
     }
     readonly property real pullReach: Rubber.reach
     function endPull(): void {
         const open = pullCommits;
         pullTravel = 0;
-        if (Motion.live(root)) pullBack.restart(); else pull = 0;
+        // A pointer held still before letting go has no speed left to carry.
+        springVelocity = Date.now() - lastPullAt < 80 ? pullVelocity : 0;
+        lastPullAt = 0;
+        pullVelocity = 0;
+        if (Motion.live(root) && Motion.spring > 0) pullBack.running = true; else pull = 0;
         if (open) openFromRest();
     }
     // What a click (or a committed pull) on the resting island opens: the room for what is happening.
