@@ -1,3 +1,4 @@
+import qs.view.cues
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -121,7 +122,10 @@ ColumnLayout {
             Keys.onEscapePressed: root.closeRequested()
             SettingsText {
                 anchors.centerIn: parent
-                visible: root.looks.length === 0
+                // An empty list's message comes and goes through the appear part (it popped as lists emptied and filled).
+                Appear { id: looksEmptyIn; shown: root.looks.length === 0; name: "empty.state" }
+                visible: looksEmptyIn.present
+                opacity: looksEmptyIn.value
                 width: parent.width - Design.baseline * 8
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.Wrap

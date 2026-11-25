@@ -1,3 +1,4 @@
+import qs.view.cues
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -112,7 +113,10 @@ ColumnLayout {
     ColumnLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
-        visible: !root.listing.exists || (root.listing.entries ?? []).length === 0
+        // An empty list's message comes and goes through the appear part (it popped as lists emptied and filled).
+        Appear { id: entriesEmptyIn; shown: !root.listing.exists || (root.listing.entries ?? []).length === 0; name: "empty.state" }
+        visible: entriesEmptyIn.present
+        opacity: entriesEmptyIn.value
         spacing: Design.baseline * 2
         SettingsText {
             Layout.fillWidth: true

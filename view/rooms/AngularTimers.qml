@@ -242,7 +242,10 @@ Item {
             }
         }
         FText {
-            visible: root.kind === "stopwatch" && root.splits.length === 0
+            // An empty list's message comes and goes through the appear part (it popped as lists emptied and filled).
+            Appear { id: splitsEmptyIn; shown: root.kind === "stopwatch" && root.splits.length === 0; name: "empty.state" }
+            visible: splitsEmptyIn.present
+            opacity: splitsEmptyIn.value
             text: "no laps. just the one long one."
             aside: true
             color: Design.faint

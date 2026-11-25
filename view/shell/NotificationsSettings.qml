@@ -1,3 +1,4 @@
+import qs.view.cues
 import QtQuick
 import QtQuick.Layouts
 import qs.core.client
@@ -140,7 +141,10 @@ ColumnLayout {
             spacing: Design.baseline * 2
             SettingsText { text: "PRIVATE APPS · NO PICTURES KEPT"; technical: true; color: Design.accent }
             SettingsText {
-                visible: root.privateApps.length === 0
+                // An empty list's message comes and goes through the appear part (it popped as lists emptied and filled).
+                Appear { id: privateAppsEmptyIn; shown: root.privateApps.length === 0; name: "empty.state" }
+                visible: privateAppsEmptyIn.present
+                opacity: privateAppsEmptyIn.value
                 text: "None yet"
                 technical: true
                 font.pixelSize: Design.fluid ? FluidTokens.body : Design.body

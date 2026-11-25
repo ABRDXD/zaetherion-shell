@@ -1,3 +1,4 @@
+import qs.view.cues
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -225,7 +226,10 @@ ColumnLayout {
                     }
                 }
                 SettingsText {
-                    visible: root.nearby.length === 0
+                    // An empty list's message comes and goes through the appear part (it popped as lists emptied and filled).
+                    Appear { id: nearbyEmptyIn; shown: root.nearby.length === 0; name: "empty.state" }
+                    visible: nearbyEmptyIn.present
+                    opacity: nearbyEmptyIn.value
                     width: parent.width
                     wrapMode: Text.Wrap
                     aside: true
@@ -316,7 +320,10 @@ ColumnLayout {
                     }
                 }
                 SettingsText {
-                    visible: root.network.saved.length === 0
+                    // An empty list's message comes and goes through the appear part (it popped as lists emptied and filled).
+                    Appear { id: savedEmptyIn; shown: root.network.saved.length === 0; name: "empty.state" }
+                    visible: savedEmptyIn.present
+                    opacity: savedEmptyIn.value
                     width: parent.width
                     aside: true
                     color: Design.faint

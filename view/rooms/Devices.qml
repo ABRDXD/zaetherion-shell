@@ -1,3 +1,4 @@
+import qs.view.cues
 import qs.view.contract
 import qs.view.shell
 import qs.view.strata
@@ -308,7 +309,10 @@ ColumnLayout {
                     onClicked: if (!modelData.connected) root.network.connect(modelData.id)
                 }
                 FText {
-                    visible: root.nearby.length === 0
+                    // An empty list's message comes and goes through the appear part (it popped as lists emptied and filled).
+                    Appear { id: nearbyEmptyIn; shown: root.nearby.length === 0; name: "empty.state" }
+                    visible: nearbyEmptyIn.present
+                    opacity: nearbyEmptyIn.value
                     width: parent.width
                     wrapMode: Text.Wrap
                     text: root.network.wifiEnabled ? "listening for networks…" : "wi-fi is off. nothing to hear."
@@ -337,7 +341,10 @@ ColumnLayout {
                     onClicked: modelData.connected ? root.bluetooth.disconnect(modelData.id) : root.bluetooth.connect(modelData.id)
                 }
                 FText {
-                    visible: root.paired.length === 0
+                    // An empty list's message comes and goes through the appear part (it popped as lists emptied and filled).
+                    Appear { id: pairedEmptyIn; shown: root.paired.length === 0; name: "empty.state" }
+                    visible: pairedEmptyIn.present
+                    opacity: pairedEmptyIn.value
                     width: parent.width
                     wrapMode: Text.Wrap
                     text: root.bluetooth.enabled ? "no one paired. yet." : "bluetooth is off."

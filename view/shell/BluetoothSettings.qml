@@ -1,3 +1,4 @@
+import qs.view.cues
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -191,7 +192,10 @@ ColumnLayout {
                 ]
             }
             SettingsText {
-                visible: root.bluetooth.devices.length === 0
+                // An empty list's message comes and goes through the appear part (it popped as lists emptied and filled).
+                Appear { id: devicesEmptyIn; shown: root.bluetooth.devices.length === 0; name: "empty.state" }
+                visible: devicesEmptyIn.present
+                opacity: devicesEmptyIn.value
                 width: parent.width
                 aside: true
                 color: Design.faint
@@ -262,7 +266,10 @@ ColumnLayout {
                 ]
             }
             SettingsText {
-                visible: !root.scanning || root.bluetooth.nearby.length === 0
+                // An empty list's message comes and goes through the appear part (it popped as lists emptied and filled).
+                Appear { id: nearbyEmptyIn; shown: !root.scanning || root.bluetooth.nearby.length === 0; name: "empty.state" }
+                visible: nearbyEmptyIn.present
+                opacity: nearbyEmptyIn.value
                 width: parent.width
                 wrapMode: Text.Wrap
                 aside: true

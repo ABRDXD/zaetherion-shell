@@ -1,3 +1,4 @@
+import qs.view.cues
 import qs.view.contract
 import qs.view.shell
 import qs.view.ui
@@ -146,7 +147,10 @@ ColumnLayout {
         }
         FText {
             anchors.centerIn: parent
-            visible: sheet.count === 0
+            // An empty list's message comes and goes through the appear part (it popped as lists emptied and filled).
+            Appear { id: sheetEmptyIn; shown: sheet.count === 0; name: "empty.state" }
+            visible: sheetEmptyIn.present
+            opacity: sheetEmptyIn.value
             text: root.search ? "NO MATCHES" : "ARCHIVE EMPTY"
             color: Design.muted
         }

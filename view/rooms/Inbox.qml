@@ -147,7 +147,10 @@ ColumnLayout {
         Column {
             anchors.centerIn: parent
             spacing: 8
-            visible: root.items.length === 0
+            // An empty list's message comes and goes through the appear part (it popped as lists emptied and filled).
+            Appear { id: itemsEmptyIn; shown: root.items.length === 0; name: "empty.state" }
+            visible: itemsEmptyIn.present
+            opacity: itemsEmptyIn.value
             FText {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: root.inbox.available ? "NO TRANSMISSIONS" : "USE HOST CENTER"
