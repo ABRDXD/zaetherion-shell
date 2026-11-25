@@ -68,6 +68,7 @@ Item {
         spacing: FluidTokens.unit
         Caption { text: "Open · " + root.controller.list.name }
         RollingDigits {
+            color: FluidTokens.ink
             objectName: "tasks.open"
             text: String(root.controller.remaining).padStart(2, "0")
             font.family: FluidTokens.sans

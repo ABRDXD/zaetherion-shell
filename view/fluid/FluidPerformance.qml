@@ -64,6 +64,7 @@ Item {
         Caption { text: "Processor" + (root.cores.length ? " · " + root.cores.length + " cores" : "") }
         Row {
             RollingDigits {
+                color: FluidTokens.ink
                 objectName: "performance.cpu"
                 text: root.cpu.available ? String(Math.round(root.cpu.usage * 100)) : "—"
                 font.family: FluidTokens.sans
@@ -94,6 +95,7 @@ Item {
         Row {
             Layout.alignment: Qt.AlignRight
             RollingDigits {
+                color: FluidTokens.ink
                 objectName: "performance.memory"
                 text: root.memory.available ? (root.memory.used / 1048576).toFixed(1) : "—"
                 font.family: FluidTokens.sans

@@ -10,7 +10,8 @@ Item {
     id: root
     property string text: ""
     property font font
-    property color color: "white"
+    // The palette's ink unless the caller says otherwise (audit F10: white vanished on light palettes).
+    property color color: Design.ink
     // +1 rising, −1 falling, 0: decide from the numbers on each change.
     property int trend: 0
     property int duration: 340
