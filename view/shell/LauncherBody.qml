@@ -37,7 +37,7 @@ Item {
         running: false
         from: 0
         to: 1
-        duration: Motion.scaled(Layout.revealMs / 2)
+        duration: Math.round(Motion.reveal / 2)
         easing.type: Easing.OutBack
         easing.overshoot: Motion.overshoot
     }

@@ -5,7 +5,7 @@
 const reach = 120;       // the most a pull ever stretches the surface
 const threshold = 90;    // pointer travel that commits (opens or folds)
 const slop = 8;          // travel before a press becomes a pull (a click stays a click)
-const springMs = 260;    // the spring back, or the commit's settle
+// The spring back, or the commit's settle, is Motion's `spring` role (260 ms, OutBack).
 
 function stretch(distance, limit) {
     const max = limit ?? reach;

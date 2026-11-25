@@ -28,8 +28,7 @@ const beam = 250;          // a pulsar's beam, a comet's tail
 const nebula = [[0, 0, 120], [-90, -20, 80], [100, 14, 90], [30, -46, 64], [-40, 40, 70]];  // clouds: [dx, dy, radius]
 // The launcher's own motion, slower than a button's so the orbit reads as moving (scaled by the host's motion profile).
 const swingMs = 320;       // the orbit swinging one step, with overshoot
-const drawMs = 720;        // the orbit drawing in on open
-const revealMs = 680;      // the ring's flare, the headline's rise and the scenery's entrance
+// The orbit's draw-in and reveal are Motion's `draw` role (720 / 680 ms).
 const birthStagger = 28;  // ms between bodies popping in, by rank
 const headlineY = orbitY + orbitRy + perigeeRadius + 34;
 

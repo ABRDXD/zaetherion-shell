@@ -98,7 +98,21 @@ Singleton {
             header: { start: 0, end: 1, easing: Easing.OutCubic, rise: 0 },
             room: { start: 0, end: 1, easing: Easing.OutCubic, rise: 0 } },
         // Panel close: the unfold retraced over `duration`.
-        fold: { duration: 140 }
+        fold: { duration: 140 },
+        // Named roles for motion that recurs (POLISH_PLAN P2.1, audit S7), at the values the files used before.
+        // A figure rolling to its next value (RollingDigits).
+        readout: { duration: 340, easing: Easing.OutCubic },
+        // The lock's lyrics scrolling to the next line.
+        lyric: { duration: 650, easing: Easing.OutCubic },
+        // A whole surface cutting in, and out again (the lock's face).
+        arrival: { duration: 420, easing: Easing.OutQuart },
+        leave: { duration: 260, easing: Easing.InCubic },
+        // A press-and-hold gesture's length (the lock's power hold). A timing, not motion: read unscaled.
+        hold: { duration: 1000, easing: Easing.Linear },
+        // The launcher's orbit drawing in on open; `reveal`: its flare, headline and scenery arriving.
+        draw: { duration: 720, easing: Easing.OutCubic, reveal: 680 },
+        // A stretched shape springing back, or settling after a commit (Rubber: the island's pull, the launcher's fold).
+        spring: { duration: 260, easing: Easing.OutBack }
     })
     readonly property var roles: {
         const result = {};
@@ -126,6 +140,13 @@ Singleton {
     readonly property int emphasis: scaled(roles.emphasis.duration)
     readonly property int unfold: scaled(roles.unfold.duration)
     readonly property int fold: scaled(roles.fold.duration)
+    readonly property int readout: scaled(roles.readout.duration)
+    readonly property int lyric: scaled(roles.lyric.duration)
+    readonly property int arrival: scaled(roles.arrival.duration)
+    readonly property int leave: scaled(roles.leave.duration)
+    readonly property int draw: scaled(roles.draw.duration)
+    readonly property int reveal: scaled(roles.draw.reveal)
+    readonly property int spring: scaled(roles.spring.duration)
     // How long a transient label (the track-change satellite) stays readable. Not motion, so reduced
     // motion keeps it; the harness's timeScale still shortens it.
     readonly property int dwell: Math.round(3000 * root.timeScale)

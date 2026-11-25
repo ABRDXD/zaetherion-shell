@@ -14,7 +14,7 @@ Item {
     property color color: Design.ink
     // +1 rising, −1 falling, 0: decide from the numbers on each change.
     property int trend: 0
-    property int duration: 340
+    property int duration: Motion.roles.readout.duration
     // As FText draws it: letter spacing between slots, and Angular's −12° shear on large numerals.
     property real tracking: font.letterSpacing
     property bool sheared: false
@@ -68,7 +68,7 @@ Item {
                 shown = glyph;
                 roll.restart();
             }
-            NumberAnimation { id: roll; target: slot; property: "t"; from: 0; to: 1; duration: Motion.scaled(root.duration); easing.type: Easing.OutCubic }
+            NumberAnimation { id: roll; target: slot; property: "t"; from: 0; to: 1; duration: Motion.scaled(root.duration); easing.type: Motion.roles.readout.easing }
             Activity { name: "digits.roll"; running: roll.running }
 
             Text {

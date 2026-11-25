@@ -237,7 +237,7 @@ FocusScope {
     property real pull: 0
     property real pullTravel: 0
     readonly property bool pullCommits: Rubber.committed(pullTravel)
-    NumberAnimation { id: pullBack; target: root; property: "pull"; to: 0; duration: Motion.scaled(Rubber.springMs); easing.type: Easing.OutBack }
+    NumberAnimation { id: pullBack; target: root; property: "pull"; to: 0; duration: Motion.spring; easing.type: Motion.roles.spring.easing }
     Activity { name: "island.pull"; running: pullBack.running }
     function pullBy(travel: real): void {
         pullBack.stop();
@@ -566,7 +566,7 @@ FocusScope {
         onTranslationChanged: if (active) { foldBack.stop(); root.foldTravel = Math.max(0, root.bottomEdge ? translation.y : -translation.y); }
         onActiveChanged: if (!active) root.endFold()
     }
-    NumberAnimation { id: foldBack; target: root; property: "foldTravel"; to: 0; duration: Motion.scaled(Rubber.springMs); easing.type: Easing.OutBack }
+    NumberAnimation { id: foldBack; target: root; property: "foldTravel"; to: 0; duration: Motion.spring; easing.type: Motion.roles.spring.easing }
     Activity { name: "island.fold"; running: foldBack.running }
     function endFold(): void {
         if (Rubber.committed(foldTravel)) { foldTravel = 0; closeLauncher(); return; }

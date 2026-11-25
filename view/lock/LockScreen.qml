@@ -23,8 +23,8 @@ FocusScope {
     NumberAnimation {
         id: cut
         target: root; property: "arrival"
-        duration: Motion.reduced ? 0 : (root.leaving ? 260 : 420)
-        easing.type: root.leaving ? Motion.cutOut : Motion.cutIn
+        duration: root.leaving ? Motion.leave : Motion.arrival
+        easing.type: root.leaving ? Motion.roles.leave.easing : Motion.roles.arrival.easing
     }
     Activity { name: "lock.arrival"; running: cut.running }
 

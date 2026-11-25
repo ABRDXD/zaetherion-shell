@@ -25,8 +25,8 @@ Item {
     NumberAnimation {
         id: travel
         target: root; property: "scroll"
-        duration: Motion.reduced ? 0 : 650
-        easing.type: Easing.OutCubic
+        duration: Motion.lyric
+        easing.type: Motion.roles.lyric.easing
     }
     Activity { name: "lock.lyrics"; running: travel.running }
 

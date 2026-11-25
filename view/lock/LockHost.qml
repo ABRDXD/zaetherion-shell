@@ -127,7 +127,7 @@ Scope {
 
     NumberAnimation { id: shake; target: root; property: "rejectionMs"; from: 0; to: 320; duration: 320 }
     NumberAnimation {
-        id: hold; target: root; property: "holdProgress"; from: 0; to: 1; duration: 1000
+        id: hold; target: root; property: "holdProgress"; from: 0; to: 1; duration: Motion.roles.hold.duration
         onFinished: if (root.holdProgress >= 1) { root.holdProgress = 0; root.powerChoice = true; }
     }
     Activity { name: "lock.shake"; running: shake.running }

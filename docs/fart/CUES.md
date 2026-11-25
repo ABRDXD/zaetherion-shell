@@ -149,6 +149,13 @@ The token values keep today's numbers, so the migration is visually neutral. Ret
 | `emphasis` | 220 | inline 220 | Calendar day scale (expressive) |
 | `unfold` | 240 | `Motion.panel` | Panel open |
 | `breath` | 550 | inline 550 | Half-period of a repeating indicator pulse |
+| `spring` | 260 | `Rubber.springMs` | A stretched shape springing back: the island's pull, the launcher's fold (OutBack). P2.1 |
+| `leave` | 260 | inline 260 | A whole surface cutting out: the lock's face (InCubic). P2.1 |
+| `readout` | 340 | inline 340 | A figure rolling to its next value (`RollingDigits`, OutCubic). P2.1 |
+| `arrival` | 420 | inline 420 | A whole surface cutting in: the lock's face (OutQuart). P2.1 |
+| `lyric` | 650 | inline 650 | The lock's lyrics scrolling a line (OutCubic). P2.1 |
+| `draw` | 720 | `LauncherLayout.drawMs` | The launcher's orbit drawing in; its `reveal`, 680 (`revealMs`): flare, headline, scenery. P2.1 |
+| `hold` | 1000 | inline 1000 | A press-and-hold gesture's length (the lock's power hold). A timing, read unscaled (`Motion.roles.hold.duration`). P2.1 |
 
 `Motion.<token>` returns the **effective** value: `round(base × timeScale)`, or 0 when reduced. `Motion.base.<token>` holds the raw number. `timeScale` defaults to 1. The fixture harness sets 10 so timing assertions tolerate frame jitter (section 10). It can also be used live, for slow-motion inspection. Tokens for timing that is not animation (the 600 ms ignite hold, the 3 s track satellite dwell, the 1 s discovery whisper) are added by the milestones that use them (M8, M5, M15), not now.
 
