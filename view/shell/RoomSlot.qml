@@ -16,6 +16,9 @@ Loader {
     property real entrance: 1
     readonly property var role: Motion.roles.navigate
     readonly property real progress: shown ? Math.min(1, entrance) : 1
+    // A keyboard step (Z233): the room rises from below (−1: drops from above) along the index instead of the
+    // entrance's sideways drift; 0 is the ordinary entrance.
+    property int stepDirection: 0
     asynchronous: true
     visible: shown || staging
     enabled: shown && !leaving
@@ -23,8 +26,9 @@ Loader {
     // retargets, so fast room keys never strobe the dip (docs/CUES.md §9, §15).
     opacity: shown ? role.fromOpacity + (1 - role.fromOpacity) * progress : 0
     transform: Translate {
-        x: root.role.axis === "x" ? root.role.travel * (1 - root.progress) : 0
-        y: root.role.axis === "y" ? root.role.travel * (1 - root.progress) : 0
+        x: root.stepDirection === 0 && root.role.axis === "x" ? root.role.travel * (1 - root.progress) : 0
+        y: root.stepDirection !== 0 ? root.stepDirection * Motion.roles.step.travel * (1 - root.progress)
+            : root.role.axis === "y" ? root.role.travel * (1 - root.progress) : 0
     }
     function cancel() {
         staging = false;

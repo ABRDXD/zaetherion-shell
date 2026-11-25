@@ -6,7 +6,7 @@
 
 tests/test_ratchet.py fails when any count goes **up**: new work takes its values from `Design` / `Motion` roles.
 Counts may only fall. A literal stays legal with a reason on its line, `// scale: <why>`, and isn't counted.
-Comments aren't counted either. The kinds:
+Comments aren't counted either, nor the token homes (Design, Motion, FluidTokens), where values belong. The kinds:
 
 - duration: `duration: 220`, a Cue's `enter: 200` / `exit: 140`, `Motion.scaled(180)`
 - easing:   `Easing.OutCubic` written in place of a role's easing
@@ -32,6 +32,8 @@ KINDS = {
     "alpha": re.compile(r"Qt\.alpha\([^,()]+(?:\([^()]*\))?[^,()]*,\s*0?\.\d|\bopacity\s*:\s*0?\.\d"),
     "family": re.compile(r"\b(?:font\.)?family\s*:\s*[\"']"),
 }
+# The token homes, where values are meant to be written: the roles themselves, not drift.
+HOMES = {"view/ui/Design.qml", "view/cues/Motion.qml", "view/fluid/FluidTokens.qml"}
 # A `//` that starts a comment: at the line's start or after whitespace (not `http://` inside a string).
 COMMENT = re.compile(r"(?:^|\s)//.*$")
 
@@ -45,6 +47,8 @@ def count() -> dict:
     for folder in folders():
         totals = dict.fromkeys(KINDS, 0)
         for qml in sorted(folder.rglob("*.qml")):
+            if str(qml.relative_to(ROOT)) in HOMES:
+                continue
             for line in qml.read_text().splitlines():
                 if "// scale:" in line:
                     continue

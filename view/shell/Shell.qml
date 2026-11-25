@@ -61,6 +61,8 @@ Item {
     readonly property var orbit: orbitLoader.item
     // The orbit camera's cue, for tests and review frames.
     readonly property Cue orbitTransfer: transfer
+    // The last switch's direction along the index when it came from the keyboard (Z233): +1 down, −1 up, 0 not a step.
+    property int stepDirection: 0
     // The panel's unfold reveals the header and index, then the room (Overlay's Unfold, §15).
     property real headerReveal: 1
     property real headerRise: 0
@@ -431,7 +433,7 @@ Item {
     function stepRoom(delta) {
         const ids = navigationPages.map(entry => entry.id);
         const at = Math.max(0, ids.indexOf(currentPage));
-        navigate(ids[(at + delta + ids.length) % ids.length]);
+        navigate(ids[(at + delta + ids.length) % ids.length], "key");
     }
     // A printable key with no text field focused moves to the command line (§4.1). Text fields
     // accept their own keys, so only unhandled keys propagate up to here.
@@ -496,7 +498,8 @@ Item {
         syncEigenDevices(true);
         if (Host.pendingSettings) Qt.callLater(root.openSettings, Host.pendingSettings);
     }
-    function navigate(requested) {
+    // `via` "key": a switch made from the keyboard (Ctrl+0–9, [ and ]) takes the short path (Z233).
+    function navigate(requested, via) {
         const name = requested === "controls" ? "devices" : requested;
         if (!pageFiles[name])
             return;
@@ -504,9 +507,17 @@ Item {
         currentPage = name;
         if (name !== previous) Eigenmode.strike("room");
         orbitOpen = false;
-        // Every switch flies through the orbit (docs/ORBIT.md §4): from a room, out and across; from the
-        // orbit, straight in.
-        if (fromOrbit || name !== previous)
+        // From a room by keyboard (Z233, owner 25 Nov): no flight. The next room slides in along the index from
+        // the side it lies on, on Motion's step role, and a burst of keys retargets instead of queuing. The orbit
+        // flight stays for clicks and the orbit itself, where seeing the way there is the point.
+        const ids = navigationPages.map(entry => entry.id);
+        const quick = via === "key" && !fromOrbit && name !== previous;
+        stepDirection = quick ? Math.sign(ids.indexOf(name) - ids.indexOf(previous)) || 1 : 0;
+        if (quick)
+            field.settle();
+        // Every other switch flies through the orbit (docs/fart/ORBIT.md §4): from a room, out and across; from
+        // the orbit, straight in.
+        else if (fromOrbit || name !== previous)
             field.fly(fromOrbit ? "land" : "switch", name);
         archiveOpen = false;
         preferencesOpen = false;
@@ -847,6 +858,17 @@ Item {
             // kind: "switch", "open", "close", "land", or "return" (a pulled room springing back, silent).
             // `quiet` skips the sound.
             // kind "frame" glides to the camera `target` and stays free there.
+            // Stop any flight where it is and hand the camera back to the room shown (a keyboard switch, Z233).
+            function settle() {
+                if (flying) {
+                    transfer.animation.stop();
+                    flying = false;
+                    flight = null;
+                }
+                fling.stop();
+                orbitFree = false;
+                pullBase = null;
+            }
             function fly(kind, to, quiet, target) {
                 // Sound: the pull-back whooshes (not again while a switch is still pulling back, so a burst of
                 // rooms is one whoosh); a dive straight in whooshes down at once.
@@ -1174,6 +1196,7 @@ Item {
                         height: pageViewport.contentHeight
                         shown: root.frontIsA
                         entrance: entrance.value
+                        stepDirection: root.stepDirection
                         onLoaded: root.stage(slotA)
                         onStatusChanged: if (status === Loader.Error) root.swap(slotA)
                     }
@@ -1183,6 +1206,7 @@ Item {
                         height: pageViewport.contentHeight
                         shown: !root.frontIsA
                         entrance: entrance.value
+                        stepDirection: root.stepDirection
                         onLoaded: root.stage(slotB)
                         onStatusChanged: if (status === Loader.Error) root.swap(slotB)
                     }
@@ -1463,8 +1487,8 @@ Item {
         name: "shell.entrance"
         on: true
         scope: root
-        enter: Motion.navigate
-        easing: Motion.roles.navigate.easing
+        enter: root.stepDirection !== 0 ? Motion.step : Motion.navigate
+        easing: root.stepDirection !== 0 ? Motion.roles.step.easing : Motion.roles.navigate.easing
         overshoot: Motion.roles.navigate.overshoot
     }
     Shortcut {
@@ -1480,7 +1504,7 @@ Item {
     Shortcut {
         sequence: "Ctrl+0"
         enabled: root.visible && !root.archiveOpen
-        onActivated: root.navigate("home")
+        onActivated: root.navigate("home", "key")
     }
     // Ctrl+1 to Ctrl+9: one per room after Home, as many as there are (the Codex is 09).
     Instantiator {
@@ -1489,7 +1513,7 @@ Item {
             required property int index
             sequence: "Ctrl+" + (index + 1)
             enabled: root.visible && !root.archiveOpen
-            onActivated: root.navigate(root.pages[index].id)
+            onActivated: root.navigate(root.pages[index].id, "key")
         }
     }
     // The ignition over the panel: its flash, the spin-down's sweep and the shockwave through the content.

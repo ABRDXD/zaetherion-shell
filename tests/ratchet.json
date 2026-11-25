@@ -10,8 +10,8 @@
  "cues": {
   "alpha": 0,
   "colour": 0,
-  "duration": 17,
-  "easing": 25,
+  "duration": 0,
+  "easing": 0,
   "family": 0,
   "spacing": 0
  },
@@ -35,7 +35,7 @@
   "alpha": 11,
   "colour": 5,
   "duration": 1,
-  "easing": 5,
+  "easing": 1,
   "family": 0,
   "spacing": 14
  },
@@ -88,8 +88,8 @@
   "spacing": 2
  },
  "ui": {
-  "alpha": 15,
-  "colour": 34,
+  "alpha": 14,
+  "colour": 0,
   "duration": 0,
   "easing": 1,
   "family": 1,
