@@ -54,8 +54,48 @@ Scope {
                         monitor: "FIXTURE-1", x: 640 * k, y: 48, width: 640, height: 1032, floating: false,
                         fullscreen: false, focused: w === 1 && k === 0 });
             }
-            fixture.workspaces.workspaces = spaces; fixture.workspaces.windows = windows; } }
+            fixture.workspaces.workspaces = spaces; fixture.workspaces.windows = windows; } },
+        // Timers read the core's snapshot (core/timers.py `snapshot`). A synthetic one, as if the core were there;
+        // with no socket behind it, any request the room makes fails at once and changes nothing.
+        { room: "timers", name: "timers-nothing-running", apply: () => {
+            core.sessionData = null; core.connected = true; core.timersData = root.timers({}); } },
+        { room: "timers", name: "timers-long-countdown", apply: () => {
+            // A week, the most the core allows (timers: min(604800, x)), one second in.
+            core.sessionData = null; core.connected = true;
+            core.timersData = root.timers({ countdown: { running: true, elapsed: 1, duration: 604800, done: null } }); } },
+        { room: "clipboard", name: "clips-enormous-text", apply: () => {
+            const lines = [];
+            for (let i = 0; i < 400; i++) lines.push(i + " " + root.long);
+            fixture.clipboard.available = true;
+            fixture.clipboard.entries = [{ id: "3", text: lines.join("\n"), isImage: false },
+                { id: "2", text: root.long.repeat(60).replace(/ /g, ""), isImage: false },
+                { id: "1", text: "short clip", isImage: false }]; } },
+        { room: "clipboard", name: "clips-empty", apply: () => {
+            fixture.clipboard.available = true; fixture.clipboard.entries = []; } },
+        // The core is up but has no sky to give (sky.now fails without a socket), and no player is open.
+        { room: "home", name: "home-no-sky-no-player", apply: () => {
+            core.connected = true; fixture.media.players = []; fixture.media.active = null; fixture.media.position = 0; } },
+        { room: "performance", name: "performance-no-sensors", apply: () => {
+            fixture.system.cpu = { available: false, usage: 0, history: [], temperature: null };
+            fixture.system.memory = { available: false, total: 0, used: 0, history: [], swapTotal: 0, swapUsed: 0 };
+            fixture.system.disk = { available: false, total: 0, used: 0, free: 0 };
+            fixture.system.gpu = { available: false, failed: true, usage: 0, temperature: null, vramUsed: null,
+                vramTotal: null, source: "", error: "no sensor", history: [] }; } },
+        { room: "workspaces", name: "workspaces-one-empty", apply: () => {
+            fixture.workspaces.workspaces = [{ id: "1", name: "1", monitor: "FIXTURE-1", active: true, windowCount: 0 }];
+            fixture.workspaces.windows = []; } }
     ]
+    // A timers snapshot with nothing running (core/timers.py's shape and defaults), `over` replacing whole timers.
+    function timers(over: var): var {
+        return Object.assign({
+            at: Date.now(), sound: false,
+            config: { pomodoro: { focus: 1500, "break": 300, longBreak: 900, cycles: 4 }, sound: false },
+            pomodoro: { running: false, phase: "focus", cycle: 0, elapsed: 0, duration: 1500,
+                lengths: { focus: 1500, "break": 300, longBreak: 900 }, done: null },
+            stopwatch: { running: false, elapsed: 0, laps: [] },
+            countdown: { running: false, elapsed: 0, duration: 0, done: null }
+        }, over);
+    }
 
     CoreClient { id: core }
     FixtureAdapter { id: fixture }
