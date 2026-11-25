@@ -113,7 +113,11 @@ FocusScope {
     readonly property real unit: Math.min(1, width / 1280, height / 720)
     LockLyrics {
         objectName: "lockLyrics"
-        visible: root.faceLoaded && (root.lock.lyricLines?.length ?? 0) > 0 && (root.lock.lyricIndex ?? -1) >= 0
+        readonly property bool wanted: root.faceLoaded && (root.lock.lyricLines?.length ?? 0) > 0 && (root.lock.lyricIndex ?? -1) >= 0
+        // Fades in and out (audit F12: it popped).
+        property real shown: wanted ? 1 : 0
+        Tween on shown { scope: root; NumberAnimation { duration: Motion.swap; easing.type: Easing.OutCubic } }
+        visible: wanted || shown > 0
         unit: root.unit
         width: Math.min(parent.width - 96, 900 * root.unit)
         height: implicitHeight
@@ -122,18 +126,22 @@ FocusScope {
         lines: root.lock.lyricLines ?? []
         index: root.lock.lyricIndex ?? -1
         clock: root.lock.lyricClock ?? null
-        opacity: root.arrival
+        opacity: root.arrival * shown
     }
     LockBars {
         objectName: "lockSpectrum"
-        visible: (root.lock.spectrum?.length ?? 0) > 1 && root.faceLoaded
+        readonly property bool wanted: (root.lock.spectrum?.length ?? 0) > 1 && root.faceLoaded
+        // Fades in and out (audit F12: it popped).
+        property real shown: wanted ? 1 : 0
+        Tween on shown { scope: root; NumberAnimation { duration: Motion.swap; easing.type: Easing.OutCubic } }
+        visible: wanted || shown > 0
         readonly property real bandTop: Design.fluid ? (77 + 32) * root.unit : 106 * root.unit
         unit: root.unit
         width: Design.fluid ? Math.min(parent.width - 176 * root.unit, 1104 * root.unit) : parent.width
         anchors.horizontalCenter: parent.horizontalCenter
         height: 80 * root.unit
         y: parent.height - bandTop - height
-        opacity: root.arrival
+        opacity: root.arrival * shown
         levels: root.lock.spectrum ?? []
     }
     // F8: the face failed; the lock still asks for the password.
@@ -144,11 +152,22 @@ FocusScope {
         spacing: 16
         Text { text: Qt.formatTime(Clock.date, "HH:mm"); color: Design.ink; font.family: Design.sans; font.pixelSize: Design.display }
         Text { text: "•".repeat(root.lock.maskLength) || "PASSWORD"; color: Design.ink; font.family: Design.mono; font.pixelSize: Design.readout }
-        Text { visible: root.lock.attempts > 0; text: "> AUTH FAILED · " + root.lock.attempts; color: Design.danger; font.family: Design.mono; font.pixelSize: Design.body }
+        Text {
+            // Fades in and out (audit F12: it popped).
+            property real shown: root.lock.attempts > 0 ? 1 : 0
+            Tween on shown { scope: root; NumberAnimation { duration: Motion.swap; easing.type: Easing.OutCubic } }
+            visible: root.lock.attempts > 0 || shown > 0
+            opacity: shown
+            text: "> AUTH FAILED · " + root.lock.attempts; color: Design.danger; font.family: Design.mono; font.pixelSize: Design.body
+        }
     }
     Text {
         objectName: "lockNotice"
-        visible: root.lock.notice !== ""
+        // Fades in and out (audit F12: it popped).
+        property real shown: root.lock.notice !== "" ? 1 : 0
+        Tween on shown { scope: root; NumberAnimation { duration: Motion.swap; easing.type: Easing.OutCubic } }
+        visible: root.lock.notice !== "" || shown > 0
+        opacity: shown
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 120

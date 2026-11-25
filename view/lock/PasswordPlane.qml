@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import qs.view.cues
 
 Item {
     id: root
@@ -73,7 +74,10 @@ Item {
         }
     }
     Rectangle {
-        visible: root.failed
+        // Fades in after the shake (audit F12: it popped).
+        visible: root.failed || opacity > 0
+        opacity: root.failed ? 1 : 0
+        Behavior on opacity { enabled: !root.reducedMotion; NumberAnimation { duration: Motion.swap; easing.type: Easing.OutCubic } }
         anchors.horizontalCenter: parent.horizontalCenter
         y: root.look.fluid ? 455 : 453
         width: Math.max(188, message.implicitWidth + 20)

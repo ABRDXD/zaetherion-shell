@@ -81,9 +81,12 @@ Item {
                 textFormat: isCurrent && root.wordTimed ? Text.StyledText : Text.PlainText
                 text: !visible ? "" : isCurrent && root.wordTimed ? root.filled(root.lines[line])
                     : (root.lines[line].text || "♪")
-                color: isCurrent && !root.wordTimed ? Design.accent : Design.ink
+                // The accent follows the scroll, so it passes from line to line on the same 650 ms beat; one
+                // weight, so a line's width doesn't jump when it becomes current (audit F12: both snapped while
+                // scale and fade glided). Word-timed lines fill in the accent word by word instead.
+                color: root.wordTimed ? Design.ink : Qt.tint(Design.ink, Qt.alpha(Design.accent, Math.max(0, 1 - distance)))
                 font.family: Design.sans
-                font.weight: isCurrent ? Font.Bold : Font.Medium
+                font.weight: Font.DemiBold
                 font.pixelSize: root.bigSize
                 opacity: Math.max(0, 1 - 0.58 * Math.min(1, distance) - 0.6 * Math.max(0, distance - 1))
                 scale: 1 - 0.12 * Math.min(1, distance) - 0.08 * Math.max(0, Math.min(1, distance - 1))
