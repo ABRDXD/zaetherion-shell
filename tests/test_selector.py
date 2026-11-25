@@ -116,7 +116,7 @@ Scope {
                 harness.say("reaches footer", [footer.visible, stage.footerPlace, footer.y]);
                 stage.move(400, 300);
                 stage.anchorY = 0; stage.move(400, 608);
-                harness.say("footer nowhere", [footer.visible, stage.footerPlace]);
+                harness.say("footer nowhere", [stage.footerShown, stage.footerPlace]);
                 stage.anchorY = 10;
                 stage.move(0, 0);
                 stage.press(0, 0, Qt.LeftButton);
@@ -133,7 +133,7 @@ Scope {
                 harness.say("left", stage.crop);
                 stage.move(150, 150);
                 stage.active = false;
-                harness.say("inactive", [stage.shown, footer.visible, stage.quiet.visible, stage.quiet.text, frame.hasCrop]);
+                harness.say("inactive", [stage.shown, stage.footerShown, stage.quietShown, stage.quiet.text, frame.hasCrop]);
                 stage.dragElsewhere = true;
                 harness.say("drag elsewhere", stage.quiet.text);
                 stage.active = true; stage.dragElsewhere = false;

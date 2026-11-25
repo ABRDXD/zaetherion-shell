@@ -1,6 +1,7 @@
 import qs.view.contract
 import qs.view.shell
 import qs.view.ui
+import qs.view.cues
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -172,7 +173,13 @@ ColumnLayout {
         Layout.preferredHeight: cardText.implicitHeight + 28
         visible: !!root.selected
         Plane { id: plane; anchors.fill: parent; role: "ink"; backing: true; slant: 3 }
+        // Reading another notice: the plate stays put and its words arrive as a room's do (they swapped at once).
+        readonly property string shownId: root.selected?.id ?? ""
+        onShownIdChanged: readIn.replay()
+        Cue { id: readIn; name: "inbox.read"; on: true; scope: card; enter: Motion.navigate; easing: Motion.roles.navigate.easing }
         RowLayout {
+            opacity: Motion.roles.navigate.fromOpacity + (1 - Motion.roles.navigate.fromOpacity) * readIn.value
+            transform: Translate { x: Motion.roles.navigate.travel * (1 - readIn.value) }
             anchors.fill: parent
             anchors.leftMargin: 36
             anchors.rightMargin: 36

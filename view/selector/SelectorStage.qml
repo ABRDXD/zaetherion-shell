@@ -1,4 +1,5 @@
 import QtQuick
+import qs.view.ui
 import "SelectionGeometry.js" as Geometry
 
 // One screen of the frozen selector: its part of the frozen grab under Eclipse, with Pilot light's states (Z222).
@@ -87,16 +88,25 @@ FocusScope {
         pointX: root.pointerX
         pointY: root.pointerY
     }
+    // The footer and the quiet label come and go through the appear part (audit F18: they popped); the region
+    // itself and the reticle stay instant, under the pointer.
+    Appear { id: footerIn; shown: root.active && root.footerPlace !== "none"; scope: root; name: "selector.footer" }
+    Appear { id: quietIn; shown: !root.active; scope: root; name: "selector.quiet" }
+    // Whether each is wanted now (they stay visible while they fade out).
+    readonly property bool footerShown: footerIn.shown
+    readonly property bool quietShown: quietIn.shown
     SelectorFooter {
         id: footer
-        visible: root.active && root.footerPlace !== "none"
+        visible: footerIn.present
+        opacity: footerIn.value
         width: parent.width
         y: root.footerPlace === "top" ? 0 : parent.height - height
         prompt: root.prompt
     }
     QuietLabel {
         id: quiet
-        visible: !root.active
+        visible: quietIn.present
+        opacity: quietIn.value
         y: parent.height - EclipseLook.quietBottom - height
         text: root.dragElsewhere ? "Selection on other screen" : "Move here to select"
     }
