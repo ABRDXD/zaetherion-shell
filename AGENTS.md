@@ -53,4 +53,13 @@ Scrub DMS fixtures (Z113) and grep before every push.
 - it appears in the catalogue in every state, in both forms, on a dark and a light palette (P2.3, once it exists);
 - every state change on it moves through a shared cue, or is listed as deliberately instant.
 
+**Interaction checklist (docs/UI_CRAFT.md, 25 Nov).** For every control, before it's done:
+- its hit area is at least `Design.minHit` (the visible shape may be smaller);
+- whatever the pointer does, the keyboard can do too, and focus always shows (`Design.focused`, the state rule);
+- nothing depends on hover alone (hover only previews what a click or key also gives);
+- under reduced motion it settles at once (it moves through `Motion` roles, `Tween`, `Cue` or `Appear`);
+- destructive actions confirm and commit on release, light ones may act mid-gesture;
+- frequent and keyboard-driven changes stay brief or instant (results while typing, hints, room keys: Z233);
+- a custom control (`AbstractButton`) says what it is: `Accessible.name` (tested: `tests/test_interaction.py`).
+
 **Checkpoints.** At a coherent checkpoint, update HANDOFF with changes, verification, remaining work and the exact next task, and close the GitHub issues whose acceptance items passed.
