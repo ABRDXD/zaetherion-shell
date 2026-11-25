@@ -54,6 +54,8 @@ Scope {
                 harness.say("angularWords", words);
                 if (harness.out) stage.clock.grabToImage(r => r.saveToFile(harness.out + "/angular.png"));
                 spaces.workspaces = [{ id: "1", monitor: Quickshell.screens[0].name, active: true, windowCount: 1 }];
+                // Z232: it folds away (~200 ms) rather than vanishing: still there just after the window arrives.
+                Qt.callLater(() => harness.say("lingers", desktop.stages.length));
                 break;
             case 2:
                 harness.say("occupied", desktop.stages.length);
@@ -184,6 +186,7 @@ class DesktopClockRun(unittest.TestCase):
         self.assertEqual(self.heard("fluidWords"), ["WEDNESDAY", "18 Sep", "– 7:24 AM –"])
 
     def test_a_window_unloads_it_and_emptying_rebuilds_it_at_the_new_pose(self):
+        self.assertEqual(self.heard("lingers"), 1)  # folding away, not gone at once (Z232)
         self.assertEqual(self.heard("occupied"), 0)
         x, _, rotation = self.heard("rebuilt")
         self.assertEqual(x, 36)

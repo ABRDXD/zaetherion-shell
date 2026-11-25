@@ -72,6 +72,15 @@ Scope {
             required property var modelData
             readonly property string monitor: modelData?.name ?? ""
             readonly property bool empty: !root.occupied(monitor)
+            // The desk's clock comes when the desk empties and folds away when a window arrives, lingering about
+            // 200 ms (Motion.settle) so it leaves rather than vanishes (Z232, amends Z85; audit F1). Its layer
+            // stays alive until the fold ends. The arrival's look is Astra's; until then it fades in.
+            Appear {
+                id: deskIn
+                shown: slot.empty
+                name: "desktop.clock"
+                exit: Motion.settle
+            }
             readonly property bool arriving: root.arrival !== null && root.arrival === slot.modelData
             readonly property var stage: layer.item?.stage ?? fixtureLayer.item?.stage ?? null
             readonly property var sheet: overlay.item?.sheet ?? fixtureOverlay.item?.sheet ?? null
@@ -158,17 +167,18 @@ Scope {
             // By URL, so Qt's offscreen tests (no layer shell) never load the type.
             LazyLoader {
                 id: layer
-                active: slot.empty && !root.fixture
+                active: deskIn.present && !root.fixture
                 source: Qt.resolvedUrl("DesktopLayer.qml")
                 onItemChanged: if (item) {
                     item.screen = slot.modelData;
+                    item.stage.presence = Qt.binding(() => deskIn.value);
                     item.widgets = Qt.binding(() => root.core?.widgetsData ?? null);
                     item.stage.clockHidden = Qt.binding(() => slot.arriving || !root.arrivalChecked);
                 }
             }
             LazyLoader {
                 id: fixtureLayer
-                active: slot.empty && root.fixture
+                active: deskIn.present && root.fixture
                 FloatingWindow {
                     readonly property alias stage: fixtureStage
                     screen: slot.modelData
@@ -181,6 +191,7 @@ Scope {
                         widgets: root.core?.widgetsData ?? null
                         monitor: slot.monitor
                         clockHidden: slot.arriving
+                        presence: deskIn.value
                     }
                 }
             }

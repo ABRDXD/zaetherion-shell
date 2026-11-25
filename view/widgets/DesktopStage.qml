@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import qs.view.ui
 import "DesktopGrid.js" as Grid
 
 // What one screen's desktop holds: the clock at its pose on the 12-column grid (core/widgets.py's snapshot; the
@@ -17,6 +18,10 @@ Item {
     readonly property alias clock: clockItem
     // While the login lands into it (Z55) the clock is drawn by the login, then shown here.
     property bool clockHidden: false
+    // How far the desk's own arrival or leaving has come (DesktopWidgets: 0 gone … 1 here).
+    property real presence: 1
+    // Hide / Show widgets fades through the appear part (P4.3; audit F1: a `visible:` flip).
+    Appear { id: widgetsIn; shown: root.widgets?.shown !== false; scope: root; name: "desktop.widgets" }
     // A right-click on the bare desktop asks for the desktop menu there (Z86).
     signal menuRequested(point at)
 
@@ -34,7 +39,10 @@ Item {
         width: root.clockRect.width
         height: root.clockRect.height
         rotation: root.pose.angle
-        visible: !root.clockHidden && root.widgets?.shown !== false
+        // The login's hand-over (clockHidden) stays instant: the login draws the clock until then.
+        visible: !root.clockHidden && widgetsIn.present
+        opacity: widgetsIn.value * root.presence
+        transform: widgetsIn.shift
         face: root.widgets?.face ?? ({})
     }
 }

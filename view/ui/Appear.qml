@@ -14,6 +14,10 @@ QtObject {
     property bool shown: false
     property string name: "appear"
     property Item scope: null
+    // The defaults above; a surface with its own pick overrides them (the desktop clock's ~200 ms fold, Z232).
+    property int enter: Motion.navigate
+    property int exit: Motion.feedback
+    property int exitEasing: Motion.cutOut
     // 0 hidden … 1 shown; multiply it into the item's own opacity.
     readonly property real value: cue.value
     // Keep the item visible while it is shown or still leaving.
@@ -24,9 +28,9 @@ QtObject {
         on: root.shown
         name: root.name
         scope: root.scope
-        enter: Motion.navigate
+        enter: root.enter
         easing: Motion.roles.navigate.easing
-        exit: Motion.feedback
-        exitEasing: Motion.cutOut
+        exit: root.exit
+        exitEasing: root.exitEasing
     }
 }
