@@ -44,6 +44,7 @@ AbstractButton {
                 color: wipe.inverted ? wipe.ink : Design.muted
             }
         }
-        FText { text: root.label; color: wipe.ink; font.pixelSize: Design.control }
+        // Elided at the toggle's edge (the catalogue's long text ran past it).
+        FText { Layout.fillWidth: true; elide: Text.ElideRight; text: root.label; color: wipe.ink; font.pixelSize: Design.control }
     }
 }
