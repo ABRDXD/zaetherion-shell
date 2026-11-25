@@ -614,6 +614,7 @@ Item {
         spacing: 18
         RowLayout {
             id: header
+            objectName: "panelHeader"
             Layout.fillWidth: true
             Layout.preferredHeight: 32
             spacing: 12
@@ -1344,11 +1345,24 @@ Item {
             // The index ribbon, on the edge the current room leaves free; it crosses with the camera.
             Item {
                 id: navigation
-                x: field.ribbonX
+                objectName: "indexRibbon"
+                // The side it stands on now. It changes only while the ribbon is out of sight, so a switch that
+                // moves it to the other edge without a flight (a keyboard step, Z233) fades it out, moves it and
+                // fades it back, instead of jumping across the room. Flights and the orbit fade it the same way
+                // (it popped out and back). Found by measuring each hand-over (docs/UI_CRAFT.md, the audit).
+                property real standX: 0
+                readonly property bool wanted: !(root.orbitOpen || field.flying || field.orbitFree)
+                    && Math.abs(standX - field.ribbonX) < 0.5
+                Appear { id: ribbonIn; shown: navigation.wanted; scope: root; name: "shell.ribbon" }
+                function restand() { if (ribbonIn.value === 0) standX = field.ribbonX; }
+                Connections { target: ribbonIn; function onValueChanged() { navigation.restand(); } }
+                Connections { target: field; function onRibbonXChanged() { navigation.restand(); } }
+                Component.onCompleted: standX = field.ribbonX
+                x: standX
                 y: field.peekY + 8
                 width: field.ribbon
                 height: field.ch - 16
-                opacity: root.orbitOpen || field.flying || field.orbitFree ? 0 : Math.min(1, root.headerReveal)
+                opacity: ribbonIn.value * Math.min(1, root.headerReveal)
                 visible: opacity > 0
                 Column {
                     width: parent.width
@@ -1440,6 +1454,7 @@ Item {
         }
         FRule {
             id: footerRule
+            objectName: "panelFooter"
             transform: Translate { x: .2079 * Eigenmode.offset("footer"); y: -.9781 * Eigenmode.offset("footer") }
             Layout.fillWidth: true
         }
