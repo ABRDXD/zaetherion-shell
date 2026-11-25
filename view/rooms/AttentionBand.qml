@@ -1,3 +1,4 @@
+import qs.view.cues
 import qs.view.ui
 import QtQuick
 import "Attention.js" as A
@@ -47,11 +48,17 @@ Item {
             HoverHandler { onHoveredChanged: root.hovered = hovered ? modelData.app : root.hovered === modelData.app ? "" : root.hovered }
         }
     }
+    // The app last pointed at: the label keeps its words while it fades out after the pointer leaves.
+    property string labelled: ""
+    onHoveredChanged: if (hovered !== "") labelled = hovered
     FText {
-        visible: root.hovered !== ""
-        x: Math.min(root.span - implicitWidth, (root.slabs.find(s => s.app === root.hovered)?.x ?? 0))
+        // A hover detail fades on the feedback beat instead of popping (quality-of-life pass).
+        Appear { id: labelIn; shown: root.hovered !== ""; enter: Motion.feedback; name: "hover.detail" }
+        visible: labelIn.present
+        opacity: labelIn.value
+        x: Math.min(root.span - implicitWidth, (root.slabs.find(s => s.app === root.labelled)?.x ?? 0))
         y: -12
-        text: root.hovered.toUpperCase() + " · " + (root.slabs.find(s => s.app === root.hovered)?.unread ?? 0) + " UNREAD"
+        text: root.labelled.toUpperCase() + " · " + (root.slabs.find(s => s.app === root.labelled)?.unread ?? 0) + " UNREAD"
         technical: true
         font.pixelSize: 9   // scale: the band's figures
         color: Design.muted

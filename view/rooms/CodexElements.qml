@@ -108,9 +108,13 @@ Item {
         border.color: Design.accent
     }
     Rectangle {
+        id: hoverOutline
         visible: root.hoveredZ > 0
         x: root.xOf(root.showing.col) - 1
         y: root.yOf(root.showing.row) - 1
+        // The outline slides from cell to cell on the settle role (it jumped); hidden, it moves at once.
+        Tween on x { scope: hoverOutline; NumberAnimation { duration: Motion.settle; easing.type: Motion.roles.settle.easing } }
+        Tween on y { scope: hoverOutline; NumberAnimation { duration: Motion.settle; easing.type: Motion.roles.settle.easing } }
         width: root.cellW + 2
         height: root.cellH + 2
         color: "transparent"
