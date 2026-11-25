@@ -1,0 +1,222 @@
+{
+  "Mocha": {
+    "today": {
+      "background": "#1e1e2e",
+      "surface": "#313244",
+      "surfaceRaised": "#45475a",
+      "text": "#cdd6f4",
+      "textMuted": "#9399b2",
+      "textFaint": "#bac2de",
+      "line": "#6c7086",
+      "accent": "#89b4fa",
+      "warm": "#f9e2af",
+      "danger": "#f38ba8",
+      "success": "#a6e3a1",
+      "highlight": "#cba6f7"
+    },
+    "derived": {
+      "background": "#1e1e2e",
+      "surface": "#292939",
+      "surfaceRaised": "#343445",
+      "text": "#e9eaf9",
+      "textMuted": "#9d9eab",
+      "textFaint": "#a5a6bb",
+      "line": "#68697c",
+      "accent": "#89b4fa",
+      "highlight": "#89b4fa",
+      "warm": "#f9e2af",
+      "danger": "#f38ba8",
+      "success": "#a6e3a1"
+    },
+    "contrast": {
+      "today": {
+        "text": 6.307970436860797,
+        "textMuted": 3.2319965344986095,
+        "textFaint": 5.1518044309192765,
+        "line": 3.3580619107970655
+      },
+      "derived": {
+        "text": 10.214914674928442,
+        "textMuted": 4.591850679023694,
+        "textFaint": 5.090652129387993,
+        "line": 3.046232948772473
+      }
+    }
+  },
+  "Latte": {
+    "today": {
+      "background": "#eff1f5",
+      "surface": "#ccd0da",
+      "surfaceRaised": "#bcc0cc",
+      "text": "#4c4f69",
+      "textMuted": "#7c7f93",
+      "textFaint": "#5c5f77",
+      "line": "#9ca0b0",
+      "accent": "#1e66f5",
+      "warm": "#df8e1d",
+      "danger": "#d20f39",
+      "success": "#40a02b",
+      "highlight": "#8839ef"
+    },
+    "derived": {
+      "background": "#eff1f5",
+      "surface": "#dfe2e7",
+      "surfaceRaised": "#d1d3d9",
+      "text": "#222428",
+      "textMuted": "#585a5f",
+      "textFaint": "#575b61",
+      "line": "#898b90",
+      "accent": "#1e66f5",
+      "highlight": "#1b63f1",
+      "warm": "#df8e1d",
+      "danger": "#d20f39",
+      "success": "#40a02b"
+    },
+    "contrast": {
+      "today": {
+        "text": 4.392195212409989,
+        "textMuted": 2.1734803857862457,
+        "textFaint": 3.4392279853317653,
+        "line": 2.301546977719039
+      },
+      "derived": {
+        "text": 10.385378382635961,
+        "textMuted": 4.6113455476871,
+        "textFaint": 4.563881751075546,
+        "line": 3.01500883486286
+      }
+    }
+  },
+  "Flexoki Light": {
+    "today": {
+      "background": "#fffcf0",
+      "surface": "#f2f0e5",
+      "surfaceRaised": "#e6e4d9",
+      "text": "#100f0f",
+      "textMuted": "#878580",
+      "textFaint": "#575653",
+      "line": "#cecdc3",
+      "accent": "#205ea6",
+      "warm": "#ad8301",
+      "danger": "#af3029",
+      "success": "#668000",
+      "highlight": "#a02f6f"
+    },
+    "derived": {
+      "background": "#fffcf0",
+      "surface": "#eeede5",
+      "surfaceRaised": "#dfded7",
+      "text": "#25241f",
+      "textMuted": "#64625b",
+      "textFaint": "#5f5e54",
+      "line": "#93928b",
+      "accent": "#205ea6",
+      "highlight": "#205ea6",
+      "warm": "#ad8301",
+      "danger": "#af3029",
+      "success": "#668000"
+    },
+    "contrast": {
+      "today": {
+        "text": 15.004576484386098,
+        "textMuted": 2.889980460664552,
+        "textFaint": 5.754058168087056,
+        "line": 1.5545488377328205
+      },
+      "derived": {
+        "text": 11.524558282656987,
+        "textMuted": 4.525391198094218,
+        "textFaint": 4.841081228112606,
+        "line": 3.0385844793729966
+      }
+    }
+  },
+  "Rose Pine Dawn": {
+    "today": {
+      "background": "#faf4ed",
+      "surface": "#f4ede8",
+      "surfaceRaised": "#eaf0f3",
+      "text": "#575279",
+      "textMuted": "#575279",
+      "textFaint": "#6e6a86",
+      "line": "#9893a5",
+      "accent": "#286983",
+      "warm": "#ea9d34",
+      "danger": "#b4637a",
+      "success": "#56949f",
+      "highlight": "#907aa9"
+    },
+    "derived": {
+      "background": "#faf4ed",
+      "surface": "#e8e6e2",
+      "surfaceRaised": "#d9d7d3",
+      "text": "#252421",
+      "textMuted": "#605e5a",
+      "textFaint": "#5e5b56",
+      "line": "#8f8d8a",
+      "accent": "#286983",
+      "highlight": "#286983",
+      "warm": "#ea9d34",
+      "danger": "#b4637a",
+      "success": "#56949f"
+    },
+    "contrast": {
+      "today": {
+        "text": 6.275589335779468,
+        "textMuted": 6.275589335779468,
+        "textFaint": 4.45469670410008,
+        "line": 2.7266388703046314
+      },
+      "derived": {
+        "text": 10.799277768146059,
+        "textMuted": 4.501169997092449,
+        "textFaint": 4.703036065191448,
+        "line": 3.0304710070488534
+      }
+    }
+  },
+  "Nord": {
+    "today": {
+      "background": "#2e3440",
+      "surface": "#3b4252",
+      "surfaceRaised": "#434c5e",
+      "text": "#d8dee9",
+      "textMuted": "#8a99ad",
+      "textFaint": "#e5e9f0",
+      "line": "#606c80",
+      "accent": "#81a1c1",
+      "warm": "#ebcb8b",
+      "danger": "#bf616a",
+      "success": "#a3be8c",
+      "highlight": "#b48ead"
+    },
+    "derived": {
+      "background": "#2e3440",
+      "surface": "#3a404b",
+      "surfaceRaised": "#454c57",
+      "text": "#e4ebf9",
+      "textMuted": "#b7bcc6",
+      "textFaint": "#b3bccc",
+      "line": "#767d8a",
+      "accent": "#81a1c1",
+      "highlight": "#81a1c1",
+      "warm": "#ebcb8b",
+      "danger": "#bf616a",
+      "success": "#a3be8c"
+    },
+    "contrast": {
+      "today": {
+        "text": 6.38640824973135,
+        "textMuted": 2.9746834685189776,
+        "textFaint": 7.085028513261418,
+        "line": 2.351665922787426
+      },
+      "derived": {
+        "text": 7.238794214138716,
+        "textMuted": 4.546277363167777,
+        "textFaint": 4.529683233616977,
+        "line": 3.0157951043754574
+      }
+    }
+  }
+}
