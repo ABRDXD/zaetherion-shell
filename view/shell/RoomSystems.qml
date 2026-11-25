@@ -140,7 +140,7 @@ Item {
             height: width
             color: Design.surface
             clip: true
-            Image {
+            FadeImage {
                 anchors.fill: parent
                 source: root.player?.artUrl ?? ""
                 fillMode: Image.PreserveAspectCrop

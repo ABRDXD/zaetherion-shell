@@ -33,7 +33,7 @@ Rectangle {
             Layout.fillWidth: true
             Layout.fillHeight: true
             spacing: 24
-            Image {
+            FadeImage {
                 Layout.preferredWidth: 270
                 Layout.fillHeight: true
                 source: root.picture

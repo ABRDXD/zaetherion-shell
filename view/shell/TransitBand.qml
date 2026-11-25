@@ -127,7 +127,7 @@ AbstractButton {
                     width: 4; height: 4; radius: 2
                     color: Design.islandFill
                 }
-                Image {
+                FadeImage {
                     anchors.fill: parent
                     visible: status === Image.Ready
                     source: root.track ? root.payload.artUrl ?? "" : ""

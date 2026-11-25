@@ -155,7 +155,7 @@ ColumnLayout {
                         border.width: 1
                         border.color: Design.line
                         clip: true
-                        Image {
+                        FadeImage {
                             anchors.fill: parent
                             anchors.margins: 1
                             source: card.modelData.missing.includes("wallpaper") ? "" : root.url(card.modelData.wallpaper)
@@ -226,7 +226,7 @@ ColumnLayout {
                 border.width: 1
                 border.color: Design.line
                 clip: true
-                Image {
+                FadeImage {
                     id: large
                     objectName: "presetPreview"
                     anchors.fill: parent

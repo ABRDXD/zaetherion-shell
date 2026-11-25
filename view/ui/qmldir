@@ -9,6 +9,7 @@ CoverDisc 1.0 CoverDisc.qml
 CutCornerFrame 1.0 CutCornerFrame.qml
 CutTitle 1.0 CutTitle.qml
 singleton Design 1.0 Design.qml
+FadeImage 1.0 FadeImage.qml
 FBlades 1.0 FBlades.qml
 FButton 1.0 FButton.qml
 FChoice 1.0 FChoice.qml

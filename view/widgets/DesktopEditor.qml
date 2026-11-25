@@ -172,7 +172,7 @@ FocusScope {
                 scale: Math.min((viewport.width - 48) / width, (viewport.height - 48) / height)
                 clip: true
                 Rectangle { anchors.fill: parent; color: "#16191e" }
-                Image {
+                FadeImage {
                     anchors.fill: parent
                     visible: root.wallpaper !== ""
                     source: root.wallpaper ? "file://" + root.wallpaper : ""

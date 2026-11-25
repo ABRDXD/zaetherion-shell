@@ -66,7 +66,7 @@ ColumnLayout {
                             anchors.fill: parent
                             visible: profileImage.status !== Image.Ready
                         }
-                        Image {
+                        FadeImage {
                             id: profileImage
                             anchors.fill: parent
                             anchors.margins: -5

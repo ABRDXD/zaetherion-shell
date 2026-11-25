@@ -46,7 +46,7 @@ ColumnLayout {
                 radius: FluidTokens.imageRadius
                 color: FluidTokens.control
                 clip: true
-                Image {
+                FadeImage {
                     anchors.fill: parent
                     anchors.margins: FluidTokens.gap
                     source: root.session.player?.artUrl ?? ""

@@ -190,7 +190,7 @@ ColumnLayout {
                     border.color: grid.currentIndex === tile.index ? Design.accent : Design.line
                 }
                 contentItem: Item {
-                    Image {
+                    FadeImage {
                         id: thumb
                         anchors.fill: parent
                         anchors.margins: 2
@@ -232,7 +232,7 @@ ColumnLayout {
                 border.width: 1
                 border.color: Design.line
                 clip: true
-                Image {
+                FadeImage {
                     id: large
                     objectName: "wallpaperPreview"
                     anchors.fill: parent
