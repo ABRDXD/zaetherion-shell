@@ -1,12 +1,13 @@
-// A study, not wired into Design (audit F21, docs/studies/palette-derivation/README.md): every surface and line
-// colour derived in OKLCH from just the background and the accent, as Linear derives its themes. Today these come
-// from the host's named roles, and light palettes break where a host's names don't mean what ours do.
-//
-// Plain JavaScript with no Qt, so Node runs it (tests/test_palette_derive.py) and the study's renderer feeds its
-// output to the catalogue (tools/palette_study/render.py). Load after view/ui/Contrast.js (its `contrast`,
-// `readable`), as the test does; in QML it would be `.import "Contrast.js" as Contrast`.
+.pragma library
+.import "Contrast.js" as Contrast
 
-// The study's knobs, every one a choice for Astra: lightness steps (OKLCH L, 0–1) away from the background, toward
+// ATGCL, auto-generated colours (owner, 25 Nov; audit F21): every surface, line and text role derived in OKLCH from
+// just the palette's background and accent, as Linear derives its themes. Design uses it while the core's palette
+// says `generated` (Settings › Palette); otherwise the host's named roles stand. The study behind it, with renders of
+// today vs derived: docs/studies/palette-derivation/. Node tests run it after Contrast.js
+// (tests/test_palette_derive.py).
+
+// The knobs, every one a choice for Astra: lightness steps (OKLCH L, 0–1) away from the background, toward
 // white on a dark ground and toward black on a light one; the accent's share in the neutral surfaces' hue; the
 // targets each role is searched to.
 var STEPS = {
@@ -110,7 +111,7 @@ function search(from, dir, chroma, hue, fits) {
 }
 
 function worst(fg, grounds) {
-    return Math.min.apply(null, grounds.map(function (g) { return contrast(fg, g); }));
+    return Math.min.apply(null, grounds.map(function (g) { return Contrast.contrast(fg, g); }));
 }
 
 // The roles Design reads, from a background and an accent ("#rrggbb"). Status colours (warm, danger, success)
@@ -121,7 +122,7 @@ function derive(background, accent) {
     var dark = bg.l < 0.6, dir = dark ? 1 : -1;
     var neutral = neutralOf(background, accent);
     var hue = bg.c < 0.005 ? ac.h : neutral.h, chroma = neutral.c;
-    var atLeast = function (ratio) { return function (hex) { return contrast(hex, background) >= ratio; }; };
+    var atLeast = function (ratio) { return function (hex) { return Contrast.contrast(hex, background) >= ratio; }; };
     var surface = search(bg.l + dir * STEPS.surface, dir, chroma, hue, atLeast(STEPS.surfaceFloor));
     var further = function (a, b) { return dark ? Math.max(a, b) : Math.min(a, b); };
     var raised = search(further(bg.l + dir * STEPS.surfaceRaised, oklch(surface).l + dir * 0.02), dir, chroma, hue,
@@ -130,23 +131,23 @@ function derive(background, accent) {
     var line = search(oklch(raised).l + dir * 0.02, dir, chroma, hue, atLeast(STEPS.lineContrast));
     // Text: from the far end, kept a little off pure white or black, then held at 4.5:1 on every surface.
     var textL = dark ? 0.94 : 0.26;
-    var text = readable(fromOklch(textL, Math.min(chroma, 0.02), hue), grounds);
+    var text = Contrast.readable(fromOklch(textL, Math.min(chroma, 0.02), hue), grounds);
     var tl = oklch(text).l;
     var tone = function (share) {
         var wanted = fromOklch(tl + (bg.l - tl) * share, Math.min(chroma * 1.5, 0.03), hue);
-        return readable(wanted, grounds);
+        return Contrast.readable(wanted, grounds);
     };
     var textMuted = tone(STEPS.mutedShare), textFaint = tone(STEPS.faintShare);
     // Selected (a primary button, a chosen tab): the accent, its lightness moved until the background reads on it.
     var selected = worst(background, [accent]) >= STEPS.textContrast ? fromOklch(ac.l, ac.c, ac.h)
         : search(ac.l, dark ? 1 : -1, ac.c, ac.h,
-                 function (hex) { return contrast(background, hex) >= STEPS.textContrast; });
+                 function (hex) { return Contrast.contrast(background, hex) >= STEPS.textContrast; });
     var hover = mix(surface, selected, STEPS.hoverTint);
     return {
         background: rgbToHex(hexToRgb(background)), accent: rgbToHex(hexToRgb(accent)), dark: dark,
         surface: surface, surfaceRaised: raised, line: line, hover: hover, selected: selected,
         text: text, textMuted: textMuted, textFaint: textFaint,
-        textOnSelected: readable(background, [selected]), textOnHover: readable(text, [hover])
+        textOnSelected: Contrast.readable(background, [selected]), textOnHover: Contrast.readable(text, [hover])
     };
 }
 
@@ -158,7 +159,3 @@ function asPalette(derived, status) {
     for (var k in status || {}) out[k] = status[k];
     return out;
 }
-
-if (typeof module !== "undefined")
-    module.exports = { STEPS: STEPS, oklab: oklab, oklch: oklch, fromOklch: fromOklch, mix: mix, derive: derive,
-                       asPalette: asPalette };

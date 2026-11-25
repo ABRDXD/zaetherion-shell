@@ -134,4 +134,15 @@ ColumnLayout {
         }
         SettingsButton { label: "Undo preview"; enabled: root.core.paletteData?.preview ?? false; onClicked: root.cancel() }
     }
+    // ATGCL (owner, 25 Nov): off by default. On, every surface, line and text colour is derived from the palette's
+    // background and accent (Design.generated, view/ui/Derive.js), so every palette, light ones too, stays readable.
+    SettingsButton {
+        objectName: "paletteGenerated"
+        Layout.fillWidth: true
+        readonly property bool on: root.core.paletteData?.generated === true
+        label: on ? "ATGCL · auto-generated colours: on" : "ATGCL · auto-generated colours: off"
+        selected: on
+        onClicked: root.core.request("palette.generated", { on: !on },
+                                     (ok, result) => { root.error = ok ? "" : result.message; })
+    }
 }

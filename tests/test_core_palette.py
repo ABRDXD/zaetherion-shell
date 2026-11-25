@@ -37,6 +37,23 @@ class PaletteTests(unittest.TestCase):
         self.assertEqual(Palette(self.path, self.entries).name, "amoled:crimson")
         self.assertEqual(json.loads(self.palette.path.read_text()), {"name": "amoled:crimson"})
 
+    def test_atgcl_is_off_by_default_kept_with_the_choice_and_published(self):
+        self.assertFalse(self.palette.snapshot()["generated"])
+        self.palette.set_generated(True)
+        self.palette.set_generated(True)
+        self.assertEqual([e["generated"] for e in self.events], [True])  # only a real change publishes
+        self.palette.choose("Crimson")
+        again = Palette(self.path, self.entries)
+        self.assertTrue(again.generated)
+        self.assertEqual(json.loads(again.path.read_text()), {"name": "amoled:crimson", "generated": True})
+        again.set_generated(False)
+        self.assertEqual(json.loads(again.path.read_text()), {"name": "amoled:crimson"})
+        for bad in ("yes", 1, None):
+            with self.assertRaises(OpError):
+                again.set_generated(bad)
+        (self.path / "palette.json").write_text(json.dumps({"name": "amoled:crimson", "generated": "yes"}))
+        self.assertFalse(Palette(self.path, self.entries).generated)
+
     def test_preview_then_cancel_does_not_write(self):
         owner = object()
         self.palette.preview_name("Ice", owner)

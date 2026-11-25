@@ -4,6 +4,7 @@ import qs.view.shell
 import QtQuick
 import Quickshell
 import "Contrast.js" as Contrast
+import "Derive.js" as Derive
 
 Singleton {
     id: root
@@ -27,7 +28,15 @@ Singleton {
     property var theme: ({ colors: {} })
     // The core selection overrides host colours; fixtures without a core retain their source.
     property var selection: null
-    readonly property var palette: selection ?? theme.colors
+    // ATGCL, auto-generated colours (owner, 25 Nov; the core's `palette.generated`, Settings › Palette): every
+    // surface, line and text role derived from the palette's background and accent (Derive.js). Its other roles
+    // (status colours, the island's own fill) stay as the palette gives them.
+    property bool generated: false
+    readonly property var chosen: selection ?? theme.colors
+    readonly property var palette: generated
+        ? Object.assign({}, chosen, Derive.asPalette(Derive.derive(String(chosen.background ?? "#000000"),
+                                                                   String(chosen.accent ?? "#ffffff"))))
+        : chosen
     function refresh() {
         if (source) theme = { colors: source.colors ?? {}, opacity: source.opacity, radius: source.radius, blur: source.blur, mono: source.monoFamily };
     }

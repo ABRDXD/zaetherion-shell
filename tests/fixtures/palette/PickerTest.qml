@@ -14,6 +14,13 @@ ShellRoot {
         {id: "amoled:ice", name: "Ice", source: "AMOLED studies", accent: "#8edfff"}
     ]
     property int stage: 0
+    function find(item, name) {
+        if (!item) return null;
+        if (item.objectName === name) return item;
+        for (const k of Array.from(item.children ?? [])) { const hit = find(k, name); if (hit) return hit; }
+        return null;
+    }
+    readonly property var atgcl: find(picker, "paletteGenerated")
     function check(ok: bool, label: string): void {
         console.log((ok ? "PALETTE_PASS " : "PALETTE_FAIL ") + label);
         if (!ok) Qt.quit();
@@ -25,6 +32,12 @@ ShellRoot {
         paletteData: root.saved
         function request(op, args, callback) {
             if (op === "palette.list") { callback(true, root.choices); return; }
+            if (op === "palette.generated") {
+                root.saved = Object.assign({}, root.saved, { generated: args.on });
+                paletteData = Object.assign({}, paletteData, { generated: args.on });
+                if (callback) callback(true, paletteData);
+                return;
+            }
             if (op === "palette.cancel") paletteData = root.saved;
             else {
                 const entry = root.choices.find(item => item.id === args.name);
@@ -70,10 +83,24 @@ ShellRoot {
             case 6:
                 root.check(Design.accent.toString() === "#8edfff", "close preserves chosen palette");
                 picker.active = true; break;
-            case 7: picker.preview("dms:amoledBlack"); break;
+            case 7:
+                // ATGCL (owner, 25 Nov): off at first, so the host's roles stand (this palette has no surface).
+                root.check(!Design.generated && Design.surface.toString() === "#000000" && root.atgcl?.label.endsWith(": off"),
+                           "ATGCL off: the host's roles");
+                root.atgcl.clicked(); break;
             case 8:
-                client.connected = false; break;
+                root.check(Design.generated && root.atgcl.label.endsWith(": on") && Design.surface.toString() !== "#000000"
+                           && Design.contrast(Design.surface, Design.background) >= 1.1
+                           && Design.contrast(Design.ink, Design.hover) >= 4.5
+                           && Design.contrast(Design.muted, Design.hover) >= 4.5 && Design.contrast(Design.line, Design.background) >= 3
+                           && Design.accent.toString() === "#8edfff", "ATGCL on: derived surfaces, readable text, the accent kept");
+                root.atgcl.clicked(); break;
             case 9:
+                root.check(!Design.generated && Design.surface.toString() === "#000000", "ATGCL off again: the host's roles back");
+                picker.preview("dms:amoledBlack"); break;
+            case 10:
+                client.connected = false; break;
+            case 11:
                 root.check(Design.accent.toString() === "#8edfff", "disconnect restores committed colours");
                 console.log("PALETTE_DONE"); Qt.quit(); break;
             }

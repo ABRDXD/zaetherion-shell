@@ -5,9 +5,9 @@
 
 For each preset and form: the catalogue sheet (tools/catalogue.py) on the preset's own roles ("today", mapped as
 tools/shots.py maps them), beside the same sheet on the roles Derive.js makes from the preset's background and
-accent alone ("derived"), over a strip of the roles with each text role's worst contrast. Presets are read from the
+accent alone ("derived", view/ui/Derive.js: what ATGCL shows), over a strip of the roles with each text role's worst contrast. Presets are read from the
 host's theme folder at run time; nothing of it is stored but the renders and derived.json. OUT_DIR defaults to
-docs/studies/palette-derivation/. A study: nothing here is wired into Design.
+docs/studies/palette-derivation/.
 """
 import argparse
 import json
@@ -32,7 +32,10 @@ GAP = 12
 
 
 def node_lib() -> str:
-    return (ROOT / "view/ui/Contrast.js").read_text().replace(".pragma library", "") + (HERE / "Derive.js").read_text()
+    """Contrast.js, then Derive.js, as plain Node code (their QML `.pragma` and `.import` lines dropped)."""
+    plain = lambda name: "\n".join(line for line in (ROOT / "view/ui" / name).read_text().splitlines()
+                                   if not line.startswith((".pragma", ".import")))
+    return plain("Contrast.js") + "\nconst Contrast = { contrast, readable, TEXT_CONTRAST };\n" + plain("Derive.js")
 
 
 def derive(today: dict) -> dict:

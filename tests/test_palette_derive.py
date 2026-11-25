@@ -1,4 +1,4 @@
-"""The palette derivation study (audit F21, tools/palette_study/Derive.js; not wired into Design): from a background
+"""ATGCL, auto-generated colours (audit F21, view/ui/Derive.js; Design uses it while the palette says `generated`): from a background
 and an accent alone, every derived role keeps its text at 4.5:1 (view/ui/Contrast.js's rule) on every surface it
 sits on, lines reach 3:1 against the background, surfaces step away from the background in the right direction on
 dark and light grounds, and OKLCH round-trips."""
@@ -18,9 +18,15 @@ GROUNDS = {
 }
 
 
+def node_lib() -> str:
+    """Contrast.js, then Derive.js, as plain Node code (their QML `.pragma` and `.import` lines dropped)."""
+    plain = lambda name: "\n".join(line for line in (ROOT / "view/ui" / name).read_text().splitlines()
+                                   if not line.startswith((".pragma", ".import")))
+    return plain("Contrast.js") + "\nconst Contrast = { contrast, readable, TEXT_CONTRAST };\n" + plain("Derive.js")
+
+
 def derive_all():
-    lib = (ROOT / "view/ui/Contrast.js").read_text().replace(".pragma library", "")
-    lib += (ROOT / "tools/palette_study/Derive.js").read_text()
+    lib = node_lib()
     script = lib + f'''
         const grounds = {json.dumps(GROUNDS)};
         const out = {{}};

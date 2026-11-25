@@ -259,6 +259,7 @@ class Core:
         op("palette.choose", lambda peer, name: self.palette.choose(name))
         op("palette.preview", lambda peer, name: self.palette.preview_name(name, peer))
         op("palette.cancel", lambda peer: self.palette.cancel(peer))
+        op("palette.generated", lambda peer, on: self.palette.set_generated(on))
         w = self.wallpaper
         op("wallpaper.list", lambda peer: w.listing())
         op("wallpaper.preview", self.wallpaper_preview)

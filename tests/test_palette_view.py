@@ -32,6 +32,6 @@ class PaletteViewTests(unittest.TestCase):
             output = run.stdout + run.stderr
             self.assertEqual(run.returncode, 0, output)
             self.assertIn("PALETTE_DONE", output)
-            self.assertEqual(output.count("PALETTE_PASS"), 6, output)
+            self.assertEqual(output.count("PALETTE_PASS"), 9, output)
             for error in ("PALETTE_FAIL", "ReferenceError", "TypeError", "Binding loop", "Unable to assign"):
                 self.assertNotIn(error, output)

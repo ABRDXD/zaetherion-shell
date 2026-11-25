@@ -1,13 +1,14 @@
 # Palette derivation study · 25 November 2026 · Claude C (audit F21)
 
-**A study for Astra and the owner to judge. Nothing here is wired into `Design`.**
+**Now an option, ATGCL (auto-generated colours; owner, 25 Nov):** Settings › Palette, off by default. While it's
+on, `Design` takes the derived roles below instead of the host's. The values are still Astra's to tune (`STEPS`).
 
 Today every surface, line and text colour comes from the host's named roles (`tools/shots.py`'s mapping:
 `surface0`, `overlay0`, `overlay2`…). Those names mean different things in different themes, and light palettes
 break. This study derives them instead, in OKLCH, from just the **background** and the **accent**, the way Linear
 builds its themes. Status colours (warm, danger, success) stay the host's, because their hue carries meaning.
 
-- Derivation: `tools/palette_study/Derive.js` (plain JS, loads after `view/ui/Contrast.js`). Every knob is in
+- Derivation: `view/ui/Derive.js` (a QML library over `view/ui/Contrast.js`; Node runs it too). Every knob is in
   its `STEPS` table at the top.
 - Tests: `tests/test_palette_derive.py` (Node), on nine grounds: seven published themes plus black and white.
 - Renders: `python3 tools/palette_study/render.py` rebuilds this folder. It reads presets from the host's theme
