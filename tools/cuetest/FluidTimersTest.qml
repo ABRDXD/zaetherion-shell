@@ -110,7 +110,7 @@ Scope {
                                         after(1300, () => {
                                             const c = named("timers.clock");
                                             check("fluid.session.running", shown(named("timers.endSession")) && !named("timers.preset.focus")
-                                                  && /^79:[0-5]\d$/.test(c.text), { clock: c.text });
+                                                  && /^1:19:[0-5]\d$/.test(c.text), { clock: c.text });  // h:mm:ss past an hour (owner, 25 Nov)
                                             shot("fluid-session-running", () => {
                                                 UI.Design.form = "angular";
                                                 after(500, () => {
