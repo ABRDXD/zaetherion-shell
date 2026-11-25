@@ -23,6 +23,9 @@ Item {
     readonly property real lean: -Design.shear
     // Left of this x the band is quieter, so the numerals in front of it stay the hero.
     property real quietTo: 0
+    // Right of this x the date column stands. Labels keep between the two (audit F11: "MOON 100%" ran across the
+    // clock's last digit, and into the date).
+    property real quietFrom: width
     // Hours from now that the bodies show: 0 in Silent, −12 → 12 while the time-lapse runs, eased by the engine.
     readonly property real lapse: sweep.running ? sweep.level * (-12 + 24 * sweep.phase) : 0
     readonly property var labels: ({ sun: "SUN", moon: "MOON", mercury: "MER", venus: "VEN", mars: "MAR",
@@ -55,23 +58,31 @@ Item {
         return { az: path[i][0] + signedAngle(path[i + 1][0] - path[i][0]) * u, alt: path[i][1] + (path[i + 1][1] - path[i][1]) * u };
     }
     // Label rows: marks sorted across the band, each label on the lowest row its left edge clears, so close
-    // bodies (the sun, Mercury, Venus and a new moon, say) stack instead of overprinting.
+    // bodies (the sun, Mercury, Venus and a new moon, say) stack instead of overprinting. A label reads right of
+    // its mark, or left of it where the right would run into the date; one that fits neither way, or whose mark is
+    // under the clock (already quieter), isn't shown.
     readonly property var slots: {
         const marks = [];
+        const out = {};
+        const fits = span => span.l >= quietTo && span.r <= quietFrom;
         for (const body of ["sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn"]) {
             const place = sample(body, lapse);
             if (!place || (place.alt < 0 && body !== "sun" && body !== "moon")) continue;
             const p = point(place.az, place.alt);
-            marks.push({ body: body, x: p.x, w: (labels[body].length + (body === "moon" ? 4 : 0)) * 8 + 14 });
+            const w = (labels[body].length + (body === "moon" ? 4 : 0)) * 8 + 14;
+            const right = { l: p.x, r: p.x + w };
+            const left = { l: p.x - w, r: p.x };
+            const side = fits(right) ? "right" : fits(left) ? "left" : "";
+            if (side) marks.push(Object.assign({ body: body, side: side }, side === "right" ? right : left));
+            else out[body] = { row: 0, side: "" };
         }
-        marks.sort((a, b) => a.x - b.x);
+        marks.sort((a, b) => a.l - b.l);
         const rows = [];
-        const out = {};
         for (const m of marks) {
             let r = 0;
-            while (rows[r] !== undefined && rows[r] > m.x) r++;
-            rows[r] = m.x + m.w;
-            out[m.body] = r;
+            while (rows[r] !== undefined && rows[r] > m.l) r++;
+            rows[r] = m.r;
+            out[m.body] = { row: r, side: m.side };
         }
         return out;
     }
@@ -162,9 +173,11 @@ Item {
                 }
             }
             FText {
-                visible: mark.size >= 5 && (mark.up || mark.modelData === "sun" || mark.modelData === "moon")
-                readonly property int row: root.slots[mark.modelData] ?? 0
-                x: mark.size + 3
+                objectName: "skyLabel"
+                readonly property var slot: root.slots[mark.modelData] ?? ({ row: 0, side: "right" })
+                visible: mark.size >= 5 && (mark.up || mark.modelData === "sun" || mark.modelData === "moon") && slot.side !== ""
+                readonly property int row: slot.row
+                x: slot.side === "left" ? -width - 3 : mark.size + 3
                 y: -height + 2 - row * (Design.caption + 1)
                 text: root.labels[mark.modelData] + (mark.modelData === "moon" ? " " + Math.round(100 * (root.sky?.moon?.illumination ?? 0)) + "%" : "")
                 technical: true

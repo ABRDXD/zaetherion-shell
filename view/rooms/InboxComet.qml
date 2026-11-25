@@ -15,6 +15,11 @@ AbstractButton {
     property bool chosen: false
     // Whether its name shows under it (the room thins names so they never overlap).
     property bool named: true
+    // Room for the name from the comet's centre to the plot's edges, and its widest (audit F11: a name centred on
+    // a comet near the edge was cut, "IXTURE"). The name slides inward to stay inside and elides past its width.
+    property real leftRoom: Infinity
+    property real rightRoom: Infinity
+    property real labelWidth: 150
     readonly property color tone: urgent ? Design.warm : unread ? Design.coldStar : Design.line
     readonly property real head: chosen ? 18 : unread ? 12 : 8
     readonly property real tail: unread ? 70 : 0
@@ -62,8 +67,12 @@ AbstractButton {
     }
     contentItem: Item {
         FText {
+            objectName: "cometName"
             visible: root.named || root.chosen || root.hovered || root.activeFocus
-            anchors.horizontalCenter: parent.horizontalCenter
+            width: Math.min(implicitWidth, root.labelWidth)
+            elide: Text.ElideRight
+            x: Math.max(parent.width / 2 - root.leftRoom,
+                        Math.min(parent.width / 2 + root.rightRoom - width, (parent.width - width) / 2))
             y: parent.height / 2 + root.head / 2 + 8
             text: root.app
             technical: true

@@ -11,7 +11,8 @@ sys.path.insert(0, str(ROOT / "tools"))
 import cuetest  # noqa: E402
 
 CHECKS = ("one.comet.each", "starts.on.newest.unread", "urgent.flies.high", "newer.nearer.now", "click.reads",
-          "dismiss.names.it", "falls.back")
+          "dismiss.names.it", "falls.back",
+          "names.stay.inside")
 H = 3600000
 
 

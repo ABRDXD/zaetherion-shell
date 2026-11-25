@@ -51,7 +51,20 @@ Scope {
                 fixture.notifications.items = fixture.notifications.items.filter(k => k.id !== "old");
                 Qt.callLater(() => {
                     root.check("falls.back", room.selected.id === "new", room.selected?.id);
-                    console.log("CUE_DONE"); Qt.quit();
+                    // Audit F11: a name at the plot's edge stays inside it (it was centred and cut, "IXTURE").
+                    const edge = n("edge", 30, false, "normal");
+                    edge.appName = "A Very Long Application Name Indeed";
+                    fixture.notifications.items = [edge];
+                    Qt.callLater(() => {
+                        const comet = root.comets()[0];
+                        const plot = comet.parent.parent;
+                        const name = (function find(i) { if (i.objectName === "cometName") return i;
+                            for (const c of i.children ?? []) { const f = find(c); if (f) return f; } return null; })(comet);
+                        const box = name.mapToItem(plot, 0, 0);
+                        root.check("names.stay.inside", name.visible && box.x >= 0 && box.x + name.width <= plot.width
+                            && name.width <= 150, { x: box.x, w: name.width, plot: plot.width });
+                        console.log("CUE_DONE"); Qt.quit();
+                    });
                 });
             });
         }

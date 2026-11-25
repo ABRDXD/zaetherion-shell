@@ -188,6 +188,7 @@ ColumnLayout {
                     sky: root.session.sky
                     active: root.active
                     quietTo: clockFace.x + clockFace.width
+                    quietFrom: dateColumn.x
                 }
                 RowLayout {
                     id: clockRow
@@ -207,6 +208,7 @@ ColumnLayout {
                         Layout.fillWidth: true
                     }
                     ColumnLayout {
+                        id: dateColumn
                         Layout.alignment: Qt.AlignBottom
                         Layout.bottomMargin: 14
                         spacing: 2

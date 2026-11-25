@@ -131,6 +131,9 @@ ColumnLayout {
                     urgent: slot.modelData.urgency === "critical"
                     chosen: slot.holdsChosen
                     named: !!skyArea.named[slot.modelData.id]
+                    leftRoom: slot.x
+                    rightRoom: skyArea.width - slot.x
+                    labelWidth: skyArea.labelWidth
                     onClicked: root.selectedId = Sky.step(slot.modelData, root.selected?.id ?? "")
                 }
             }
