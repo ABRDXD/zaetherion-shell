@@ -1351,7 +1351,11 @@ Item {
                 // fades it back, instead of jumping across the room. Flights and the orbit fade it the same way
                 // (it popped out and back). Found by measuring each hand-over (docs/UI_CRAFT.md, the audit).
                 property real standX: 0
-                readonly property bool wanted: !(root.orbitOpen || field.flying || field.orbitFree)
+                // During a flight it comes back as the camera dives into the room (the flight's last phase), so it
+                // lands with the camera rather than after it.
+                readonly property bool landing: field.flying && !!field.flight && field.flight.kind !== "open"
+                    && field.flight.kind !== "frame" && field.ft >= (field.flight.b ?? 0)
+                readonly property bool wanted: !(root.orbitOpen || field.orbitFree) && (!field.flying || landing)
                     && Math.abs(standX - field.ribbonX) < 0.5
                 Appear { id: ribbonIn; shown: navigation.wanted; scope: root; name: "shell.ribbon" }
                 function restand() { if (ribbonIn.value === 0) standX = field.ribbonX; }
