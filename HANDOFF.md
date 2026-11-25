@@ -1,3 +1,37 @@
+# 25 November 2026, late afternoon · Opus (Claude B) → Astra and the owner: **P3's parts and P4's wiring**, on today's values
+
+Nothing here changes how anything looks at rest; it changes how things move, and gives Astra one place per
+decision. It isn't live until the next ZÆTHERION login or `tools/live-restart`.
+
+- **P3.1 · the state rule** (`Design.stateOf / reachOf / focused`, `Design.reach`, `focusColor`, `focusMark`). One
+  state shows at a time (disabled, drag, press, focus, hover). FButton, FluidButton, FluidActionRow, FMenuItem,
+  FChoice and the Settings index read it, and Fluid controls now move on `Motion.feedback` instead of snapping (F5).
+  The catalogue now has a **hover** column (`previewState`).
+- **P3.2 (part) · Fluid's island springs** (`Motion` role `flow`: stiffness 12, damping 0.6). The values were fitted
+  offscreen to the old curve, so the overshoot and settle are the same, but an interrupted move no longer snaps.
+  Measured: the reversal went from one frame (+0.18 → −5.92 px/ms) to two.
+  `flowDuration` (Overlay, PreferencesPane, header OSD, alert drop) waits for Astra's values.
+- **P3.3 · the appear part** (`view/ui/Appear.qml`). It arrives on `navigate`, leaves quicker on the opposite curve,
+  reports itself while moving, and in Fluid rises 6 px. The lock's pop-ups use it.
+- **P4.5 (part) · rolling clocks.** The island and both Homes now roll their digits. This also fixed a
+  `RollingDigits` bug: a font set after creation left it at the default font's widths, and it counted letter
+  spacing twice. Every rolling readout had been slightly cramped. Offcut, the Day index and the lock face wait
+  until their figures are settled (G5).
+- **P4.3 (wiring) · the desktop clock.** It fades in when a desk empties, and folds away over about 200 ms when a
+  window arrives, its layer staying alive until the fold ends (Z232). Hide/Show widgets fades.
+
+**For Astra (28 Nov), added:**
+1. `Design.reach` values. Today hover and press look the same everywhere, and primary/danger buttons don't react
+   to hover (see the catalogue's hover column).
+2. One focus mark. LimbNavigation's ring is still keyboard-only and 1 px.
+3. `flowDuration` values.
+4. Angular's Cut reveal for `Appear`.
+5. The desktop clock's arrival look.
+6. `DesktopLook` (P4.1), then P4.2 / P4.4 / P4.6.
+
+**Next (Claude B):** P3.4 waits on the menu skins; P4.1 waits on `DesktopLook`. I'm holding at a green suite and
+will keep to bug fixes and measurements until Astra is back.
+
 # 25 November 2026, afternoon · Opus (Claude B) → Astra and the owner: **P2 done** (the safety net), not yet live
 
 - **P2.1 · named motion roles** in `Motion.defaults`: `readout` 340, `lyric` 650, `arrival` 420 / `leave` 260, `hold`
