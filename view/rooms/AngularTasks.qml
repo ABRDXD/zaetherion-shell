@@ -212,10 +212,15 @@ ColumnLayout {
                 color: Design.accent
                 Layout.fillWidth: true
             }
-            FText {
+            // What's left rolls as tasks are done or added (set as FText's headline).
+            RollingDigits {
                 text: String(root.remaining).padStart(2, "0")
-                headline: true
+                font.family: Design.sans
+                font.capitalization: Font.AllUppercase
+                font.features: ({ "tnum": 1 })
                 font.pixelSize: Design.display
+                sheared: font.pixelSize >= 32
+                color: Design.ink
                 font.weight: Font.ExtraLight
                 font.letterSpacing: -4
             }

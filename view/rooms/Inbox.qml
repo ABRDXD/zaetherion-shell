@@ -37,12 +37,18 @@ ColumnLayout {
     RowLayout {
         Layout.fillWidth: true
         spacing: 18
-        FText {
+        // The count rolls as notices arrive and are read, up or down with the number (set as FText's headline).
+        RollingDigits {
+            objectName: "inbox.unread"
             text: String(root.unread).padStart(2, "0")
-            headline: true
+            font.family: Design.sans
+            font.capitalization: Font.AllUppercase
+            font.features: ({ "tnum": 1 })
             font.pixelSize: Design.display
             font.weight: Font.Black
             font.letterSpacing: -5
+            sheared: font.pixelSize >= 32
+            color: Design.ink
         }
         // Takes the room between the number and the switches; the senders' line elides there (a rough day's long
         // names widened the whole room past the panel, and the sky with it).

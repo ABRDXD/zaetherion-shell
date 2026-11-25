@@ -72,11 +72,16 @@ Item {
     Row {
         id: heading
         spacing: 18
-        FText {
+        // The desk's number rolls to the one you point at, up or down the row (set as FText's headline).
+        RollingDigits {
             id: deskNumber
             text: String(root.inspected).padStart(2, "0")
-            headline: true
+            font.family: Design.sans
+            font.capitalization: Font.AllUppercase
+            font.features: ({ "tnum": 1 })
             font.pixelSize: Design.display
+            sheared: font.pixelSize >= 32
+            color: Design.ink
             font.weight: Font.Black
             font.letterSpacing: -5
         }
