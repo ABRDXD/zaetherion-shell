@@ -6,6 +6,7 @@ the new sheets with `python3 tools/catalogue.py --update` in the same commit.
 from pathlib import Path
 import shutil
 import sys
+import re
 import tempfile
 import unittest
 
@@ -25,11 +26,14 @@ class Catalogue(unittest.TestCase):
         self.assertEqual(problems, [], "a shared part changed; if meant, record it: tools/catalogue.py --update")
 
     def test_rough_days_render_without_qml_errors(self):
-        # Long names, nothing playing, an empty or crowded inbox, offline, many desks (P2.4): the rooms must cope.
+        # Long names, nothing playing, empty or crowded lists, offline, no sensors, many or one desk (P2.4).
         with tempfile.TemporaryDirectory(prefix="zaetherion-rough-check-") as tmp:
             images, errors = catalogue.render_rough(Path(tmp))
         self.assertEqual(errors, [])
-        self.assertEqual(len(images), 7 * len(catalogue.FORMS), sorted(images))
+        # Every case in Rough.qml saved its picture in both forms (counted from the file, so new cases count too).
+        cases = re.findall(r'\{ room: "[a-z]+", name: "([a-z-]+)"', catalogue.ROUGH.read_text())
+        self.assertGreaterEqual(len(cases), 14)
+        self.assertEqual(sorted(images), sorted(f"rough-{form}-{name}.png" for form in catalogue.FORMS for name in cases))
 
     def test_an_unchanged_sheet_reads_as_unchanged(self):
         sheet = catalogue.RECORD / "angular-Mocha.png"
