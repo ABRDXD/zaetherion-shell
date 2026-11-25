@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from smoke import prepare  # noqa: E402
 
-DARK_INK, LIGHT_INK = "#30294d", "#f3efdc"  # Offcut's own ink and the desk's paper (ClockWords.autoInks)
+DARK_INK, LIGHT_INK = "#30294d", "#f3efdc"  # two inks for the contrast rule's pick
 
 HARNESS = '''import QtQuick
 import Quickshell
@@ -61,7 +61,8 @@ ShellRoot {
             if (root.step++ < 6 && !(dark.measured && light.measured && leftHalf.measured && rightHalf.measured
                                      && autoDesk.wallpaperTone >= 0)) return;
             root.say("desk", [autoDesk.wallpaperTone, root.find(autoDesk.clock, "weekday")?.color.toString(),
-                              plainDesk.wallpaperTone, root.find(plainDesk.clock, "weekday")?.color.toString()]);
+                              plainDesk.wallpaperTone, root.find(plainDesk.clock, "weekday")?.color.toString(),
+                              Design.background.toString(), Design.ink.toString()]);
             root.say("tones", [dark.tone, light.tone, leftHalf.tone, rightHalf.tone, missing.tone]);
             root.say("inks", [Design.inkOn(dark.ground, "%s", "%s").toString(), Design.inkOn(light.ground, "%s", "%s").toString()]);
             // A new picture forgets the old reading until it is measured again.
@@ -155,13 +156,15 @@ class WallpaperToneRun(unittest.TestCase):
         self.assertLess(left, 0.01)
         self.assertGreater(right, 0.7)
 
-    def test_offcut_auto_ink_on_a_dark_wallpaper(self):
-        tone, ink, plain_tone, plain_ink = self.heard("desk")
+    def test_offcut_auto_ink_comes_from_the_palette(self):
+        tone, ink, plain_tone, plain_ink, background, palette_ink = self.heard("desk")
         self.assertLess(tone, 0.01)
-        self.assertEqual(ink, LIGHT_INK)
-        # Not the default: any other ink is left as it was, and nothing is measured for it.
+        # On a dark wallpaper: whichever of the palette's background and ink is the lighter (owner, 25 Nov).
+        lum = lambda h: 0.2126 * lum8(int(h[1:3], 16)) + 0.7152 * lum8(int(h[3:5], 16)) + 0.0722 * lum8(int(h[5:7], 16))
+        self.assertEqual(ink, max(background, palette_ink, key=lum))
+        # A hand-set ink is left as it was, and nothing is measured for it.
         self.assertEqual(plain_tone, -1)
-        self.assertEqual(plain_ink, DARK_INK)
+        self.assertEqual(plain_ink, "#30294d")
 
     def test_the_contrast_rule_picks_the_ink(self):
         self.assertEqual(self.heard("inks"), [LIGHT_INK, DARK_INK])

@@ -16,10 +16,11 @@ Item {
     readonly property bool briefDate: settings.date === "short"
     // The wallpaper's brightness under the clock (WallpaperTone), -1 while unknown; read by the "auto" ink only.
     property real wallpaperTone: -1
-    // "auto" (audit F3, opt-in): the ink that reads on that wallpaper; Offcut's own ink until it is measured.
+    // "auto", the default (owner, 25 Nov; audit F3): the chosen palette's ink or background, whichever reads on the
+    // wallpaper under the clock; the palette's ink until that is measured.
     readonly property color typeInk: settings.ink !== "auto" ? Words.ink(settings.ink, true)
-        : wallpaperTone < 0 ? Words.ink("original", true)
-        : Design.inkOn(Tone.ground(wallpaperTone), Words.autoInks.dark, Words.autoInks.light)
+        : wallpaperTone < 0 ? Design.ink
+        : Design.inkOn(Tone.ground(wallpaperTone), Design.background, Design.ink)
     readonly property int daySize: 82
     readonly property int detailSize: 18
     implicitWidth: 780

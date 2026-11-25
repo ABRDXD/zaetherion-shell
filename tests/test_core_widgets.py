@@ -90,10 +90,14 @@ class WidgetsTests(unittest.TestCase):
         self.assertEqual(again.snapshot()["face"], FACE)
         self.assertEqual(again.pose("DP-1"), {"column": 3, "span": 5, "y": 0.2, "angle": 30})
 
-    def test_the_auto_ink_is_kept_but_not_the_default(self):
-        self.assertNotEqual(FACE["ink"], "auto")  # audit F3: opt-in until Astra picks the default
-        (self.dir / "widgets.json").write_text(json.dumps({"face": {"ink": "auto"}}))
+    def test_the_ink_is_auto_by_default_and_old_files_move_to_it(self):
+        self.assertEqual(FACE["ink"], "auto")  # owner, 25 Nov
         self.assertEqual(Widgets(self.dir).snapshot()["face"]["ink"], "auto")
+        # A version 1 file's "original" was only ever the old default; a hand-set ink stays, and so does a new file's.
+        for saved, ink in (({"version": 1, "face": {"ink": "original"}}, "auto"), ({"face": {"ink": "original"}}, "auto"),
+                           ({"version": 1, "face": {"ink": "tide"}}, "tide"), ({"version": 2, "face": {"ink": "original"}}, "original")):
+            (self.dir / "widgets.json").write_text(json.dumps(saved))
+            self.assertEqual(Widgets(self.dir).snapshot()["face"]["ink"], ink, saved)
 
     def test_odd_files_load_what_is_sound(self):
         for text in ("[1]", "5", "{broken", json.dumps({"layout": "Gone", "layouts": {"Default": {
