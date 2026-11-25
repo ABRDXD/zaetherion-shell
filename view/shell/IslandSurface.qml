@@ -594,14 +594,40 @@ FocusScope {
         enabled: root.launcherOpen
         target: null
         xAxis.enabled: false
-        onTranslationChanged: if (active) { foldBack.stop(); root.foldTravel = Math.max(0, root.bottomEdge ? translation.y : -translation.y); }
+        onTranslationChanged: if (active) root.foldBy(Math.max(0, root.bottomEdge ? translation.y : -translation.y))
         onActiveChanged: if (!active) root.endFold()
     }
-    NumberAnimation { id: foldBack; target: root; property: "foldTravel"; to: 0; duration: Motion.spring; easing.type: Motion.roles.spring.easing }
+    // Short of the threshold the launcher springs back with the drag's own speed, as the island's pull does
+    // (Motion.springStep).
+    property real foldVelocity: 0
+    property real foldSpringVelocity: 0
+    property double lastFoldAt: 0
+    FrameAnimation {
+        id: foldBack
+        running: false
+        onTriggered: {
+            const s = Motion.springStep(root.foldTravel, root.foldSpringVelocity, frameTime * 1000);
+            root.foldTravel = s.x;
+            root.foldSpringVelocity = s.v;
+            if (Math.abs(s.x) < 0.25 && Math.abs(s.v) < 0.005) { root.foldTravel = 0; running = false; }
+        }
+    }
     Activity { name: "island.fold"; running: foldBack.running }
+    function foldBy(travel: real): void {
+        foldBack.running = false;
+        const now = Date.now(), before = foldTravel;
+        foldTravel = travel;
+        const dt = now - lastFoldAt;
+        foldVelocity = lastFoldAt > 0 && dt > 0 && dt < 100 ? 0.6 * foldVelocity + 0.4 * (travel - before) / dt : 0;
+        lastFoldAt = now;
+    }
     function endFold(): void {
+        const carried = Date.now() - lastFoldAt < 80 ? foldVelocity : 0;
+        lastFoldAt = 0;
+        foldVelocity = 0;
         if (Rubber.committed(foldTravel)) { foldTravel = 0; closeLauncher(); return; }
-        if (Motion.live(root)) foldBack.restart(); else foldTravel = 0;
+        foldSpringVelocity = carried;
+        if (Motion.live(root) && Motion.spring > 0) foldBack.running = true; else foldTravel = 0;
     }
     DragHandler {
         enabled: root.noticeVisible
