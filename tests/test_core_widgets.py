@@ -90,6 +90,11 @@ class WidgetsTests(unittest.TestCase):
         self.assertEqual(again.snapshot()["face"], FACE)
         self.assertEqual(again.pose("DP-1"), {"column": 3, "span": 5, "y": 0.2, "angle": 30})
 
+    def test_the_auto_ink_is_kept_but_not_the_default(self):
+        self.assertNotEqual(FACE["ink"], "auto")  # audit F3: opt-in until Astra picks the default
+        (self.dir / "widgets.json").write_text(json.dumps({"face": {"ink": "auto"}}))
+        self.assertEqual(Widgets(self.dir).snapshot()["face"]["ink"], "auto")
+
     def test_odd_files_load_what_is_sound(self):
         for text in ("[1]", "5", "{broken", json.dumps({"layout": "Gone", "layouts": {"Default": {
                 "DP-1": {"clock": {"column": 11, "span": 4, "y": 0.5, "angle": 0}},  # past the grid: dropped

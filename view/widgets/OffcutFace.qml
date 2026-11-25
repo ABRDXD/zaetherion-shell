@@ -1,6 +1,8 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import qs.view.ui
 import "ClockWords.js" as Words
+import "Tone.js" as Tone
 
 // The Fluid desktop clock: Astra's Offcut (tools/widget-study/OffcutClock.qml, kept for Fluid 23 Nov), the full
 // Anurati weekday over the written date and the time, on a 780 × 209 sheet that the caller scales.
@@ -12,7 +14,12 @@ Item {
     property var settings: ({})
     readonly property int trackingOffset: Words.tracking(settings.spacing)
     readonly property bool briefDate: settings.date === "short"
-    readonly property color typeInk: Words.ink(settings.ink, true)
+    // The wallpaper's brightness under the clock (WallpaperTone), -1 while unknown; read by the "auto" ink only.
+    property real wallpaperTone: -1
+    // "auto" (audit F3, opt-in): the ink that reads on that wallpaper; Offcut's own ink until it is measured.
+    readonly property color typeInk: settings.ink !== "auto" ? Words.ink(settings.ink, true)
+        : wallpaperTone < 0 ? Words.ink("original", true)
+        : Design.inkOn(Tone.ground(wallpaperTone), Words.autoInks.dark, Words.autoInks.light)
     readonly property int daySize: 82
     readonly property int detailSize: 18
     implicitWidth: 780

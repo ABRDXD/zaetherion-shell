@@ -84,7 +84,7 @@ class Widgets:
     @staticmethod
     def _face_choices(key):
         return {"spacing": ("close", "original", "wide"), "date": ("full", "short"), "hours": (12, 24),
-                "ink": ("original", "copper", "tide")}[key]
+                "ink": ("original", "copper", "tide", "auto")}[key]
 
     def snapshot(self) -> dict:
         layout = self.state["layouts"][self.state["layout"]]

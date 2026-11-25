@@ -46,6 +46,10 @@ function timeLabel(date, hours) {
 // Wide as a letter-spacing offset, and the ink (Angular: the backing and Æ stamp; Fluid: the lettering).
 function tracking(spacing) { return spacing === "close" ? -8 : spacing === "wide" ? 3 : 0; }
 // Angular's "original" ink is the palette's accent (owner, 24 Nov: the amber must follow the theme), passed in.
+// Offcut's "auto" ink (audit F3): of these two, whichever reads on the wallpaper under the clock (WallpaperTone,
+// Design.inkOn). Today's values: Offcut's own ink, and the desk's paper (DesktopMenu, DesktopEditor). Astra's to set.
+var autoInks = { dark: "#30294d", light: "#f3efdc" };  // scale: Offcut's ink and the desk paper, already in use here
+
 function ink(choice, fluid, accent) {
     var inks = fluid ? { original: "#30294d", copper: "#603329", tide: "#174652" }
                      : { original: accent || "#ffd064", copper: "#ff9d78", tide: "#81dece" };
