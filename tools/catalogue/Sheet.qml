@@ -31,7 +31,8 @@ ShellRoot {
         { name: "FluidButton", row: fluidButton }, { name: "FluidButton · primary", row: fluidButtonPrimary },
         { name: "FToggle", row: fToggle }, { name: "FToggle · selected", row: fToggleSelected },
         { name: "FMenuItem", row: fMenuItem }, { name: "FChoice", row: fChoice }, { name: "FluidChoice", row: fluidChoice },
-        { name: "FField", row: fField }, { name: "FMeter", row: fMeter }, { name: "FTag", row: fTag },
+        { name: "FField", row: fField }, { name: "FMeter", row: fMeter }, { name: "FMeter · muted", row: fMeterMuted },
+        { name: "FTag", row: fTag },
         { name: "FTag · signal", row: fTagSignal }, { name: "FText / FluidText", row: texts },
         { name: "RollingDigits", row: digits }
     ]
@@ -81,7 +82,10 @@ ShellRoot {
         enabled: parent.modelData !== "disabled" } } }
     Component { id: fMeter; Cell { FMeter {
         anchors.centerIn: parent; width: 210
-        label: root.label(parent.modelData, "Output"); symbol: "volume_up"; value: 60; muted: parent.modelData === "disabled" } } }
+        label: root.label(parent.modelData, "Output"); symbol: "volume_up"; value: 60; enabled: parent.modelData !== "disabled" } } }
+    Component { id: fMeterMuted; Cell { FMeter {
+        anchors.centerIn: parent; width: 210
+        label: root.label(parent.modelData, "Output"); symbol: "volume_up"; value: 60; muted: true; enabled: parent.modelData !== "disabled" } } }
     Component { id: fTag; Cell { FTag {
         anchors.centerIn: parent; width: Math.min(implicitWidth, 210); text: root.label(parent.modelData, "LIVE"); opacity: parent.modelData === "disabled" ? 0.5 : 1 } } }
     Component { id: fTagSignal; Cell { FTag {

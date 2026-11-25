@@ -43,7 +43,7 @@ ColumnLayout {
             implicitHeight: Design.minHit + Design.baseline * 5
             hoverEnabled: true
             Accessible.name: modelData[1]
-            Accessible.description: (selected ? "Selected. " : "") + "Settings section " + (index + 1) + " of " + root.sections.length
+            Accessible.description: (selected ? "Selected. " : "") + "Settings section " + (index + 1) + " of " + root.sections.length + ". Key " + (index + 1)
             Accessible.role: Accessible.PageTab
             onClicked: {
                 Feedback.play("ui.click");

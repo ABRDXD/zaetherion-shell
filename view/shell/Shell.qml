@@ -227,6 +227,14 @@ Item {
             stepRoom(event.text === "]" ? 1 : -1);
             return true;
         }
+        // The Settings index's numbers are its keys: 1–8 open that section while Settings is open (owner, 25 Nov).
+        if (preferencesOpen && shell.panelOpen && /^[1-9]$/.test(event.text ?? "")) {
+            const section = preferencesPane.sections[Number(event.text) - 1];
+            if (section) {
+                preferencesSection = section[0];
+                return true;
+            }
+        }
         if (event.text === "/") {
             keyboardNav = false;
             cmdline.focusInput();
@@ -1779,6 +1787,7 @@ Item {
         }
     }
     PreferencesPane {
+        id: preferencesPane
         core: root.core
         host: root.host
         section: root.preferencesSection

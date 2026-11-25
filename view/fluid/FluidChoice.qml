@@ -62,7 +62,8 @@ FocusScope {
         }
     }
     Rectangle {
-        anchors.fill: parent
+        width: Math.min(root.width, row.width)
+        height: parent.height
         visible: root.activeFocus
         radius: FluidTokens.controlRadius
         color: "transparent"
