@@ -104,7 +104,12 @@ AbstractButton {
         }
     }
     transform: Translate {
-        y: Design.stateOf(root) === "press" ? 1 : 0
+        y: Design.stateOf(root) === "press" ? Design.pressNudge : 0
+        // In quick, out a little slower (Motion.pressIn / pressOut), so the press reads as a press.
+        Tween on y {
+            scope: root
+            NumberAnimation { duration: Design.stateOf(root) === "press" ? Motion.pressIn : Motion.pressOut; easing.type: Motion.roles.settle.easing }
+        }
     }
     ToolTip.visible: hovered && hint !== ""
     ToolTip.text: hint

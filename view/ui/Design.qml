@@ -109,6 +109,10 @@ Singleton {
     // tunes them. A part's `previewState` forces a state for the catalogue (Qt won't let a test set `hovered`).
     readonly property var reach: ({ rest: 0, hover: 1, focus: 0, press: 1, drag: 1 })
     readonly property var focusMark: ({ angular: 1, fluid: 2 })
+    // A press answers in the hand: Angular controls sink by `pressNudge` px (their old 1 px), Fluid ones settle
+    // to `pressScale`; both on Motion.pressIn going down and pressOut coming back. Astra tunes them.
+    readonly property real pressNudge: 1
+    readonly property real pressScale: 0.97
     readonly property color focusColor: ink
     function liveStates(control: var): var {
         if (!control) return [];

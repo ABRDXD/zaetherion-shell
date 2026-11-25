@@ -27,6 +27,12 @@ Button {
     Accessible.checkable: checkable
     Accessible.checked: selected
     opacity: enabled ? 1 : 0.5
+    // A press settles the control to Design.pressScale and lets it back, on Motion.pressIn / pressOut.
+    scale: Design.stateOf(root) === "press" ? Design.pressScale : 1
+    Tween on scale {
+        scope: root
+        NumberAnimation { duration: Design.stateOf(root) === "press" ? Motion.pressIn : Motion.pressOut; easing.type: Motion.roles.settle.easing }
+    }
     background: Rectangle {
         radius: FluidTokens.controlRadius
         // The state rule: the tint toward `control` goes as far as Design.reach takes it (selection all the way),

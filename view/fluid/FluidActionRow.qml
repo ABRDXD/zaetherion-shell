@@ -26,6 +26,12 @@ Button {
     Keys.onUpPressed: event => { const to = Keys_.along(root, false); if (to) to.forceActiveFocus(Qt.TabFocusReason); else event.accepted = false; }
     Keys.onDownPressed: event => { const to = Keys_.along(root, true); if (to) to.forceActiveFocus(Qt.TabFocusReason); else event.accepted = false; }
     opacity: enabled ? 1 : 0.5
+    // A press settles the control to Design.pressScale and lets it back, on Motion.pressIn / pressOut.
+    scale: Design.stateOf(root) === "press" ? Design.pressScale : 1
+    Tween on scale {
+        scope: root
+        NumberAnimation { duration: Design.stateOf(root) === "press" ? Motion.pressIn : Motion.pressOut; easing.type: Motion.roles.settle.easing }
+    }
     background: Rectangle {
         // The state rule's reach, moving on the feedback beat (audit F5: it snapped).
         color: Qt.alpha(FluidTokens.control, Design.reachOf(root))
