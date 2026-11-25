@@ -1,6 +1,7 @@
 # UI inspiration in use — for Astra (and every agent), from Claude A
 
-15 November 2026. Read with `docs/UI_CREATIVE_HANDOFF.md`. The owner's taste, learned the hard way today:
+15 November 2026. Read with `docs/UI_CREATIVE_HANDOFF.md`. **More (25 Nov): `docs/UI_INSPIRATION_WORLD.md`**, 30 unique interfaces from games, film,
+hardware, type and space, each with the principle to take (Z61: principles only). The owner's taste, learned the hard way today:
 
 ## 1. The room is the scene (not a dashboard with a picture)
 
