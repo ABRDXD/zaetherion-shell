@@ -5,6 +5,8 @@ ComboBox {
     id: root
     implicitHeight: 38
     implicitWidth: 120
+    // The catalogue's forced state (Design.stateOf); empty in use.
+    property string previewState: ""
     font.family: Design.mono
     font.features: ({ "tnum": 1 })
     font.pixelSize: Design.control
@@ -23,13 +25,14 @@ ComboBox {
         FFrame {
             anchors.fill: parent
             fillColor: Design.surface
-            lineColor: root.activeFocus ? Design.ink : Design.line
+            lineColor: Design.focused(root) ? Design.focusColor : Design.line
         }
         Wipe {
             id: wipe
             anchors.fill: parent
             scope: root
-            on: root.hovered || root.pressed || root.popup.visible
+            // The state rule's reach; an open list keeps it wiped.
+            progress: Math.max(root.popup.visible ? 1 : 0, Design.reachOf(root))
             ruled: root.popup.visible
         }
     }

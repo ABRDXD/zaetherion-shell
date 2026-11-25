@@ -25,4 +25,5 @@ Singleton {
     readonly property color accent: Design.accent
     readonly property color rule: Design.line
     readonly property color control: Design.hover
+    readonly property int focusWidth: Design.focusMark.fluid
 }

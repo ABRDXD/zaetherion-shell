@@ -101,6 +101,33 @@ Singleton {
     }
     readonly property color onAccent: inkOn(accent)
 
+    // The state rule (POLISH_PLAN P3.1, audit G3 / S1): one way every control answers the pointer and the keyboard.
+    // `stateOf` names the one state that shows, highest first: disabled (no reaction), drag, press, focus, hover,
+    // rest. `reach` is how far a state takes the control's fill (Angular: its wipe; Fluid: its tint toward
+    // `hover`); a control shows the furthest of its live states, and focus adds the one focus mark: a line in
+    // `focusColor`, `focusMark.angular` / `.fluid` px wide by the part's own form. These are today's values: hover and press go all the way, focus draws only the mark. Astra
+    // tunes them. A part's `previewState` forces a state for the catalogue (Qt won't let a test set `hovered`).
+    readonly property var reach: ({ rest: 0, hover: 1, focus: 0, press: 1, drag: 1 })
+    readonly property var focusMark: ({ angular: 1, fluid: 2 })
+    readonly property color focusColor: ink
+    function liveStates(control: var): var {
+        if (!control) return [];
+        const preview = control.previewState ?? "";
+        if (preview) return preview === "rest" ? [] : [preview];
+        if (control.enabled === false) return ["disabled"];
+        const live = [];
+        if (control.dragging === true) live.push("drag");
+        if (control.down === true || control.pressed === true) live.push("press");
+        if (control.activeFocus === true) live.push("focus");
+        if (control.hovered === true) live.push("hover");
+        return live;
+    }
+    function stateOf(control: var): string { return liveStates(control)[0] ?? "rest"; }
+    function reachOf(control: var): real {
+        return liveStates(control).reduce((most, state) => Math.max(most, reach[state] ?? 0), 0);
+    }
+    function focused(control: var): bool { return liveStates(control).includes("focus"); }
+
     // Without the core's island colour: the darkest blue role, else the darkest role, that the ink reads on (audit
     // F21: on light palettes the darkest role was the text itself, and the clock vanished).
     function darkestIslandRole(colors: var): color {

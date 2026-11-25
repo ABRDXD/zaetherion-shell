@@ -1,12 +1,15 @@
 import QtQuick
 import QtQuick.Controls
 import qs.view.ui
+import qs.view.cues
 import "FluidKeys.js" as Keys_
 
 // A shared action on the continuous surface; separators carry the grouping.
 Button {
     id: root
     property string detail: ""
+    // The catalogue's forced state (Design.stateOf); empty in use.
+    property string previewState: ""
     implicitHeight: FluidTokens.controlHeight
     implicitWidth: title.implicitWidth + note.implicitWidth + FluidTokens.gap * 2
     Accessible.name: text + (detail ? ", " + detail : "")
@@ -24,10 +27,12 @@ Button {
     Keys.onDownPressed: event => { const to = Keys_.along(root, true); if (to) to.forceActiveFocus(Qt.TabFocusReason); else event.accepted = false; }
     opacity: enabled ? 1 : 0.5
     background: Rectangle {
-        color: root.hovered || root.down ? FluidTokens.control : "transparent"
+        // The state rule's reach, moving on the feedback beat (audit F5: it snapped).
+        color: Qt.alpha(FluidTokens.control, Design.reachOf(root))
         radius: FluidTokens.controlRadius
-        border.width: root.activeFocus ? 2 : 0
-        border.color: FluidTokens.ink
+        border.width: Design.focused(root) ? FluidTokens.focusWidth : 0
+        border.color: Design.focusColor
+        Tween on color { scope: root; ColorAnimation { duration: Motion.feedback; easing.type: Motion.roles.feedback.easing } }
     }
     contentItem: Item {
         FluidText {

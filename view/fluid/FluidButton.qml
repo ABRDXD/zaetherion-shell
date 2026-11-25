@@ -1,12 +1,15 @@
 import QtQuick
 import QtQuick.Controls
 import qs.view.ui
+import qs.view.cues
 import "FluidKeys.js" as Keys_
 
 Button {
     id: root
     property bool selected: false
     property bool primary: false
+    // The catalogue's forced state (Design.stateOf); empty in use.
+    property string previewState: ""
     implicitHeight: FluidTokens.controlHeight
     implicitWidth: label.implicitWidth + FluidTokens.gap * 2
     hoverEnabled: true
@@ -26,9 +29,13 @@ Button {
     opacity: enabled ? 1 : 0.5
     background: Rectangle {
         radius: FluidTokens.controlRadius
-        color: root.primary ? FluidTokens.accent : root.hovered || root.down || root.selected ? FluidTokens.control : FluidTokens.base
-        border.width: root.activeFocus ? 2 : 1
-        border.color: root.activeFocus ? FluidTokens.ink : root.selected ? FluidTokens.accent : FluidTokens.rule
+        // The state rule: the tint toward `control` goes as far as Design.reach takes it (selection all the way),
+        // and moves on the feedback beat as FButton's wipe does (audit F5: it snapped).
+        color: root.primary ? FluidTokens.accent
+            : Qt.tint(FluidTokens.base, Qt.alpha(FluidTokens.control, Math.max(root.selected ? 1 : 0, Design.reachOf(root))))
+        border.width: Design.focused(root) ? FluidTokens.focusWidth : 1
+        border.color: Design.focused(root) ? Design.focusColor : root.selected ? FluidTokens.accent : FluidTokens.rule
+        Tween on color { scope: root; ColorAnimation { duration: Motion.feedback; easing.type: Motion.roles.feedback.easing } }
     }
     contentItem: FluidText {
         id: label

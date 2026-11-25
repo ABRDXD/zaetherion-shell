@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import qs.view.fluid
 import qs.view.ui
+import qs.view.cues
 
 // The nav items and their marks use the same circle as the painted limb.
 Flickable {
@@ -83,8 +84,11 @@ Flickable {
                     anchors.fill: parent
                     anchors.rightMargin: 14
                     radius: height / 2
+                    // The state rule's reach, moving on the feedback beat (audit F5: it snapped). The ring stays
+                    // keyboard-only and 1 px here, unlike the other Fluid parts: Astra's call (P3.1).
                     color: tab.current ? Qt.tint(FluidTokens.base, Qt.alpha(FluidTokens.accent, 0.18))
-                        : tab.hovered || tab.down ? FluidTokens.control : "transparent"
+                        : Qt.alpha(FluidTokens.control, Design.reachOf(tab))
+                    Tween on color { scope: tab; ColorAnimation { duration: Motion.feedback; easing.type: Motion.roles.feedback.easing } }
                     border.width: tab.visualFocus ? 1 : 0
                     border.color: FluidTokens.ink
                 }

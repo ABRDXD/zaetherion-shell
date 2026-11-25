@@ -7,7 +7,7 @@
     python3 tools/catalogue.py OUT_DIR --rough     # rough days: rooms on long / empty / many / offline / no-art data
 
 Offscreen, on the fixture, reduced motion (settled states). Each sheet is <form>-<palette>.png: one row per part
-(tools/catalogue/Sheet.qml lists them), columns rest · pressed · focus · disabled · long text. Hover waits for P3.1.
+(tools/catalogue/Sheet.qml lists them), columns rest · hover · pressed · focus · disabled · long text.
 A change to a part should show its before/after here; tests/test_catalogue.py fails on a change above the threshold.
 Renders depend on this machine's fonts, so the stored sheets are this machine's.
 """
@@ -39,7 +39,7 @@ PALETTES = {
                   textMuted="#7c7f93", textFaint="#5c5f77", line="#9ca0b0", accent="#1e66f5", warm="#df8e1d",
                   danger="#d20f39", success="#40a02b", highlight="#8839ef"),
 }
-COLUMNS = ("rest", "pressed", "focus", "disabled", "long text")
+COLUMNS = ("rest", "hover", "pressed", "focus", "disabled", "long text")
 LABEL_WIDTH = 190
 HEADER = 26
 # A pixel counts as changed when a channel moves by more than this; a sheet fails past this many changed pixels.

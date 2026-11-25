@@ -7,7 +7,10 @@ AbstractButton {
     id: root
     property string label: ""
     property string detail: ""
-    readonly property bool lit: hovered || activeFocus || down
+    // The catalogue's forced state (Design.stateOf); empty in use.
+    property string previewState: ""
+    // The state rule's reach; in a menu the focused row is the current one, so focus lights it too.
+    readonly property bool lit: Design.reachOf(root) > 0 || Design.focused(root)
     implicitHeight: 30
     implicitWidth: 220
     hoverEnabled: true

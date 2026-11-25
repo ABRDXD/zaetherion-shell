@@ -14,6 +14,8 @@ AbstractButton {
     property int iconSize: 22
     property color baseColor: Design.buttonSurface
     property color outlineColor: Design.line
+    // The catalogue's forced state (Design.stateOf); empty in use.
+    property string previewState: ""
     implicitHeight: 38
     implicitWidth: symbol === "" ? textLabel.implicitWidth + 22 : label === "" ? 38 : textLabel.implicitWidth
                                                                                  + 49
@@ -37,7 +39,7 @@ AbstractButton {
             id: frame
             anchors.fill: parent
             fillColor: root.danger ? Qt.alpha(Design.danger, root.hovered ? 0.25 : 0.12) : root.primary ? Design.selected : root.baseColor
-            lineColor: root.activeFocus ? Design.ink : root.danger ? Design.danger : root.selected ? Design.ink : root.outlineColor
+            lineColor: Design.focused(root) ? Design.focusColor : root.danger ? Design.danger : root.selected ? Design.ink : root.outlineColor
             Tween on fillColor {
                 scope: root
                 ColorAnimation {
@@ -50,7 +52,8 @@ AbstractButton {
             id: wipe
             anchors.fill: parent
             scope: root
-            on: root.plain && (root.hovered || root.down || root.selected)
+            // The state rule: hover and press wipe as far as Design.reach takes them; selection all the way.
+            progress: root.plain ? Math.max(root.selected ? 1 : 0, Design.reachOf(root)) : 0
             ruled: root.plain && root.selected
         }
     }
@@ -101,7 +104,7 @@ AbstractButton {
         }
     }
     transform: Translate {
-        y: root.down ? 1 : 0
+        y: Design.stateOf(root) === "press" ? 1 : 0
     }
     ToolTip.visible: hovered && hint !== ""
     ToolTip.text: hint
