@@ -429,7 +429,9 @@ ColumnLayout {
             }
             FText {
                 Layout.fillWidth: true
-                text: root.diskCritical ? "Free space now." : root.diskWarning ? "you said you’d clean it up." : "room to breathe. for now."
+                // No reading, no remark: the aside only speaks to a figure it has.
+                text: !root.disk.available ? root.controller.diskMissing.toLowerCase() + "."
+                    : root.diskCritical ? "Free space now." : root.diskWarning ? "you said you’d clean it up." : "room to breathe. for now."
                 aside: !root.diskCritical
                 font.pixelSize: Design.readout
                 wrapMode: Text.Wrap

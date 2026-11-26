@@ -163,7 +163,7 @@ Item {
             }
             Instrument {
                 label: "Disk"
-                value: root.controller.disk.available ? root.controller.gigabytes(root.controller.disk.free) + " free" : "Pending"
+                value: root.controller.disk.available ? root.controller.gigabytes(root.controller.disk.free) + " free" : root.controller.disk.failed ? "Unavailable" : "Pending"
                 share: root.controller.diskUsed
                 warn: root.controller.diskWarning
             }

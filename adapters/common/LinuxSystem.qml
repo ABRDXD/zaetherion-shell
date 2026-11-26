@@ -98,7 +98,8 @@ SystemDomain {
         stdout: StdioCollector {
             onStreamFinished: {
                 const parts = (text.trim().split("\n")[1] ?? "").trim().split(/\s+/).map(Number);
-                if (parts.length >= 4 && parts[1] > 0) root.disk = { available: true, total: parts[1], used: parts[2], free: parts[3] };
+                if (parts.length >= 4 && parts[1] > 0) root.disk = { available: true, failed: false, total: parts[1], used: parts[2], free: parts[3] };
+                else root.disk = { available: false, failed: true, total: 0, used: 0, free: 0 };
             }
         }
     }

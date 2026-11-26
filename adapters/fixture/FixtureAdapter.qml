@@ -162,7 +162,7 @@ HostAdapter {
         uptime: 3720
         cpu: ({ available: true, usage: 0.25, history: [0.2, 0.25], temperature: 48 })
         memory: ({ available: true, total: 16777216, used: 8388608, history: [0.5], swapTotal: 4194304, swapUsed: 0 })
-        disk: ({ available: true, total: 500000000, used: 250000000, free: 250000000 })
+        disk: ({ available: true, failed: false, total: 500000000, used: 250000000, free: 250000000 })
         gpu: ({ available: true, failed: false, usage: 0.1, temperature: 40, vramUsed: null, vramTotal: null, source: "fixture", error: "", history: [0.1] })
     }
     clipboard: ClipboardDomain {

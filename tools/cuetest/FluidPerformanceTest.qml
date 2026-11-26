@@ -87,8 +87,23 @@ Scope {
                                 UI.Design.form = "angular";
                                 after(600, () => {
                                     check("angular.keeps.readings", !named("performance.star") && room.readings[0].text === "86%", room.readings[0].text);
-                                    console.log("CUE_DONE");
-                                    Qt.quit();
+                                    // A df that can't be read says so, instead of "pending" forever, and Angular's aside
+                                    // makes no remark about a figure it hasn't got.
+                                    fixture.system.disk = { available: false, failed: true, total: 0, used: 0, free: 0 };
+                                    after(200, () => {
+                                        const texts = [];
+                                        const walk = i => { if (!i) return; if (typeof i.text === "string") texts.push(i.text); for (const c of i.children ?? []) walk(c); };
+                                        walk(room.presentation.item);
+                                        check("disk.unavailable", room.readings[3].line === "Storage unavailable"
+                                              && texts.indexOf("storage unavailable.") >= 0 && texts.indexOf("room to breathe. for now.") < 0,
+                                              [room.readings[3].line, texts.filter(t => /storage|breathe/i.test(t))]);
+                                        fixture.system.disk = { available: false, failed: false, total: 0, used: 0, free: 0 };
+                                        after(100, () => {
+                                            check("disk.pending", room.readings[3].line === "Storage pending", room.readings[3].line);
+                                            console.log("CUE_DONE");
+                                            Qt.quit();
+                                        });
+                                    });
                                 });
                             });
                         });

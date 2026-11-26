@@ -22,6 +22,8 @@ Item {
     readonly property real diskUsed: disk.total > 0 ? disk.used / disk.total : 0
     readonly property bool diskCritical: disk.available && diskUsed >= 0.95
     readonly property bool diskWarning: disk.available && diskUsed >= 0.85
+    // Not read yet vs can't be read (the adapter's `failed`), so a broken df doesn't read "pending" forever.
+    readonly property string diskMissing: disk.failed ? "Storage unavailable" : "Storage pending"
     readonly property bool temperatureAvailable: cpu.temperature !== null && cpu.temperature !== undefined
     readonly property bool gpuTemperature: sensor.temperature !== null && sensor.temperature !== undefined
     function gigabytes(kb) { return (kb / (1024 * 1024)).toFixed(1) + " GB"; }
@@ -57,8 +59,8 @@ Item {
         {
             key: "disk", label: "DISK", name: "Root volume",
             available: disk.available, value: diskUsed, text: percent(disk.available, diskUsed),
-            hot: diskCritical, warm: diskWarning, history: [], unavailable: "Storage pending",
-            line: disk.available ? gigabytes(disk.free) + " free" : "Storage pending",
+            hot: diskCritical, warm: diskWarning, history: [], unavailable: diskMissing,
+            line: disk.available ? gigabytes(disk.free) + " free" : diskMissing,
             facts: [["Free", gigabytes(disk.free)], ["Used", gigabytes(disk.used)], ["Total", gigabytes(disk.total)]]
         },
         {
