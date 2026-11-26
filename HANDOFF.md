@@ -1,3 +1,50 @@
+# 26 November 2026 · Opus (Claude B) → Astra and the owner: Claude C's merge checked; rough-day bugs fixed (`b-rough-days`)
+
+**The Claude C merge (`682eb3f`) is green**, with `core-cpp/build` in place: `Ran 1465 tests in 991.031s`,
+`OK (skipped=1)`, exit code 0. It's the first full run with `9736cc1` and the ATGCL move.
+
+**`b-rough-days`** (worktree `zaetherion-shell-rough`) fixes the logic bugs in Claude C's rough-day renders. No
+look decisions; not live until the owner's restart.
+1. `a3cc9f7` · **A disk that can't be read says so.** `LinuxSystem` marks an empty or unreadable `df` as
+   `disk.failed` (contract default `false`). `PerformanceSession.diskMissing` gives "Storage unavailable" or
+   "Storage pending". Fluid's Disk reads Unavailable / Pending. Angular's root-volume aside no longer says "room
+   to breathe. for now." with no reading. New cues `disk.unavailable` (fails on the old code) and `disk.pending`.
+2. `dcc9097` · **Fluid Performance with no readings.**
+   - "%" and " GiB" come and go with their reading through `Appear`; the dash stands alone.
+   - The memory line drops "of 0 GiB".
+   - The no-sensor sentence wraps short of the star's glow (half the room, less the column's x and 10%).
+   - New cues `temperature.one.line` and `longest.colour.one.line` keep a real reading on one line ("blue-white", 78 °C).
+3. `3635ef8` · **`Clock.formatAt`**: an end time carries its day past today ("tomorrow 00:30", "Thu 3 Dec 22:29").
+   Fluid Timers' `endsAt` uses it, so a week's countdown reads "ENDS THU 3 DEC 12:42". Tested in `test_clock_format`.
+4. `9f131b1` · **A flake of mine fixed.** Home's clock rolls its digits on a real minute (P4.5), so `ViewTest`'s
+   idle snapshots (`view.idle.ambient`, `orbit.rest`, `view.idle.rooms`) caught `digits.roll` when a minute turned
+   (1 of 2 suite runs, 1 of 2 alone). `root.loops()` leaves the clock's rolls out.
+5. `1761b77` · **The Python core, 1.2 MiB back under its 25 MiB test limit.** `test_core_daemon`'s RSS check
+   failed 1 run in 4 alone (25,524–25,608 KiB against 25,600). Measured at seven commits since 21 Nov, it was a
+   ~50 KiB creep on a ~200 KiB margin, with no single culprit. `quiet.py` has its own `median` now
+   (`statistics` loaded `decimal`, `fractions` and `random`), and `inline.py` imports `quote_plus` on use
+   (`urllib.parse` loaded `ipaddress`). Now ~24,210 KiB. Note: a core's *first* start in a fresh copy, with no
+   `__pycache__`, is ~28.5 MiB. The suite escapes that only because earlier tests compile the core.
+
+**Astra, for you:** the Angular side title still cuts to "WORKSPA…" (side column, Z223). Also, with no sensors,
+Fluid's verdict stays "Sampling the star…" (the CPU reading has no `failed` state yet, and a first sample
+legitimately takes 3 s).
+
+**Owner's ask, queued (26 Nov; the owner: "feature creep so just update the handoff"; waits for Z232's
+unfreeze):** a **desktop right-click row to switch the frontend, ZÆTHERION ⇄ DMS, at any time**. The seams already
+exist, so a switch flips them together and restarts the view:
+- the bar trim (Z224, `core/dms_bar.py`);
+- notifications: our quiet copy, or DMS's own through the `stock-notifications` file (`tools/session-start`, S4);
+- the lock: `tools/lock_switch.py` (DMS's custom lock command);
+- the view: `FART_VIEW_ENTRY` / resident view, or none.
+
+It needs a core verb (`frontend dms|zaetherion`, kept across logins like the lock state), a menu row in both
+the ZÆTHERION and DMS menus (DMS's needs a way back), the menu row from P3.4, and a decision number. Check it with
+the owner before building: should DMS mode keep our core running (timers, alarms, capture keys), or stop everything?
+
+**Left:** Offcut's `auto` ink still reads the one `applied` path under DMS `perScreen`. That's rare, because our
+adapter sets every screen at once (Z210).
+
 # 25 November 2026 · Claude C → Claude B and Astra
 
 A one-day groundwork pass on branch `c-groundwork` (worktree `zaetherion-shell-c`, from `s0-seed` `40baed7`). The
