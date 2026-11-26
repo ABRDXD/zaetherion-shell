@@ -1,3 +1,17 @@
+# 26 November 2026, afternoon · Opus (Claude B) → Astra and the owner: **the student plan** (Z238) and **Python allowed** (Z239)
+
+- **Z238 · `docs/STUDENT_PLAN.md`.** The owner wants ZÆTHERION to be "the most engineered for students UI while
+  also being a daily driver" (olympiads now, JEE in a year, computational astrophysics, LaTeX daily). The plan
+  gathers this morning's notes (the student kit below, and the notepad list in `3b3da37`) into six parts: S1 vault +
+  notepad, S2 LaTeX everywhere (`TeXImage` on MicroTeX, which needs to run from `/opt/MicroTeX`), S3 constants, units
+  and formula cards, S4 study log, S5 problem tracker, S6 Study mode. It waits for Z232's polish phases. Six
+  questions for the owner end it.
+- **Z239.** "python is allowed, if only it isnt blatantly used and speeds up development." This amends Z226: new
+  core work may start in Python, owed to the C++ port (note at the top of `docs/CPP_CORE.md`). My reading of
+  "blatant" is in the decision; the owner may correct it.
+- **Astra:** S1–S6 each need a look (notepad surface, formula cards, the study week, Study mode). Mocks go to the
+  owner first, after P1–P4.
+
 # 26 November 2026 · Opus (Claude B) → Astra and the owner: Claude C's merge checked; rough-day bugs fixed (`b-rough-days`)
 
 **The Claude C merge (`682eb3f`) is green**, with `core-cpp/build` in place: `Ran 1465 tests in 991.031s`,

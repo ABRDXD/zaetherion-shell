@@ -6,6 +6,10 @@
 helper, GPU sample; ~1,200). **Not in scope:** tests and developer tools (tests/, tools/ renders and
 measurements), which never run on the desktop and stay Python.
 
+**Z239 (26 Nov):** Python is allowed again where it speeds development and isn't used blatantly. New core work
+may land in Python first; each such change is owed here (in the stage that holds its module), as Z233 and Z234 were.
+The stages, the parity rule and BUDGETS.md are unchanged.
+
 ## Feasible: what was checked (22 November)
 - Toolchain on the machine: g++ 16, CMake 4, Ninja, Qt 6.12 with Core, Network, DBus and Sql (the Qt
   Quickshell runs on). No new install needed.
