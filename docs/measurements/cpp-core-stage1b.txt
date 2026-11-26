@@ -4,7 +4,7 @@ How: tools/measure/cpp_core_memory.py, stage 1's method (docs/measurements/cpp-c
 by tests/parity/harness.py (fixture host, private directories, no view, no bus), one client subscribed to core,
 tasks, timers, session and widgets; /proc/<pid>/smaps_rollup after 1 s idle, then after stage 1's workload (200
 task.add with a due date, a countdown and the stopwatch running, a 10-minute session, 500 cmd.run) plus the widgets
-workload (12 layouts with 16 monitors each, then 400 more moves), then 10,000 status requests pipelined 100 at a time
+workload (12 layouts: Default left empty, 11 new ones with 16 monitors each; then 400 more moves), then 10,000 status requests pipelined 100 at a time
 (stage 1 sent them in one burst; unread replies past the slow-client limit now drop the line). Three runs, KiB.
 Build: Release (-O2), g++ 16.2, Qt 6.12.
 

@@ -573,6 +573,12 @@ def widgets_version_two_keeps_original_ink(core, rec):
     rec.see("ink kept", core.client().subscribe("widgets")["snapshots"]["widgets"]["face"])
 
 
+@scenario("1b", topics=("widgets",), seed={"widgets.json": "[" * 100000})
+def widgets_nested_too_deep(core, rec):
+    # Python's json.loads raised RecursionError here and the core stopped at start (store.read_json now calls it invalid).
+    rec.see("defaults", core.client().subscribe("widgets")["snapshots"]["widgets"])
+
+
 @scenario("1b", topics=("widgets",), seed={"widgets.json": "{not json"})
 def widgets_invalid_file(core, rec):
     rec.see("defaults", core.client().subscribe("widgets")["snapshots"]["widgets"])

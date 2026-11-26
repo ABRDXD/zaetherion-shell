@@ -23,6 +23,11 @@ class WidgetsTests(unittest.TestCase):
         self.assertEqual(snap["face"], FACE)
         self.assertFalse((self.dir / "widgets.json").exists())
 
+    def test_a_file_nested_too_deep_is_invalid_not_a_crash(self):
+        (self.dir / "widgets.json").write_text("[" * 100000)
+        with self.assertLogs("fart.widgets", "WARNING"):
+            self.assertEqual(Widgets(self.dir).snapshot()["face"], FACE)
+
     def test_a_pose_is_kept_per_monitor_and_survives_a_restart(self):
         w = Widgets(self.dir)
         published = []

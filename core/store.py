@@ -7,14 +7,16 @@ from pathlib import Path
 
 
 def read_json(path: Path, default=None):
-    """The parsed file, or default when it is missing. Invalid JSON raises ValueError."""
+    """The parsed file, or default when it is missing. Invalid JSON raises ValueError, and so does a file nested too
+    deep for json.loads (its RecursionError isn't a ValueError, so one corrupt state file stopped the core at start;
+    fartd-cpp's parser already called it invalid: Claude B's 1b review, 26 Nov)."""
     try:
         text = path.read_text()
     except FileNotFoundError:
         return default
     try:
         return json.loads(text)
-    except ValueError as error:
+    except (ValueError, RecursionError) as error:
         raise ValueError(f"{path}: invalid JSON") from error
 
 

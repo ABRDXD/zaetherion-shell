@@ -41,8 +41,8 @@ private:
     Tasks tasks_;
     Sessions sessions_;
     Island island_;
+    Widgets widgets_;  // before clips_, as app.py builds them (start-up warnings in the same order)
     Clips clips_;
-    Widgets widgets_;
     Sfx sfx_;
     Commands commands_;
     Placeholders placeholders_;

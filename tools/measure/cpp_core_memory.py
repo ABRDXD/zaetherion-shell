@@ -32,7 +32,7 @@ def workload(peer):
     peer.request("session.start", preset="nap", seconds=600)
     for n in range(500):
         peer.request("cmd.run", line="tim 25" if n % 2 else "task x !fri")
-    # Widgets: 12 layouts (Default and 11), 16 monitors in each, 400 moves.
+    # Widgets: 12 layouts (Default left empty, 11 new ones with 16 monitors each), then 400 moves.
     for layout in range(11):  # plus Default: 12, the limit
         peer.request("widgets.layout", name=f"Layout {layout}")
         for monitor in range(16):
