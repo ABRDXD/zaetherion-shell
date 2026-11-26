@@ -17,6 +17,9 @@ Scope {
     readonly property var pages: ["home", "media", "performance", "workspaces", "devices", "tasks", "timers", "clipboard", "notifications"]
     function within(actual, expected) { return Math.abs(actual - expected) <= 50 + expected * 0.05; }
     function check(name, ok, detail) { ok ? console.log("CUE_PASS", name) : console.log("CUE_FAIL", name, JSON.stringify(detail)); }
+    // What's animating, less the wall clock's own rolls: Home's clock rolls its digits when a real minute changes
+    // (Z232), so a snapshot that lands on a minute caught "digits.roll" now and then (26 Nov, 1 run in 3).
+    function loops() { return Motion.activeNames.filter(n => n !== "digits.roll"); }
     function after(ms, fn) {
         const timer = Qt.createQmlObject("import QtQuick; Timer {}", root);
         timer.interval = ms;
@@ -505,7 +508,7 @@ Scope {
                 }
                 dashboard.navigate(root.pages[i]);
                 after(Math.max(Motion.navigate, Motion.transfer) + 300, () => {
-                    if (Motion.active !== 0) busy.push([root.pages[i], Motion.activeNames]);
+                    if (root.loops().length !== 0) busy.push([root.pages[i], Motion.activeNames]);
                     visit(i + 1);
                 });
             };
@@ -519,19 +522,19 @@ Scope {
                 ViewState.ambientEnabled = true;
                 after(100, () => {
                     // Cut (8 November 2026): without Overdrive nothing idles, even with ambient detail on.
-                    const cut = Motion.active;
+                    const cut = root.loops().length;
                     root.overdrive(true);
                 after(100, () => {
                     const idle = Motion.activeNames.filter(n => n.startsWith("idle."));
                     window.visible = false;
                     after(100, () => {
-                        const hidden = Motion.active;
+                        const hidden = root.loops().length;
                         window.visible = true;
                         ViewState.ambientEnabled = false;
                         after(100, () => {
                             root.overdrive(false);
                             check("view.idle.ambient", cut === 0 && idle.includes("idle.field.scan") && idle.includes("idle.field.motes") && idle.includes("idle.home.clock") && hidden === 0 && Motion.activeNames.filter(n => n.startsWith("idle.")).length === 0,
-                                  { cut: cut, idle: idle, hidden: hidden, off: Motion.activeNames });
+                                  { cut: cut, idle: idle, hidden: hidden, off: root.loops() });
                             done();
                         });
                     });
@@ -746,7 +749,7 @@ Scope {
                 dashboard.toggleOrbit();
                 root.untilStopped(root.cue("orbit.transfer"), () => {
                     after(100, () => {
-                        const open = Motion.activeNames.slice();
+                        const open = root.loops();
                         const built = dashboard.orbit !== null;
                         dashboard.toggleOrbit();
                         root.untilStopped(root.cue("orbit.transfer"), () => {
