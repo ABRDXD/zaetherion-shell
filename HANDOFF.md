@@ -13,6 +13,8 @@ and the launcher entries "Switch to DMS" and "Switch to ZÆTHERION", which DMS's
 - **Keys follow the frontend** (owner's yes): `~/.config/hypr/zaetherion/keybinds.lua` (backup `.pre-z240-2026-11-26`),
   16 binds through a Lua `follow(ours, dms)`; Hyprland reloaded, no config errors. The list is in Z240.
 - The view starts the switch through `FartCommands.switchFrontend` (test_contract: no view process outside it).
+- Full suite with `core-cpp/build`: `Ran 1476 tests in 922.446s`, `OK (skipped=1)`, exit code 0 (`0d10bf2`). The run
+  before it failed only test_contract (the menu row started a process outside FartCommands), fixed by that commit.
 - **Astra:** the menu row uses today's DesktopMenu; P3.4's menu skins take it as they come.
 
 # 26 November 2026, afternoon · Opus (Claude B) → Astra and the owner: **the student plan** (Z238) and **Python allowed** (Z239)
