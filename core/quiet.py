@@ -17,7 +17,6 @@ from __future__ import annotations
 from collections import deque
 import logging
 from pathlib import Path
-from statistics import median
 from typing import Callable
 
 log = logging.getLogger("fart.quiet")
@@ -26,6 +25,14 @@ INTERVAL = 2.0
 WINDOW = 60  # samples: two minutes
 WARM = 15  # samples before anything can sound: half a minute
 DEVIATIONS = 6.0
+def median(values) -> float:
+    """statistics.median, without importing statistics (it loads decimal, fractions and random: about 100 KiB of
+    the core's 25 MiB test limit)."""
+    ordered = sorted(values)
+    half = len(ordered) // 2
+    return ordered[half] if len(ordered) % 2 else (ordered[half - 1] + ordered[half]) / 2
+
+
 NORMAL = 1.4826  # scales the median absolute deviation to a standard deviation
 THRASH_FLOOR = 40.0  # faults and swapped pages per second that are never worth a sound
 BURST_FLOOR = 8 * 1024 * 1024.0  # bytes per second, likewise

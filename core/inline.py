@@ -15,7 +15,6 @@ import ast
 import math
 import operator
 import re
-from urllib.parse import quote_plus
 
 MAX_TEXT = 1000  # as long as a command line (core/command.py MAX_LINE)
 MAX_EXPONENT = 10_000  # a power past this is not a sum anyone types; it would only burn time
@@ -184,4 +183,5 @@ ENGINES = {
 
 
 def search_url(engine: str, term: str) -> str:
+    from urllib.parse import quote_plus  # on use: urllib.parse loads ipaddress, which the core needn't hold at rest
     return ENGINES[engine][1] + quote_plus(term)
