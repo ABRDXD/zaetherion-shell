@@ -10,6 +10,9 @@ and the launcher entries "Switch to DMS" and "Switch to ZÆTHERION", which DMS's
 - **Not tried live by Claude** (live restarts are the owner's). First real use: the owner, from a terminal
   `! ~/src/zaetherion-shell/tools/frontend dms`, or from the menu after the next view restart. Log:
   `$XDG_RUNTIME_DIR/zaetherion/frontend.log`.
+- **Keys follow the frontend** (owner's yes): `~/.config/hypr/zaetherion/keybinds.lua` (backup `.pre-z240-2026-11-26`),
+  16 binds through a Lua `follow(ours, dms)`; Hyprland reloaded, no config errors. The list is in Z240.
+- The view starts the switch through `FartCommands.switchFrontend` (test_contract: no view process outside it).
 - **Astra:** the menu row uses today's DesktopMenu; P3.4's menu skins take it as they come.
 
 # 26 November 2026, afternoon · Opus (Claude B) → Astra and the owner: **the student plan** (Z238) and **Python allowed** (Z239)

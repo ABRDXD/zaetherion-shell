@@ -9,4 +9,8 @@ Singleton {
         Quickshell.execDetached(["kitty", "--hold", Quickshell.shellPath("tools/fart_next.py"), "update"]);
         Host.close();
     }
+    // Hand the desktop to DMS's own frontend (Z240). Detached: the restart it makes stops this view.
+    function switchFrontend(target) {
+        Quickshell.execDetached([Quickshell.shellPath("tools/frontend"), target]);
+    }
 }

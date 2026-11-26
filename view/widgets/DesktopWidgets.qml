@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.view.cues
+import qs.view.shell
 import qs.view.ui
 
 // Desktop widgets on every screen (Z46, Z85, SURFACES §7). A screen's layer exists only while its active
@@ -49,11 +50,11 @@ Scope {
         onLoadFailed: root.arrivalChecked = true  // no marker: no login to play
     }
 
-    // DMS's own frontend (Z240). It runs detached, because the restart it makes stops this view. A fixture only counts it.
+    // DMS's own frontend (Z240), through FART's own commands (the view starts no process of its own). A fixture only counts it.
     property int frontendSwitches: 0
     function switchFrontend() {
         if (root.fixture) { root.frontendSwitches++; return; }
-        Quickshell.execDetached([Quickshell.shellPath("tools/frontend"), "dms"]);
+        FartCommands.switchFrontend("dms");
     }
     function show(on) {
         root.core?.request("widgets.show", { on: on },
