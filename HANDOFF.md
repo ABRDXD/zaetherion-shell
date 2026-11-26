@@ -11,6 +11,8 @@ Serpantinum's two bars, and our island with notifications. The owner switched ba
 - **Serpantinum is still running** from 15:38. Claude may not stop it (the classifier refused); the owner's line:
   `! ~/.local/share/serpantinum/bin/serpantinumd stop`.
 - Owed to the C++ port: `FART_FRONTEND=dms` (CPP_CORE).
+- Full suite with `core-cpp/build`: `Ran 1478 tests in 940.542s`, `OK`, exit code 0 (`e3b727f`). The owner stopped
+  Serpantinum at 15:5x (`serpantinumd stop`); nothing of it left.
 - Lesson for the switch's checks: a dry run shows the settings, not what the core does with them later. Check what
   each setting's *absence* falls back to.
 
