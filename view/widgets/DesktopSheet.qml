@@ -5,6 +5,7 @@ import qs.view.ui
 // Over one screen while the desktop menu or the widget editor is open (Z86). The menu sits at the right-click,
 // kept inside the screen; a click outside it or Escape dismisses it. Edit widgets opens the placement the form
 // was picked with (Angular: Chase, Fluid: Margin); Wallpaper, Theme and Settings open FART's Settings there.
+// Switch to DMS hands the desktop to DMS's own frontend (tools/frontend, Z240: the owner's fallback).
 FocusScope {
     id: root
     property string mode: "menu"  // "menu" or "edit"
@@ -19,16 +20,22 @@ FocusScope {
     signal openSettings(string section)
     signal placed(var pose)
     signal showWidgets(bool on)
+    signal switchFrontend()
     readonly property bool shown: widgets?.shown !== false
     readonly property string toggleLabel: shown ? "Hide widgets" : "Show widgets"
     readonly property Item menu: menuLoader.item
     readonly property Item editor: editorLoader.item
     focus: true
 
-    // The four rows and where they go (Theme is the palette, Z213; Settings keeps the tab last shown).
+    // The rows and where they go (Theme is the palette, Z213; Settings keeps the tab last shown).
     function choose(label) {
         if (label === "Edit widgets") {
             mode = "edit";
+            return;
+        }
+        if (label === "Switch to DMS") {
+            root.switchFrontend();
+            root.dismissed();
             return;
         }
         if (label === root.toggleLabel) {
@@ -62,7 +69,7 @@ FocusScope {
             objectName: "desktopMenu"
             fluid: root.fluid
             fontFamily: root.fluid ? "Noto Sans" : "Roboto Condensed"
-            labels: ["Edit widgets", "Wallpaper", "Theme", "Settings", root.toggleLabel]
+            labels: ["Edit widgets", "Wallpaper", "Theme", "Settings", root.toggleLabel, "Switch to DMS"]
             onDismissed: root.dismissed()
             onChosen: label => root.choose(label)
         }

@@ -1,3 +1,17 @@
+# 26 November 2026, late afternoon · Opus (Claude B) → Astra and the owner: **the frontend switch** (Z240), ahead of the freeze
+
+The owner, as an accessibility fallback "because ZAETHERION still isnt reliable enough": **`tools/frontend dms`** hands
+the desktop to stock DMS (its bar, notifications, lock, launcher) and **`tools/frontend zaetherion`** brings ours
+back. The choice is saved, and login keeps it. Ways in: the desktop's right-click menu ("Switch to DMS", a sixth row),
+and the launcher entries "Switch to DMS" and "Switch to ZÆTHERION", which DMS's launcher (Ctrl+Super+Space) also lists.
+- A dry run on the live core caught a bug before merge: "zaetherion" while already on it would have cleared
+  `FART_LOCK`. Now it does nothing when the frontend is already running. Kept as a test.
+- The lock's order follows docs/LOCK.md §6: DMS's own lock before the restart, ours after.
+- **Not tried live by Claude** (live restarts are the owner's). First real use: the owner, from a terminal
+  `! ~/src/zaetherion-shell/tools/frontend dms`, or from the menu after the next view restart. Log:
+  `$XDG_RUNTIME_DIR/zaetherion/frontend.log`.
+- **Astra:** the menu row uses today's DesktopMenu; P3.4's menu skins take it as they come.
+
 # 26 November 2026, afternoon · Opus (Claude B) → Astra and the owner: **the student plan** (Z238) and **Python allowed** (Z239)
 
 - **Z238 · `docs/STUDENT_PLAN.md`.** The owner wants ZÆTHERION to be "the most engineered for students UI while

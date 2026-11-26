@@ -61,7 +61,7 @@ Scope {
                 harness.stage.menuRequested(Qt.point(50, 50));  // the bare desktop still answers
                 break;
             case 4:
-                harness.say("rowsWhenHidden", harness.sheet.menu.labels.slice(-1));
+                harness.say("rowsWhenHidden", harness.sheet.menu.labels.slice(-2));
                 harness.sheet.choose("Edit widgets");
                 break;
             case 5:
@@ -74,6 +74,13 @@ Scope {
                 break;
             case 7:
                 harness.say("clockBack", harness.stage.clock.visible);
+                harness.stage.menuRequested(Qt.point(50, 50));
+                break;
+            case 8:
+                harness.sheet.choose("Switch to DMS");  // a fixture counts it; the real one runs tools/frontend dms
+                break;
+            case 9:
+                harness.say("frontend", [desktop.frontendSwitches, harness.sheet === null || harness.sheet.mode !== "menu"]);
                 harness.say("done", true);
                 Qt.quit();
             }
@@ -110,17 +117,20 @@ class WidgetsToggle(unittest.TestCase):
             self.assertNotIn(problem, self.output)
 
     def test_the_menu_hides_them_and_the_desktop_still_answers(self):
-        self.assertEqual(self.heard("rows"), ["Edit widgets", "Wallpaper", "Theme", "Settings", "Hide widgets"])
+        self.assertEqual(self.heard("rows"), ["Edit widgets", "Wallpaper", "Theme", "Settings", "Hide widgets", "Switch to DMS"])
         calls, visible, stages = self.heard("hidden")
         self.assertEqual(calls, ["widgets.show:false"])
         self.assertFalse(visible)
         self.assertEqual(stages, 1)
-        self.assertEqual(self.heard("rowsWhenHidden"), ["Show widgets"])
+        self.assertEqual(self.heard("rowsWhenHidden"), ["Show widgets", "Switch to DMS"])
 
     def test_the_editor_shows_them_again(self):
         self.assertEqual(self.heard("editorButton"), "Show widgets")
         self.assertEqual(self.heard("shownAgain"), [True, "Hide widgets"])
         self.assertTrue(self.heard("clockBack"))
+
+    def test_switch_to_dms_asks_once_and_closes_the_menu(self):
+        self.assertEqual(self.heard("frontend"), [1, True])
 
 
 if __name__ == "__main__":

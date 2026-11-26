@@ -49,6 +49,12 @@ Scope {
         onLoadFailed: root.arrivalChecked = true  // no marker: no login to play
     }
 
+    // DMS's own frontend (Z240). It runs detached, because the restart it makes stops this view. A fixture only counts it.
+    property int frontendSwitches: 0
+    function switchFrontend() {
+        if (root.fixture) { root.frontendSwitches++; return; }
+        Quickshell.execDetached([Quickshell.shellPath("tools/frontend"), "dms"]);
+    }
     function show(on) {
         root.core?.request("widgets.show", { on: on },
                            (ok, result) => { if (!ok) console.warn("widgets.show: " + (result?.message ?? "failed")); });
@@ -104,6 +110,7 @@ Scope {
                 function onOpenSettings(section) { root.openSettings(section); }
                 function onPlaced(pose) { root.place(slot.monitor, pose); }
                 function onShowWidgets(on) { root.show(on); }
+                function onSwitchFrontend() { root.switchFrontend(); }
             }
             function dress(sheet) {
                 sheet.mode = slot.sheetMode;

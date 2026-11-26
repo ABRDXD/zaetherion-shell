@@ -1,0 +1,198 @@
+#!/usr/bin/env python3
+"""Switch the session's frontend between ZÆTHERION and DMS (Z240). An accessibility fallback, not a feature: the
+owner, 26 Nov 2026, "since this is not a feature, only an accessibility, that i need rn because ZAETHERION still
+isnt reliable enough".
+
+    tools/frontend status       what runs now and what's saved for the next login
+    tools/frontend dms          DMS's own UI: its bar, notifications, lock and launcher. Our view stops. The core keeps
+                                running (it supervises DMS, and timers and alarms go on).
+    tools/frontend zaetherion   back: our view and island, DMS's quiet copy, our notifications, and our lock if it was
+                                ours before the switch
+    tools/frontend toggle       whichever isn't running
+    tools/frontend saved        prints the saved choice (tools/session-start reads it at login)
+
+The choice is saved in $XDG_STATE_HOME/zaetherion/frontend.json, so a login keeps it. The switch is a
+`tools/live-restart` with the session-start settings for that frontend. It detaches itself first (setsid), because
+the view that asks is stopped by the restart. Its log: $XDG_RUNTIME_DIR/zaetherion/frontend.log. DRY=1 prints the
+plan and changes nothing.
+
+Order (docs/LOCK.md §6): to DMS, the lock goes back to DMS's own *before* the restart, so locking always works; back
+to ZÆTHERION, the restart carries FART_LOCK=own and the lock switch comes after it, as `tools/lock_switch.py` asks.
+"""
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+FRONTENDS = ("zaetherion", "dms")
+# The core's settings that make the ZÆTHERION frontend (tools/session-start sets them at login). FART_LOCK is
+# handled with the lock switch. The rest (host, launcher shortcut, state dirs, supervision) stay as they are.
+OURS = ("FART_VIEW_ENTRY", "FART_RESIDENT_VIEW", "FART_RESIDENT_DIR", "FART_NOTIFICATION_SERVER")
+
+
+def state_dir(environ=os.environ) -> Path:
+    return Path(environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "zaetherion"
+
+
+def saved(environ=os.environ) -> dict:
+    """{"frontend": "zaetherion" | "dms", "lock": "own" | ""}; a missing or broken file is ZÆTHERION's."""
+    try:
+        data = json.loads((state_dir(environ) / "frontend.json").read_text())
+    except (OSError, ValueError):
+        data = {}
+    if not isinstance(data, dict):
+        data = {}
+    frontend = data.get("frontend") if data.get("frontend") in FRONTENDS else "zaetherion"
+    return {"frontend": frontend, "lock": "own" if data.get("lock") == "own" else ""}
+
+
+def save(choice: dict, environ=os.environ):
+    folder = state_dir(environ)
+    folder.mkdir(parents=True, exist_ok=True)
+    temp = folder / ".frontend.json.tmp"
+    temp.write_text(json.dumps(choice, indent=2) + "\n")
+    os.replace(temp, folder / "frontend.json")
+
+
+def running(core_env: dict | None) -> str | None:
+    """Which frontend the running core serves: ours while the view is resident (tools/session-start's setting)."""
+    if core_env is None:
+        return None
+    return "zaetherion" if core_env.get("FART_RESIDENT_VIEW") == "1" else "dms"
+
+
+def plan(target: str, core_env: dict | None, lock_on: bool, previous: dict, quiet: Path, quiet_fits: tuple[bool, str],
+         stock_notifications: bool) -> dict:
+    """What a switch does, without doing it: {"refused": why}, {"already": target} or {"before", "restart", "after",
+    "save"}. Pure, so tests/test_frontend.py checks every case. `before`/`after` are argv lists; `restart` is
+    live-restart's arguments. Whose lock it is counts both the lock switch now and the one saved at the last switch."""
+    if target not in FRONTENDS:
+        return {"refused": f"unknown frontend {target!r} (zaetherion or dms)"}
+    if core_env is None:
+        return {"refused": "no ZÆTHERION core is running from this checkout; log in to the ZÆTHERION session"}
+    if running(core_env) == target:
+        return {"already": target}  # nothing to restart; never touches the lock
+    lock = ROOT / "tools/lock_switch.py"
+    if target == "dms":
+        own = lock_on or previous.get("lock") == "own"
+        return {"before": [[sys.executable, str(lock), "off"]] if lock_on else [],
+                "restart": [f"{name}=" for name in OURS] + ["FART_LOCK="],
+                "after": [],
+                "save": {"frontend": "dms", "lock": "own" if own else ""}}
+    # Back to ZÆTHERION, by the rules tools/session-start uses at login.
+    if stock_notifications:
+        return {"refused": f"{quiet.parent / 'stock-notifications'} is there, so the session keeps DMS's own UI; "
+                           "remove it first"}
+    fits, why = quiet_fits
+    if not fits:
+        return {"refused": f"DMS's quiet copy doesn't fit the installed dms ({why}); rebuild it with "
+                           "tools/dms_quiet.py, then switch"}
+    own = lock_on or previous.get("lock") == "own"
+    return {"before": [],
+            "restart": [f"FART_VIEW_ENTRY={ROOT / 'shell-dms.qml'}", "FART_RESIDENT_VIEW=1", f"FART_RESIDENT_DIR={quiet}",
+                        "FART_NOTIFICATION_SERVER=1", "FART_LOCK=own" if own else "FART_LOCK="],
+            "after": [[sys.executable, str(lock), "on"]] if own else [],
+            "save": {"frontend": "zaetherion", "lock": "own" if own else ""}}
+
+
+# The real world.
+def core_environ() -> dict | None:
+    """The running core's FART_* settings (the same match as tools/live-restart: either core, from this checkout)."""
+    pattern = f"^(/usr/bin/python3 -I {ROOT}/core/fartd.py|{ROOT}/core-cpp/build/fartd-cpp)$"
+    found = subprocess.run(["pgrep", "-u", str(os.getuid()), "-f", pattern], capture_output=True, text=True).stdout.split()
+    if not found:
+        return None
+    try:
+        raw = Path(f"/proc/{found[0]}/environ").read_bytes().split(b"\0")
+    except OSError:
+        return None
+    pairs = (item.decode(errors="replace").split("=", 1) for item in raw if item.startswith(b"FART_") and b"=" in item)
+    return {name: value for name, value in pairs}
+
+
+def lock_is_on() -> bool:
+    return subprocess.run([sys.executable, str(ROOT / "tools/lock_switch.py"), "is-on"], capture_output=True).returncode == 0
+
+
+def quiet_fits(quiet: Path) -> tuple[bool, str]:
+    result = subprocess.run([sys.executable, "-I", str(ROOT / "tools/dms_quiet.py"), "fits", str(quiet)],
+                            capture_output=True, text=True)
+    return result.returncode == 0, (result.stdout + result.stderr).strip()
+
+
+def notify(text: str):
+    subprocess.run(["notify-send", "-a", "ZÆTHERION", "Frontend", text], capture_output=True)
+
+
+def switch(target: str, dry: bool) -> int:
+    core_env = core_environ()
+    quiet = state_dir() / "dms-quiet"
+    choice = plan(target, core_env, lock_is_on(), saved(), quiet, quiet_fits(quiet) if target == "zaetherion" else (True, ""),
+                  (state_dir() / "stock-notifications").exists())
+    if "already" in choice:
+        print(f"already on {target}; nothing changed")
+        if not dry:
+            save(dict(saved(), frontend=target))
+        return 0
+    if "refused" in choice:
+        print(f"refused: {choice['refused']}")
+        if not dry:
+            notify(f"Didn't switch: {choice['refused']}")
+        return 2
+    steps = choice["before"] + [[str(ROOT / "tools/live-restart"), *choice["restart"]]] + choice["after"]
+    print(f"to {target}: switching")
+    for argv in steps:
+        print("  " + " ".join(argv))
+    print(f"  save {json.dumps(choice['save'])}")
+    if dry:
+        return 0
+    save(choice["save"])  # first: if the restart fails half-way, the next login still honours the choice
+    for argv in steps:
+        result = subprocess.run(argv)
+        if result.returncode != 0:
+            print(f"failed: {' '.join(argv)} (exit {result.returncode})")
+            notify(f"Switching to {'DMS' if target == 'dms' else 'ZÆTHERION'} failed at {Path(argv[0]).name}; "
+                   "see $XDG_RUNTIME_DIR/zaetherion/frontend.log")
+            return 1
+    notify("DMS's own desktop. Switch back from the launcher: “Switch to ZÆTHERION”." if target == "dms"
+           else "ZÆTHERION is back.")
+    return 0
+
+
+def detach(argv: list[str]) -> int:
+    """Run this again in its own session with output in the log, so the restart can't take it down with the view."""
+    log_dir = Path(os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}") / "zaetherion"
+    log_dir.mkdir(parents=True, exist_ok=True)
+    with open(log_dir / "frontend.log", "a") as log:
+        subprocess.Popen(["setsid", sys.executable, str(Path(__file__).resolve()), *argv[1:]],
+                         env=dict(os.environ, ZAETHERION_FRONTEND_DETACHED="1"), stdin=subprocess.DEVNULL,
+                         stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+    print(f"switching in the background; log: {log_dir / 'frontend.log'}")
+    return 0
+
+
+def main(argv: list[str]) -> int:
+    action = argv[1] if len(argv) == 2 else ""
+    dry = os.environ.get("DRY") == "1"
+    if action == "saved":
+        print(saved()["frontend"])
+        return 0
+    if action == "status":
+        print(f"running: {running(core_environ()) or 'no core'}; saved for login: {saved()['frontend']}")
+        return 0
+    if action == "toggle":
+        action = "zaetherion" if running(core_environ()) == "dms" else "dms"
+    if action not in FRONTENDS:
+        print(__doc__.strip())
+        return 2
+    if not dry and os.environ.get("ZAETHERION_FRONTEND_DETACHED") != "1":
+        return detach([argv[0], action])
+    return switch(action, dry)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
