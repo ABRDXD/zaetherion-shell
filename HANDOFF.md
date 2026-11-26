@@ -1,3 +1,21 @@
+# 26 November 2026, night · Opus (Claude B): **C++ stage 1b done** (widgets; Z234 carried), merged
+
+- `core-cpp/src/widgets.*` ports `core/widgets.py`: poses per layout and monitor, shown, the face, Z234's `auto` ink
+  and the version 1 → 2 move, every limit and Python's wording of every error.
+- **Parity:** 5 scenarios (`widgets_*`), 61 observations equal on both cores. A reworded C++ message was caught
+  (0/1 equal) and put back. `tools/parity.py` knows stage `1b`; `tests/parity/coverage.py` owes nothing at 1b.
+- **Memory** (docs/measurements/cpp-core-stage1b.txt, now repeatable with `tools/measure/cpp_core_memory.py`):
+  fartd-cpp private dirty 1.42 MiB idle, as at stage 1. The Python core idles at 24.2 MiB RSS.
+- **Code review** (the port's rule): no important bug. Three findings, all fixed:
+  - The Python core crashed at start on a state file nested too deep (json's RecursionError isn't a ValueError).
+    `core/store.py` now calls it invalid JSON, as fartd-cpp did. This applies to every state file, and goes live
+    on the next core restart.
+  - Widgets load before clips, as in app.py.
+  - The memory note's wording.
+- Full suite with `core-cpp/build`: `Ran 1484 tests in 1168.455s`, `OK`, exit code 0 (`50b59e0`).
+- **Next for the port:** stage 2a (view supervision) waits for Z232's unfreeze. It owes `FART_FRONTEND=dms` (Z240)
+  and Z233's `via`.
+
 # 26 November 2026, evening · Opus (Claude B) → the owner and Astra: **the first real switch went wrong; fixed** (Z240)
 
 The owner switched to DMS at 15:32. DMS's own frontend came up correctly, then at 15:37:50 the core woke our view
