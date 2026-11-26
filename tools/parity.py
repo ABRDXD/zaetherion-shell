@@ -23,7 +23,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 from parity.harness import available_cores, core_name  # noqa: E402
 from parity.scenarios import SCENARIOS, run_scenario  # noqa: E402
 
-STAGES = ["0", "1", "2a", "2b", "3a", "3b", "3c", "4", "5"]
+STAGES = ["0", "1", "1b", "2a", "2b", "3a", "3b", "3c", "4", "5"]
 
 
 def main(argv=None) -> int:

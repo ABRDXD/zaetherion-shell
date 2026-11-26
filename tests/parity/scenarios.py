@@ -473,6 +473,112 @@ def island_and_clips(core, rec):
     rec.equal("kept", (snap["island"]["rest"]["inbox"], snap["clips"]["rows"], snap["clips"]["enterPastes"]), ("unread", 10, True))
 
 
+# ----------------------------------------------------------------------------------------------------------------
+# Stage 1b: the desktop widgets' layout (core/widgets.py)
+
+
+def _reply(peer, op, **args):
+    """The whole reply minus its id: error codes *and* messages, so both cores must word them the same."""
+    reply = peer.call(op, **args)
+    reply.pop("id", None)
+    return reply
+
+
+@scenario("1b", ops=("widgets.place", "widgets.layout", "widgets.reset", "widgets.show"), topics=("widgets",))
+def widgets_ops(core, rec):
+    peer = core.client()
+    rec.see("fresh", peer.subscribe("widgets")["snapshots"]["widgets"])
+    rec.equal("nothing written yet", core.state_bytes("widgets.json"), None)
+    good = {"monitor": "eDP-1", "column": 2, "span": 8, "y": 0.5, "angle": 0}
+    for label, change in (("unknown widget", {"widget": "lamp"}), ("widget not text", {"widget": 5}),
+                          ("widget none", {"widget": None}), ("widget a list", {"widget": [1]}),
+                          ("widget a dict", {"widget": {"a": 1}}), ("monitor spaces", {"monitor": "eDP 1"}),
+                          ("monitor long", {"monitor": "M" * 65}), ("monitor number", {"monitor": 5}),
+                          ("monitor empty", {"monitor": ""}), ("monitor non-ASCII", {"monitor": "écran"}),
+                          ("span 2", {"span": 2}), ("span 13", {"span": 13}), ("off the grid", {"column": 10, "span": 3}),
+                          ("column -1", {"column": -1}), ("y over", {"y": 1.5}), ("y under", {"y": -0.01}),
+                          ("y text", {"y": "0.5"}), ("y bool", {"y": True}), ("angle 181", {"angle": 181}),
+                          ("angle float", {"angle": 1.0}), ("column bool", {"column": True}),
+                          ("column float", {"column": 2.0}), ("span huge", {"span": 10 ** 30}), ("y huge", {"y": 10 ** 30}),
+                          ("y null", {"y": None})):
+        rec.see(label, _reply(peer, "widgets.place", **{**good, **change}))
+    rec.see("missing arg", _reply(peer, "widgets.place", monitor="eDP-1", column=2, span=8, y=0.5))
+    placed = peer.request("widgets.place", **{**good, "y": 0.123456, "angle": -180})
+    rec.see("placed, y rounded", placed)
+    rec.equal("an event", peer.event("widgets")["data"]["monitors"], placed["monitors"])
+    rec.see("y 1 as int", peer.request("widgets.place", **{**good, "monitor": "HDMI-A-1", "y": 1, "column": 0, "span": 12}))
+    peer.event("widgets")
+    peer.request("widgets.place", **{**good, "monitor": "HDMI-A-1", "y": 1.0, "column": 0, "span": 12})
+    rec.equal("the same pose is no change", [m for m in peer.drain(0.3) if "event" in m], [])
+    rec.file("after places", core.state_bytes("widgets.json"))
+    for label, name in (("empty", ""), ("spaces", "   "), ("33 characters", "x" * 33), ("control", "a\x01b"),
+                        ("not text", 5), ("null", None)):
+        rec.see(f"layout {label}", _reply(peer, "widgets.layout", name=name))
+    rec.see("new layout, stripped, copies", peer.request("widgets.layout", name="  Study ☕  "))
+    rec.see("32 characters with emoji", peer.request("widgets.layout", name="é" * 31 + "☕"))
+    rec.see("back to Default", peer.request("widgets.layout", name="Default"))
+    peer.drain(0.3)
+    peer.request("widgets.layout", name="Default")
+    rec.equal("the current layout is no change", [m for m in peer.drain(0.3) if "event" in m], [])
+    for n in range(9):
+        peer.request("widgets.layout", name=f"L{n}")
+    rec.see("a 13th layout", _reply(peer, "widgets.layout", name="L9"))
+    for n in range(14):  # eDP-1 and HDMI-A-1 are there: 16 in all
+        peer.request("widgets.place", **{**good, "monitor": f"DP-{n}"})
+    rec.see("a 17th monitor", _reply(peer, "widgets.place", **{**good, "monitor": "DP-99"}))
+    rec.see("a known monitor still moves", peer.request("widgets.place", **{**good, "monitor": "DP-3", "angle": 45}))
+    rec.see("show not bool", _reply(peer, "widgets.show", on=1))
+    rec.see("hidden", peer.request("widgets.show", on=False))
+    rec.see("shown", peer.request("widgets.show", on=True))
+    rec.see("reset an untouched face", peer.request("widgets.reset"))
+    peer.close()
+    rec.file("widgets.json", core.state_bytes("widgets.json"))
+
+
+# A version 1 file with everything a hand or an old core could leave: the old "original" ink, a float hour, junk
+# layouts past the limits, bad monitors and poses, an unknown widget, and a y that rounds on load.
+_WIDGETS_V1 = {
+    "shown": "yes",
+    "layout": "Study",
+    "layouts": {
+        "Study": {"eDP-1": {"clock": {"column": 1, "span": 10, "y": 0.123456, "angle": 5}, "lamp": {"column": 0}},
+                  "bad monitor!": {"clock": {"column": 1, "span": 10, "y": 0.5, "angle": 0}},
+                  "HDMI-A-1": {"clock": {"column": 11, "span": 3, "y": 0.5, "angle": 0}},
+                  "DP-1": {"clock": {"column": 0, "span": 12, "y": True, "angle": 0}},
+                  "DP-2": "not poses"},
+        "a\u0001b": {}, "": {}, "x" * 33: {}, "Fine ☕": [],
+        **{f"L{n}": {"DP-9": {"clock": {"column": n % 9, "span": 3, "y": 0, "angle": -180}}} for n in range(14)},
+    },
+    "face": {"hours": 24.0, "spacing": "wide", "ink": "original", "date": "short", "extra": 1},
+}
+
+
+@scenario("1b", ops=("widgets.place", "widgets.reset"), topics=("widgets",), seed={"widgets.json": _WIDGETS_V1})
+def widgets_load_and_bytes(core, rec):
+    peer = core.client()
+    rec.see("loaded", peer.subscribe("widgets")["snapshots"]["widgets"])
+    rec.equal("loading writes nothing", core.state_bytes("widgets.json"), json.dumps(_WIDGETS_V1).encode())
+    rec.see("a float hour is still the default face", peer.request("widgets.reset"))
+    peer.request("widgets.place", monitor="eDP-1", column=0, span=3, y=0.25, angle=-1)
+    peer.close()
+    before = core.state_bytes("widgets.json")
+    rec.file("widgets.json", before)
+    core.restart()
+    rec.see("after a restart", core.client().subscribe("widgets")["snapshots"]["widgets"])
+    rec.same("a restart rewrites nothing", core.state_bytes("widgets.json"), before)
+
+
+@scenario("1b", topics=("widgets",), seed={"widgets.json": {"version": 2, "face": {"ink": "original", "hours": 12}}})
+def widgets_version_two_keeps_original_ink(core, rec):
+    rec.see("ink kept", core.client().subscribe("widgets")["snapshots"]["widgets"]["face"])
+
+
+@scenario("1b", topics=("widgets",), seed={"widgets.json": "{not json"})
+def widgets_invalid_file(core, rec):
+    rec.see("defaults", core.client().subscribe("widgets")["snapshots"]["widgets"])
+    rec.equal("left as it is", core.state_bytes("widgets.json"), b"{not json")
+
+
 # Lines that never open the view (a bare room verb would try to spawn it). Each reply is compared whole.
 COMMAND_LINES = (
     "", "   ", "?", "t", "zzz", "TIM 25", "tim 90s", "tim 45s", "tim 1h30", "tim 1m30s", "tim 2h10m15s", "tim 5x",

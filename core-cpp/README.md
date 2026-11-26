@@ -24,6 +24,7 @@ Qt 6 Core only for now (Network and DBus are found, and linked by the stage that
 | `src/store.*` | store.py: atomic private state files, the same temp names and bytes |
 | `src/clock.*` | boottime + wall clock (`FART_FIXTURE_EPOCH`), `Run`, the CLOCK_BOOTTIME timerfd scheduler |
 | `src/tasks.*`, `src/timers.*`, `src/sessions.*`, `src/settings.*` (island, clips) | stage 1's subsystems, function for function |
+| `src/widgets.*` | stage 1b: widgets.py (desktop widget poses per layout and monitor, shown, the face; Z234's `auto` ink and version 2) |
 | `src/command.*` | command.py and the stage-1 verbs (tim, focus, sw, task, island, session, ?) |
 | `src/host.*` | the fixture host profile (FART_FIXTURE_LOG) and sfx.py's gate for the three alert cues |
 | `src/placeholders.h` | what isn't ported: `{}` status parts; topics not ported are offered with `{}` snapshots |

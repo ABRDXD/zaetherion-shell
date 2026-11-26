@@ -1,0 +1,20 @@
+fartd-cpp stage 1b (Z226) vs the Python core: memory. Claude B, 26 Nov 2026, branch b-cpp-1b.
+
+How: tools/measure/cpp_core_memory.py, stage 1's method (docs/measurements/cpp-core-stage1.txt): each core started
+by tests/parity/harness.py (fixture host, private directories, no view, no bus), one client subscribed to core,
+tasks, timers, session and widgets; /proc/<pid>/smaps_rollup after 1 s idle, then after stage 1's workload (200
+task.add with a due date, a countdown and the stopwatch running, a 10-minute session, 500 cmd.run) plus the widgets
+workload (12 layouts with 16 monitors each, then 400 more moves), then 10,000 status requests pipelined 100 at a time
+(stage 1 sent them in one burst; unread replies past the slow-client limit now drop the line). Three runs, KiB.
+Build: Release (-O2), g++ 16.2, Qt 6.12.
+
+python core/fartd.py  idle                Rss 24188/24176/24192  Pss 15341/15324/15331  Private_Dirty 14076/14072/14076  Shared_Clean 10112/10104/10116
+python core/fartd.py  after the workload  Rss 25256/25244/25260  Pss 16186/16169/16176  Private_Dirty 14908/14904/14908  Shared_Clean 10348/10340/10352
+fartd-cpp             idle                Rss 21036/20976/21020  Pss  3938/ 3936/ 3958  Private_Dirty  1428/ 1420/ 1428  Shared_Clean 18656/18604/18628
+fartd-cpp             after the workload  Rss 21860/21808/21840  Pss  4714/ 4720/ 4730  Private_Dirty  2156/ 2152/ 2152  Shared_Clean 18752/18700/18724
+
+Reading it:
+- Widgets cost fartd-cpp nothing measurable idle: private dirty 1.42 MiB, as at stage 1 (1.42).
+- The Python core idles 1.2 MiB lower than at stage 1 (25.45 → 24.19 MiB RSS): b6b4ee1 (26 Nov) stopped loading
+  statistics and urllib.parse at start. It is ~1.4 MiB under the lifecycle scenario's 25 MiB check.
+- fartd-cpp's RSS is still mostly shared clean mappings (Qt Core, ICU, glib, libstdc++) that Quickshell maps too.

@@ -12,7 +12,6 @@ import re
 ROOT = Path(__file__).resolve().parents[2]
 
 PENDING_OPS = {
-    "1b": ("widgets.place", "widgets.layout", "widgets.reset", "widgets.show"),
     "2a": ("view.open", "view.close", "view.toggle", "view.state", "host.done", "key.down", "key.up", "lock.engage",
            "lock.release"),
     "3a": ("sfx.play", "sfx.stop", "sfx.configure", "eq.enable", "eq.band", "eq.preset", "eq.mono"),
@@ -30,7 +29,6 @@ PENDING_OPS = {
 
 # A topic counts as covered when a scenario other than protocol_subscribe (which only snapshots them all) checks it.
 PENDING_TOPICS = {
-    "1b": ("widgets",),
     "2a": ("view", "ignite", "lock"),
     "2b": ("supervisor",),
     "3a": ("sfx", "equalizer"),

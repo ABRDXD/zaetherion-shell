@@ -12,6 +12,7 @@
 #include "settings.h"
 #include "tasks.h"
 #include "timers.h"
+#include "widgets.h"
 
 #include <filesystem>
 
@@ -41,6 +42,7 @@ private:
     Sessions sessions_;
     Island island_;
     Clips clips_;
+    Widgets widgets_;
     Sfx sfx_;
     Commands commands_;
     Placeholders placeholders_;

@@ -18,7 +18,7 @@ Core::Core(const Clock& clock, const std::filesystem::path& state_dir, Server& s
     : clock_(clock), server_(server), stop_(std::move(stop)), started_(clock.now()),
       scheduler_(clock), timers_(clock, scheduler_, host_, state_dir), tasks_(clock, state_dir),
       sessions_(clock, scheduler_, host_, state_dir), island_(state_dir),
-      clips_(state_dir), sfx_(host_, clock, [this] { return timers_.sound(); }, [this] { return sessions_.active(); }),
+      clips_(state_dir), widgets_(state_dir), sfx_(host_, clock, [this] { return timers_.sound(); }, [this] { return sessions_.active(); }),
       commands_(Subsystems{clock, timers_, tasks_, sessions_, island_}, state_dir), placeholders_(server) {
     host_.sfx = &sfx_;
     server.topic("timers", [this] { return timers_.snapshot(); });
@@ -43,6 +43,7 @@ Core::Core(const Clock& clock, const std::filesystem::path& state_dir, Server& s
     sessions_.attach(server);
     island_.attach(server);
     clips_.attach(server);
+    widgets_.attach(server);  // stage 1b
     commands_.attach(server);
     server.topic("core", [this] { return core_snapshot(); });
     // Always offered, so a view can subscribe whether or not this core supervises DMS (stage 2b ports the
