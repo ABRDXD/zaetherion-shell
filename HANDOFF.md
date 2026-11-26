@@ -13,6 +13,10 @@ Serpantinum's two bars, and our island with notifications. The owner switched ba
 - Owed to the C++ port: `FART_FRONTEND=dms` (CPP_CORE).
 - Full suite with `core-cpp/build`: `Ran 1478 tests in 940.542s`, `OK`, exit code 0 (`e3b727f`). The owner stopped
   Serpantinum at 15:5x (`serpantinumd stop`); nothing of it left.
+- **16:07, second switch to DMS: clean**, but stock DMS's UI process 439821 segfaulted at 16:07:31 inside Qt's event
+  delivery (`~/.cache/quickshell/crashes/hwe96uu3pt/`). DMS's UI stayed up and answered IPC; the supervisor saw no
+  exit. Last lines: `khal` not found (calendar) and the third-party wallpaperCarousel plugin's "not placed in the
+  graphics scene". DMS's crash, not ours. If it repeats, suspect that plugin first.
 - Lesson for the switch's checks: a dry run shows the settings, not what the core does with them later. Check what
   each setting's *absence* falls back to.
 
