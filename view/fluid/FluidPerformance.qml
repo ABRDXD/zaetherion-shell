@@ -18,6 +18,10 @@ Item {
     readonly property real memoryShare: memory.available && memory.total > 0 ? memory.used / memory.total : 0
     readonly property var heat: Star.heat(controller.temperatureAvailable ? cpu.temperature : null)
 
+    // A unit only stands beside a figure: with no reading the dash stands alone (rough day, no sensors).
+    Appear { id: cpuUnit; shown: root.cpu.available; scope: root; name: "performance.unit" }
+    Appear { id: memoryUnit; shown: root.memory.available; scope: root; name: "performance.unit" }
+
     component Caption: FluidText { color: FluidTokens.secondary; font.pixelSize: FluidTokens.caption; font.capitalization: Font.AllUppercase; font.letterSpacing: 2 }
 
     // Overdrive's layers: each core's load and the heaviest processes, while the room shows in Overdrive.
@@ -56,6 +60,7 @@ Item {
 
     // The processor, left of the star.
     ColumnLayout {
+        id: processorColumn
         anchors.left: parent.left
         anchors.leftMargin: FluidTokens.sectionGap * 2
         anchors.verticalCenter: parent.verticalCenter
@@ -71,13 +76,16 @@ Item {
                 font.pixelSize: FluidTokens.clock * 1.5 // scale: the room's one primary reading
                 font.weight: Font.ExtraLight
             }
-            FluidText { text: "%"; font.pixelSize: FluidTokens.title; font.weight: Font.Light; color: FluidTokens.secondary; anchors.bottom: parent.bottom; anchors.bottomMargin: FluidTokens.unit * 3 }
+            FluidText { opacity: cpuUnit.value; text: "%"; font.pixelSize: FluidTokens.title; font.weight: Font.Light; color: FluidTokens.secondary; anchors.bottom: parent.bottom; anchors.bottomMargin: FluidTokens.unit * 3 }
         }
         FluidText {
             objectName: "performance.temperature"
             text: root.controller.temperatureAvailable
                 ? Math.round(root.cpu.temperature) + "°C · the star burns " + Star.colourName(root.heat)
                 : "No temperature sensor; the colour follows the load."
+            // Wraps short of the star's glow (the star sits at the room's centre), so a long line never runs into it.
+            Layout.maximumWidth: root.width / 2 - processorColumn.x - root.width * 0.1 // scale: the glow's reach
+            wrapMode: Text.Wrap
             font.pixelSize: FluidTokens.heading
             font.weight: Font.Light
             color: FluidTokens.secondary
@@ -102,12 +110,13 @@ Item {
                 font.pixelSize: FluidTokens.clock * 0.7 // scale: secondary to the processor
                 font.weight: Font.ExtraLight
             }
-            FluidText { text: " GiB"; font.pixelSize: FluidTokens.title; font.weight: Font.Light; color: FluidTokens.secondary; anchors.bottom: parent.bottom; anchors.bottomMargin: FluidTokens.unit * 3 }
+            FluidText { opacity: memoryUnit.value; text: " GiB"; font.pixelSize: FluidTokens.title; font.weight: Font.Light; color: FluidTokens.secondary; anchors.bottom: parent.bottom; anchors.bottomMargin: FluidTokens.unit * 3 }
         }
         FluidText {
             Layout.alignment: Qt.AlignRight
-            text: "of " + (root.memory.total / 1048576).toFixed(0) + " GiB"
-                + (root.gpu.available ? " · GPU " + Math.round(root.gpu.usage * 100) + "%" + (root.controller.gpuTemperature ? ", " + Math.round(root.gpu.temperature) + "°C" : "") : "")
+            text: (root.memory.available ? "of " + (root.memory.total / 1048576).toFixed(0) + " GiB" : "")
+                + (root.memory.available && root.gpu.available ? " · " : "")
+                + (root.gpu.available ? "GPU " + Math.round(root.gpu.usage * 100) + "%" + (root.controller.gpuTemperature ? ", " + Math.round(root.gpu.temperature) + "°C" : "") : "")
             font.pixelSize: FluidTokens.heading
             font.weight: Font.Light
             color: FluidTokens.secondary

@@ -72,6 +72,10 @@ Scope {
                 after(1400, () => {
                     check("hotter.is.bluer", star.starColour.b > cool.b && star.starColour.r <= cool.r, [cool, String(star.starColour)]);
                     check("memory.grows.the.star", named("performanceCore").width > coolCore, [coolCore, named("performanceCore").width]);
+                    // The wrap that keeps a missing sensor's sentence clear of the star never wraps a real reading,
+                    // even the longest colour's (checked again at blue-white below).
+                    check("temperature.one.line", named("performance.temperature").lineCount === 1,
+                          [named("performance.temperature").text, named("performance.temperature").lineCount]);
                     check("hot.verdict", named("performance.verdict").text.indexOf("Burning hot") === 0, named("performance.verdict").text);
                     star.cores = [0.9, 0.4, 1, 0.2, 0.7, 0.5, 0.95, 0.1];
                     star.planets = [{ name: "zen", rss: 2100 }, { name: "code", rss: 1400 }, { name: "spotify", rss: 600 }, { name: "kitty", rss: 300 }];
@@ -100,8 +104,16 @@ Scope {
                                         fixture.system.disk = { available: false, failed: false, total: 0, used: 0, free: 0 };
                                         after(100, () => {
                                             check("disk.pending", room.readings[3].line === "Storage pending", room.readings[3].line);
-                                            console.log("CUE_DONE");
-                                            Qt.quit();
+                                            // Back in Fluid at 78°C: "blue-white", the longest colour name, on one line.
+                                            UI.Design.form = "fluid";
+                                            root.set(0.5, 78, 6);
+                                            after(600, () => {
+                                                const t = named("performance.temperature");
+                                                check("longest.colour.one.line", !!t && t.text.indexOf("blue-white") > 0 && t.lineCount === 1,
+                                                      t ? [t.text, t.lineCount] : null);
+                                                console.log("CUE_DONE");
+                                                Qt.quit();
+                                            });
                                         });
                                     });
                                 });
