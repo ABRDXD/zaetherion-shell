@@ -5,21 +5,23 @@
 
 **`b-rough-days`** (worktree `zaetherion-shell-rough`) fixes the logic bugs in Claude C's rough-day renders. No
 look decisions; not live until the owner's restart.
-1. `a3cc9f7` · **A disk that can't be read says so.** `LinuxSystem` marks an empty or unreadable `df` as
+Full suite on the branch with `core-cpp/build`: `Ran 1465 tests in 996.130s`, `OK (skipped=1)`, exit code 0
+(at `d7e317b`, before rebasing onto Z237's docs-only `aa835fd`; the code is the same).
+1. `6b0de27` · **A disk that can't be read says so.** `LinuxSystem` marks an empty or unreadable `df` as
    `disk.failed` (contract default `false`). `PerformanceSession.diskMissing` gives "Storage unavailable" or
    "Storage pending". Fluid's Disk reads Unavailable / Pending. Angular's root-volume aside no longer says "room
    to breathe. for now." with no reading. New cues `disk.unavailable` (fails on the old code) and `disk.pending`.
-2. `dcc9097` · **Fluid Performance with no readings.**
+2. `af6c4bc` · **Fluid Performance with no readings.**
    - "%" and " GiB" come and go with their reading through `Appear`; the dash stands alone.
    - The memory line drops "of 0 GiB".
    - The no-sensor sentence wraps short of the star's glow (half the room, less the column's x and 10%).
    - New cues `temperature.one.line` and `longest.colour.one.line` keep a real reading on one line ("blue-white", 78 °C).
-3. `3635ef8` · **`Clock.formatAt`**: an end time carries its day past today ("tomorrow 00:30", "Thu 3 Dec 22:29").
+3. `162bbce` · **`Clock.formatAt`**: an end time carries its day past today ("tomorrow 00:30", "Thu 3 Dec 22:29").
    Fluid Timers' `endsAt` uses it, so a week's countdown reads "ENDS THU 3 DEC 12:42". Tested in `test_clock_format`.
-4. `9f131b1` · **A flake of mine fixed.** Home's clock rolls its digits on a real minute (P4.5), so `ViewTest`'s
+4. `30802db` · **A flake of mine fixed.** Home's clock rolls its digits on a real minute (P4.5), so `ViewTest`'s
    idle snapshots (`view.idle.ambient`, `orbit.rest`, `view.idle.rooms`) caught `digits.roll` when a minute turned
    (1 of 2 suite runs, 1 of 2 alone). `root.loops()` leaves the clock's rolls out.
-5. `1761b77` · **The Python core, 1.2 MiB back under its 25 MiB test limit.** `test_core_daemon`'s RSS check
+5. `b6b4ee1` · **The Python core, 1.2 MiB back under its 25 MiB test limit.** `test_core_daemon`'s RSS check
    failed 1 run in 4 alone (25,524–25,608 KiB against 25,600). Measured at seven commits since 21 Nov, it was a
    ~50 KiB creep on a ~200 KiB margin, with no single culprit. `quiet.py` has its own `median` now
    (`statistics` loaded `decimal`, `fractions` and `random`), and `inline.py` imports `quote_plus` on use
