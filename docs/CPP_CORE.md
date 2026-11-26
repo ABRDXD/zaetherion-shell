@@ -9,6 +9,8 @@ measurements), which never run on the desktop and stay Python.
 **Z239 (26 Nov):** Python is allowed again where it speeds development and isn't used blatantly. New core work
 may land in Python first; each such change is owed here (in the stage that holds its module), as Z233 and Z234 were.
 The stages, the parity rule and BUDGETS.md are unchanged.
+**Owed so far under Z239:** `FART_FRONTEND=dms` (Z240): no satellite spawns of the view (`Core._satellite_spawn`), at
+stage 2a with view supervision.
 
 ## Feasible: what was checked (22 November)
 - Toolchain on the machine: g++ 16, CMake 4, Ninja, Qt 6.12 with Core, Network, DBus and Sql (the Qt

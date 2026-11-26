@@ -4,8 +4,9 @@ owner, 26 Nov 2026, "since this is not a feature, only an accessibility, that i 
 isnt reliable enough".
 
     tools/frontend status       what runs now and what's saved for the next login
-    tools/frontend dms          DMS's own UI: its bar, notifications, lock and launcher. Our view stops. The core keeps
-                                running (it supervises DMS, and timers and alarms go on).
+    tools/frontend dms          DMS's own UI: its bar, notifications, lock and launcher. Our view stops and the core
+                                never wakes it by itself (FART_FRONTEND=dms); it keeps running (it supervises DMS,
+                                and timers and alarms go on). Our panel opens only when asked (Super+Tab).
     tools/frontend zaetherion   back: our view and island, DMS's quiet copy, our notifications, and our lock if it was
                                 ours before the switch
     tools/frontend toggle       whichever isn't running
@@ -79,8 +80,11 @@ def plan(target: str, core_env: dict | None, lock_on: bool, previous: dict, quie
     lock = ROOT / "tools/lock_switch.py"
     if target == "dms":
         own = lock_on or previous.get("lock") == "own"
+        # The entry stays shell-dms.qml: unset, the core falls back to shell.qml, whose Serpantinum adapter's
+        # `serpantinum` calls start Serpantinum's whole shell (26 Nov, the first real switch).
         return {"before": [[sys.executable, str(lock), "off"]] if lock_on else [],
-                "restart": [f"{name}=" for name in OURS] + ["FART_LOCK="],
+                "restart": [f"FART_VIEW_ENTRY={ROOT / 'shell-dms.qml'}"]
+                           + [f"{name}=" for name in OURS if name != "FART_VIEW_ENTRY"] + ["FART_LOCK=", "FART_FRONTEND=dms"],
                 "after": [],
                 "save": {"frontend": "dms", "lock": "own" if own else ""}}
     # Back to ZÆTHERION, by the rules tools/session-start uses at login.
@@ -94,7 +98,7 @@ def plan(target: str, core_env: dict | None, lock_on: bool, previous: dict, quie
     own = lock_on or previous.get("lock") == "own"
     return {"before": [],
             "restart": [f"FART_VIEW_ENTRY={ROOT / 'shell-dms.qml'}", "FART_RESIDENT_VIEW=1", f"FART_RESIDENT_DIR={quiet}",
-                        "FART_NOTIFICATION_SERVER=1", "FART_LOCK=own" if own else "FART_LOCK="],
+                        "FART_NOTIFICATION_SERVER=1", "FART_LOCK=own" if own else "FART_LOCK=", "FART_FRONTEND="],
             "after": [[sys.executable, str(lock), "on"]] if own else [],
             "save": {"frontend": "zaetherion", "lock": "own" if own else ""}}
 

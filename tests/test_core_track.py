@@ -122,6 +122,15 @@ class Spawn(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.spawns, 1)
         self.assertEqual(self.core.track.snapshot()["title"], "Song 4")  # the topic still follows
 
+    async def test_no_satellite_while_dms_frontend_runs(self):
+        # Z240, 26 Nov: in DMS mode a track satellite woke our view over DMS's bar (and, through it, Serpantinum).
+        self.core.frontend_dms = True
+        with self.assertLogs("fart.core", "INFO") as heard:
+            await self.play()
+        self.assertEqual(self.spawns, 0)
+        self.assertIn("DMS's own frontend runs", heard.output[0])
+        self.assertEqual(self.core.track.snapshot()["title"], "Song 1")  # the topic still follows
+
 
 if __name__ == "__main__":
     unittest.main()

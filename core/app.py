@@ -101,6 +101,9 @@ class Core:
         # The session lock (S7, docs/LOCK.md): its state outlives a core or view restart in the core's runtime folder.
         # The `lock` verb uses it only with FART_LOCK=own (the switch-over); until then the host's lock stays.
         self.lock_own = os.environ.get("FART_LOCK") == "own"
+        # FART_FRONTEND=dms (tools/frontend, Z240): DMS's own frontend runs, so the core never wakes our view by itself
+        # (26 Nov: a track satellite woke it over DMS's bar, and its island showed notifications on top of DMS's).
+        self.frontend_dms = os.environ.get("FART_FRONTEND") == "dms"
         self.lock = Lock(Path(os.environ.get("FART_RUNTIME_DIR") or Path(os.environ.get("XDG_RUNTIME_DIR") or state_dir) / "zaetherion"),
                          unlocked=lambda: host.run(getattr(host.profile, "unlock_session_command", lambda: None)()))
         self.sessions.tasks_done = self.tasks.done_between
@@ -436,6 +439,9 @@ class Core:
     def _satellite_spawn(self, why: str):
         """The view, spawned closed when absent. The normal closed-idle reap still applies."""
         if self.view.state != "absent":
+            return
+        if self.frontend_dms:
+            log.info("no satellite (%s): DMS's own frontend runs", why)
             return
         log.info("spawning the view closed for a satellite (%s)", why)
         task = asyncio.get_running_loop().create_task(self.view.ensure())

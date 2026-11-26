@@ -22,13 +22,17 @@ say "session start (Hyprland $HYPRLAND_INSTANCE_SIGNATURE)"
 # the stock-notifications file, which brings DMS's own back.
 STATE=${XDG_STATE_HOME:-$HOME/.local/state}/zaetherion
 QUIET=$STATE/dms-quiet
+# This session is DMS-backed in every case, so our view's entry is always the DMS one. Unset, the core would start
+# shell.qml, whose Serpantinum adapter starts Serpantinum's whole shell (Z240, 26 Nov).
+export FART_VIEW_ENTRY="$ROOT/shell-dms.qml"
 if [ "$(python3 -I "$ROOT/tools/frontend" saved 2>/dev/null)" = dms ]; then
     # The owner switched to DMS's own frontend (tools/frontend, Z240); it holds across logins until switched back.
+    export FART_FRONTEND=dms
     say "frontend: DMS's own (tools/frontend dms); notifications, bar and lock are DMS's"
 elif [ -e "$STATE/stock-notifications" ]; then
     say "notifications: DMS's own ($STATE/stock-notifications is there)"
 elif why=$(python3 -I "$ROOT/tools/dms_quiet.py" fits "$QUIET" 2>&1); then
-    export FART_VIEW_ENTRY="$ROOT/shell-dms.qml" FART_RESIDENT_VIEW=1 FART_NOTIFICATION_SERVER=1 FART_RESIDENT_DIR="$QUIET"
+    export FART_RESIDENT_VIEW=1 FART_NOTIFICATION_SERVER=1 FART_RESIDENT_DIR="$QUIET"
     say "notifications: ours (quiet DMS $QUIET)"
 else
     say "notifications: DMS's own, the quiet copy doesn't fit: $why"

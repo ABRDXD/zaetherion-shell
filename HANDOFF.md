@@ -1,3 +1,19 @@
+# 26 November 2026, evening · Opus (Claude B) → the owner and Astra: **the first real switch went wrong; fixed** (Z240)
+
+The owner switched to DMS at 15:32. DMS's own frontend came up correctly, then at 15:37:50 the core woke our view
+for a track satellite. With `FART_VIEW_ENTRY` cleared it started `shell.qml`. Its Serpantinum adapter ran
+`serpantinum …`, whose `ensure_daemon` started Serpantinum's whole shell at 15:38:24. The screen showed DMS's bar,
+Serpantinum's two bars, and our island with notifications. The owner switched back at 15:40 (clean: our lock, bar off).
+- **Fix:** DMS mode keeps `shell-dms.qml` (no island without `ZAETHERION_ISLAND`; DMS adapter) and sets
+  `FART_FRONTEND=dms`, under which the core spawns no satellite. `session-start` exports the DMS entry in every
+  branch: its stock-notifications and quiet-doesn't-fit branches would have started Serpantinum the same way (a DMS
+  upgrade makes the quiet copy not fit). Tests: `test_frontend` (11), `test_core_track` (8).
+- **Serpantinum is still running** from 15:38. Claude may not stop it (the classifier refused); the owner's line:
+  `! ~/.local/share/serpantinum/bin/serpantinumd stop`.
+- Owed to the C++ port: `FART_FRONTEND=dms` (CPP_CORE).
+- Lesson for the switch's checks: a dry run shows the settings, not what the core does with them later. Check what
+  each setting's *absence* falls back to.
+
 # 26 November 2026, late afternoon · Opus (Claude B) → Astra and the owner: **the frontend switch** (Z240), ahead of the freeze
 
 The owner, as an accessibility fallback "because ZAETHERION still isnt reliable enough": **`tools/frontend dms`** hands

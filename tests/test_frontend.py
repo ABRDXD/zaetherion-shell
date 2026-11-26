@@ -34,8 +34,9 @@ class Plan(unittest.TestCase):
     def test_to_dms_gives_the_lock_back_first_and_clears_our_settings(self):
         p = plan("dms", dict(OURS_ENV, FART_LOCK="own"), lock_on=True)
         self.assertEqual(p["before"], [[sys.executable, str(ROOT / "tools/lock_switch.py"), "off"]])
-        self.assertEqual(sorted(p["restart"]), sorted(["FART_VIEW_ENTRY=", "FART_RESIDENT_VIEW=", "FART_RESIDENT_DIR=",
-                                                       "FART_NOTIFICATION_SERVER=", "FART_LOCK="]))
+        self.assertEqual(sorted(p["restart"]), sorted([f"FART_VIEW_ENTRY={ROOT / 'shell-dms.qml'}", "FART_RESIDENT_VIEW=",
+                                                       "FART_RESIDENT_DIR=", "FART_NOTIFICATION_SERVER=", "FART_LOCK=",
+                                                       "FART_FRONTEND=dms"]))
         self.assertEqual(p["after"], [])
         self.assertEqual(p["save"], {"frontend": "dms", "lock": "own"})
 
@@ -48,7 +49,8 @@ class Plan(unittest.TestCase):
         p = plan("zaetherion", DMS_ENV, previous={"frontend": "dms", "lock": "own"})
         self.assertEqual(p["before"], [])
         self.assertEqual(p["restart"], [f"FART_VIEW_ENTRY={ROOT / 'shell-dms.qml'}", "FART_RESIDENT_VIEW=1",
-                                        f"FART_RESIDENT_DIR={QUIET}", "FART_NOTIFICATION_SERVER=1", "FART_LOCK=own"])
+                                        f"FART_RESIDENT_DIR={QUIET}", "FART_NOTIFICATION_SERVER=1", "FART_LOCK=own",
+                                        "FART_FRONTEND="])
         self.assertEqual(p["after"], [[sys.executable, str(ROOT / "tools/lock_switch.py"), "on"]])
         self.assertEqual(p["save"], {"frontend": "zaetherion", "lock": "own"})
 
@@ -58,13 +60,21 @@ class Plan(unittest.TestCase):
         self.assertEqual(p["after"], [])
 
     def test_the_settings_match_session_start(self):
-        """The four settings and their values are exactly the ones tools/session-start exports for our frontend."""
+        """The settings are exactly the ones tools/session-start exports for each frontend."""
         start = (ROOT / "tools/session-start").read_text()
-        line = next(l for l in start.splitlines() if "export FART_VIEW_ENTRY=" in l)
-        names = sorted(part.split("=", 1)[0] for part in line.split()[1:])
+        resident = next(l for l in start.splitlines() if "export FART_RESIDENT_VIEW=1" in l)
+        names = sorted(["FART_VIEW_ENTRY"] + [part.split("=", 1)[0] for part in resident.split()[1:]])
         self.assertEqual(names, sorted(frontend.OURS))
+        self.assertIn('export FART_VIEW_ENTRY="$ROOT/shell-dms.qml"\n', start)  # every branch, before the choice
+        self.assertIn("    export FART_FRONTEND=dms\n", start)
         back = plan("zaetherion", DMS_ENV)["restart"]
-        self.assertEqual(sorted(a.split("=", 1)[0] for a in back), sorted(frontend.OURS + ("FART_LOCK",)))
+        self.assertEqual(sorted(a.split("=", 1)[0] for a in back), sorted(frontend.OURS + ("FART_LOCK", "FART_FRONTEND")))
+
+    def test_dms_mode_never_falls_back_to_the_serpantinum_shell(self):
+        # 26 Nov: with the entry cleared, the core started shell.qml; its Serpantinum adapter started Serpantinum.
+        restart = plan("dms", OURS_ENV)["restart"]
+        self.assertIn(f"FART_VIEW_ENTRY={ROOT / 'shell-dms.qml'}", restart)
+        self.assertNotIn("FART_VIEW_ENTRY=", restart)
 
     def test_already_there_changes_nothing_and_never_drops_the_lock(self):
         # Found by a dry run on the live core (26 Nov): "zaetherion" while on it would have cleared FART_LOCK.
