@@ -42,6 +42,23 @@ It needs a core verb (`frontend dms|zaetherion`, kept across logins like the loc
 the ZÆTHERION and DMS menus (DMS's needs a way back), the menu row from P3.4, and a decision number. Check it with
 the owner before building: should DMS mode keep our core running (timers, alarms, capture keys), or stop everything?
 
+**Owner's ask, queued too (26 Nov, "just note it in HANDOFF"; waits for Z232's unfreeze): a student kit.** The
+owner is studying for olympiads, then JEE, and computational astrophysics, and wants ZÆTHERION to hold everything a
+student needs. They picked all four:
+1. **Notepad + Obsidian.** A quick notepad from anywhere (a key, the island), saved as Markdown into an Obsidian
+   vault, with LaTeX maths rendered and search across notes (the launcher too). Obsidian isn't installed yet, and
+   `~/Notes` has one folder (Homi Bhabha notes), no vault. A vault is a folder of `.md` files, so the core reads
+   and writes it directly, and `obsidian://open?vault=…&file=…` opens a note once Obsidian is there.
+   DMS's own notepad is back since Z237 (same day): build on it or alongside it, the owner's choice.
+2. **Study timer + log.** On the Focus timer (`core/timers.py`): each session tagged by subject (Physics, Maths,
+   Chemistry, Astro), with weekly totals per subject and streaks.
+3. **Formula and constants sheet.** Physical constants, astronomy units (pc, AU, M☉, L☉) and the owner's own
+   formula cards, searchable from the launcher, one click to copy.
+4. **Problem tracker.** Problems done (source, topic, solved / stuck / revisit), with spaced revisit reminders.
+
+Before building: a decision number; mocks for Astra (a notes room or a panel?); and with the owner, the vault's
+path and the subject list. Core work goes to the C++ port's plan too (Z226: no new runtime Python).
+
 **Left:** Offcut's `auto` ink still reads the one `applied` path under DMS `perScreen`. That's rare, because our
 adapter sets every screen at once (Z210).
 
