@@ -17,4 +17,14 @@ Singleton {
         return s < 3600 ? Math.floor(s / 60) + ":" + pad(s % 60)
                         : Math.floor(s / 3600) + ":" + pad(Math.floor(s / 60) % 60) + ":" + pad(s % 60);
     }
+
+    // When something happens, as a wall-clock time a reader can place: "17:45" today, "tomorrow 17:45", and past
+    // that the day too ("Thu 3 Dec 17:45"), so a week-long countdown's end isn't read as today. `now` defaults to now.
+    function formatAt(when, now) {
+        const at = new Date(when), from = now === undefined ? new Date() : new Date(now);
+        const day = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+        const days = Math.round((day(at) - day(from)) / 86400000);   // whole calendar days (DST-safe by rounding)
+        const time = Qt.formatTime(at, "HH:mm");
+        return days === 0 ? time : days === 1 ? "tomorrow " + time : Qt.formatDateTime(at, "ddd d MMM") + " " + time;
+    }
 }

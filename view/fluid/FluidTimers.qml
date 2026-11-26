@@ -22,7 +22,7 @@ Item {
     // "HH:mm" a number of seconds from now; reading Clock.minuteStr keeps it current without a timer of its own.
     function endsAt(seconds: real): string {
         const minute = Clock.minuteStr;  // dependency only
-        return Qt.formatTime(new Date(Date.now() + seconds * 1000), "HH:mm");
+        return Clock.formatAt(Date.now() + seconds * 1000);
     }
 
     // Focus: every cycle's focus and rest, where we are in it and how far through the current stretch.
