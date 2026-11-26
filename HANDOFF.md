@@ -52,6 +52,21 @@ student needs. They picked all four:
    `~/Notes` has one folder (Homi Bhabha notes), no vault. A vault is a folder of `.md` files, so the core reads
    and writes it directly, and `obsidian://open?vault=…&file=…` opens a note once Obsidian is there.
    DMS's own notepad is back since Z237 (same day): build on it or alongside it, the owner's choice.
+   **Owner's pick (26 Nov, later):** a ZÆTHERION notepad of its own (not patches on DMS's), queued under the freeze.
+   It must have, as the owner listed them against DMS's notepad ("good, but i want mine to have…"):
+   - **Styled while typing** (live Markdown): `**bold**` shows bold, `##` lines as headings, `- ` lines as bullets.
+   - **LaTeX that renders** ("LaTeX SHOULD WORK MAN I USE IT A LOT"): `\(…\)`, `\[…\]`, `$…$`, `$$…$$`, as in their
+     ChatGPT-copied notes (`\(Q=1\times16=16\text{ C}\)`). Renderer found: **MicroTeX**, already installed
+     (`illogical-impulse-microtex-git`, `/opt/MicroTeX/LaTeX -headless -input=… -output=x.svg -foreground=…
+     -textsize=… -padding=…`): C++, ~40 ms a formula, real TeX output (fractions, `\times`, `\text`, powers checked).
+     Fits Z226 (no new runtime Python). Cache SVGs by formula + colour + size; show the source when the caret is in it.
+   - **Auto-closing pairs:** `(` `[` `{` `"` `'` `` ` `` `$` type both halves; typing the closer steps over it;
+     Backspace between an empty pair removes both; with a selection, wraps it.
+   - **Word autocomplete:** from words already in the note (and other notes), suggested as you type.
+   - **Shortcut keys:** Ctrl+B bold, Ctrl+I italic, and so on, wrapping the selection.
+   - **Lists continue:** Enter after `- `/`1. ` starts the next item; Enter on an empty item ends the list.
+   Behaviour is Claude's; the look goes to Astra with mocks for the owner first (it's a room they act in, so
+   intuitive-first). DMS's notepad (Z237) stays until ours replaces it.
 2. **Study timer + log.** On the Focus timer (`core/timers.py`): each session tagged by subject (Physics, Maths,
    Chemistry, Astro), with weekly totals per subject and streaks.
 3. **Formula and constants sheet.** Physical constants, astronomy units (pc, AU, M☉, L☉) and the owner's own
