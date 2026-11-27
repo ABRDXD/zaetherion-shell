@@ -5,6 +5,7 @@ DayIndexFace 1.0 DayIndexFace.qml
 DesktopClock 1.0 DesktopClock.qml
 DesktopEditor 1.0 DesktopEditor.qml
 DesktopLayer 1.0 DesktopLayer.qml
+DesktopLook 1.0 DesktopLook.qml
 DesktopMenu 1.0 DesktopMenu.qml
 DesktopOverlay 1.0 DesktopOverlay.qml
 DesktopSheet 1.0 DesktopSheet.qml

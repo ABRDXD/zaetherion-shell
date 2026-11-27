@@ -14,12 +14,14 @@ FocusScope {
     readonly property int last: Math.max(1, labels.length - 1)
     readonly property int rowHeight: fluid ? 47 : 44
     readonly property int inset: fluid ? 9 : 8
-    readonly property int labelSize: fluid ? 17 : 19
-    readonly property color paper: fluid ? "#f3efff" : "#f3efdc"
+    // The desktop's colours and type (P4.1); today's values, Astra's to map onto roles.
+    readonly property DesktopLook look: DesktopLook { fluid: menu.fluid }
+    readonly property int labelSize: look.menuLabelSize
+    readonly property color paper: look.menuPaper
     property int current: 0
     // Angular's amber band and Fluid's lilac highlight follow the theme's accent (owner, 24 Nov).
     property color accent: Design.accent
-    readonly property color onAccent: Design.inkOn(accent, "#25232f", "#f3efdc")
+    readonly property color onAccent: look.readable(accent)
     implicitWidth: fluid ? 232 : 242
     implicitHeight: 2 * inset + labels.length * rowHeight
     Accessible.role: Accessible.PopupMenu
@@ -59,7 +61,7 @@ FocusScope {
                 c.lineTo(width, height - 25); c.lineTo(width - 6, height);
                 c.lineTo(0, height);
             }
-            c.closePath(); c.fillStyle = menu.fluid ? "#2d273e" : "#20232b"; c.fill();
+            c.closePath(); c.fillStyle = menu.look.menuStock; c.fill();
             if (menu.fluid) {
                 c.strokeStyle = Qt.alpha(menu.accent, 0.7); c.lineWidth = 1; c.stroke();
                 c.beginPath();
@@ -71,7 +73,7 @@ FocusScope {
                 c.strokeStyle = Qt.alpha(menu.accent, 0.5); c.stroke();
             } else {
                 c.fillStyle = menu.accent; c.fillRect(0, 0, 49, 3);
-                c.fillStyle = "#60616a"; c.fillRect(49, 0, width - 49, 1);
+                c.fillStyle = menu.look.menuRule; c.fillRect(49, 0, width - 49, 1);
             }
         }
     }
@@ -111,13 +113,13 @@ FocusScope {
                             c.fillStyle = menu.accent; c.fill();
                         }
                         c.beginPath(); c.arc(x, height / 2, row.selected ? 5 : 3, 0, 2 * Math.PI);
-                        c.fillStyle = row.selected ? "#f5efff" : Qt.alpha(menu.accent, 0.6); c.fill();
+                        c.fillStyle = row.selected ? menu.look.menuNode : Qt.alpha(menu.accent, 0.6); c.fill();
                     } else if (row.selected) {
                         c.beginPath(); c.moveTo(7, 2); c.lineTo(width - 9, 2);
                         c.lineTo(width - 18, height - 2); c.lineTo(7, height - 2);
                         c.closePath(); c.fillStyle = menu.accent; c.fill();
                     } else if (row.index < menu.last) {
-                        c.fillStyle = "#464952"; c.fillRect(19, height - 1, width - 41, 1);
+                        c.fillStyle = menu.look.menuDivider; c.fillRect(19, height - 1, width - 41, 1);
                     }
                 }
             }

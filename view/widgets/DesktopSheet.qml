@@ -25,6 +25,7 @@ FocusScope {
     readonly property string toggleLabel: shown ? "Hide widgets" : "Show widgets"
     readonly property Item menu: menuLoader.item
     readonly property Item editor: editorLoader.item
+    readonly property DesktopLook look: DesktopLook { fluid: root.fluid }
     focus: true
 
     // The rows and where they go (Theme is the palette, Z213; Settings keeps the tab last shown).
@@ -73,7 +74,7 @@ FocusScope {
         sourceComponent: DesktopMenu {
             objectName: "desktopMenu"
             fluid: root.fluid
-            fontFamily: root.fluid ? "Noto Sans" : "Roboto Condensed"
+            fontFamily: root.look.sans
             labels: ["Edit widgets", "Wallpaper", "Theme", "Settings", root.toggleLabel, "Switch to DMS"]
             onDismissed: root.dismissed()
             onChosen: label => root.choose(label)

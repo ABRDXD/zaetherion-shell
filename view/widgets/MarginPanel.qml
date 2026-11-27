@@ -19,10 +19,11 @@ Rectangle {
     required property int maximum
     readonly property int reading: tool === "Move" ? column + 1 : tool === "Resize" ? span : angle
     // The study's type sizes (tools/widget-editor-study), named for the type-scale rule.
-    readonly property int wordSize: 17
-    readonly property int fineSize: 13
-    readonly property int titleSize: 32
-    readonly property int toolSize: 22
+    readonly property DesktopLook look: DesktopLook { fluid: panel.fluid }
+    readonly property int wordSize: look.wordSize
+    readonly property int fineSize: look.fineSize
+    readonly property int titleSize: look.panelTitleSize
+    readonly property int toolSize: look.toolSize
     signal toolRequested(string tool)
     signal valueRequested(int value)
 
@@ -35,11 +36,11 @@ Rectangle {
         font.pixelSize: panel.fineSize
     }
 
-    color: panel.fluid ? "#e9e5f2" : "#e4dfcc"
+    color: panel.look.sheet
     Item {
         x: 24; y: 40; width: parent.width - 48; height: parent.height - y
         Words { y: 7; text: "Modern Clock"; color: panel.stock; font.pixelSize: panel.titleSize; font.weight: Font.DemiBold }
-        Rectangle { y: 77; width: parent.width; height: 1; color: "#858489" }
+        Rectangle { y: 77; width: parent.width; height: 1; color: panel.look.sheetRule }
         Column {
             y: 97; width: parent.width; spacing: 6
             Repeater {
@@ -60,7 +61,7 @@ Rectangle {
                     Fine {
                         anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter
                         text: control.modelData === "Move" ? "col " + (panel.column + 1) : control.modelData === "Resize" ? panel.span + " col" : panel.angle + "°"
-                        color: control.chosen ? panel.signal : "#494750"
+                        color: control.chosen ? panel.signal : panel.look.sheetControl
                     }
                     TapHandler { onTapped: panel.toolRequested(control.modelData) }
                 }
@@ -73,7 +74,7 @@ Rectangle {
             onValueRequested: value => panel.valueRequested(value)
         }
         Fine {
-            y: 365; width: parent.width; wrapMode: Text.WordWrap; color: "#48454e"
+            y: 365; width: parent.width; wrapMode: Text.WordWrap; color: panel.look.sheetNote
             text: panel.tool === "Move" ? "Set the starting column on the ruler. Drag the clock to place it vertically."
                 : panel.tool === "Resize" ? "Set the width in columns on the ruler, or drag across the clock."
                 : "Set the angle on the ruler, or turn the clock about its centre."

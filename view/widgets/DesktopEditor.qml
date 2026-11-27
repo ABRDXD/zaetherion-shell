@@ -33,18 +33,19 @@ FocusScope {
     property var start: null
     property point origin
 
-    // The study's palette and type (EditorStudy.qml), named for the type-scale rule.
-    readonly property color stock: fluid ? "#242334" : "#1d2027"
-    readonly property color paper: fluid ? "#efedf8" : "#f3efdc"
+    // The study's palette and type (EditorStudy.qml), from the desktop's look (P4.1; today's values).
+    readonly property DesktopLook look: DesktopLook { fluid: root.fluid }
+    readonly property color stock: look.stock
+    readonly property color paper: look.paper
     // The study's amber (Angular) and lilac (Fluid) follow the theme's accent; text on it stays readable.
-    readonly property color signal: Design.accent
-    readonly property color signalInk: Design.inkOn(signal, "#25232f", "#f3efdc")
-    readonly property color quiet: fluid ? "#c4c0d4" : "#bcc1c0"
-    readonly property string sans: fluid ? "Noto Sans" : "Roboto Condensed"
-    readonly property string mono: "DejaVu Sans Mono"
-    readonly property int titleSize: 30
-    readonly property int wordSize: 17
-    readonly property int fineSize: 13
+    readonly property color signal: look.accent
+    readonly property color signalInk: look.readable(signal)
+    readonly property color quiet: look.quiet
+    readonly property string sans: look.sans
+    readonly property string mono: look.mono
+    readonly property int titleSize: look.titleSize
+    readonly property int wordSize: look.wordSize
+    readonly property int fineSize: look.fineSize
 
     readonly property rect box: {
         const r = Grid.rect(pose, screenSize.width, screenSize.height);
@@ -171,7 +172,7 @@ FocusScope {
                 anchors.centerIn: parent
                 scale: Math.min((viewport.width - 48) / width, (viewport.height - 48) / height)
                 clip: true
-                Rectangle { anchors.fill: parent; color: "#16191e" }
+                Rectangle { anchors.fill: parent; color: root.look.desk }
                 FadeImage {
                     anchors.fill: parent
                     visible: root.wallpaper !== ""
@@ -188,19 +189,19 @@ FocusScope {
                         required property int index
                         x: Grid.MARGIN + index * Grid.pitch(root.screenSize.width) - (index === 12 ? Grid.metrics(root.screenSize.width).gutter : 0)
                         height: desk.height; width: 1
-                        Rectangle { y: 27; width: 1; height: parent.height - y; color: root.fluid ? "#463f60" : "#d7d8d1"; opacity: .18 }
-                        Rectangle { y: 18; width: 1; height: 9; color: root.fluid ? "#49425d" : root.paper }
+                        Rectangle { y: 27; width: 1; height: parent.height - y; color: root.look.guide; opacity: .18 }
+                        Rectangle { y: 18; width: 1; height: 9; color: root.look.tick }
                         Fine {
                             visible: columnLine.index < 12
                             x: 5; y: 7; text: String(columnLine.index + 1).padStart(2, "0")
-                            color: root.fluid ? "#373147" : root.paper
+                            color: root.look.pin
                         }
                     }
                 }
                 Rectangle {
                     objectName: "spanRule"
                     x: root.box.x; y: 25; width: root.box.width; height: 3
-                    color: root.fluid ? "#524567" : root.signal
+                    color: root.look.frame
                 }
                 Item {
                     id: selection
@@ -217,8 +218,8 @@ FocusScope {
                             required property int index
                             x: index % 2 ? selection.width : 0
                             y: index >= 2 ? selection.height : 0
-                            Rectangle { x: parent.index % 2 ? -17 : 0; width: 17; height: 2; color: root.fluid ? "#54496e" : root.signal }
-                            Rectangle { y: parent.index >= 2 ? -17 : 0; width: 2; height: 17; color: root.fluid ? "#54496e" : root.signal }
+                            Rectangle { x: parent.index % 2 ? -17 : 0; width: 17; height: 2; color: root.look.corner }
+                            Rectangle { y: parent.index >= 2 ? -17 : 0; width: 2; height: 17; color: root.look.corner }
                         }
                     }
                     Loader {
