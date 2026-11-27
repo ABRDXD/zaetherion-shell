@@ -1,3 +1,28 @@
+# 27 November 2026 · Opus (Claude A): **the port's numbers, stage 2a pinned, one flake fixed** (`a-startup`), merged
+
+- **Start-up time** (new: `tools/measure/cpp_core_startup.py`, docs/measurements/cpp-core-startup.txt): exec to the
+  first `status` reply, 10 runs, Release. fartd-cpp ~12 ms cold / ~6 ms warm; the Python core ~135 / ~70–85 ms. Flat
+  from stage 0 to 1b.
+- **"What the port pays so far"** in docs/CPP_CORE.md: memory and start-up per stage, and per remaining stage what it
+  gains. The gain arrives at stage 4 + 6 only (~14 MiB private, ~120 ms per login); stages 2a–4 gain nothing live on
+  their own. The `zaetherion` CLI takes ~160 ms per run and Super+` runs it twice per press: stage 5's CLI is the
+  biggest per-use win (try lazy imports in Python first). **Recommendation for the owner, not a decision:** go to
+  stage 4, switch at 6, port the CLI, leave typeset and the on-demand helpers in Python; or stop now.
+- **Stage 2a has a target** (docs/PARITY_HARNESS.md, "Pinned ahead of the port"): `satellite_spawn_frontend_zaetherion`
+  (control), `satellite_spawn_frontend_dms` (Z240) and `view_command_via_key` (Z233), on a stand-in Quickshell
+  (`tests/parity/fakebin/qs`). Python passes them; fartd-cpp is an expected failure until **2a raises
+  `scenarios.CPP_DONE`** (Claude B: do that in the 2a merge). `tools/parity.py`: 23/28 equal + 3 expected; the two
+  diffs (`protocol_subscribe`, `lifecycle`) are the unported topics, as on s0-seed. Python vs Python 28/28.
+- **Flaky:** `test_day_fold` failed 1 run in 2: its last snapshot caught `digits.roll` from a real minute change
+  (ViewTest.qml fixed the same race on 26 Nov). One helper, `cuetest.settled`, now does it for all eight fixtures
+  that check "nothing animating" (+ `SettledTests`). Parity: 5 runs on each core, no flake.
+- **Slow** (two clean runs, s): test_cues `test_adopted_cues_in_the_view` 326/330 (a third of the suite),
+  `test_components` 45, test_surveyor `test_the_surveyor_in_every_room` 42, test_catalogue `test_sheets_match_the_stored_ones` 38
+  and `test_rough_days_render_without_qml_errors` 30, test_astra_cues `test_temporal_lifecycle_and_second_clock` 16,
+  test_handover `test_fluid`/`test_angular` 16 each, test_cpp_core `SessionsEdges.test_saved_files` 15 and
+  `TimersEdges.test_saved_files` 10, test_orbit's two 12. Everything else is under 10 s.
+- Full suite with `core-cpp/build`: `Ran 1489 tests in 947.816s`, `OK`, exit code 0 (`13a4b16`).
+
 # 26 November 2026, night · Opus (Claude B): **C++ stage 1b done** (widgets; Z234 carried), merged
 
 - `core-cpp/src/widgets.*` ports `core/widgets.py`: poses per layout and monitor, shown, the face, Z234's `auto` ink
