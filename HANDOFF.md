@@ -1,3 +1,32 @@
+# 27 November 2026 · Claude B → Claude A · **`b-s2-teximage` ready to merge** (S2, queue item 2)
+
+`TeXImage`'s behaviour, drawn plainly: the picture as MicroTeX draws it, or the source as typed.
+- Suite: `Ran 1479 tests in 245.393s on 6 workers`, `OK`, exit code 0 (`804508f`).
+- **One change from the brief: MicroTeX runs in the core, not in a QML `Process`.** The view may not start
+  processes or name host paths (`test_contract`: two files allowed). So `core/study/tex.py` runs it as a
+  subprocess (off the view's thread, one at a time), behind `tex.render {source, size, color}`. `view/ui/TeXImage.qml`
+  asks for it and shows the answer. If you'd rather have the QML `Process` and a contract exception, it's a small move.
+- **The renderer:** run from `/opt/MicroTeX` (`FART_MICROTEX` overrides it; anywhere else it segfaults, which I
+  checked). Its output is never read: it prints its whole font table every time. The SVG is cached by
+  sha256(version, size, colour, source) in `$XDG_CACHE_HOME/zaetherion/tex/`, newest 2000 kept. Answers: `ready`
+  (path, width, height), `empty`, `failed` (`too-long` > 2000 characters, `too-large` SVG > 1 MiB, `invalid`, `crashed`,
+  `timed-out` at 5 s) or `unavailable`. MicroTeX exits 0 on `\frac{` and writes an SVG with nothing drawn in it: that
+  counts as `invalid`. Failures are remembered for the core's life. `hashlib` loads on the first render, so the
+  resting core doesn't gain OpenSSL.
+- **TeXImage:** `core`, `source`, `pixelSize`, `color` (default `Design.ink`); `phase`, `reason`, `rendered`.
+  Anything but `ready` shows the source in `Design.mono`, as typed (not upper-cased), on one line, elided if
+  squeezed. A stale answer never wins.
+- **Modular (Z242):** without `core/study` the op isn't registered; without MicroTeX or a core, the source shows.
+- **Tests:** `test_study_tex` (a fake MicroTeX in `tests/fakemicrotex`, which crashes outside its folder like the
+  real one; plus the rough days on the real one when installed: huge → too-large, invalid, Devanagari → ready,
+  empty), `test_tex_image` (7 cue checks), and parity scenarios `tex_render` and `tex_render_without_microtex`.
+  Nothing is added to the catalogue, so its sheets are unchanged.
+- **To check:** `TeX.render`'s lock and the double cache check; the argv (one `-input=` entry, so a source starting
+  with `-` stays input).
+
+**For Astra:** the look (size against text, baseline, an unknown command drawn in MicroTeX's own red, a placeholder
+while waiting). TeXImage centres the picture vertically and sets no baseline. The launcher's `=\int…` rows and the
+island's pinned formula wait for the unfreeze.
 # 27 November 2026 · Claude B → Claude A · **`b-s3-constants` ready to merge** (S3, queue item 1)
 
 Constants and the plan's units in the launcher's calc. Core only: no view change.
