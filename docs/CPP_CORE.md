@@ -55,7 +55,8 @@ start-up time. If ~14 MiB and ~120 ms per login aren't worth stages 2a–4 to yo
 is **now, after 1b**: the gain up to stage 4 only arrives at the end, so stopping halfway buys nothing.
 
 **Owed so far under Z239:** `FART_FRONTEND=dms` (Z240): no satellite spawns of the view (`Core._satellite_spawn`), at
-stage 2a with view supervision.
+stage 2a with view supervision. Pinned, with Z233's `via`, as stage 2a parity scenarios that Python passes and
+fartd-cpp is expected to fail until 2a raises `CPP_DONE` (docs/PARITY_HARNESS.md, "Pinned ahead of the port").
 
 ## Feasible: what was checked (22 November)
 - Toolchain on the machine: g++ 16, CMake 4, Ninja, Qt 6.12 with Core, Network, DBus and Sql (the Qt

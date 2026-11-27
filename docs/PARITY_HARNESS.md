@@ -19,6 +19,7 @@ the desktop.
 | `tests/parity/harness.py` | `Core` (one core process on throwaway directories, fixture host) and `Peer` (one socket connection: `call`, `request`, `error`, `notify`, `subscribe`, `event`, `drain`, `until_closed`) |
 | `tests/parity/normalise.py` | masks times, pids and memory as type tags (`<int>`, `<float>`), so `1` vs `1.0` still shows; random task and list ids become `t#1`, `l#1` in order of first sight |
 | `tests/parity/scenarios.py` | the scenarios. Each one asserts what any core must do (`rec.equal`, `rec.same`, `rec.true`) and records what it saw (`rec.see`, `rec.file`) for the cross-core diff |
+| `tests/parity/fakebin/qs` | a stand-in for Quickshell on the core's PATH (stage 2a scenarios): a "view" that says hello and records each spawn and every message it is sent in `fake-view.jsonl`; it draws nothing |
 | `tests/parity/coverage.py` | what is still owed, by stage: ops, topics and the checks that aren't one op |
 | `tests/parity/json_corpus.json` | 204 values × 5 JSON styles, `round()` cases, one SHA-256 case |
 | `tests/test_parity.py`, `tests/test_parity_coverage.py` | the unittest entry points |
@@ -36,7 +37,7 @@ fartd-cpp has to honour these, exactly as `core/fartd.py` does, or the harness c
 - **Signals:** SIGTERM at any moment after the socket accepts gives a clean exit 0 and removes the socket.
 - **`shutdown`** op: reply `{}`, exit 0, socket removed.
 
-## Covered now (stages 0 and 1; 20 scenarios)
+## Covered now (stages 0, 1 and 1b; 25 scenarios)
 - **Protocol:** hello first, protocol and client checks, the view refused; `bad-request` for not-JSON, no op, a
   non-text op, non-object args, unpaired surrogates; `unknown-op`, `bad-args` (unknown or missing argument);
   notifications (no id, or `id: null`) answer nothing, success or failure; ids echoed whatever their JSON type;
@@ -60,6 +61,18 @@ fartd-cpp has to honour these, exactly as `core/fartd.py` does, or the harness c
 - **Time zones and DST (Claude B's ask):** Europe/London's spring change (a session at 23:30 UTC on 29 March lands
   on the 30th: streak 1, best 2, where a fixed offset gives 3); New York's autumn change (streak and strip); due
   words on New York's change day, half an hour before the clocks go back.
+
+## Pinned ahead of the port (stage 2a; Claude A, 27 Nov)
+`scenarios.STAGES` lists the stages and `scenarios.CPP_DONE` the last one fartd-cpp has done (`1b`). A scenario of a
+later stage pins the Python core's behaviour before the port reaches it: Python must pass it; on fartd-cpp
+`test_parity` marks it as an expected failure and `tools/parity.py` reports it as expected, not failed. **The stage
+that ports it raises `CPP_DONE`**, so from then on fartd-cpp must pass it (in `test_parity` an unexpected success already fails the run).
+- `satellite_spawn_frontend_zaetherion`: a countdown's DONE spawns the view once, closed (no command): the control.
+- `satellite_spawn_frontend_dms` (Z240): under `FART_FRONTEND=dms` the same DONE spawns nothing and `view.state`
+  stays `absent`.
+- `view_command_via_key` (Z233): `view.open` from the CLI sends no `via`; `go media` typed in the view sends
+  `via: "key"`; `go timers` from the CLI sends none.
+`view.open` and the view topic stay owed in coverage.py: these scenarios check two behaviours, not the whole op.
 
 ## Owed (tests/parity/coverage.py)
 Each stage of CPP_CORE.md moves its own entries out by adding scenarios before it merges:

@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 import json
 import os
+from pathlib import Path
 import stat
 import time
 from typing import Callable
@@ -29,6 +30,15 @@ class Scenario:
 
 
 SCENARIOS: dict[str, Scenario] = {}
+
+# docs/CPP_CORE.md's stages in order, and the last one fartd-cpp has done. A scenario of a later stage pins the
+# Python core's behaviour ahead of the port: fartd-cpp is expected to fail it (test_parity, tools/parity.py).
+STAGES = ["0", "1", "1b", "2a", "2b", "3a", "3b", "3c", "4", "5"]
+CPP_DONE = "1b"
+
+
+def ahead_of_cpp(sc: "Scenario") -> bool:
+    return STAGES.index(sc.stage) > STAGES.index(CPP_DONE)
 
 
 def scenario(stage: str, ops=(), topics=(), **core_args):
@@ -657,6 +667,75 @@ def time_zone_due_on_dst_day(core, rec):
 def fixture_clock(core, rec):
     started = core.client().subscribe("core")["snapshots"]["core"]["startedAt"]
     rec.true("the fixture clock moves the core's wall clock", abs(started - 1_000_000_000_000) < 30_000, started)
+
+
+# ----------------------------------------------------------------------------------------------------------------
+# Stage 2a, pinned before it is built (Claude A, 27 Nov): the Python core's view behaviour owed to stage 2a under
+# Z239. They pass on Python and are expected to fail on fartd-cpp until 2a lands (CPP_DONE above it).
+# tests/parity/fakebin/qs stands in for Quickshell: a "view" that only records what it is sent.
+
+FAKE_PATH = f"{Path(__file__).resolve().parent / 'fakebin'}:{os.environ.get('PATH', os.defpath)}"
+
+
+def fake_view_log(core) -> list[dict]:
+    path = core.runtime / "fake-view.jsonl"
+    return [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
+
+
+def wait_fake_view(core, predicate, timeout: float = 5.0) -> list[dict]:
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        log = fake_view_log(core)
+        if predicate(log):
+            return log
+        time.sleep(0.02)
+    raise AssertionError(f"the fake view's log never matched: {fake_view_log(core)!r}")
+
+
+def spawns(log) -> int:
+    return sum("spawned" in entry for entry in log)
+
+
+def view_commands(log) -> list[dict]:
+    return [entry["got"]["data"] for entry in log if entry.get("got", {}).get("event") == "view.command"]
+
+
+@scenario("2a", ops=("timer.start",), env={"PATH": FAKE_PATH})
+def satellite_spawn_frontend_zaetherion(core, rec):
+    # The control for the next scenario: with ZÆTHERION's own frontend, a countdown's DONE spawns the view closed.
+    peer = core.client()
+    peer.request("timer.start", kind="countdown", seconds=1)
+    core.wait_host_call(lambda call: call[0] == "notify")
+    log = wait_fake_view(core, lambda log: spawns(log) >= 1)
+    rec.equal("spawned once", spawns(log), 1)
+    rec.equal("spawned closed (no command)", view_commands(log), [])
+
+
+@scenario("2a", ops=("timer.start",), env={"PATH": FAKE_PATH, "FART_FRONTEND": "dms"})
+def satellite_spawn_frontend_dms(core, rec):
+    # Z240: under FART_FRONTEND=dms, DMS's own frontend runs and the core never wakes our view by itself.
+    peer = core.client()
+    peer.request("timer.start", kind="countdown", seconds=1)
+    core.wait_host_call(lambda call: call[0] == "notify")
+    time.sleep(1.5)  # the control spawns well within this
+    rec.equal("no spawn", spawns(fake_view_log(core)), 0)
+    rec.equal("view still absent", peer.request("status")["view"]["state"], "absent")
+
+
+@scenario("2a", ops=("cmd.run",),
+          env={"PATH": FAKE_PATH, "FAKE_VIEW_SEND": json.dumps([["cmd.run", {"line": "go media"}]])})
+def view_command_via_key(core, rec):
+    # Z233: a room verb typed in the view sends `via: "key"` (the short path); the CLI's keeps the flight.
+    peer = core.client()
+    peer.request("view.open", page="home")
+    log = wait_fake_view(core, lambda log: any(c.get("via") for c in view_commands(log)))
+    peer.request("cmd.run", line="go timers")
+    log = wait_fake_view(core, lambda log: len(view_commands(log)) >= 3)
+    rec.equal("commands the view got", view_commands(log), [
+        {"action": "open", "page": "home", "from": None},
+        {"action": "open", "page": "media", "from": None, "via": "key"},
+        {"action": "open", "page": "timers", "from": None},
+    ])
 
 
 __all__ = ["SCENARIOS", "Scenario", "Record", "run_scenario", "CoreGone", "TOPICS"]

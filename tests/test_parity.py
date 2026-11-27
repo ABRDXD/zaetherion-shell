@@ -7,7 +7,7 @@ import os
 import unittest
 
 from parity.harness import core_name
-from parity.scenarios import SCENARIOS, run_scenario
+from parity.scenarios import CPP_DONE, SCENARIOS, ahead_of_cpp, run_scenario
 
 
 class ParityTests(unittest.TestCase):
@@ -18,6 +18,9 @@ def _make(sc):
     def test(self):
         run_scenario(sc)
     test.__doc__ = f"stage {sc.stage}: {sc.name} on {core_name()}"
+    if core_name() != "python" and ahead_of_cpp(sc):
+        test.__doc__ += f" (expected to fail: fartd-cpp has done stage {CPP_DONE})"
+        return unittest.expectedFailure(test)
     return test
 
 
