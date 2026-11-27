@@ -1,0 +1,47 @@
+fartd-cpp stages 0, 1 and 1b (Z226) vs the Python core: start-up time. Claude A, 27 Nov 2026, branch a-startup.
+
+How: tools/measure/cpp_core_startup.py, the memory measurements' harness method: each core started on
+tests/parity/harness.py's layout (fixture host, private directories, no view, no bus). The clock starts just
+before exec; the socket is tried every 0.5 ms; once it accepts, `hello` and `status` go out pipelined and the
+clock stops at the status reply. Ten runs per row, ms, in run order.
+Cold: before each run, posix_fadvise(DONTNEED) on every file the core used at its previous start (the executable
+and its mapped libraries; for Python also the interpreter, core/, adapters/ and the whole standard library).
+Pages another process still maps can't be dropped that way (on this desktop Quickshell maps libQt6Core and ICU),
+so "cold" is a first start on a running desktop, not the first start after boot. Warm: right after the last run.
+Each stage's row pair is that stage's tree (6b08510, e8a69fd, a3b97d5), so the Python core beside it is the one
+that stage shipped with. The Python core is always the whole core; fartd-cpp only holds the stages done so far.
+Build: Release (-O2), g++ 16.2.1, Qt 6.12, Python 3.14.9. Machine: 12 threads, platform profile balanced,
+governor powersave, EPP balance_power, on battery, load 4.6 (the four builds had just finished).
+
+stage 0  (6b08510)
+python core/fartd.py  cold  median  131.7  min  123.3  max  188.8  ms  [188.8 131.2 131.3 130.3 127.7 133.3 123.3 135.4 132.2 147.0]
+python core/fartd.py  warm  median   82.1  min   69.8  max   87.6  ms  [84.3 80.1 74.8 69.8 84.5 75.0 84.1 79.8 86.7 87.6]
+fartd-cpp             cold  median   11.5  min   10.5  max   14.3  ms  [14.3 10.6 10.9 10.5 10.7 12.2 11.7 11.3 12.5 11.6]
+fartd-cpp             warm  median    5.9  min    3.9  max    6.1  ms  [5.9 5.9 6.1 5.3 6.0 5.9 5.8 5.4 5.8 3.9]
+stage 1  (e8a69fd)
+python core/fartd.py  cold  median  132.8  min  128.2  max  147.9  ms  [128.2 128.7 134.7 146.3 129.0 129.3 137.9 147.9 146.8 131.0]
+python core/fartd.py  warm  median   83.8  min   76.7  max  109.0  ms  [76.7 84.5 95.4 91.4 87.4 80.5 83.0 78.2 82.1 109.0]
+fartd-cpp             cold  median   11.8  min   11.1  max   15.9  ms  [15.9 11.5 11.7 11.1 12.0 12.0 11.3 12.3 12.3 11.1]
+fartd-cpp             warm  median    5.8  min    4.7  max    7.2  ms  [5.8 4.9 5.4 4.7 5.0 6.6 5.7 6.6 6.0 7.2]
+stage 1b (a3b97d5)
+python core/fartd.py  cold  median  141.5  min  120.4  max  154.5  ms  [141.7 120.4 142.1 146.3 148.9 154.5 131.8 140.3 141.2 126.3]
+python core/fartd.py  warm  median   69.2  min   66.8  max   75.9  ms  [69.0 68.6 71.2 67.9 75.7 69.3 75.9 66.8 68.1 69.8]
+fartd-cpp             cold  median   11.8  min    9.8  max   16.0  ms  [16.0 11.8 11.6 12.3 12.2 11.5 11.9 14.5 10.8 9.8]
+fartd-cpp             warm  median    5.3  min    4.5  max    7.6  ms  [7.6 6.3 5.1 5.7 6.4 4.5 4.5 5.0 5.3 5.3]
+s0-seed  (0db7e31, docs only since 1b; a check that the numbers repeat)
+python core/fartd.py  cold  median  137.3  min  120.1  max  155.2  ms  [129.2 126.5 155.2 121.7 146.6 134.3 144.7 140.3 120.1 143.2]
+python core/fartd.py  warm  median   74.6  min   67.2  max   95.6  ms  [95.6 93.8 78.6 77.3 67.5 94.0 68.7 67.2 71.9 69.6]
+fartd-cpp             cold  median   13.3  min   11.9  max   16.8  ms  [16.8 13.1 11.9 12.7 12.4 13.7 14.4 14.1 13.0 13.5]
+fartd-cpp             warm  median    6.2  min    4.7  max    6.6  ms  [6.6 6.0 6.4 5.8 4.7 6.5 6.4 6.5 5.5 5.2]
+
+Reading it:
+- fartd-cpp answers its first status in ~12 ms cold and ~6 ms warm; the Python core takes ~135 ms cold and
+  ~70–85 ms warm. About 120 ms saved cold, 70 ms warm, at every stage so far.
+- The comparison is not like for like yet: the Python core starts everything (all 22 topics' modules import at
+  start), fartd-cpp only what stages 0–1b hold. Its time barely moved from stage 0 to 1b (11.5 → 11.8 ms cold),
+  so loading state costs little; the later stages' modules will add some, the Python side won't change.
+- Where it shows: the core starts once per login and once per live-restart, before the view connects. The view's
+  own cold open is ~1,070 ms (docs/measurements/cold-breakdown-b3cb97b-reap.txt), so the ~120 ms is real but
+  small next to it, and it is never on the path of opening a room.
+- Python warm runs vary most (67–109 ms): imports are CPU-bound and this machine was on battery in powersave.
+  Re-run on AC for a tighter spread if a decision hangs on 10 ms.
