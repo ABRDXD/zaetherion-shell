@@ -10,6 +10,50 @@ measurements), which never run on the desktop and stay Python.
 may land in Python first; each such change is owed here (in the stage that holds its module), as Z233 and Z234 were.
 The stages, the parity rule and BUDGETS.md are unchanged.
 **Owner, 27 Nov (to Claude A):** the port goes **only as far as it pays** (memory, start-up time), not necessarily to stage 6. Each stage from 2a on states what it gains, measured against the Python core; a stage that gains nothing is a candidate to stop at. After Z232's freeze the port comes first, then the student plan (Z238).
+## What the port pays so far (Claude A, 27 Nov)
+Idle in the parity harness (fixture host, no view, no bus); memory in MiB from docs/measurements/cpp-core-stage*.txt
+(median of three), start-up in ms from docs/measurements/cpp-core-startup.txt (exec to the first `status` reply,
+median of ten, Release). The Python column is the Python core of that stage's tree.
+
+| Stage | Private dirty: Python → C++ | PSS: Python → C++ | Start-up cold: Python → C++ | Start-up warm: Python → C++ |
+|---|---|---|---|---|
+| 0 | 14.7 → 1.3 | 15.9 → 2.3 | 132 → 12 | 82 → 6 |
+| 1 | 14.7 → 1.4 | 15.9 → 3.4 | 133 → 12 | 84 → 6 |
+| 1b | 13.7 → 1.4 | 15.0 → 3.8 | 142 → 12 | 69 → 5 |
+
+Stage 0's memory was a RelWithDebInfo build, the rest Release. The live Python core, with the view, the bus and every
+module running, holds 18.3 MiB private dirty (27 Nov, `smaps_rollup`), so the harness figure understates what
+Python costs on the desktop.
+
+**What this means for the stages ahead:**
+- **The gain arrives in one step, not stage by stage.** fartd-cpp can't run live until it serves every topic
+  (end of stage 4; "No partial core runs live" below). Until then the Python core runs, so stages 2a–4 gain nothing
+  on the desktop on their own. They are steps towards one gain: about **13–15 MiB private memory** (fartd-cpp
+  should stay at 3–5 MiB once QtDBus and the sky's state land; about 2 % of the desktop's ~620 MiB PSS) and about
+  **120 ms off the core's cold start**, once per login and once per live-restart. The view's own cold open is
+  ~1,070 ms, so that start-up gain is real but small, and never on the path of opening a room.
+- **The biggest per-use win is not in the core: it is the `zaetherion` CLI** (stage 5). Super+` runs it twice per
+  press (`key down`, `key up`), and `./zaetherion --help` takes ~160 ms median (10 runs, 27 Nov; bare `python3` is
+  14 ms, the rest is imports such as `core.verbs.base`, `dataclasses`, `inspect` and argparse). A small C++ client
+  would answer in a few ms. Checking lazy imports in the Python CLI first is cheap and may close most of the gap.
+
+| Stage | Expected gain on its own | Worth it? |
+|---|---|---|
+| 2a view supervision | none live; it is needed for stage 4's gain | yes, if the port goes on to stage 4 |
+| 2b DMS supervision | none live; same | yes, same |
+| 3a sound | none live; same | yes, same |
+| 3b bus and launcher | none live; native QtDBus later also retires the resident `busctl monitor` (1.2 MiB PSS live) | yes, same |
+| 3c pictures | none live; the core part is needed for stage 4. Typeset needs QtGui and pixel parity with PIL; it runs on demand, so it gains no memory or start-up | the core part yes; **typeset no** (stays Python under Z239) |
+| 4 sky and Overdrive | the whole gain: ~13–15 MiB and ~120 ms cold start, once stage 6 switches over | **yes: the gain is here** |
+| 5 CLI and helpers | CLI: ~150 ms per key event. Lyrics tool, recording helper, GPU sample, `fart_next`, `dms_quiet`: run on demand or once per login, no resident memory | **CLI yes; the rest no** |
+| 6 default + fallback week | turns stage 4's gain on | yes |
+
+**Recommendation for the owner (Claude A, not a decision):** the numbers say go to **stage 4 and switch over at
+stage 6, plus stage 5's CLI**, and stop there. Leave typeset (3c), the lyrics tool, the recording helper, the GPU
+sample, `fart_next` and `dms_quiet` (5) in Python: they never stay resident, so porting them gains no memory or
+start-up time. If ~14 MiB and ~120 ms per login aren't worth stages 2a–4 to you, the other honest stopping point
+is **now, after 1b**: the gain up to stage 4 only arrives at the end, so stopping halfway buys nothing.
+
 **Owed so far under Z239:** `FART_FRONTEND=dms` (Z240): no satellite spawns of the view (`Core._satellite_spawn`), at
 stage 2a with view supervision.
 
