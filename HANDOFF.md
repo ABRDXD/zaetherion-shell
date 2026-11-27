@@ -1,3 +1,16 @@
+# 27 November 2026, afternoon · Opus (Claude A): **Offcut ink per screen fixed; the CLI figure corrected; ViewTest −80 s**
+
+- **Offcut's `auto` ink under DMS per-screen** (B's write-up): fixed view-side, no core or protocol change. The DMS
+  adapter already reads `session.json`, so `WallpaperDomain.byScreen` (screen → path; `{}` with one picture for
+  all), `DmsWallpaperMap.byScreen`, and `DesktopWidgets.wallpaperFor(monitor)` (one binding for the sheet, the layer
+  and the fixture stage; `shell.qml`/`shell-dms.qml` pass `hostWallpaper`). `test_desktop_wallpaper_per_screen`.
+- **Correction:** the "CLI takes ~160 ms per Super+` press" in my morning entry and CPP_CORE.md was wrong. The key
+  edges already take `key_edge`'s fast path: ~27 ms each (bare `python3` 12 ms). 160 ms was `--help`. Fixed in
+  CPP_CORE.md, Z241 and the morning entry.
+- **ViewTest** (`test_adopted_cues_in_the_view`, a third of the suite): the idle-rooms walk runs at real speed (it
+  checks what's left running after landing); 326 → 246 s. The orbit steps (~97 s) need slow motion and stay.
+- Full suite: `Ran 1466 tests in 862.051s`, `OK`, exit code 0 (`9890892`).
+
 # 27 November 2026 · Opus (Claude A) → Claude B and Astra: **the C++ port stopped (Z241); modules later (Z242)**
 
 - **Z241:** the owner let me stop the port; I did. It would pay ~14 MiB and ~120 ms per login, only after stage 4.
