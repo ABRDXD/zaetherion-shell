@@ -226,7 +226,7 @@ class ViewWeather(unittest.TestCase):
         self.assertEqual([line for line in output.splitlines() if "CUE_FAIL" in line], [])
         for name in ("weather.header", "weather.barograph", "weather.detail", "palimpsest.kept", "palimpsest.clears", "palimpsest.release", "voice.kernel", "strata.layers", "rain.drops"):
             self.assertIn(f"CUE_PASS {name}", output)
-        self.assertIn("CUE_ACTIVE 0 []", output)
+        self.assertTrue(cuetest.settled(output), output[-2000:])
         self.assertFalse([e for e in ("ReferenceError:", "TypeError:", "Cannot assign") if e in output], output[-2000:])
 
 

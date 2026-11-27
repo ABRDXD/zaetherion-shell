@@ -26,7 +26,7 @@ class CueFixtureTests(unittest.TestCase):
         self.assertEqual(failures, [])
         for name in names:
             self.assertIn(f'CUE_PASS {name}\n', output + '\n')
-        self.assertIn('CUE_ACTIVE 0 []', output)
+        self.assertTrue(cuetest.settled(output), output[-2000:])
         self.assertFalse([e for e in RUNTIME_ERRORS if e in output], output[-2000:])
 
     def test_components(self):
@@ -40,6 +40,20 @@ class CueFixtureTests(unittest.TestCase):
     def test_satellites(self):
         """DAILY_DRIVER §5: each kind loads only while due, minute wakeups, the gated DONE flash, zero surfaces idle."""
         self.check(cuetest.run('SatTest.qml'), SATELLITE_TESTS)
+
+
+class SettledTests(unittest.TestCase):
+    """cuetest.settled: nothing animating at a harness's end, less the wall clock's digit rolls (27 Nov flake)."""
+
+    def test_settled(self):
+        self.assertTrue(cuetest.settled(' DEBUG qml: CUE_ACTIVE 0 []\n DEBUG qml: CUE_DONE\n'))
+        self.assertTrue(cuetest.settled(' DEBUG qml: CUE_ACTIVE 1 ["digits.roll"]\n'))  # a real minute changed
+
+    def test_not_settled(self):
+        self.assertFalse(cuetest.settled(' DEBUG qml: CUE_ACTIVE 1 ["orbit.drift"]\n'))
+        self.assertFalse(cuetest.settled(' DEBUG qml: CUE_ACTIVE 2 ["digits.roll","orbit.drift"]\n'))
+        self.assertFalse(cuetest.settled(' DEBUG qml: CUE_DONE\n'))  # no snapshot at all
+        self.assertFalse(cuetest.settled(' DEBUG qml: CUE_ACTIVE 0 []\n DEBUG qml: CUE_ACTIVE 1 ["x"]\n'))  # the last counts
 
 
 if __name__ == '__main__':

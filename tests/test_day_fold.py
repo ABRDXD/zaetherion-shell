@@ -74,7 +74,7 @@ class HomeFolded(unittest.TestCase):
         self.assertEqual([line for line in output.splitlines() if "CUE_FAIL" in line], [])
         for name in ("fold.silent", "fold.pressed", "fold.edition", "fold.again", "week.ledger", "fold.release"):
             self.assertIn(f"CUE_PASS {name}", output)
-        self.assertIn("CUE_ACTIVE 0 []", output)
+        self.assertTrue(cuetest.settled(output), output[-2000:])
         self.assertFalse([e for e in ("ReferenceError:", "TypeError:", "Cannot assign") if e in output], output[-2000:])
 
 

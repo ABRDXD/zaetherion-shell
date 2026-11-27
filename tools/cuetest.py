@@ -37,6 +37,24 @@ def run(harness: str, timeout: float = 420) -> str:
         return result.stdout + result.stderr
 
 
+# The wall clock's own rolls (view/ui/RollingDigits.qml, Z232): a fixture whose last snapshot lands on a real minute
+# change sees "digits.roll" running (test_day_fold, 27 Nov, 1 run in 2). ViewTest.qml filters it the same way.
+CLOCK_ROLLS = ('digits.roll',)
+
+
+def settled(output: str) -> bool:
+    """True when the harness's last `CUE_ACTIVE <n> <names>` line shows nothing animating but the clock's rolls."""
+    import json
+    lines = [line.split('CUE_ACTIVE ', 1)[1] for line in output.splitlines() if 'CUE_ACTIVE ' in line]
+    if not lines:
+        return False
+    _, _, names = lines[-1].partition(' ')
+    try:
+        return all(name in CLOCK_ROLLS for name in json.loads(names))
+    except ValueError:
+        return False
+
+
 if __name__ == '__main__':
     output = run(sys.argv[1] if len(sys.argv) > 1 else 'CueTest.qml')
     print(output)

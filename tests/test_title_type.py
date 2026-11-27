@@ -101,7 +101,7 @@ class TitleInTheRoom(unittest.TestCase):
         for name in ("title.silent", "title.load", "title.kerning", "title.phase", "title.front", "title.hysteresis",
                      "title.editorial", "title.release", "title.mask", "sheet.wear", "sheet.sundial", "sheet.cockle"):
             self.assertIn(f"CUE_PASS {name}", output)
-        self.assertIn("CUE_ACTIVE 0 []", output)
+        self.assertTrue(cuetest.settled(output), output[-2000:])
         self.assertFalse([e for e in ("ReferenceError:", "TypeError:", "Binding loop") if e in output], output[-2000:])
 
 
