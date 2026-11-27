@@ -497,11 +497,15 @@ Scope {
                 });
             });
         },
-        // Idle: every room settles to zero running animations with the fixture paused.
+        // Idle: every room settles to zero running animations with the fixture paused. At real speed: the check is
+        // what's left running once a room has landed, which slow motion doesn't change, and at timeScale 10 the
+        // nine flights took ~90 s of the suite (27 Nov).
         done => {
             let busy = [];
+            Motion.timeScale = 1;
             const visit = i => {
                 if (i === root.pages.length) {
+                    Motion.timeScale = 10;
                     check("view.idle.rooms", busy.length === 0, busy);
                     done();
                     return;
