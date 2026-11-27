@@ -142,7 +142,7 @@ Scope {
                                     dashboard.escapeKey();
                                     root.untilIdle(() => {
                                         const closed = !dashboard.orbitOpen && dashboard.orbit === null && field.roomOpacity === 1 && dashboard.currentPage === "devices";
-                                        check("orbit.transfer", held && shrinking && wide && still && single && landed && opening && open && closed && Motion.active === 0,
+                                        check("orbit.transfer", held && shrinking && wide && still && single && landed && opening && open && closed && root.loops().length === 0,
                                               { held: held, shrinking: shrinking, wide: wide, still: still, single: single, landed: landed, opening: opening, open: open, closed: closed });
                                         done();
                                     });
@@ -214,7 +214,7 @@ Scope {
                             dashboard.escapeKey();
                             root.untilIdle(() => {
                                 const home = !dashboard.orbitOpen && dashboard.orbit === null && field.lensRect.w === field.width && dashboard.currentPage === "tasks";
-                                check("orbit.drag", pulled && follows && back && far && opened && panned && gliding && glided && kept && home && Motion.active === 0,
+                                check("orbit.drag", pulled && follows && back && far && opened && panned && gliding && glided && kept && home && root.loops().length === 0,
                                       { pulled: pulled, follows: follows, back: back, far: far, opened: opened, panned: panned, gliding: gliding, glided: glided, kept: kept, home: home });
                                 done();
                             });
@@ -278,7 +278,7 @@ Scope {
                                     const entered = dashboard.currentPage === "timers" && !dashboard.orbitOpen;
                                     root.untilShown("timers", () => root.untilIdle(() => {
                                         check("orbit.space", eight && apart && deskCount && active && mediaMoons && switched && flipped && mixer && wells && framed && home
-                                              && glided && entered && dashboard.orbit === null && Motion.active === 0,
+                                              && glided && entered && dashboard.orbit === null && root.loops().length === 0,
                                               { eight: eight, apart: apart, deskCount: deskCount, active: active, mediaMoons: mediaMoons, switched: switched,
                                                 flipped: flipped, mixer: mixer, wells: wellsN + "/" + moonCount, framed: framed, home: home, glided: glided, entered: entered });
                                         done();
@@ -320,9 +320,9 @@ Scope {
             after(Motion.navigate / 3, () => {
                 const entrance = root.cue("shell.entrance");
                 Motion.reduced = true;
-                const settled = entrance.value === 1 && Motion.active === 0;
+                const settled = entrance.value === 1 && root.loops().length === 0;
                 dashboard.navigate("devices");
-                const cut = entrance.value === 1 && Motion.active === 0;
+                const cut = entrance.value === 1 && root.loops().length === 0;
                 Motion.reduced = false;
                 check("view.entrance.reduced", settled && cut, { settled: settled, cut: cut, active: Motion.activeNames });
                 done();
@@ -446,7 +446,7 @@ Scope {
                     after(60, () => root.untilIdle(() => {
                         const sorted = halo.slots.slice().sort((a, b) => a - b);
                         const permutation = JSON.stringify(sorted) === JSON.stringify([-1, 0, 1, 2, 3]) && halo.slots[0] === -1;
-                        check("halo.swap", immediate && single && traded && settled && focusKept && permutation && Motion.active === 0,
+                        check("halo.swap", immediate && single && traded && settled && focusKept && permutation && root.loops().length === 0,
                               { immediate: immediate, single: single, traded: traded, settled: settled, focusKept: focusKept, slots: halo.slots, active: Motion.activeNames });
                         done();
                     }));
@@ -808,7 +808,7 @@ Scope {
                     fixture.media.active = paused;
                     fixture.media.players = [paused];
                     root.untilIdle(() => {
-                        check("view.idle.playing", cut.length === 0 && !silentStage && lyrics && stopped && !switchBefore && !switchAfter && JSON.stringify(names) === JSON.stringify(["media.cat", "status.breath"]) && hidden === 0 && Motion.active === 0 && Strata.count === 0,
+                        check("view.idle.playing", cut.length === 0 && !silentStage && lyrics && stopped && !switchBefore && !switchAfter && JSON.stringify(names) === JSON.stringify(["media.cat", "status.breath"]) && hidden === 0 && root.loops().length === 0 && Strata.count === 0,
                               { cut: cut, silentStage: silentStage, lyrics: lyrics, stopped: stopped, switchBefore: switchBefore, switchAfter: switchAfter, names: names, hidden: hidden, after: Motion.activeNames, strata: Strata.live });
                         done();
                     });
@@ -1018,7 +1018,7 @@ Scope {
                             const resumed = Motion.driving && root.count("overdrive.jolt") === 1;
                             Motion.reduced = true;
                             after(40, () => {
-                                const reduced = { driving: Motion.driving, drive: Motion.drive, loops: Motion.idleLoops, chip: dashboard.headerChip.state, active: Motion.activeNames.slice() };
+                                const reduced = { driving: Motion.driving, drive: Motion.drive, loops: Motion.idleLoops, chip: dashboard.headerChip.state, active: root.loops() };   // less the clock's rolls (27 Nov flake)
                                 Motion.reduced = false;
                                 core.overdriveData = { requested: { mode: "off", until: null }, effective: "off", reasons: [], guards: guards };
                                 root.untilIdle(() => {

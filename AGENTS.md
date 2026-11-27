@@ -31,6 +31,10 @@ Scrub DMS fixtures (Z113) and grep before every push.
 
 **Validate what the change needs.** That means Python unit tests, offscreen smoke rooms, and Qt 6 `qmllint` counting `syntax*` diagnostics only (`qs.*` modules resolve at runtime). After integration changes, also check the ZÆTHERION logs and `hyprctl configerrors`.
 
+**The full suite:** `python3 -m unittest discover -s tests` from the root (one at a time, ~14 min), or `tools/suite` (the
+same tests in parallel, ~4 min; `-j N`, or name patterns to run a part). Either is a valid merge gate; quote its last
+lines. A test that passes alone but fails under `tools/suite` is timing-dependent: fix it, don't retry it.
+
 **Measure before claiming optimisation.**
 - Report RSS, PSS and private dirty separately, and note shared mappings.
 - Don't equate nominal vsync with sustained FPS.

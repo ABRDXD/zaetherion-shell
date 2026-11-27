@@ -1,0 +1,119 @@
+#!/usr/bin/env python3
+"""The test suite in parallel: `tools/suite [-j N] [pattern…]` (Claude A, 27 Nov 2026).
+
+Runs the same tests as `python3 -m unittest discover -s tests`, split into units (one TestCase class each; a class
+that took over SPLIT seconds last time runs as one unit per test method) on N worker processes, longest first.
+Each unit is its own `python3 -m unittest` process, so units share nothing but the machine.
+
+The serial run stays the merge gate's reference; this one must agree with it. Unit times are kept in
+$XDG_CACHE_HOME/zaetherion/suite-times.json for the next run's order. A pattern keeps units whose id contains it.
+Exit 0 when every unit passed.
+"""
+from __future__ import annotations
+
+import argparse
+from concurrent.futures import ThreadPoolExecutor, as_completed
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import time
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+TESTS = ROOT / "tests"
+SPLIT = 60.0  # seconds: a class slower than this last time runs method by method
+CACHE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "zaetherion/suite-times.json"
+
+
+def iterate(suite):
+    for item in suite:
+        if isinstance(item, unittest.TestSuite):
+            yield from iterate(item)
+        else:
+            yield item
+
+
+def collect() -> dict[str, list[str]]:
+    """{class id: [method ids]} from the same discovery the serial run uses. A module that fails to import shows up
+    as its loader's _FailedTest, so it still runs (and fails) as a unit."""
+    # As `python3 -m unittest discover -s tests` from the root: the root (`from tools.cuetest import …`) and tests/.
+    sys.path[:0] = [str(TESTS), str(ROOT)]
+    found = unittest.TestLoader().discover(str(TESTS), top_level_dir=str(TESTS))
+    classes: dict[str, list[str]] = {}
+    for test in iterate(found):
+        test_id = test.id()
+        if test_id.startswith("unittest.loader._FailedTest."):  # a module that didn't import: run it by name
+            module = test_id.rsplit(".", 1)[1]
+            print(f"  could not import {module}: {str(getattr(test, '_exception', ''))[:300]}", flush=True)
+            classes.setdefault(module, []).append(module)
+            continue
+        classes.setdefault(test_id.rsplit(".", 1)[0], []).append(test_id)
+    return classes
+
+
+def units(classes, times) -> list[str]:
+    out = []
+    for class_id, methods in classes.items():
+        if times.get(class_id, 0) > SPLIT and len(methods) > 1:
+            out.extend(methods)
+        else:
+            out.append(class_id)
+    return out
+
+
+def estimate(unit, classes, times) -> float:
+    if unit in times:
+        return times[unit]
+    parent = unit.rsplit(".", 1)[0]
+    if parent in classes and parent in times:  # a method of a class split this time: its share
+        return times[parent] / len(classes[parent])
+    return 1.0
+
+
+def run(unit: str) -> tuple[str, int, float, int, str]:
+    env = dict(os.environ, PYTHONPATH=os.pathsep.join([str(TESTS), str(ROOT), os.environ.get("PYTHONPATH", "")]))
+    start = time.monotonic()
+    done = subprocess.run([sys.executable, "-m", "unittest", unit], cwd=ROOT, env=env, stdin=subprocess.DEVNULL,
+                          capture_output=True, text=True)
+    took = time.monotonic() - start
+    ran = re.search(r"^Ran (\d+) tests?", done.stderr, re.M)
+    return unit, done.returncode, took, int(ran.group(1)) if ran else 0, done.stderr
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("-j", "--jobs", type=int, default=max(1, min(6, (os.cpu_count() or 2) // 2)))
+    parser.add_argument("patterns", nargs="*")
+    args = parser.parse_args(argv)
+    try:
+        times = json.loads(CACHE.read_text())
+    except (OSError, ValueError):
+        times = {}
+    classes = collect()
+    chosen = [u for u in units(classes, times) if not args.patterns or any(p in u for p in args.patterns)]
+    chosen.sort(key=lambda u: -estimate(u, classes, times))
+    print(f"{len(chosen)} units on {args.jobs} workers", flush=True)
+    start, total, failed = time.monotonic(), 0, []
+    with ThreadPoolExecutor(args.jobs) as pool:
+        for future in as_completed([pool.submit(run, u) for u in chosen]):
+            unit, code, took, ran, stderr = future.result()
+            times[unit] = round(took, 2)
+            total += ran
+            if code:
+                failed.append((unit, stderr))
+                print(f"  FAIL {unit} ({took:.1f} s)", flush=True)
+    for unit, stderr in failed:
+        print(f"\n==== {unit}\n{stderr[-6000:]}")
+    # A class that ran whole also learns its time; one split this time keeps its last whole time for the next order.
+    CACHE.parent.mkdir(parents=True, exist_ok=True)
+    CACHE.write_text(json.dumps(times, indent=0, sort_keys=True))
+    status = "OK" if not failed else f"FAILED (units={len(failed)})"
+    print(f"\nRan {total} tests in {time.monotonic() - start:.3f}s on {args.jobs} workers\n\n{status}")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
