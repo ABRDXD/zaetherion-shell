@@ -22,6 +22,12 @@ Scope {
         timer.triggered.connect(() => { timer.destroy(); fn(); });
         timer.start();
     }
+    // Waits until `ready()` holds or `limit` ms pass, then runs `fn` (a form switch reloads the room: under a loaded
+    // full suite a fixed wait was sometimes too short).
+    function until(ready, limit, fn) {
+        if (ready() || limit <= 0) { fn(); return; }
+        after(50, () => until(ready, limit - 50, fn));
+    }
     function shot(name, then) {
         if (root.shots === "") { then(); return; }
         stage.grabToImage(r => { r.saveToFile(root.shots + "/" + name + ".png"); then(); });
@@ -113,11 +119,11 @@ Scope {
                                                   && /^1:19:[0-5]\d$/.test(c.text), { clock: c.text });  // h:mm:ss past an hour (owner, 25 Nov)
                                             shot("fluid-session-running", () => {
                                                 UI.Design.form = "angular";
-                                                after(500, () => {
+                                                until(() => !!named("temporal-clock") && !named("timers.sky"), 3000, () => {
                                                     check("angular.keeps.state", !!named("temporal-clock") && !named("timers.sky")
                                                           && ViewState.timerKind === "session" && room.running, {});
                                                     UI.Design.form = "fluid";
-                                                    after(400, () => {
+                                                    until(() => !!named("timers.sky") && shown(named("timers.endSession")), 3000, () => {
                                                         check("fluid.again", !!named("timers.sky") && shown(named("timers.endSession")), {});
                                                         console.log("CUE_DONE");
                                                         Qt.quit();
