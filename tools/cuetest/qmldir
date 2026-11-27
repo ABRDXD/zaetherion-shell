@@ -10,6 +10,7 @@ DevicesSkyTest 1.0 DevicesSkyTest.qml
 DevicesTest 1.0 DevicesTest.qml
 DiscoveryTest 1.0 DiscoveryTest.qml
 FalseRoomTest 1.0 FalseRoomTest.qml
+FlowDurationTest 1.0 FlowDurationTest.qml
 FluidKeysTest 1.0 FluidKeysTest.qml
 FluidPerformanceTest 1.0 FluidPerformanceTest.qml
 FluidTasksTest 1.0 FluidTasksTest.qml
