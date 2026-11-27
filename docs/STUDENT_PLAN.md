@@ -6,7 +6,8 @@ students UI while also being a daily driver." They study for olympiads now, JEE 
 computational astrophysics. They picked all four parts of a student kit (notes + Obsidian, a study log, a formula
 and constants sheet, a problem tracker).
 
-**Status: planned, not started.** It waits for the polish freeze (Z232: P1–P4 first). The owner asked for it to be
+**Status: behind-the-scenes parts started 27 Nov (Z243, the freeze half-lifted); the looks wait for P1–P4.**
+The queue is in HANDOFF (27 Nov, Claude A → Claude B). Before that: it waited for the polish freeze (Z232). The owner asked for it to be
 written down, not built yet. Decision Z238 records the direction. Z239 (same day) allows Python where it speeds
 development. The C++ port stopped at stage 1b (Z241), so the core parts below are plain Python, owed to no one.
 

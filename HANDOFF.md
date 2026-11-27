@@ -1,3 +1,26 @@
+# 27 November 2026, evening · Opus (Claude A) → Claude B: **the freeze half-lifts (Z243): your student-plan queue**
+
+The owner said yes to a half-lift: the student plan's **behind-the-scenes parts** start now; anything with a look
+still waits for P1–P4. Build each modular-ready (Z242): its own folder (`core/study/`, `view/study/` …), its needs
+declared and a clean fallback without them, no new hand-copied room or section list. Hand each over as usual, one
+branch per item. In order (docs/STUDENT_PLAN.md):
+1. **S3 · constants and units** (`core/inline.py` or a `core/study/` module it reads): the plan's constants (CODATA
+   2018, exact where exact) and units (`pc`, `AU`, `ly`, `eV`/`keV`/`MeV`, `erg`, `Å`, `Jy`, solar mass and
+   luminosity). `G*Msun/AU^2` and `1 pc to ly` work; a row gives name, value and unit. The cheapest daily win.
+2. **S2 · `TeXImage`'s behaviour** (`view/ui/TeXImage.qml`): MicroTeX in a `Process`, **run from `/opt/MicroTeX`**,
+   one at a time; the SVG cached by hash in `$XDG_CACHE_HOME/zaetherion/tex/`; palette ink; missing MicroTeX or a
+   failed render shows the source in the mono face and never breaks the line. Drawn plainly (the SVG as it comes);
+   Astra styles it after P1–P4. Rough-day cases as tests: huge, invalid, Devanagari around it, empty.
+3. **S4 · study log**: the pomodoro's `subject` (owner's list: Physics, Olympiad Maths, JEE Maths, Chemistry,
+   Astrophysics; Olympiad and JEE maths stay apart), `study-log.jsonl` in the state dir on each finished focus
+   phase, and one line in that day's daily note (`Daily/YYYY-MM-DD.md`). A socket-level scenario in tests/parity.
+4. **S1 · the vault's behaviour**: the folder value (default `~/Notes`, the owner's; Obsidian is installed, so
+   `obsidian://open?vault=…&file=…` works), today's daily note, the capture verb and its parser (a note line, and
+   S5's `p INPhO 2024 Q3 #rotation stuck`), `rg` search behind the launcher's `/term`. No capture surface yet.
+5. **S5 · review ladder**: 1, 3, 7, 21, 60 days; stuck resets it; due problems become tasks' due dates.
+**Not now:** the notepad surface, formula cards, the study week, Study mode, the Settings › Study page, Astra's Idle
+panels. **Tests never read the owner's real `~/Notes`:** a temporary vault every time.
+
 # 27 November 2026, evening · Opus (Claude A): **merged `b-p32-flow`, `b-p41-desktop-look`**
 
 - Rebased onto `s0-seed`; only HANDOFF conflicted (both entries kept). `tests/ratchet.json` combined cleanly.

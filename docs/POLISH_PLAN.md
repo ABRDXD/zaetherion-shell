@@ -12,6 +12,8 @@ parts; Fluid is a second set of parts that lags behind; nothing catches drift be
 
 1. **A feature freeze until polish phases P1–P4 are done.** No new surfaces, studies or features merge until then.
    The rest of S8–S12 waits, and so does C++ stage 2a. Bug fixes still go in. The lock karaoke is done and stays.
+   **Half-lifted 27 Nov (Z243):** the student plan's behind-the-scenes parts (core, logic, tests) may merge now;
+   anything with a look still waits for P1–P4. (C++ stage 2a is gone: the port stopped, Z241.)
 2. **A new definition of done for any surface, written into AGENTS.md:**
    - It's built from the shared parts (`view/ui`; `view/fluid` only where the layout really differs).
    - Its colours, sizes, spacing, durations and easings come from `Design` / `Motion` roles. Literals need a
