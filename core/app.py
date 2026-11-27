@@ -53,6 +53,11 @@ log = logging.getLogger("fart.core")
 VERSION = "0.2.0"
 SKY_START_DELAY = 3.0  # seconds after start-up before the sky watch computes its first events
 
+try:  # the student plan's study log (S4; Z242: without core/study a pomodoro has no subject and nothing is logged)
+    from core.study import log as study_log
+except ImportError:
+    study_log = None
+
 
 def rss_kib() -> int:
     try:
@@ -66,7 +71,7 @@ def rss_kib() -> int:
 
 class Core:
     def __init__(self, clock, scheduler, host, state_dir: Path, spawn, pressure=None, guard_types=None, before_spawn=lambda: None,
-                 resident_view: bool = False, dms_bar=None):
+                 resident_view: bool = False, dms_bar=None, vault: Path | None = None):
         self.clock = clock
         self.host = host
         self.started = clock.now()
@@ -80,6 +85,12 @@ class Core:
         server.topic("genealogy", self.genealogy.snapshot)
         self.genealogy.start()
         self.timers = Timers(clock, scheduler, host, state_dir)
+        # `vault` (the owner's notes, STUDENT_PLAN S1) comes from fartd only: a core built in a test has none.
+        self.vault = vault
+        self.study_log = study_log.StudyLog(state_dir, vault) if study_log else None
+        if self.study_log:
+            self.timers.subjects = lambda subject, topic: (study_log.subject_arg(subject), study_log.topic_arg(topic))
+            self.timers.on_focus_end.append(self.study_log.focus_ended)
         self.tasks = Tasks(clock, state_dir)
         self.sessions = Sessions(clock, scheduler, host, state_dir)
         self.island = Island(state_dir)
@@ -313,7 +324,8 @@ class Core:
         op("host.done", self.hostcalls.done)
 
         t = self.timers
-        op("timer.start", lambda peer, kind, seconds=None, focus=None: (t.start(kind, seconds, focus), t.snapshot())[1])
+        op("timer.start", lambda peer, kind, seconds=None, focus=None, subject=None, topic=None:
+           (t.start(kind, seconds, focus, subject, topic), t.snapshot())[1])
         op("timer.toggle", lambda peer, kind: (t.toggle(kind), t.snapshot())[1])
         op("timer.add", lambda peer, kind, seconds: (t.add(kind, seconds), t.snapshot())[1])
         op("timer.lap", lambda peer: (t.lap(), t.snapshot())[1])

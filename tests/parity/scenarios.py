@@ -352,6 +352,36 @@ def timers_survive_restart(core, rec):
     rec.same("file untouched by the restart", core.state("timers.json"), saved)
 
 
+# ----------------------------------------------------------------------------------------------------------------
+# The student plan (Z243): the study log (core/study/log.py). The vault is ~/Notes in the harness's own home.
+
+
+@scenario("study", ops=("timer.start",), topics=("timers",))
+def study_log(core, rec):
+    peer = core.client()
+    peer.subscribe("timers")
+    vault = core.home / "Notes"
+    vault.mkdir()
+    for label, args in (("unknown subject", {"subject": "Maths"}), ("subject not text", {"subject": 3}),
+                        ("topic on two lines", {"subject": "Physics", "topic": "a\nb"})):
+        rec.equal(label, peer.error("timer.start", kind="pomodoro", **args), "bad-args")
+    rec.equal("only a pomodoro", peer.error("timer.start", kind="countdown", seconds=5, subject="Physics"), "bad-args")
+    snap = peer.request("timer.start", kind="pomodoro", focus=1, subject="olympiad maths", topic="inequalities")
+    rec.equal("subject tidied", (snap["pomodoro"]["subject"], snap["pomodoro"]["topic"]), ("Olympiad Maths", "inequalities"))
+    peer.event("timers", lambda d: d["pomodoro"]["done"] is not None, timeout=5)
+    deadline = time.monotonic() + 5
+    while core.state_bytes("study-log.jsonl") is None and time.monotonic() < deadline:
+        time.sleep(0.05)
+    lines = [json.loads(line) for line in (core.state_bytes("study-log.jsonl") or b"").splitlines()]
+    rec.equal("one line", len(lines), 1)
+    entry = lines[0]
+    rec.equal("the line", {k: entry[k] for k in ("seconds", "subject", "topic")},
+              {"seconds": 1, "subject": "Olympiad Maths", "topic": "inequalities"})
+    note = vault / "Daily" / f"{entry['day']}.md"
+    rec.equal("the daily note", note.read_text() if note.exists() else None, "- 1 s Olympiad Maths · inequalities\n")  # under a minute: seconds
+    peer.close()
+
+
 @scenario("1", ops=("task.add", "task.update", "task.move", "task.remove", "task.restore", "list.add", "list.rename",
                     "list.remove"), topics=("tasks",))
 def tasks_ops(core, rec):

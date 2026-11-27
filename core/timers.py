@@ -66,7 +66,8 @@ def fresh(config: dict) -> dict:
     return {
         "config": config,
         "pomodoro": {"phase": "focus", "cycle": 0, "duration": lengths["focus"], "lengths": lengths, "run": Run(),
-                     "done": None},  # the last phase that ended unacknowledged: {phase, next, at, late}
+                     "done": None,  # the last phase that ended unacknowledged: {phase, next, at, late}
+                     "subject": None, "topic": None},  # what the focus is on (STUDENT_PLAN S4), when the study log is here
         "stopwatch": {"run": Run(), "laps": []},
         "countdown": {"duration": 0.0, "run": Run(), "done": None},
     }
@@ -94,6 +95,11 @@ class Timers:
         self.path = state_dir / "timers.json"
         self.settings_path = state_dir / "settings.json"
         self.on_change = lambda: None
+        # The study log (core/study/log.py, Z242: hooked in by core/app.py when it is here): `subjects` checks a
+        # pomodoro's (subject, topic) and returns them tidied, or raises ValueError; each `on_focus_end` hook gets
+        # (end ms, seconds, subject, topic) when a focus phase runs to its end.
+        self.subjects = None
+        self.on_focus_end = []
         self.state = self._load()
         scheduler.clock_set.append(lambda: self.on_change())
         self._schedule()
@@ -137,7 +143,9 @@ class Timers:
         phase = pomodoro.get("phase") if pomodoro.get("phase") in PHASE_LABEL else "focus"
         state["pomodoro"].update(phase=phase, cycle=int(pomodoro.get("cycle") or 0), lengths=lengths,
                                  duration=float(pomodoro.get("duration") or lengths[phase]), run=Run.from_json(pomodoro.get("run")),
-                                 done=pomodoro.get("done") if isinstance(pomodoro.get("done"), dict) else None)
+                                 done=pomodoro.get("done") if isinstance(pomodoro.get("done"), dict) else None,
+                                 subject=pomodoro.get("subject") if isinstance(pomodoro.get("subject"), str) else None,
+                                 topic=pomodoro.get("topic") if isinstance(pomodoro.get("topic"), str) else None)
         stopwatch = raw.get("stopwatch") or {}
         state["stopwatch"].update(run=Run.from_json(stopwatch.get("run")), laps=[float(x) for x in stopwatch.get("laps") or []])
         countdown = raw.get("countdown") or {}
@@ -166,7 +174,8 @@ class Timers:
             "sound": self.state["config"]["sound"],
             "config": copy.deepcopy(self.state["config"]),
             "pomodoro": {"running": p["run"].running, "phase": p["phase"], "cycle": p["cycle"], "elapsed": p["run"].value(now),
-                         "duration": p["duration"], "lengths": dict(p["lengths"]), "done": dict(p["done"]) if p["done"] else None},
+                         "duration": p["duration"], "lengths": dict(p["lengths"]), "done": dict(p["done"]) if p["done"] else None,
+                         "subject": p["subject"], "topic": p["topic"]},
             "stopwatch": {"running": s["run"].running, "elapsed": s["run"].value(now), "laps": list(s["laps"])},
             "countdown": {"running": c["run"].running, "elapsed": c["run"].value(now), "duration": c["duration"],
                           "done": dict(c["done"]) if c["done"] else None},
@@ -179,17 +188,26 @@ class Timers:
 
     # Operations (docs/CORE.md §2.4)
 
-    def start(self, kind, seconds=None, focus=None):
+    def start(self, kind, seconds=None, focus=None, subject=None, topic=None):
         now = self.clock.now()
         kind = kind_arg(kind)
         state = self.state[kind]
+        if subject is not None or topic is not None:
+            if kind != "pomodoro":
+                raise bad_args("only a pomodoro has a subject")
+            if self.subjects is None:
+                raise bad_args("no study log here, so no subjects")
+            try:
+                subject, topic = self.subjects(subject, topic)
+            except ValueError as error:
+                raise bad_args(str(error)) from None
         if kind == "countdown":
             state.update(duration=seconds_arg(seconds), done=None)
         elif kind == "pomodoro":
             lengths = dict(self.state["config"]["pomodoro"])
             if focus is not None:
                 lengths["focus"] = seconds_arg(focus, "focus")
-            state.update(phase="focus", cycle=0, lengths=lengths, duration=lengths["focus"], done=None)
+            state.update(phase="focus", cycle=0, lengths=lengths, duration=lengths["focus"], done=None, subject=subject, topic=topic)
         else:
             state["laps"] = []
         state["run"] = Run()
@@ -312,6 +330,7 @@ class Timers:
         if late < 0:
             return self._schedule()
         ended = state["phase"]
+        ended_length = state["duration"]
         lengths = state["lengths"]
         if ended == "focus":
             state["phase"] = "longBreak" if state["cycle"] + 1 >= lengths["cycles"] else "break"
@@ -331,6 +350,12 @@ class Timers:
                        "longBreak": f"🌿 Long break: {minutes} minutes"}[state["phase"]]
             self.host.alert("Pomodoro", message, "pomodoro.phase", self.state["config"]["sound"])
         self._commit()
+        if ended == "focus":
+            for hook in self.on_focus_end:
+                try:
+                    hook(state["done"]["at"], ended_length, state["subject"], state["topic"])
+                except Exception:  # the log must never stop the timer
+                    log.exception("a focus-end hook failed")
 
     def _countdown_due(self, now: Now):
         state = self.state["countdown"]

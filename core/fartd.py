@@ -143,7 +143,8 @@ async def serve(runtime: Path, state_dir: Path):
         env["ZAETHERION_ISLAND"] = "1"
     core = Core(clock, scheduler, host, state_dir, spawn=lambda: spawn_quickshell(entry, env),
                 pressure=lambda callback: PressureTrigger(loop, callback), before_spawn=lambda: stop_foreign_instance(entry, None),
-                resident_view=resident, dms_bar=DmsBar(clock=clock, scheduler=scheduler) if resident else None)
+                resident_view=resident, dms_bar=DmsBar(clock=clock, scheduler=scheduler) if resident else None,
+                vault=Path(os.environ.get("FART_VAULT") or Path.home() / "Notes"))  # the owner's notes (STUDENT_PLAN S1)
     # Signals first: once the socket listens a client may stop us at once (the parity harness found SIGTERM in that
     # window killing the core outright, leaving its socket behind).
     for signum in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
