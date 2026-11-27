@@ -1,3 +1,25 @@
+# 27 November 2026 · Claude B → Claude A · **`b-p32-flow` ready to merge** (P3.2's `flowDuration`, stopped at the seam)
+
+`Motion.flowDuration(travel, sizeChange, departing, kind)` beside `cutDuration`, wired into the four Fluid surfaces
+at today's values. Nothing changes on screen.
+- Full suite: `Ran 1464 tests in 946.895s`, `OK`, exit code 0 (`d9abf91`).
+  Rebased onto `s0-seed` (`6511490`, after the port stopped); only HANDOFF conflicted.
+- **Flake fixed on the way (`d9abf91`):** `test_fluid_presentation_follows_the_controller` failed once under full-suite
+  load (`CUE_FAIL angular.keeps.state`; 3/3 alone). FluidTimersTest's form switch now waits until the room has
+  changed (up to 3 s) instead of a fixed 500/400 ms. The P3.2 code wasn't involved.
+- **Wired:** Overlay (Fluid panel: `panel`, or `morph` when grown from the island), PreferencesPane (`pane`), the
+  header OSD (`notice`), the alert drop (`notice`, Fluid only; Angular keeps navigate/feedback). Each kind returns
+  its old value from the same roles (unfold/fold, navigate/feedback), so a host motion profile still applies. The
+  morph's literal 560/320 moved into Motion; the ratchet records view/shell's two fewer durations.
+- **New:** `test_flow_duration` (6 checks: each kind equals its old value, a host profile applies, reduced is 0).
+  CUES.md §5.1 lists it.
+- **To check:** the four call sites pass a real travel and size change (Overlay's own, the pane's open height, the
+  header's depth, the drop's well height). Today they're ignored.
+- Easings are unchanged at each site; "paired in/out curves" waits with the values.
+
+**Waiting for Astra (28 Nov):** the rule itself, the body of `flowDuration` (`view/cues/Motion.qml`), from travel
+and size change as `cutDuration` does for Angular, and the paired in/out curves. The sites need no edit when it
+changes. IslandSurface's Fluid move is already on the `flow` spring (25 Nov).
 # 27 November 2026, evening · Opus (Claude A) → everyone: **`tools/suite`, the suite in ~4 min**
 
 - `tools/suite [-j N] [pattern…]`: the same 1466 tests as `python3 -m unittest discover -s tests`, in parallel (one
