@@ -47,8 +47,91 @@ class ConvertTests(unittest.TestCase):
         self.assertEqual(self.shown("90 min as h"), "90 min = 1.5 h")
 
     def test_mixed_or_unknown_units_are_not_conversions(self):
-        for text in ["3 kg to m", "10 km", "10 parsecs to km", "km to mi", "firefox"]:
+        for text in ["3 kg to m", "10 km", "10 furlongs to km", "km to mi", "firefox", "5 MeV to kg", "1 solar to kg"]:
             self.assertIsNone(inline.convert(text), text)
+
+
+class ConstantsTests(unittest.TestCase):
+    """STUDENT_PLAN S3: CODATA 2018 constants and the IAU's in sums, in SI; a bare symbol is its own row."""
+    # hbar, sigma and R are exact, derived from exact constants: their full values, not CODATA's rounded print.
+
+    def test_codata_values(self):
+        for symbol, value in [("c", 299792458), ("h", 6.62607015e-34), ("hbar", 1.054571817646e-34), ("kB", 1.380649e-23),
+                              ("NA", 6.02214076e23), ("qe", 1.602176634e-19), ("G", 6.67430e-11), ("me", 9.1093837015e-31),
+                              ("mp", 1.67262192369e-27), ("eps0", 8.8541878128e-12), ("mu0", 1.25663706212e-6),
+                              ("sigma", 5.670374419184e-8), ("R", 8.31446261815324), ("g", 9.80665), ("AU", 149597870700),
+                              ("pc", 3.0856775814913673e16), ("ly", 9460730472580800), ("yr", 31557600),
+                              ("Msun", 1.98847e30), ("Rsun", 6.957e8), ("Lsun", 3.828e26)]:
+            self.assertAlmostEqual(inline.PHYSICAL[symbol][0] / value, 1, places=9, msg=symbol)
+
+    def test_constants_in_sums(self):
+        self.assertEqual(inline.calc("G*Msun/AU^2"), "0.00593026284324")  # the Sun's pull at 1 AU, m/s²
+        self.assertEqual(inline.calc("2*c"), "599584916")
+        self.assertEqual(inline.calc("kB*300/qe"), "0.0258519997864")  # kT at 300 K in eV
+        self.assertEqual(inline.calc("g*2"), "19.6133")
+        self.assertEqual(inline.calc("pc/ly"), "3.26156377717")
+        self.assertTrue(inline.answer("G*Msun/AU^2")["physical"])
+        self.assertFalse(inline.answer("2*pi")["physical"])
+
+    def test_case_matters_for_constants_only(self):
+        self.assertNotEqual(inline.calc("G*1"), inline.calc("g*1"))
+        self.assertIsNone(inline.calc("ME*1"))  # not the electron mass, and no such name
+        self.assertEqual(inline.calc("PI*2"), inline.calc("2*pi"))  # maths names and functions stay any case
+        self.assertEqual(inline.calc("SQRT(4)"), "2")
+        self.assertEqual(inline.calc("e^1"), "2.71828182846")  # e stays Euler's number; the charge is qe
+
+    def test_a_bare_symbol_is_its_row_except_one_lower_case_letter(self):
+        g = inline.answer("G")
+        self.assertEqual((g["value"], g["constant"]["unit"], g["constant"]["name"], g["constant"]["exact"]),
+                         ("6.6743e-11", "m³ kg⁻¹ s⁻²", "gravitational constant", False))
+        self.assertTrue(inline.answer("hbar")["constant"]["exact"])
+        for text in ["c", "h", "g", "e", "pi", "na", "msun", "  "]:  # left to the apps, as "e" always was
+            self.assertIsNone(inline.answer(text), text)
+
+
+class StudyUnitsTests(unittest.TestCase):
+    def shown(self, text):
+        c = inline.convert(text)
+        return c and f"{c['amount']} {c['source']} = {c['value']} {c['target']}"
+
+    def test_the_plans_conversions(self):
+        for text, shown in [("1 pc to ly", "1 pc = 3.26156 ly"), ("5 MeV to J", "5 MeV = 8.01088e-13 J"),
+                            ("1 AU to km", "1 AU = 1.49598e+08 km"), ("5000 Å to nm", "5000 Å = 500 nm"),
+                            ("1 erg to eV", "1 erg = 6.24151e+11 eV"), ("2 solar mass to kg", "2 M☉ = 3.97694e+30 kg"),
+                            ("1 light year to km", "1 ly = 9.46073e+12 km"), ("10 parsecs to km", "10 pc = 3.08568e+14 km"),
+                            ("1 solar luminosity to erg/s", "1 L☉ = 3.828e+33 erg/s"), ("3 mJy to Jy", "3 mJy = 0.003 Jy"),
+                            ("1 Jy to W/m2/Hz", "1 Jy = 1e-26 W m⁻² Hz⁻¹"), ("1 Mpc to ly", "1 Mpc = 3.26156e+06 ly"),
+                            ("1 kcal to J", "1 kcal = 4184 J")]:
+            self.assertEqual(self.shown(text), shown, text)
+
+    def test_no_unit_answers_to_two_names(self):
+        seen = {}
+        for dimension, units in inline.DIMENSIONS.items():
+            for unit, (_, aliases) in units.items():
+                for name in (unit, *aliases.split()):
+                    key = name.lower().replace(" ", "")
+                    self.assertEqual(seen.setdefault(key, (dimension, unit)), (dimension, unit), key)
+
+
+class WithoutTheStudyModuleTests(unittest.TestCase):
+    """Z242: with core/study gone, the calc and the conversions work as before S3."""
+
+    def test_fallback(self):
+        import importlib
+        import sys
+        saved = {name: sys.modules.pop(name) for name in ("core.study.physics", "core.study") if name in sys.modules}
+        sys.modules["core.study"] = None  # an import of it now fails
+        try:
+            bare = importlib.reload(inline)
+            self.assertEqual(bare.PHYSICAL, {})
+            self.assertEqual(bare.calc("2+2"), "4")
+            self.assertIsNone(bare.calc("G*1"))
+            self.assertIsNone(bare.convert("1 pc to ly"))
+            self.assertEqual(bare.convert("10 km to mi")["value"], "6.21371")
+        finally:
+            del sys.modules["core.study"]
+            sys.modules.update(saved)
+            importlib.reload(inline)
 
 
 class RowsTests(unittest.TestCase):
@@ -80,6 +163,14 @@ class RowsTests(unittest.TestCase):
         self.assertEqual(self.kinds("vol 40", 3)[0], "verb")
         self.assertEqual(self.launcher.query("vol 40")["rows"][0]["description"], "FART · vol [0-100|+n|-n|mute]")
         self.assertEqual(self.kinds("fi"), ["app", "app"])  # no inline row: the apps as before
+        g = self.launcher.query("G")["rows"][0]
+        self.assertEqual((g["kind"], g["name"], g["description"]),
+                         ("calc", "G = 6.6743e-11 m³ kg⁻¹ s⁻²", "GRAVITATIONAL CONSTANT · ENTER COPIES"))
+        self.assertNotIn("calc", self.kinds("c"))  # one lower-case letter stays with the apps
+        self.assertEqual(self.launcher.query("hbar")["rows"][0]["description"], "REDUCED PLANCK CONSTANT · EXACT · ENTER COPIES")
+        self.assertEqual(self.launcher.query("G*Msun/AU^2")["rows"][0]["description"], "IN SI UNITS · ENTER COPIES")
+        self.assertEqual(self.launcher.query("2+2")["rows"][0]["description"], "ENTER COPIES")
+        self.assertEqual(self.launcher.act("calc", "G")["copy"], "6.6743e-11")  # Enter copies the value alone
         self.assertEqual(len(self.kinds("", 3)), 3)
         self.assertTrue(all(row["ready"] for row in self.launcher.query("fi")["rows"]))
 

@@ -311,8 +311,13 @@ class Launcher:
 
     def _inline(self, line: str) -> list[dict]:
         rows = []
-        if (value := inline.calc(line)) is not None:
-            rows.append(self._inline_row("calc", f"{line} = {value}", "ENTER COPIES"))
+        if (sum_ := inline.answer(line)) is not None:
+            if constant := sum_["constant"]:  # S3: a constant's symbol alone shows its name, value and unit
+                rows.append(self._inline_row("calc", f"{constant['symbol']} = {sum_['value']} {constant['unit']}",
+                                             f"{constant['name'].upper()}{' · EXACT' if constant['exact'] else ''} · ENTER COPIES"))
+            else:
+                rows.append(self._inline_row("calc", f"{line} = {sum_['value']}",
+                                             "IN SI UNITS · ENTER COPIES" if sum_["physical"] else "ENTER COPIES"))
         elif conversion := inline.convert(line):
             rows.append(self._inline_row("convert", f"{conversion['amount']} {conversion['source']} = "
                                          f"{conversion['value']} {conversion['target']}", "ENTER COPIES"))

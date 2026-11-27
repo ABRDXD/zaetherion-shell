@@ -3,10 +3,13 @@
 Pure functions, no state: `core/launcher.py` turns their answers into rows and actions.
 
 - **Calc.** A small arithmetic language parsed with Python's `ast` (never `eval`): numbers, + − × ÷ % ^ ( ),
-  pi/e/tau and a fixed list of functions. A line is a sum only when it has an operator or a function call, so a
-  bare number or a word such as "e" is left to the apps.
+  pi/e/tau and a fixed list of functions (any case), and the physical constants of core/study/physics.py (STUDENT_PLAN
+  S3: case matters, so `G` is not `g`; in SI, so `G*Msun/AU^2` is m/s²). A line is a sum only when it has an operator
+  or a function call, so a bare number or a word such as "e" is left to the apps. A constant's own symbol alone is
+  its row (name, value, unit), except a single lower-case letter (c, h, g), which stays with the apps.
 - **Units.** `<number> <unit> to|in|as|-> <unit>` within one dimension (length, mass, temperature, volume, area,
-  speed, time, data). Physical factors, our own table.
+  speed, time, data, and with core/study/physics.py energy, power and flux density, plus pc, AU, ly, Å and solar
+  mass). Physical factors, our own tables.
 - **Search.** `?term` opens the engine's results page; the engines are a setting (Z28: Brave Search by default).
 """
 from __future__ import annotations
@@ -15,6 +18,11 @@ import ast
 import math
 import operator
 import re
+
+try:  # the student plan's constants and units (Z242: modular; without them the calc and units work as before)
+    from core.study import physics
+except ImportError:
+    physics = None
 
 MAX_TEXT = 1000  # as long as a command line (core/command.py MAX_LINE)
 MAX_EXPONENT = 10_000  # a power past this is not a sum anyone types; it would only burn time
@@ -30,6 +38,7 @@ FUNCTIONS = {
     "floor": math.floor, "ceil": math.ceil, "round": round, "pow": math.pow,
 }
 CONSTANTS = {"pi": math.pi, "π": math.pi, "e": math.e, "tau": math.tau}
+PHYSICAL = physics.CONSTANTS if physics else {}  # symbol → (value, unit, name, exact)
 BINARY = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv,
           ast.Mod: operator.mod, ast.Pow: operator.pow, ast.FloorDiv: operator.floordiv}
 UNARY = {ast.UAdd: operator.pos, ast.USub: operator.neg}
@@ -43,8 +52,10 @@ class _NotASum(Exception):
 def _value(node):
     if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)) and not isinstance(node.value, bool):
         return float(node.value)
-    if isinstance(node, ast.Name) and node.id in CONSTANTS:
-        return CONSTANTS[node.id]
+    if isinstance(node, ast.Name) and node.id in PHYSICAL:
+        return PHYSICAL[node.id][0]
+    if isinstance(node, ast.Name) and node.id.lower() in CONSTANTS:
+        return CONSTANTS[node.id.lower()]
     if isinstance(node, ast.UnaryOp) and type(node.op) in UNARY:
         return UNARY[type(node.op)](_value(node.operand))
     if isinstance(node, ast.BinOp) and type(node.op) in BINARY:
@@ -52,9 +63,9 @@ def _value(node):
         if isinstance(node.op, ast.Pow) and abs(right) > MAX_EXPONENT:
             raise _NotASum
         return BINARY[type(node.op)](left, right)
-    if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in FUNCTIONS
+    if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id.lower() in FUNCTIONS
             and not node.keywords and 1 <= len(node.args) <= 2):
-        return float(FUNCTIONS[node.func.id](*(_value(arg) for arg in node.args)))
+        return float(FUNCTIONS[node.func.id.lower()](*(_value(arg) for arg in node.args)))
     raise _NotASum
 
 
@@ -69,12 +80,17 @@ def number(value: float, digits: int) -> str:
     return f"{value:.{digits}g}"
 
 
-def calc(text: str) -> str | None:
-    """The result of a sum as shown, or None when the text is not one."""
+def answer(text: str) -> dict | None:
+    """A sum's answer: {"value" as shown, "physical": whether a constant was used, "constant": the bare constant's
+    {"symbol", "unit", "name", "exact"} or None}, or None when the text is not a sum."""
     line = text.strip()
+    if line in PHYSICAL and not (len(line) == 1 and line.islower()):
+        value, unit, name, exact = PHYSICAL[line]
+        return {"value": number(value, SIGNIFICANT), "physical": True,
+                "constant": {"symbol": line, "unit": unit, "name": name, "exact": exact}}
     if not line or len(line) > MAX_TEXT or not CALC_CHARS.fullmatch(line):
         return None
-    source = line.lower().replace("×", "*").replace("·", "*").replace("÷", "/").replace("^", "**").replace("π", "pi")
+    source = line.replace("×", "*").replace("·", "*").replace("÷", "/").replace("^", "**").replace("π", "pi")
     try:
         tree = ast.parse(source, mode="eval").body
         if not _has_work(tree):
@@ -84,7 +100,14 @@ def calc(text: str) -> str | None:
         return None
     if isinstance(value, complex) or not math.isfinite(value):
         return None
-    return number(value, SIGNIFICANT)
+    physical = any(isinstance(n, ast.Name) and n.id in PHYSICAL for n in ast.walk(tree))
+    return {"value": number(value, SIGNIFICANT), "physical": physical, "constant": None}
+
+
+def calc(text: str) -> str | None:
+    """The result of a sum as shown, or None when the text is not one."""
+    result = answer(text)
+    return result and result["value"]
 
 
 # Units: each dimension maps a unit to (factor to the base unit, the names it answers to).
@@ -114,6 +137,9 @@ DIMENSIONS = {
              "GB": (1e9, "gigabyte gigabytes"), "TB": (1e12, "terabyte terabytes"), "KiB": (1024.0, "kibibyte"),
              "MiB": (1024.0 ** 2, "mebibyte"), "GiB": (1024.0 ** 3, "gibibyte"), "TiB": (1024.0 ** 4, "tebibyte")},
 }
+if physics:
+    for _dimension, _units in physics.UNITS.items():
+        DIMENSIONS.setdefault(_dimension, {}).update(_units)
 TEMPERATURE = {"°C": "c °c celsius centigrade", "°F": "f °f fahrenheit", "K": "k kelvin"}
 
 
@@ -131,8 +157,10 @@ def _names() -> dict[str, tuple[str, str]]:
 
 
 UNIT_NAMES = _names()
-CONVERSION = re.compile(r"(?P<amount>[-+]?(?:\d+(?:\.\d*)?|\.\d+))\s*(?P<source>(?:fl\s+)?[^\d\s.]\S*)\s+"
-                        r"(?:to|in|as|into|->|→|=)\s+(?P<target>(?:fl\s+)?\S+)", re.IGNORECASE)
+# A unit's name may be two words: "fl oz", and with the student plan's units "solar mass", "light year".
+_PREFIX = "(?:(?:" + "|".join(("fl", *(physics.UNIT_PREFIXES if physics else ()))) + r")\s+)?"
+CONVERSION = re.compile(r"(?P<amount>[-+]?(?:\d+(?:\.\d*)?|\.\d+))\s*(?P<source>" + _PREFIX + r"[^\d\s.]\S*)\s+"
+                        r"(?:to|in|as|into|->|→|=)\s+(?P<target>" + _PREFIX + r"\S+)", re.IGNORECASE)
 
 
 def _celsius(value: float, unit: str) -> float:
