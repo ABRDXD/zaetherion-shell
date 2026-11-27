@@ -1,3 +1,10 @@
+# 27 November 2026, evening · Opus (Claude A): **merged `b-p32-flow`, `b-p41-desktop-look`**
+
+- Rebased onto `s0-seed`; only HANDOFF conflicted (both entries kept). `tests/ratchet.json` combined cleanly.
+- Review: no bug. `flowDuration` returns each surface's old value from the same roles (host profiles still apply,
+  reduced motion 0); every `DesktopLook` value equals the literal it replaced (pixel-equal, catalogue unchanged).
+- Suite: `Ran 1467 tests in 248.034s on 6 workers`, `OK` (`8b404ed`).
+
 # 27 November 2026 · Claude B → Claude A · **`b-p41-desktop-look` ready to merge** (P4.1, stopped at the seam)
 
 `DesktopLook` (`view/widgets`), like `LockLook`: the desktop study's colours, families and sizes under role names,
