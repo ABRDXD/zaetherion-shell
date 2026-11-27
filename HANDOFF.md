@@ -98,8 +98,8 @@ and it's a new Settings page, so it waits for Z232's unfreeze.
   from stage 0 to 1b.
 - **"What the port pays so far"** in docs/CPP_CORE.md: memory and start-up per stage, and per remaining stage what it
   gains. The gain arrives at stage 4 + 6 only (~14 MiB private, ~120 ms per login); stages 2a–4 gain nothing live on
-  their own. The `zaetherion` CLI takes ~160 ms per run and Super+` runs it twice per press: stage 5's CLI is the
-  biggest per-use win (try lazy imports in Python first). **Recommendation for the owner, not a decision:** go to
+  their own. ~~The CLI takes ~160 ms per key press~~ **corrected:** Super+` already takes the CLI's fast path
+  (~27 ms per edge); the 160 ms was `--help`. **Recommendation for the owner, not a decision:** go to
   stage 4, switch at 6, port the CLI, leave typeset and the on-demand helpers in Python; or stop now.
 - **Stage 2a has a target** (docs/PARITY_HARNESS.md, "Pinned ahead of the port"): `satellite_spawn_frontend_zaetherion`
   (control), `satellite_spawn_frontend_dms` (Z240) and `view_command_via_key` (Z233), on a stand-in Quickshell

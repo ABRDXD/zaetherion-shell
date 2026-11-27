@@ -36,10 +36,10 @@ Python costs on the desktop.
   should stay at 3–5 MiB once QtDBus and the sky's state land; about 2 % of the desktop's ~620 MiB PSS) and about
   **120 ms off the core's cold start**, once per login and once per live-restart. The view's own cold open is
   ~1,070 ms, so that start-up gain is real but small, and never on the path of opening a room.
-- **The biggest per-use win is not in the core: it is the `zaetherion` CLI** (stage 5). Super+` runs it twice per
-  press (`key down`, `key up`), and `./zaetherion --help` takes ~160 ms median (10 runs, 27 Nov; bare `python3` is
-  14 ms, the rest is imports such as `core.verbs.base`, `dataclasses`, `inspect` and argparse). A small C++ client
-  would answer in a few ms. Checking lazy imports in the Python CLI first is cheap and may close most of the gap.
+- **Corrected the same day: the CLI is not a per-use cost.** Super+` runs `zaetherion key down|up`, which already
+  takes a fast path before the CLI's imports (`key_edge`, COLDSTART.md): ~27 ms per edge, 15 runs, of which bare
+  `python3` is 12 ms. The ~160 ms first written here was `./zaetherion --help`, the full path, which no key or
+  desktop action runs. A C++ client would save ~15 ms per edge.
 
 | Stage | Expected gain on its own | Worth it? |
 |---|---|---|
@@ -49,11 +49,11 @@ Python costs on the desktop.
 | 3b bus and launcher | none live; native QtDBus later also retires the resident `busctl monitor` (1.2 MiB PSS live) | yes, same |
 | 3c pictures | none live; the core part is needed for stage 4. Typeset needs QtGui and pixel parity with PIL; it runs on demand, so it gains no memory or start-up | the core part yes; **typeset no** (stays Python under Z239) |
 | 4 sky and Overdrive | the whole gain: ~13–15 MiB and ~120 ms cold start, once stage 6 switches over | **yes: the gain is here** |
-| 5 CLI and helpers | CLI: ~150 ms per key event. Lyrics tool, recording helper, GPU sample, `fart_next`, `dms_quiet`: run on demand or once per login, no resident memory | **CLI yes; the rest no** |
+| 5 CLI and helpers | CLI: ~15 ms per key edge (corrected; the key path is already fast). Lyrics tool, recording helper, GPU sample, `fart_next`, `dms_quiet`: run on demand or once per login, no resident memory | **no** (the CLI's "yes" rested on the wrong figure) |
 | 6 default + fallback week | turns stage 4's gain on | yes |
 
 **Recommendation for the owner (Claude A, not a decision):** the numbers say go to **stage 4 and switch over at
-stage 6, plus stage 5's CLI**, and stop there. Leave typeset (3c), the lyrics tool, the recording helper, the GPU
+stage 6, plus stage 5's CLI** (the CLI part rested on the wrong figure above), and stop there. Leave typeset (3c), the lyrics tool, the recording helper, the GPU
 sample, `fart_next` and `dms_quiet` (5) in Python: they never stay resident, so porting them gains no memory or
 start-up time. If ~14 MiB and ~120 ms per login aren't worth stages 2a–4 to you, the other honest stopping point
 is **now, after 1b**: the gain up to stage 4 only arrives at the end, so stopping halfway buys nothing.
