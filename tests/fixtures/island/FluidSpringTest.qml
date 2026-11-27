@@ -20,7 +20,11 @@ ShellRoot {
         const v = [];
         for (let i = 1; i < frames.length; i++)
             if (frames[i].w !== frames[i - 1].w) v.push(Math.abs(frames[i].w - frames[i - 1].w) / Math.max(1, frames[i].t - frames[i - 1].t));
-        return { first: v[0] ?? 0, top: Math.max(0, ...v) };
+        // `rises`: the move speeds up after its first moving frame. A snap starts at its top speed and only slows,
+        // and an average over a later interval of a slowing move is never higher than an earlier one, so a snap
+        // can't rise however the frames fall. A ratio to the top speed (first < 0.6 × top) flaked under load: a late
+        // first frame averages more of the ease-in (27 Nov, 0.62 in one full-suite run of three).
+        return { first: v[0] ?? 0, top: Math.max(0, ...v), rises: v.length > 1 && v[0] < Math.max(...v.slice(1, 4)) };
     }
     function record(): void { frames = [{ t: Date.now(), w: island.width, h: island.height }]; recording = true; }
 
@@ -66,7 +70,7 @@ ShellRoot {
                 root.recording = false;
                 const v = root.speeds();
                 console.log("arrival speeds", JSON.stringify(v));
-                root.check(island.height > 36 && v.top > 0 && v.first < 0.6 * v.top, "arrival eases in from rest");
+                root.check(island.height > 36 && v.top > 0 && v.rises, "arrival eases in from rest");
                 root.record();
                 fixture.notifications.items = [];
                 break;
@@ -75,7 +79,7 @@ ShellRoot {
                 root.recording = false;
                 const v = root.speeds();
                 console.log("departure speeds", JSON.stringify(v));
-                root.check(Math.abs(island.height - 36) < 1 && v.top > 0 && v.first < 0.6 * v.top, "departure eases in from rest");
+                root.check(Math.abs(island.height - 36) < 1 && v.top > 0 && v.rises, "departure eases in from rest");
                 running = false;
                 scene.grabToImage(result => {
                     root.check(result.saveToFile(Quickshell.env("ISLAND_FRAME_SHOT")), "offscreen capture");
