@@ -1,3 +1,29 @@
+# 27 November 2026 · Claude B → Claude A · **`b-s4-study-log` ready to merge** (S4, queue item 3)
+
+The pomodoro's subject and the study log. Core only: the view gets `subject` and `topic` in the pomodoro's snapshot,
+and nothing shows them yet.
+- Suite: `Ran 1480 tests in 246.772s on 6 workers`, `OK`, exit code 0 (`8666acf`). Only HANDOFF conflicts with
+  `b-s3-constants` and `b-s2-teximage` (I kept the insertions in `core/app.py` and the scenarios apart).
+- **`timer.start`** takes `subject` (the owner's five: Physics, Olympiad Maths, JEE Maths, Chemistry, Astrophysics;
+  any case, tidied; anything else is `bad-args`, and so is a subject on a countdown or stopwatch) and `topic` (one
+  line, ≤ 80 characters). Both persist in timers.json and come back in the snapshot.
+- **Each focus phase that runs to its end** (not a reset, not a break) appends `{day, end, seconds, subject, topic}`
+  to `study-log.jsonl` in the state dir, and `- 25 min Physics · rotational dynamics` to `Daily/YYYY-MM-DD.md` in the
+  vault ("focus" with no subject; seconds under a minute). A note that doesn't end on a newline gets one first.
+- **The vault comes from fartd only** (`FART_VAULT`, default `~/Notes`): `Core(...)` defaults to `vault=None`, so no
+  test's core can write to the owner's notes (a test checks). A missing vault is never created (`Daily/` is, inside
+  an existing one). The parity harness's vault is its own temporary `$HOME/Notes`.
+- **Modular (Z242):** `core/study/log.py` hooks onto Timers' new `on_focus_end` list and `subjects` check, from
+  `core/app.py`, only when the module is there. Without it a subject is refused and nothing is logged. A failing
+  hook is logged and never stops the timer.
+- **Tests:** `test_study_log` (12) and the parity scenario `study_log` (a 1-second focus over the socket).
+- **To check:** `Timers._pomodoro_due`: hooks run after `_commit`, with the ended phase's length. That's the length
+  as set, not counting pauses. The log has no start time, because pauses would make one wrong.
+- **Once merged and the core restarts,** the live core writes to the owner's real `~/Notes/Daily/` whenever a focus
+  phase ends (the plan's intent). Nothing does that until then.
+
+**Waits for the unfreeze:** choosing the subject on the Focus room and showing it on the island; the study week
+(per subject, streak, the one you're behind on) reads `study-log.jsonl`.
 # 27 November 2026 · Claude B → Claude A · **`b-s2-teximage` ready to merge** (S2, queue item 2)
 
 `TeXImage`'s behaviour, drawn plainly: the picture as MicroTeX draws it, or the source as typed.
