@@ -122,7 +122,10 @@ Singleton {
         // A room switch made from the keyboard (Z233): no flight through the orbit, the next room slides in along
         // the index from the side it lies on, on the room entrance's beat. Frequent keyboard actions stay brief
         // (Apple's HIG motion; Freiberg, Kowalski, Taylor in docs/UI_CRAFT.md).
-        step: { duration: 140, easing: Easing.OutCubic, travel: 24 }
+        step: { duration: 140, easing: Easing.OutCubic, travel: 24 },
+        // A chosen menu row's flash before its menu acts and folds (P3.4, audit S5). 0 today: menus act at once,
+        // as before. Astra's value.
+        choose: { duration: 0, easing: Easing.OutCubic }
     })
     readonly property var roles: {
         const result = {};
@@ -175,6 +178,7 @@ Singleton {
     readonly property real flowSpring: roles.flow.spring / (root.timeScale * root.timeScale)
     readonly property real flowDamping: roles.flow.damping / root.timeScale
     readonly property int step: scaled(roles.step.duration)
+    readonly property int choose: scaled(roles.choose.duration)
     // How long a transient label (the track-change satellite) stays readable. Not motion, so reduced
     // motion keeps it; the harness's timeScale still shortens it.
     readonly property int dwell: Math.round(3000 * root.timeScale)

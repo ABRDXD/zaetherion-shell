@@ -54,15 +54,20 @@ FocusScope {
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         onPressed: root.dismissed()
     }
+    MenuOpen {
+        id: menuOpen
+        presence: root.presence
+        origin: Qt.point(root.at.x - menuLoader.x, root.at.y - menuLoader.y)
+    }
     Loader {
         id: menuLoader
         active: root.mode === "menu"
         x: Math.max(0, Math.min(root.at.x, root.width - width))
         y: Math.max(0, Math.min(root.at.y, root.height - height))
-        // It grows from the pointer's corner as it fades in, and shrinks back into it as it leaves.
-        opacity: root.presence
-        scale: 0.96 + 0.04 * root.presence
-        transformOrigin: Item.TopLeft
+        // It grows from the pointer as it fades in, and shrinks back into it as it leaves (P3.4), also when it
+        // was moved left or up to stay on screen.
+        opacity: menuOpen.value
+        transform: menuOpen.grow
         focus: active
         onLoaded: item.forceActiveFocus()
         sourceComponent: DesktopMenu {

@@ -23,6 +23,7 @@ InboxTest 1.0 InboxTest.qml
 KineticTest 1.0 KineticTest.qml
 MatchCutTest 1.0 MatchCutTest.qml
 MediaTest 1.0 MediaTest.qml
+MenuRowTest 1.0 MenuRowTest.qml
 OccultationTest 1.0 OccultationTest.qml
 OrbitHitTest 1.0 OrbitHitTest.qml
 PerformanceTest 1.0 PerformanceTest.qml

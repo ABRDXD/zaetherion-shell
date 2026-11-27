@@ -42,6 +42,8 @@ ListArrive 1.0 ListArrive.qml
 ListLeave 1.0 ListLeave.qml
 ListShift 1.0 ListShift.qml
 MaterialSymbol 1.0 MaterialSymbol.qml
+MenuOpen 1.0 MenuOpen.qml
+MenuRowWipe 1.0 MenuRowWipe.qml
 PaletteBinding 1.0 PaletteBinding.qml
 Palimpsest 1.0 Palimpsest.qml
 singleton Periodic 1.0 Periodic.qml

@@ -521,20 +521,20 @@ ColumnLayout {
                 label: upkeep.updates.checking ? "Checking…" : "Check updates"
                 detail: upkeep.updates.checking ? "" : upkeep.updates.available ? upkeep.updates.count + " WAITING" : "UNAVAILABLE"
                 enabled: !upkeep.updates.checking
-                onClicked: root.session.checkUpdates()
+                onChosen: root.session.checkUpdates()
             }
             FMenuItem {
                 Layout.fillWidth: true
                 objectName: "home.updates"
                 label: "Host updates…"
-                onClicked: root.session.openHost("updates")
+                onChosen: root.session.openHost("updates")
             }
             FMenuItem {
                 Layout.fillWidth: true
                 objectName: "home.updateFart"
                 label: "Update FART"
                 detail: "GIT"
-                onClicked: root.session.updateFart()
+                onChosen: root.session.updateFart()
             }
         }
         ColumnLayout {
@@ -546,19 +546,19 @@ ColumnLayout {
                 Layout.fillWidth: true
                 objectName: "home.wallpapers"
                 label: "Wallpaper"
-                onClicked: root.session.openHost("wallpapers")
+                onChosen: root.session.openHost("wallpapers")
             }
             FMenuItem {
                 Layout.fillWidth: true
                 objectName: "home.themes"
                 label: "Presets"
-                onClicked: root.session.openHost("themes")
+                onChosen: root.session.openHost("themes")
             }
             FMenuItem {
                 Layout.fillWidth: true
                 objectName: "home.settings"
                 label: "Settings"
-                onClicked: root.session.openHost("settings")
+                onChosen: root.session.openHost("settings")
             }
         }
     }

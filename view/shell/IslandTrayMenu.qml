@@ -58,8 +58,9 @@ FocusScope {
         focus: true
         clip: true
         currentIndex: 0
-        Keys.onReturnPressed: root.select(currentItem?.modelData)
-        Keys.onEnterPressed: root.select(currentItem?.modelData)
+        // Through the row, so the keyboard's choice flashes as a click's does (P3.4).
+        Keys.onReturnPressed: currentItem?.choose()
+        Keys.onEnterPressed: currentItem?.choose()
         Keys.onRightPressed: root.showSubMenu(currentItem?.modelData)
         Keys.onLeftPressed: root.goBack()
         delegate: FMenuItem {
@@ -68,7 +69,7 @@ FocusScope {
             enabled: modelData.enabled !== false
             label: modelData.label
             detail: modelData.children?.length ? "›" : ""
-            onClicked: root.select(modelData)
+            onChosen: root.select(modelData)
         }
         highlight: Rectangle { color: Design.hover }
     }
