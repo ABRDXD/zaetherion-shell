@@ -26,6 +26,27 @@ function fromSession(text, screens) {
     return { current: path.startsWith("/") ? path : "", perScreen: perScreen };
 }
 
+// Each screen's own wallpaper while DMS keeps one per screen ({ "eDP-1": "/w/a.jpg" }); {} otherwise, and for any
+// entry that isn't a file path. Offcut's auto ink reads its own screen's picture from it (DesktopWidgets).
+function byScreen(text) {
+    let data = null;
+    try {
+        data = JSON.parse(text);
+    } catch (e) {
+        return {};
+    }
+    if (!data || typeof data !== "object" || data.perMonitorWallpaper !== true)
+        return {};
+    const screens = data.monitorWallpapers;
+    if (!screens || typeof screens !== "object" || Array.isArray(screens))
+        return {};
+    const out = {};
+    for (const name of Object.keys(screens))
+        if (typeof screens[name] === "string" && screens[name].startsWith("/"))
+            out[name] = screens[name];
+    return out;
+}
+
 // The argv that sets one wallpaper for every screen (DMS's IPC; it writes session.json and re-runs its theme).
 function setCommand(path) {
     return ["dms", "ipc", "call", "wallpaper", "set", path];

@@ -17,6 +17,7 @@ WallpaperDomain {
     readonly property var state: WallpaperMap.fromSession(sessionText, screenNames)
     available: link.ready
     current: state.current
+    byScreen: WallpaperMap.byScreen(sessionText)
     perScreen: false
     error: !link.ready ? "DMS is not running" : ""
 

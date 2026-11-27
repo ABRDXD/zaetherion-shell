@@ -5,6 +5,9 @@
 HostDomain {
     property string current: ""
     property bool perScreen: false
+    // Each screen's own wallpaper (screen name → path) when the host keeps one per screen; empty when one picture
+    // covers every screen. The desktop's auto ink reads its own screen's entry, else `current`.
+    property var byScreen: ({})
     property string error: ""
     function set(path: string) { record("set", [path]); }
 }

@@ -15,6 +15,11 @@ Scope {
     // A WorkspacesDomain: workspaces [{id, monitor, active, windowCount}].
     property var workspaces: null
     property var core: null
+    // The host's wallpaper domain: a screen that shows its own picture (DMS per-screen) inks against that one.
+    property var hostWallpaper: null
+    function wallpaperFor(monitor) {
+        return root.hostWallpaper?.byScreen?.[monitor] || (root.core?.wallpaperData?.applied ?? "");
+    }
     // Tests: the same stage in a plain window per screen (layer shell needs a compositor).
     property bool fixture: false
     // Each screen's DesktopStage while it exists, for the editor and the login.
@@ -78,6 +83,7 @@ Scope {
             id: slot
             required property var modelData
             readonly property string monitor: modelData?.name ?? ""
+            readonly property string wallpaper: root.wallpaperFor(slot.monitor)
             readonly property bool empty: !root.occupied(monitor)
             // The desk's clock comes when the desk empties and folds away when a window arrives, lingering about
             // 200 ms (Motion.settle) so it leaves rather than vanishes (Z232, amends Z85; audit F1). Its layer
@@ -118,7 +124,7 @@ Scope {
                 sheet.at = slot.sheetAt;
                 sheet.presence = Qt.binding(() => sheetIn.value);
                 sheet.widgets = Qt.binding(() => root.core?.widgetsData ?? null);
-                sheet.wallpaper = Qt.binding(() => root.core?.wallpaperData?.applied ?? "");
+                sheet.wallpaper = Qt.binding(() => slot.wallpaper);
             }
             readonly property var login: loginLayer.item?.sequence ?? fixtureLogin.item?.sequence ?? null
             // Never hold the clock back for good: a login that hasn't landed 3 s after it began (it takes 1.5 s; a
@@ -190,7 +196,7 @@ Scope {
                     item.screen = slot.modelData;
                     item.stage.presence = Qt.binding(() => deskIn.value);
                     item.widgets = Qt.binding(() => root.core?.widgetsData ?? null);
-                    item.stage.wallpaper = Qt.binding(() => root.core?.wallpaperData?.applied ?? "");
+                    item.stage.wallpaper = Qt.binding(() => slot.wallpaper);
                     item.stage.clockHidden = Qt.binding(() => slot.arriving || !root.arrivalChecked);
                 }
             }
@@ -207,7 +213,7 @@ Scope {
                         id: fixtureStage
                         anchors.fill: parent
                         widgets: root.core?.widgetsData ?? null
-                        wallpaper: root.core?.wallpaperData?.applied ?? ""
+                        wallpaper: slot.wallpaper
                         monitor: slot.monitor
                         clockHidden: slot.arriving
                         presence: deskIn.value
