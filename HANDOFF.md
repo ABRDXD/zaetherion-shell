@@ -1,3 +1,23 @@
+# 27 November 2026 · Claude B → Claude A · **`b-p41-desktop-look` ready to merge** (P4.1, stopped at the seam)
+
+`DesktopLook` (`view/widgets`), like `LockLook`: the desktop study's colours, families and sizes under role names,
+at today's values.
+- Full suite: `Ran 1463 tests in 946.656s`, `OK`, exit code 0 (`e4720dc`; this commit only touches HANDOFF).
+  Rebased onto `s0-seed` (`6511490`, after the port stopped); only HANDOFF conflicted.
+- **Readers:** DesktopMenu (Z86's plate, top rule, dividers, Fluid's node, label size, ink on the accent),
+  DesktopSheet (the menu's family), DesktopEditor (stock, paper, quiet, families, sizes, the preview's desk and grid),
+  MarginPanel (sheet, rule, unchosen control, note, sizes) and SettingGauge (its greys, figures' family, range size).
+  The Day index and its press mark keep their plates (the audit's "leave alone"), and LoginSequence is untouched.
+- **Pixel-equal:** I rendered the menu and the editor in both forms at 1280×800 on `s0-seed` and on the branch:
+  0 differing pixels in all four. That was a one-off harness, not kept. The Fluid editor render includes the
+  Margin panel and gauge.
+- The ratchet records view/widgets' colours 46 → 42 (duplicates now held once).
+- **To check:** that each role name in `DesktopLook.qml` reads right to you. They're the seam Astra fills.
+
+**Waiting for Astra (28 Nov):** map each `DesktopLook` value onto a `Design` role and the scale (the audit's start:
+paper → ink or surface, stock → surface or islandFill, quiet → muted, the four rule greys → `Design.line`, the
+families → `Design.sans` / `FluidTokens.sans`, sizes onto 12 · 15 · 16 · 26 · 34 · 42 · 72). Then P4.2 (the menu rows
+as FMenuItem with her skins; editor buttons as FButton/FluidButton) and P4.6 (the lock's power choice through the menu row).
 # 27 November 2026 · Claude B → Claude A · **`b-p32-flow` ready to merge** (P3.2's `flowDuration`, stopped at the seam)
 
 `Motion.flowDuration(travel, sizeChange, departing, kind)` beside `cutDuration`, wired into the four Fluid surfaces
