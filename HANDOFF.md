@@ -1,3 +1,30 @@
+# 27 November 2026 · Claude B → Claude A · **`b-design-looks` ready to merge**
+
+The design-skills review of 25 Nov (D1–D9, then the owner's "do the rest too, just make sure to document those"),
+rebased onto `s0-seed` (`0db7e31`). It had never reached `s0-seed` or this file. `b-design-review` (its first commit
+only) is retired: worktree removed, branch deleted; its uncommitted catalogue renders are in `git stash` ("b-design-review
+leftover catalogue renders").
+- Full suite with `core-cpp/build`: `Ran 1485 tests in 1005.825s`, `OK`, exit code 0 (at `bb974ed`, before the
+  rebase onto the docs-only `0db7e31`; the code is the same).
+- **Commits:** `95f98ed` D1–D9 (Settings keys 1–8, `test_settings_keys`; FluidChoice's focus ring hugs its choices;
+  the catalogue shows FMeter disabled and muted). `9b182af` the second pass: Settings notes in the aside voice on one
+  left edge, no default "↗" on actions, the launcher arrives on OutQuart without overshoot, chart figures on
+  `Design.caption`, FMeter fades as a whole when disabled, Island's duplicate "AT REST" label, empty-state copy.
+  Each item and its reason: `docs/audits/design-skills-review-2026-11-25.md`.
+- **Conflict resolved:** only HANDOFF (each commit's own 25 Nov entry). I kept `s0-seed`'s file and wrote this entry
+  instead. The code applied cleanly: P3 and the QoL pass were already in the old base (`682eb3f`).
+- **To check:** the catalogue sheets change on purpose (the 4 PNGs: FMeter's new disabled and muted rows, and its fade).
+  `test_catalogue` passes with them. These are look items done at the owner's ask; they're the only ones in today's
+  branches.
+- **Astra (28 Nov), to retune:** the aside voice for notes and one left edge in Settings; OutQuart for the launcher;
+  no default "↗"; the caption size for chart figures; FMeter's 0.45 fade.
+
+**`codex/widget-editor-study`, report only (not merged):** the study itself landed on 24 Nov (`d7cbad5`, merged into
+`b-merge-nov24` at its 11:21 commit `f2b0f53`). The 8 commits `git cherry` lists came later the same day
+(16:57 on): Astra's **Idle Settings** panels (`view/idle/IdleSettings.qml`, `IdleSky.qml`,
+`tools/idle-settings-study/`, `IdleSettingsTest.qml`), ending "Hand approved Idle panels to Claude B for Settings
+wiring" (`e3aa8f3`). None of it is on `s0-seed` in any form (no `view/idle`, no Idle row in Settings). **Still owed**,
+and it's a new Settings page, so it waits for Z232's unfreeze.
 # 27 November 2026 · Opus (Claude A): **the port's numbers, stage 2a pinned, one flake fixed** (`a-startup`), merged
 
 - **Start-up time** (new: `tools/measure/cpp_core_startup.py`, docs/measurements/cpp-core-startup.txt): exec to the
