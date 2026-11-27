@@ -1,8 +1,8 @@
-"""The parity harness (Z226 stage 0): drives a core over its socket only, so the same checks run against the
-Python core and fartd-cpp (docs/CPP_CORE.md, docs/PARITY_HARNESS.md).
+"""The socket-level harness (built for Z226's C++ port, kept after it stopped, Z241): drives the core over its
+socket only (docs/PARITY_HARNESS.md).
 
 Which core: FART_PARITY_CORE unset or "python" runs `python3 -I core/fartd.py`; any other value is the path of a
-core binary (fartd-cpp). Each core runs on private directories with the fixture host: no view, no bus, no host
+core binary. Each core runs on private directories with the fixture host: no view, no bus, no host
 actions, and a fixed time zone unless a check asks for another.
 """
 from __future__ import annotations
@@ -317,15 +317,6 @@ class Peer:
                 got.append(self.read(quiet))
             except (TimeoutError, socket.timeout):
                 return got
-
-
-def available_cores() -> list[str]:
-    """Cores the diff tool can compare: Python always, fartd-cpp when built (core-cpp/build/fartd-cpp)."""
-    cores = ["python"]
-    built = ROOT / "core-cpp/build/fartd-cpp"
-    if built.is_file() and os.access(built, os.X_OK):
-        cores.append(str(built))
-    return cores
 
 
 def have_tz(name: str) -> bool:

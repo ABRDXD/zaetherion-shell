@@ -166,17 +166,14 @@ def try_connect(path: Path, timeout: float = 20) -> Connection | None:
 
 
 def core_command(env=os.environ) -> list[str]:
-    """The core to start: Python by default; FART_CORE=cpp picks fartd-cpp (Z226, opt-in until stage 6).
-    `tools/live-restart` keeps FART_CORE with the other FART_* settings, so a restart keeps the choice."""
+    """The core to start: the Python one. FART_CORE=cpp picked fartd-cpp until the port stopped (Z241, 27 Nov);
+    a session still carrying it is told so rather than started on a core that is gone."""
     which = env.get("FART_CORE") or "python"
     if which == "python":
         return [sys.executable, "-I", str(ROOT / "core/fartd.py")]
     if which == "cpp":
-        binary = ROOT / "core-cpp/build/fartd-cpp"
-        if not os.access(binary, os.X_OK):
-            raise Unreachable(f"FART_CORE=cpp, but {binary} is not built (core-cpp/README.md)")
-        return [str(binary)]
-    raise Unreachable(f"FART_CORE={which!r}: use python or cpp")
+        raise Unreachable("FART_CORE=cpp: the C++ core was stopped (Z241; git tag cpp-port-stage-1b). Unset FART_CORE")
+    raise Unreachable(f"FART_CORE={which!r}: the only core is python")
 
 
 def start_core(path: Path) -> Connection:

@@ -8,7 +8,7 @@ and constants sheet, a problem tracker).
 
 **Status: planned, not started.** It waits for the polish freeze (Z232: P1–P4 first). The owner asked for it to be
 written down, not built yet. Decision Z238 records the direction. Z239 (same day) allows Python where it speeds
-development, so the core parts below may be written in Python first and owed to the C++ port.
+development. The C++ port stopped at stage 1b (Z241), so the core parts below are plain Python, owed to no one.
 
 ## What "engineered for a student" means here
 
@@ -70,7 +70,7 @@ Not installed: Obsidian, a TeX distribution (no `pdflatex` or `tectonic`), `pand
 - **Formula cards:** notes in the vault's `Formulas/` folder (one formula each, a title, tags such as
   `#mechanics`). The launcher finds them by title or tag, shows them rendered (S2), and copies either the LaTeX or
   the rendered picture.
-- **Core:** constants and units are in `inline.py` (C++ stage 3b). Edit the Python and owe the C++ port (Z239).
+- **Core:** constants and units are in `inline.py`.
 
 ### S4 · Study log
 - The Focus timer gets a **subject** (owner's list; default Physics, Maths, Chemistry, Astrophysics), chosen on
@@ -103,8 +103,8 @@ owner's study look. Off, ZÆTHERION is the ordinary desktop. Owner's pick whethe
 - **Whole documents in LaTeX:** `tectonic` (one binary, an install) behind a "compile" verb, if notes outgrow maths mode.
 
 ## Who does what
-- **Claude B:** the vault, `TeXImage`'s behaviour, parsing, the core verbs in both cores, the C++ port's
-  owed items, tests and parity.
+- **Claude B:** the vault, `TeXImage`'s behaviour, parsing, the core verbs, tests and their
+  socket-level scenarios.
 - **Astra:** the looks: the notepad surface (a room or a panel), formula cards, the study week, Study mode's look.
   Mocks go to the owner first.
 - **Owner:** picks; the vault's folder and the subject list; whether to install Obsidian, a PDF reader, tectonic.
@@ -125,5 +125,5 @@ owner's study look. Off, ZÆTHERION is the ordinary desktop. Owner's pick whethe
 3. **Subjects:** Physics, Olympiad Maths, JEE Maths, Chemistry, Astrophysics. Olympiad and JEE maths are kept
    apart ("those two are on completely different levels").
 4. **Study mode (S6): wanted.**
-5. **After the freeze, the C++ port comes first**, then this plan.
+5. **After the freeze, the C++ port comes first**, then this plan. (27 Nov: the port stopped, Z241, so this plan comes first.)
 6. **The port goes only as far as it pays** (memory, start-up time), not necessarily to stage 6. See docs/CPP_CORE.md.

@@ -1,13 +1,12 @@
-"""The parity harness (Z226 stage 0): every scenario in tests/parity/scenarios.py against one core.
+"""The socket-level harness: every scenario in tests/parity/scenarios.py against the core (docs/PARITY_HARNESS.md).
 
-FART_PARITY_CORE picks the core (unset: the Python core; a path: fartd-cpp). tools/parity.py runs two cores and
-compares what they saw.
+FART_PARITY_CORE picks another core binary; unset, the Python core.
 """
 import os
 import unittest
 
 from parity.harness import core_name
-from parity.scenarios import CPP_DONE, SCENARIOS, ahead_of_cpp, run_scenario
+from parity.scenarios import SCENARIOS, run_scenario
 
 
 class ParityTests(unittest.TestCase):
@@ -18,9 +17,6 @@ def _make(sc):
     def test(self):
         run_scenario(sc)
     test.__doc__ = f"stage {sc.stage}: {sc.name} on {core_name()}"
-    if core_name() != "python" and ahead_of_cpp(sc):
-        test.__doc__ += f" (expected to fail: fartd-cpp has done stage {CPP_DONE})"
-        return unittest.expectedFailure(test)
     return test
 
 
@@ -29,7 +25,7 @@ for _sc in SCENARIOS.values():
 
 
 class FixtureClockGate(unittest.TestCase):
-    """The fake wall clock only ever moves a fixture core (fartd.fixture_epoch; fartd-cpp must gate it the same)."""
+    """The fake wall clock only ever moves a fixture core (fartd.fixture_epoch)."""
 
     def test_gate(self):
         import sys

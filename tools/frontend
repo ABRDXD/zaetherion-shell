@@ -105,8 +105,8 @@ def plan(target: str, core_env: dict | None, lock_on: bool, previous: dict, quie
 
 # The real world.
 def core_environ() -> dict | None:
-    """The running core's FART_* settings (the same match as tools/live-restart: either core, from this checkout)."""
-    pattern = f"^(/usr/bin/python3 -I {ROOT}/core/fartd.py|{ROOT}/core-cpp/build/fartd-cpp)$"
+    """The running core's FART_* settings (the same match as tools/live-restart: this checkout's core)."""
+    pattern = f"^/usr/bin/python3 -I {ROOT}/core/fartd.py$"
     found = subprocess.run(["pgrep", "-u", str(os.getuid()), "-f", pattern], capture_output=True, text=True).stdout.split()
     if not found:
         return None

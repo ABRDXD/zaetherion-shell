@@ -34,16 +34,6 @@ class CoverageTests(unittest.TestCase):
                 with self.subTest(scenario=sc.name, op=op):
                     self.assertIn(f'"{op}"', source)
 
-    def test_json_corpus_is_current(self):
-        import sys
-        from pathlib import Path
-        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-        import json_corpus
-        import contextlib
-        import io
-        with contextlib.redirect_stdout(io.StringIO()) as out:
-            code = json_corpus.main(["--check"])
-        self.assertEqual(code, 0, out.getvalue())
 
 
 if __name__ == "__main__":

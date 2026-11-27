@@ -1,17 +1,13 @@
-# The parity harness (Z226 stage 0)
+# The socket-level harness (built for Z226's C++ port; kept after it stopped, Z241)
 
-Claude A, 23 November 2026. The C++ core (docs/CPP_CORE.md) merges stage by stage only when it behaves like the
-Python core over the socket. This harness is how "behaves like" is checked. It is test code: nothing here runs on
-the desktop.
-
+Claude A, 23 November 2026. It was built so the C++ core (docs/CPP_CORE.md) could merge stage by stage only when it
+behaved like the Python core over the socket. The port stopped at stage 1b on 27 Nov (Z241); the harness stays as
+the core's socket-level tests: requests in, replies and events out, state files written. Test code only.
 ## Run it
 - `python3 -m unittest discover -s tests -p "test_parity*.py"`: every scenario against one core (Python unless
   `FART_PARITY_CORE=/path/to/fartd-cpp`), plus the bookkeeping checks. About 11 s.
-- `tools/parity.py`: every scenario on two cores, observation by observation (`--a`, `--b`, `-k name`,
-  `--stage 1`). By default the second core is `core-cpp/build/fartd-cpp` once it is built, otherwise the Python core
-  again. **Python against Python must stay 20/20 equal**: a difference there is run-to-run noise that
-  `tests/parity/normalise.py` has to mask, not a real difference.
-- `tools/json_corpus.py [--check]`: the JSON writer's corpus (below).
+- Removed with the port (Z241; `git show cpp-port-stage-1b:tools/parity.py`): `tools/parity.py`, the two-core
+  diff, and `tools/json_corpus.py` with its corpus.
 
 ## Files
 | File | What |
@@ -21,10 +17,9 @@ the desktop.
 | `tests/parity/scenarios.py` | the scenarios. Each one asserts what any core must do (`rec.equal`, `rec.same`, `rec.true`) and records what it saw (`rec.see`, `rec.file`) for the cross-core diff |
 | `tests/parity/fakebin/qs` | a stand-in for Quickshell on the core's PATH (stage 2a scenarios): a "view" that says hello and records each spawn and every message it is sent in `fake-view.jsonl`; it draws nothing |
 | `tests/parity/coverage.py` | what is still owed, by stage: ops, topics and the checks that aren't one op |
-| `tests/parity/json_corpus.json` | 204 values × 5 JSON styles, `round()` cases, one SHA-256 case |
 | `tests/test_parity.py`, `tests/test_parity_coverage.py` | the unittest entry points |
 
-## What a core must offer the harness
+## What a core must offer the harness (any core binary given as `FART_PARITY_CORE`)
 fartd-cpp has to honour these, exactly as `core/fartd.py` does, or the harness can't drive it:
 - **Environment:** `FART_RUNTIME_DIR` (socket at `core.sock`, mode 0600), `FART_STATE_DIR`, `FART_CACHE_DIR`,
   `FART_HOST=fixture`, `FART_VIEW_ENTRY` (a path that doesn't exist: no view starts), `FART_MIRROR=0`, `TZ`.
@@ -62,34 +57,22 @@ fartd-cpp has to honour these, exactly as `core/fartd.py` does, or the harness c
   on the 30th: streak 1, best 2, where a fixed offset gives 3); New York's autumn change (streak and strip); due
   words on New York's change day, half an hour before the clocks go back.
 
-## Pinned ahead of the port (stage 2a; Claude A, 27 Nov)
-`scenarios.STAGES` lists the stages and `scenarios.CPP_DONE` the last one fartd-cpp has done (`1b`). A scenario of a
-later stage pins the Python core's behaviour before the port reaches it: Python must pass it; on fartd-cpp
-`test_parity` marks it as an expected failure and `tools/parity.py` reports it as expected, not failed. **The stage
-that ports it raises `CPP_DONE`**, so from then on fartd-cpp must pass it (in `test_parity` an unexpected success already fails the run).
+## The view over the socket (Claude A, 27 Nov)
+On a stand-in Quickshell (`tests/parity/fakebin/qs`). Written to give the port's stage 2a a target; kept as tests.
 - `satellite_spawn_frontend_zaetherion`: a countdown's DONE spawns the view once, closed (no command): the control.
 - `satellite_spawn_frontend_dms` (Z240): under `FART_FRONTEND=dms` the same DONE spawns nothing and `view.state`
   stays `absent`.
 - `view_command_via_key` (Z233): `view.open` from the CLI sends no `via`; `go media` typed in the view sends
   `via: "key"`; `go timers` from the CLI sends none.
-`view.open` and the view topic stay owed in coverage.py: these scenarios check two behaviours, not the whole op.
 
-## Owed (tests/parity/coverage.py)
-Each stage of CPP_CORE.md moves its own entries out by adding scenarios before it merges:
+## Not yet checked over the socket (tests/parity/coverage.py)
+Grouped by the port's old stage labels; new core work adds a scenario or lists its op here:
 2a view and ignite ops (`view.*`, `host.done`, `key.*`), a nested Hyprland run with the real view, spawn/reap timing;
 2b the supervisor topic and **DMS's settings.json byte-equal after a bar off/on round-trip** (Claude B's ask);
 3a sound and equaliser; 3b notifications, launcher, track and **regex ranks for inline and matching** (Claude B's
 ask; the command corpus above covers command parsing now); 3c palette, wallpaper, presets, capture; 4 Overdrive,
 journey, discovery, genealogy, sky, telemetry, **exhibit scores**. 65 of the 93 ops and 16 of the 22 topics are owed; 28 ops and 6
 topics are covered.
-
-## JSON
-`tools/json_corpus.py` writes what Python's `json` produces in each style the runtime uses: `store` (state files:
-compact, ASCII escapes), `protocol` (socket lines: compact, UTF-8), `dms` (DMS settings: `indent=2`, UTF-8, no
-trailing newline), `exhibit` (`sort_keys`, compact: the score's SHA-256 seed), `default` (fixture log, capture's
-spec). Inputs are given in compact form with floats in `repr`, so they read back exactly; fartd-cpp's writer must
-reproduce every `out` byte for byte. `round` cases pin Python's `round(x, n)` (half to even on the binary value).
-`test_parity_coverage` fails if the checked-in corpus no longer matches what this Python writes.
 
 ## Found while building it (fixed on `a-parity`)
 - **`tim 90s` started a 9-minute countdown.** The duration pattern let minutes go without their `m`, so `90s` read

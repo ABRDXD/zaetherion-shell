@@ -31,14 +31,6 @@ class Scenario:
 
 SCENARIOS: dict[str, Scenario] = {}
 
-# docs/CPP_CORE.md's stages in order, and the last one fartd-cpp has done. A scenario of a later stage pins the
-# Python core's behaviour ahead of the port: fartd-cpp is expected to fail it (test_parity, tools/parity.py).
-STAGES = ["0", "1", "1b", "2a", "2b", "3a", "3b", "3c", "4", "5"]
-CPP_DONE = "1b"
-
-
-def ahead_of_cpp(sc: "Scenario") -> bool:
-    return STAGES.index(sc.stage) > STAGES.index(CPP_DONE)
 
 
 def scenario(stage: str, ops=(), topics=(), **core_args):
@@ -670,8 +662,7 @@ def fixture_clock(core, rec):
 
 
 # ----------------------------------------------------------------------------------------------------------------
-# Stage 2a, pinned before it is built (Claude A, 27 Nov): the Python core's view behaviour owed to stage 2a under
-# Z239. They pass on Python and are expected to fail on fartd-cpp until 2a lands (CPP_DONE above it).
+# The view, over the socket (Claude A, 27 Nov): Z240's satellites under DMS and Z233's `via`.
 # tests/parity/fakebin/qs stands in for Quickshell: a "view" that only records what it is sent.
 
 FAKE_PATH = f"{Path(__file__).resolve().parent / 'fakebin'}:{os.environ.get('PATH', os.defpath)}"

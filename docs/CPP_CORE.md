@@ -1,4 +1,8 @@
-# The core in C++ (Z226)
+# The core in C++ (Z226) · **stopped at stage 1b (Z241, 27 Nov 2026)**
+
+**Stopped.** The owner let Claude A stop the port after the numbers below; it stopped. The gain (~14 MiB, ~120 ms per
+login) only arrives after stage 4 and isn't worth stages 2a–4. The C++ core and its tools left the tree and are kept at
+the local tag `cpp-port-stage-1b`. The Python core stays the only core. The rest of this file is the record.
 
 **Owner, 22 November 2026:** "I wanted my project to be pure C++ and QML" → "YES, if it's feasible".
 **Scope:** everything that runs on the desktop: `fartd` (core/, ~10,600 lines of Python), the host profiles

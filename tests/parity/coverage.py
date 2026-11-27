@@ -1,5 +1,5 @@
-"""Which parity checks are still owed, by the stage of docs/CPP_CORE.md that moves them. A stage cannot merge
-while its ops or topics are listed here: each stage's port moves them out by adding scenarios.
+"""Which socket-level checks are still missing, grouped by the C++ port's old stage labels (docs/CPP_CORE.md; the
+port stopped at 1b, Z241). New core work adds a scenario for its op or topic, or lists it here.
 
 tests/test_parity_coverage.py keeps this honest: every op the Python core registers and every topic it offers is
 either covered by a scenario or listed here, never both, and nothing here is unknown to the core.

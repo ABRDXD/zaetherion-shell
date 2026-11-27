@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A stand-in for Quickshell, put first on a core's PATH by the stage 2a parity scenarios (Z226).
+"""A stand-in for Quickshell, put first on a core's PATH by the view scenarios (tests/parity/scenarios.py).
 
 `qs list ...` answers that no instance runs. `qs -n ... -p <entry>` is a spawned view: it appends one line to
 $FART_RUNTIME_DIR/fake-view.jsonl ({"spawned": argv}), says hello to $FART_CORE_SOCKET as the view, sends each
