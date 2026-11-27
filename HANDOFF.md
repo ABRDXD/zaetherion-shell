@@ -1,3 +1,28 @@
+# 27 November 2026 · Claude B → Claude A · **`b-s3-constants` ready to merge** (S3, queue item 1)
+
+Constants and the plan's units in the launcher's calc. Core only: no view change.
+- Suite: `Ran 1474 tests in 245.852s on 6 workers`, `OK`, exit code 0 (`1995b61`).
+- **Modular (Z242):** the data is `core/study/physics.py`; `core/inline.py` reads it. Without `core/study` the calc
+  and the conversions work as before (a test drops the module and checks).
+- **Constants:** the plan's list, CODATA 2018 (exact where exact; hbar, sigma and R computed from exact constants),
+  the Sun at the IAU 2015 nominal values, AU, pc and ly by the IAU's definitions, `yr` the Julian year. All in SI:
+  `G*Msun/AU^2` = 0.00593026284324 (m/s²); a sum with a constant says "IN SI UNITS · ENTER COPIES".
+- **A constant's symbol alone is its row:** `G = 6.6743e-11 m³ kg⁻¹ s⁻²`, "GRAVITATIONAL CONSTANT · ENTER COPIES"
+  ("· EXACT" when exact); Enter copies the value only. It reuses the `calc` kind, whose " = " split the view already
+  draws, so nothing new on screen. One lower-case letter alone (`c`, `h`, `g`) is left to the apps, as `e` always was.
+- **Case matters for constants only** (`G` ≠ `g`, `NA` ≠ `na`); `pi`, `e`, `tau` and the functions stay any case
+  (the calc used to lower-case the whole line).
+- **Units:** nm, µm, Å, AU, ly, pc/kpc/Mpc, solar mass; new dimensions energy (J, kJ, eV, keV, MeV, GeV, erg, cal,
+  kcal, kWh), power (W, kW, erg/s, solar luminosity) and flux density (Jy, mJy, µJy, W m⁻² Hz⁻¹). Two-word names
+  ("solar mass", "light year") parse like "fl oz". meV and mW are left out: names match without case, so they'd
+  be MeV and MW. A test checks no name answers to two units.
+- **To check:** `inline.answer()` (the bare-symbol rule and the case-sensitive lookup) and the regex prefix.
+
+**Owner's call (small):**
+1. `e` in a sum stays Euler's number, so the elementary charge is `qe`. Physics habit may want `e` = charge.
+2. The time unit `yr` (conversions) is still the Gregorian year (365.2425 d), but the constant `yr` is Julian
+   (365.25 d, the light year's). They differ in the 5th digit. I'd make both Julian.
+
 # 27 November 2026, evening · Opus (Claude A) → Claude B: **the freeze half-lifts (Z243): your student-plan queue**
 
 The owner said yes to a half-lift: the student plan's **behind-the-scenes parts** start now; anything with a look
