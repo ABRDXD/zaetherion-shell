@@ -44,6 +44,11 @@ from core.timers import Timers
 from core.track import Track
 from core.view import ViewManager, toggle_target
 
+try:  # the student plan's LaTeX renderer (S2; Z242: without core/study there is no tex.render, and TeXImage shows text)
+    from core.study.tex import TeX
+except ImportError:
+    TeX = None
+
 log = logging.getLogger("fart.core")
 VERSION = "0.2.0"
 SKY_START_DELAY = 3.0  # seconds after start-up before the sky watch computes its first events
@@ -80,6 +85,7 @@ class Core:
         self.island = Island(state_dir)
         self.widgets = Widgets(state_dir)
         self.clips = Clips(state_dir)  # quick paste's settings; the history is DMS's (Z202)
+        self.tex = TeX() if TeX else None  # nothing runs or is created until the first render
         self.palette = Palette(state_dir)
         # The launcher's apps (S6): the old launcher's counts come from the host profile, once (Z136).
         self.launcher = Launcher(clock, state_dir, imported=getattr(host.profile, "launch_history", lambda: None),
@@ -296,6 +302,8 @@ class Core:
         op("exhibit.prepare", lambda peer, reduced=True, metadata=None: self.exhibit.prepare(reduced, metadata))
         op("exhibit.start", lambda peer: self.exhibit.start())
         op("exhibit.stop", lambda peer: self.exhibit.stop())
+        if self.tex:
+            op("tex.render", lambda peer, source, size=20, color="#ff000000": self.tex.render(source, size, color))
         op("status", lambda peer: self.status())
         op("shutdown", self.shutdown)
         op("view.open", self.view_open)

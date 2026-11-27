@@ -1,0 +1,31 @@
+#!/usr/bin/env python3
+"""A stand-in for MicroTeX's `LaTeX -headless` (core/study/tex.py's tests): it behaves as the real one did on
+27 Nov 2026. Outside its own folder it crashes (no ./res). `\\frac{` writes an SVG with nothing drawn and exits 0;
+CRASH exits 139; SLOW never ends; HUGE writes an SVG past core/study/tex.py's MAX_SVG. Each run appends its
+-input to $FAKE_MICROTEX_LOG, so a test can count runs."""
+import os
+import sys
+import time
+
+if not os.path.isdir("res"):
+    sys.exit(139)
+args = dict(a[1:].split("=", 1) for a in sys.argv[1:] if a.startswith("-") and "=" in a)
+source, output = args.get("input"), args.get("output")
+if log := os.environ.get("FAKE_MICROTEX_LOG"):
+    with open(log, "a") as f:
+        f.write(repr(source) + "\n")
+if not source or not output:
+    sys.exit(1)
+if "CRASH" in source:
+    sys.exit(139)
+if "SLOW" in source:
+    time.sleep(60)
+head = f'<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="{12 * len(source)}" height="40" viewBox="0 0 {12 * len(source)} 40">\n'
+if "\\frac{" in source and "}" not in source.split("\\frac{", 1)[1]:
+    body = ""
+else:
+    body = f'<path d="M 0 0 L 10 10" fill="{args.get("foreground", "black")}"/>\n'
+    if "HUGE" in source:
+        body *= 30000
+with open(output, "w") as f:
+    f.write(head + body + "</svg>\n")

@@ -729,4 +729,33 @@ def view_command_via_key(core, rec):
     ])
 
 
+# ----------------------------------------------------------------------------------------------------------------
+# The student plan (Z243): TeXImage's renderer (core/study/tex.py), against tests/fakemicrotex
+
+FAKE_MICROTEX = str(Path(__file__).resolve().parents[1] / "fakemicrotex")
+
+
+@scenario("study", ops=("tex.render",), env={"FART_MICROTEX": FAKE_MICROTEX})
+def tex_render(core, rec):
+    peer = core.client()
+    ready = peer.request("tex.render", source=r"\int_0^1 x^2\,dx", size=20, color="#ffe0e0e0")
+    rec.equal("ready", ready["state"], "ready")
+    path = Path(ready["path"])
+    rec.equal("in the cache", path.parent, core.home / "cache/zaetherion/tex")
+    rec.true("drawn in the ink", 'fill="#ffe0e0e0"' in path.read_text())
+    rec.equal("again, the same file", peer.request("tex.render", source=r"\int_0^1 x^2\,dx", size=20, color="#ffe0e0e0"), ready)
+    rec.equal("invalid", peer.request("tex.render", source="\\frac{"), {"state": "failed", "reason": "invalid"})
+    rec.equal("empty", peer.request("tex.render", source="  "), {"state": "empty"})
+    for label, args in (("source not text", {"source": 5}), ("size 0", {"source": "x", "size": 0}),
+                        ("colour a name", {"source": "x", "color": "red"})):
+        rec.equal(label, peer.error("tex.render", **args), "bad-args")
+    peer.close()
+
+
+@scenario("study", ops=("tex.render",), env={"FART_MICROTEX": "/nonexistent"})
+def tex_render_without_microtex(core, rec):
+    # Z242: without MicroTeX every render says so, and TeXImage shows the source.
+    rec.equal("unavailable", core.client().request("tex.render", source="x^2"), {"state": "unavailable"})
+
+
 __all__ = ["SCENARIOS", "Scenario", "Record", "run_scenario", "CoreGone", "TOPICS"]

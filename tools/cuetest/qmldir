@@ -35,6 +35,7 @@ SettingsTest 1.0 SettingsTest.qml
 SurveyorTest 1.0 SurveyorTest.qml
 TasksTest 1.0 TasksTest.qml
 TemporalTest 1.0 TemporalTest.qml
+TeXImageTest 1.0 TeXImageTest.qml
 TitleTest 1.0 TitleTest.qml
 ViewTest 1.0 ViewTest.qml
 WallpaperTypesetTest 1.0 WallpaperTypesetTest.qml
