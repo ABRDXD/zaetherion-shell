@@ -111,8 +111,22 @@ Scope {
                                                 const t = named("performance.temperature");
                                                 check("longest.colour.one.line", !!t && t.text.indexOf("blue-white") > 0 && t.lineCount === 1,
                                                       t ? [t.text, t.lineCount] : null);
-                                                console.log("CUE_DONE");
-                                                Qt.quit();
+                                                // A /proc/stat that can't be read says so, instead of "sampling" forever;
+                                                // a first sample still waiting reads as sampling.
+                                                fixture.system.cpu = { available: false, failed: true, usage: 0, history: [], temperature: null };
+                                                after(200, () => {
+                                                    const v = named("performance.verdict");
+                                                    check("cpu.unavailable", v.text === "The star can't be read." && room.readings[0].unavailable === "Unavailable",
+                                                          [v.text, room.readings[0].unavailable]);
+                                                    fixture.system.cpu = { available: false, failed: false, usage: 0, history: [], temperature: null };
+                                                    after(100, () => {
+                                                        check("cpu.sampling", named("performance.verdict").text === "Sampling the star…"
+                                                              && room.readings[0].unavailable === "Sampling…",
+                                                              [named("performance.verdict").text, room.readings[0].unavailable]);
+                                                        console.log("CUE_DONE");
+                                                        Qt.quit();
+                                                    });
+                                                });
                                             });
                                         });
                                     });

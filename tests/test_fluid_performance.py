@@ -8,7 +8,7 @@ import cuetest  # noqa: E402
 
 CHECKS = ("fluid.presented", "readings", "companion.with.gpu", "calm.verdict", "hotter.is.bluer", "memory.grows.the.star", "temperature.one.line",
           "hot.verdict", "overdrive.layers.draw", "no.gpu.no.companion", "angular.keeps.readings",
-          "disk.unavailable", "disk.pending", "longest.colour.one.line")
+          "disk.unavailable", "disk.pending", "longest.colour.one.line", "cpu.unavailable", "cpu.sampling")
 
 
 class FluidPerformance(unittest.TestCase):

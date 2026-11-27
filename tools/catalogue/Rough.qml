@@ -76,7 +76,7 @@ Scope {
         { room: "home", name: "home-no-sky-no-player", apply: () => {
             core.connected = true; fixture.media.players = []; fixture.media.active = null; fixture.media.position = 0; } },
         { room: "performance", name: "performance-no-sensors", apply: () => {
-            fixture.system.cpu = { available: false, usage: 0, history: [], temperature: null };
+            fixture.system.cpu = { available: false, failed: true, usage: 0, history: [], temperature: null };
             fixture.system.memory = { available: false, total: 0, used: 0, history: [], swapTotal: 0, swapUsed: 0 };
             fixture.system.disk = { available: false, failed: true, total: 0, used: 0, free: 0 };
             fixture.system.gpu = { available: false, failed: true, usage: 0, temperature: null, vramUsed: null,

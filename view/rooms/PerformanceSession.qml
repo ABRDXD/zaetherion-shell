@@ -34,7 +34,7 @@ Item {
             key: "cpu", label: "CPU", name: "Processor",
             available: cpu.available, value: cpu.usage, text: percent(cpu.available, cpu.usage),
             hot: temperatureAvailable && cpu.temperature >= 90, history: cpu.history,
-            unavailable: "Sampling…",
+            unavailable: cpu.failed ? "Unavailable" : "Sampling…",
             line: temperatureAvailable ? cpu.temperature.toFixed(0) + "°C" : system.cpuModel,
             facts: [["Model", system.cpuModel || "—"], ["Temperature", temperatureAvailable ? cpu.temperature.toFixed(0) + "°C" : "—"],
                     ["Cadence", (system.sampleInterval / 1000).toFixed(1) + " s"]]

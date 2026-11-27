@@ -75,10 +75,11 @@ SystemDomain {
             const sample = ResourceMath.cpuSample(text());
             const usage = ResourceMath.cpuDelta(root.previousCpu, sample);
             root.previousCpu = sample;
-            if (usage === null) { root.cpu = Object.assign({}, root.cpu, { available: false }); return; }
-            root.cpu = Object.assign({}, root.cpu, { available: true, usage: usage, history: root.pushHistory(root.cpu.history, usage) });
+            // `failed` only when the file can't be parsed; a first sample with nothing to compare is still sampling.
+            if (usage === null) { root.cpu = Object.assign({}, root.cpu, { available: false, failed: sample === null }); return; }
+            root.cpu = Object.assign({}, root.cpu, { available: true, failed: false, usage: usage, history: root.pushHistory(root.cpu.history, usage) });
         }
-        onLoadFailed: { root.previousCpu = undefined; root.cpu = Object.assign({}, root.cpu, { available: false }); }
+        onLoadFailed: { root.previousCpu = undefined; root.cpu = Object.assign({}, root.cpu, { available: false, failed: true }); }
     }
     Process {
         id: thermalSearch

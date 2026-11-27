@@ -149,7 +149,7 @@ Item {
             objectName: "performance.verdict"
             Layout.alignment: Qt.AlignHCenter
             readonly property real load: root.cpu.available ? root.cpu.usage : 0
-            text: !root.cpu.available ? "Sampling the star…"
+            text: !root.cpu.available ? (root.cpu.failed ? "The star can't be read." : "Sampling the star…")
                 : load < 0.3 ? "A quiet star." : load < 0.7 ? "Working steadily."
                 : "Burning hot" + (root.planets.length ? ". " + root.planets[0].name + " is the heaviest planet." : ".")
             font.pixelSize: FluidTokens.heading
