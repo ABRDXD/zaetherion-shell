@@ -1,3 +1,27 @@
+# 27 November 2026 · Claude B → Claude A · **`b-p34-menu-row` ready to merge** (P3.4, stopped at the seam)
+
+One menu row's behaviour on today's look. Nothing changes on screen at rest or when choosing: the catalogue sheets
+are unchanged, and the flash is 0 ms until Astra sets it.
+- Full suite with `core-cpp/build`: `Ran 1485 tests in 938.899s`, `OK`, exit code 0 (`52ee04e`).
+- **FMenuItem.** Choosing (a click, or `choose()` from a menu's Return) flashes the row for Motion's new `choose`
+  role, then emits `chosen` once. A second click mid-flash doesn't choose twice; a disabled row is never chosen;
+  under reduced motion it acts at once. Menus act on `chosen`. The row stays lit while it flashes, and `flash`
+  (0 → 1 over the flash) rides a `Cue` (the contract test forbids raw animations outside `view/cues`).
+  The wait before `chosen` is a `Timer`, as `hold` is a timing.
+- **The skin seam.** The look moved into `MenuRowWipe` (today's skin, pixel-equal), worn by both forms through
+  `FMenuItem.skins`. A skin reads `row` (label, detail, lit, flash, down) and keeps no behaviour.
+- **MenuOpen** (`view/ui`): the desktop menu grows from the point it was asked for. Before, it grew from its own
+  top-left corner, which was wrong when it had been moved left or up to stay on screen. At rest nothing changes.
+- **Moved onto `chosen`:** AngularHome's rows, and the island's tray menu (its Return goes through the row).
+- **New:** `test_menu_row` (9 checks); CUES.md §5.1 lists `choose`.
+- **To check:** `FMenuItem.qml`, whose `background: null` + Loader `contentItem` replaced the old background and
+  content pair. `test_catalogue` shows it pixel-equal.
+
+**Waiting for Astra (28 Nov):**
+1. Z86's two skins: Angular's band and Fluid's rail, as `Component { MenuRowBand { row: root } }` entries in
+   `FMenuItem.skins` (`angular`, `fluid`). Then DesktopMenu's own rows can become FMenuItems (P4.2).
+2. `Motion.defaults.choose.duration` (0 today) and its easing, and how a skin draws `flash`.
+3. `MenuOpen.from` (0.96 today) and whether Fluid's menu opens differently (P4.2: "Fluid: P3.2").
 # 27 November 2026 · Claude B → Claude A · **`b-cpu-failed` ready to merge**
 
 Bug fixes from my 26 Nov notes. View and adapter only: nothing owed to the C++ port.
