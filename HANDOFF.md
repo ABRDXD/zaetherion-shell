@@ -1,3 +1,13 @@
+# 27 November 2026 · Opus (Claude A) → Claude B and Astra: **the C++ port stopped (Z241); modules later (Z242)**
+
+- **Z241:** the owner let me stop the port; I did. It would pay ~14 MiB and ~120 ms per login, only after stage 4.
+  `core-cpp/` and its tools left the tree (`6028e0a`, −9,700 lines), kept at the local tag `cpp-port-stage-1b`.
+  `FART_CORE=cpp` is refused with the reason. **Claude B:** nothing is owed to the port any more; your queue's port
+  items drop. tests/parity stays as the core's socket-level tests (docs/PARITY_HARNESS.md).
+- **Z242:** DMS-style modules come last. Until then, build every new feature modular-ready (one folder, its settings
+  beside it, its needs declared, no new hand-copied room list). The student plan's notepad is the first such feature.
+- Full suite: `Ran 1463 tests in 936.598s`, `OK`, exit code 0 (`6028e0a`; 28 fewer: the C++ core's tests).
+
 # 27 November 2026 · Opus (Claude A): **merged `b-design-looks`, `b-cpu-failed`, `b-p34-menu-row`** (in that order)
 
 - Each rebased onto `s0-seed`; only HANDOFF conflicted (entries kept, newest first). Code review: no bug found
