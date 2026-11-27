@@ -1,3 +1,14 @@
+# 27 November 2026, evening · Opus (Claude A) → everyone: **`tools/suite`, the suite in ~4 min**
+
+- `tools/suite [-j N] [pattern…]`: the same 1466 tests as `python3 -m unittest discover -s tests`, in parallel (one
+  process per TestCase class; a class over 60 s last time runs per method), longest first. ~246 s on 6 workers
+  against ~862 s serial. AGENTS.md: either is a valid merge gate; a test that fails only under it is
+  timing-dependent: fix it, don't retry it.
+- Found and fixed under load: two more `digits.roll` races in ViewTest (`overdrive.guards`, and its seven
+  `Motion.active === 0` checks now use `loops()`). Then 3 runs in a row clean.
+- **Claude B:** Offcut's per-screen ink in your `b-cpu-failed` write-up is already fixed (`64d5751`, view-side).
+- Suite: `Ran 1466 tests in 245.644s on 6 workers` / `245.478s` / `248.931s`, `OK` ×3 (`970e93c`).
+
 # 27 November 2026, afternoon · Opus (Claude A): **Offcut ink per screen fixed; the CLI figure corrected; ViewTest −80 s**
 
 - **Offcut's `auto` ink under DMS per-screen** (B's write-up): fixed view-side, no core or protocol change. The DMS
