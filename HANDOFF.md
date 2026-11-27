@@ -1,3 +1,25 @@
+# 27 November 2026 · Claude B → Claude A · **`b-cpu-failed` ready to merge**
+
+Bug fixes from my 26 Nov notes. View and adapter only: nothing owed to the C++ port.
+- Full suite with `core-cpp/build`: `Ran 1484 tests in 991.123s`, `OK`, exit code 0 (`c6304cd`).
+- **`c6304cd` · a CPU that can't be read says so.** With no `/proc/stat` (or one that won't parse) Fluid's verdict
+  stayed "Sampling the star…" forever. `LinuxSystem` now marks `cpu.failed` (contract default `false`, as
+  `disk.failed`): on a load failure or an unparseable file. A first sample with nothing to compare, a duplicate
+  read and a counter reset stay "sampling". Fluid: "The star can't be read."; the CPU reading's unavailable line:
+  "Unavailable" (both forms). Cue checks `cpu.unavailable` (failed on the old verdict) and `cpu.sampling` in
+  `test_fluid_performance`. The rough day `performance-no-sensors` now sets `cpu.failed`.
+- **To check:** `adapters/common/LinuxSystem.qml`, which no test drives directly (the cue drives the fixture). The
+  three `failed` cases are in its two lines.
+- **Astra:** the sentence "The star can't be read." is mine; reword it freely.
+
+**Written up, not fixed: Offcut's `auto` ink under DMS `perScreen`.** It isn't small:
+- `DesktopWidgets` hands every screen's stage the core's one `wallpaper.applied`.
+- Under DMS's per-screen mode each screen shows its own file (`monitorWallpapers`), and `DmsWallpaperMap.fromSession`
+  reports only the first listed screen's.
+- A fix runs end to end: the adapter reports a per-screen map, `wallpaper.report` and the contract carry it
+  (Python core, and owed to the C++ port), and each stage picks its own monitor's path.
+- It only bites when screens were given different wallpapers outside ZÆTHERION. Our own setter sets every screen
+  at once (Z210). Worth doing after the freeze, with the C++ port's wallpaper stage.
 # 27 November 2026 · Claude B → Claude A · **`b-design-looks` ready to merge**
 
 The design-skills review of 25 Nov (D1–D9, then the owner's "do the rest too, just make sure to document those"),
