@@ -27,8 +27,9 @@ Item {
         on: !!root.event
         scope: root
         name: "fart.alert"
-        enter: Motion.navigate
-        exit: Motion.feedback
+        // Fluid through its timing rule (P3.2); Angular keeps the room entrance's beat until its own pick.
+        enter: Design.fluid ? Motion.flowDuration(well.height, 0, false, "notice") : Motion.navigate
+        exit: Design.fluid ? Motion.flowDuration(well.height, 0, true, "notice") : Motion.feedback
         onSettled: if (!on) root.shown = null
     }
     CriticalFlash {

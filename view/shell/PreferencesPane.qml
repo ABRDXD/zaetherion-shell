@@ -46,8 +46,8 @@ Item {
         name: "settings.arrival"
         on: root.expanded
         scope: root.parent
-        enter: Design.fluid ? Motion.unfold : Motion.cutDuration(root.openHeight, 1, false)
-        exit: Design.fluid ? Motion.fold : Motion.cutDuration(root.openHeight, 1, true)
+        enter: Design.fluid ? Motion.flowDuration(root.openHeight, 1, false, "pane") : Motion.cutDuration(root.openHeight, 1, false)
+        exit: Design.fluid ? Motion.flowDuration(root.openHeight, 1, true, "pane") : Motion.cutDuration(root.openHeight, 1, true)
         easing: Design.fluid ? Easing.OutCubic : Motion.cutIn
         exitEasing: Design.fluid ? Easing.OutCubic : Motion.cutOut
     }

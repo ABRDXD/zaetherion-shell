@@ -157,6 +157,7 @@ The token values keep today's numbers, so the migration is visually neutral. Ret
 | `draw` | 720 | `LauncherLayout.drawMs` | The launcher's orbit drawing in; its `reveal`, 680 (`revealMs`): flare, headline, scenery. P2.1 |
 | `hold` | 1000 | inline 1000 | A press-and-hold gesture's length (the lock's power hold). A timing, read unscaled (`Motion.roles.hold.duration`). P2.1 |
 | `flow` | spring 12, damping 0.6 | the island's `emphasis` curve in Fluid | Fluid's retargetable motion: a spring keeps its speed when its target moves. Fitted to the old curve (same ~1% overshoot, settles within a frame). `Motion.flowSpring` / `flowDamping` honour `timeScale` (stiffness ÷ k², damping ÷ k). P3.2 |
+| `flowDuration(travel, sizeChange, departing, kind)` | today's per surface | the four Fluid sites' own picks | Fluid's timing rule beside `cutDuration` (P3.2). Today it returns each surface's old value from the same roles: `panel`/`pane` unfold/fold (Overlay, PreferencesPane), `notice` navigate/feedback (header OSD, alert drop), `morph` 560/320 (the island-grown panel). Astra's rule from travel and size change replaces the body. P3.2 |
 | `step` | 140 | the orbit flight (`transfer`, 1000) for keyboard switches | A room switch from the keyboard: the room slides 24 px along the index from its side, out-cubic. Z233 |
 | `choose` | 0 | none: a menu acted on the click | A chosen menu row's flash (`FMenuItem.flash`, 1 → 0, out-cubic) before `chosen` fires and its menu folds. 0 until Astra sets it, so menus act at once. P3.4 |
 

@@ -142,6 +142,17 @@ Singleton {
         const arrival = Math.max(200, Math.min(460, 160 + 12 * Math.sqrt(distance)));
         return scaled(arrival * (departing ? 0.72 : 1));
     }
+    // Fluid's timing (POLISH_PLAN P3.2, audit S3/G4), beside cutDuration: how long a Fluid surface takes to arrive or
+    // leave, from how far it travels (px) and how much its size changes (0–1). Astra's rule goes here. Until then
+    // each surface keeps today's value, named by `kind`, read from the same roles as before (a host profile still
+    // applies): "panel" and "pane" unfold/fold, "notice" navigate/feedback, "morph" the island-grown panel's 560/320.
+    function flowDuration(travel: real, sizeChange: real, departing: bool, kind: string): int {
+        if (kind === "morph")
+            return scaled(departing ? 320 : 560);
+        if (kind === "notice")
+            return departing ? feedback : navigate;
+        return departing ? fold : unfold;
+    }
     // Effective durations: 0 when reduced.
     readonly property int feedback: scaled(roles.feedback.duration)
     readonly property int navigate: scaled(roles.navigate.duration)

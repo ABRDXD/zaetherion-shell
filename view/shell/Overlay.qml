@@ -55,9 +55,9 @@ Scope {
         readonly property real sizeChange: Math.max(widthChange / Math.max(1, surface.implicitWidth, surface.fromRect.width),
                                                    heightChange / Math.max(1, surface.implicitHeight, surface.fromRect.height))
         enter: root.cutPanel ? Cues.Motion.cutDuration(travel, sizeChange, false)
-            : root.islandMorph ? Cues.Motion.scaled(560) : Cues.Motion.unfold
+            : Cues.Motion.flowDuration(travel, sizeChange, false, root.islandMorph ? "morph" : "panel")
         exit: root.cutPanel ? Cues.Motion.cutDuration(travel, sizeChange, true)
-            : root.islandMorph ? Cues.Motion.scaled(320) : Cues.Motion.fold
+            : Cues.Motion.flowDuration(travel, sizeChange, true, root.islandMorph ? "morph" : "panel")
         easing: root.cutPanel ? Cues.Motion.cutIn : Cues.Motion.linear
         exitEasing: root.cutPanel ? Cues.Motion.cutOut : Cues.Motion.linear
     }
