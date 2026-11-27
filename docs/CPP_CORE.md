@@ -9,6 +9,7 @@ measurements), which never run on the desktop and stay Python.
 **Z239 (26 Nov):** Python is allowed again where it speeds development and isn't used blatantly. New core work
 may land in Python first; each such change is owed here (in the stage that holds its module), as Z233 and Z234 were.
 The stages, the parity rule and BUDGETS.md are unchanged.
+**Owner, 27 Nov (to Claude A):** the port goes **only as far as it pays** (memory, start-up time), not necessarily to stage 6. Each stage from 2a on states what it gains, measured against the Python core; a stage that gains nothing is a candidate to stop at. After Z232's freeze the port comes first, then the student plan (Z238).
 **Owed so far under Z239:** `FART_FRONTEND=dms` (Z240): no satellite spawns of the view (`Core._satellite_spawn`), at
 stage 2a with view supervision.
 

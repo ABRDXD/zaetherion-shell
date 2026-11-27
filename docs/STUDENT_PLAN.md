@@ -117,3 +117,13 @@ owner's study look. Off, ZÆTHERION is the ordinary desktop. Owner's pick whethe
 5. Which comes first after the freeze: this plan, the frontend switch, or the C++ port's next stage?
 6. Z239 lets new work start in Python. Does the C++ port still carry on to the end (stage 6), or only as far as
    it pays (memory, start-up time)?
+
+## Owner's answers (27 November 2026, to Claude A)
+1. **Vault:** `~/Notes`, the existing folder (its one subfolder of exam notes joins the vault). Obsidian is
+   already installed (`/usr/bin/obsidian`), so `obsidian://` links can open notes now.
+2. **`.md` files open in our notepad** once it's ready (replacing Z237's hand-off to DMS's notepad then).
+3. **Subjects:** Physics, Olympiad Maths, JEE Maths, Chemistry, Astrophysics. Olympiad and JEE maths are kept
+   apart ("those two are on completely different levels").
+4. **Study mode (S6): wanted.**
+5. **After the freeze, the C++ port comes first**, then this plan.
+6. **The port goes only as far as it pays** (memory, start-up time), not necessarily to stage 6. See docs/CPP_CORE.md.
