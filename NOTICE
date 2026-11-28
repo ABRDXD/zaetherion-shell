@@ -237,4 +237,4 @@ seascape, fixture lyric lines, layouts and animation. Uses the project's
 CoverDisc, Plane, FRule, Design and FluidTokens, and the original landscape
 from tools/password-lock-study/Sky.qml.
 
-Desktop sky widget study (tools/sky-widget-study): the sunrise terrain, solar print and dial are original procedural artwork. Offscreen references use the existing password-lock sky fixture as their desktop backdrop.
+Desktop sky widget study (tools/sky-widget-study): the sunrise terrain, solar print, faceted ridge and reflected water study are original procedural artwork. Offscreen references use the existing password-lock sky fixture as their desktop backdrop.
