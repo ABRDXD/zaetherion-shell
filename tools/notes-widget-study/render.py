@@ -20,7 +20,9 @@ def sample(position, **options):
 
 
 def render(bundle, form, palettes):
-    sequence = [sample(i / 36) for i in range(37)]
+    steps = 13 if form == "angular" else 36
+    exposure = 14 if form == "angular" else 18
+    sequence = [sample(i / steps) for i in range(steps + 1)]
     probes = [sample(1), sample(1, palette="ice"), sample(1),
               sample(1, missing=True), sample(1, occupied=True), sample(1),
               sample(1, compact=True), sample(0), sample(1), sample(1, compact=True, longCopy=True)]
@@ -49,7 +51,14 @@ def render(bundle, form, palettes):
     hold, ice, restored, missing, empty, rebuilt, compact, direct_start, direct_end, long_copy = frames[len(sequence):]
     assert hold.tobytes() == restored.tobytes() == normal[-1].tobytes()
     assert len({im.tobytes() for im in (hold, ice, missing, empty, compact)}) == 5
-    assert len({im.tobytes() for im in normal}) >= 30
+    if form == "angular":
+        assert len({im.tobytes() for im in normal}) >= 10
+        # The writing has already changed at impact. Its body stays still thereafter.
+        body = (171, 178, 459, 201)
+        assert normal[0].crop(body).tobytes() != hold.crop(body).tobytes()
+        assert all(im.crop(body).tobytes() == hold.crop(body).tobytes() for im in normal[5:])
+    else:
+        assert len({im.tobytes() for im in normal}) >= 30
     assert compact.tobytes() != long_copy.tobytes()
     for reference, repeated in [(hold, rebuilt), (normal[0], direct_start), (hold, direct_end)]:
         assert max(ImageStat.Stat(ImageChops.difference(reference, repeated)).rms) < 1
@@ -59,10 +68,10 @@ def render(bundle, form, palettes):
     ice.save(HERE / f"{form}-ice.png")
     compact.save(HERE / f"{form}-compact.png")
     normal[0].save(HERE / f"{form}.webp", save_all=True, append_images=normal[1:],
-                   duration=[1400] + [18] * 35 + [1600], lossless=True, loop=0)
+                   duration=[1400] + [exposure] * (steps - 1) + [1600], lossless=True, loop=0)
     direct_start.save(HERE / f"{form}-reduced.webp", save_all=True, append_images=[direct_end],
                       duration=[1000, 1400], lossless=True, loop=0)
-    print(f"{form}: 37 note change samples, hold, palette round trip, unavailable, unload/rebuild, compact and direct endpoints passed")
+    print(f"{form}: {len(normal)} note change samples, hold, palette round trip, unavailable, unload/rebuild, compact and direct endpoints passed")
 
 
 def main():

@@ -12,7 +12,7 @@ Review `angular.webp` and `fluid.webp`. Both show the same fixture change from *
 | Long title and body in original slot | [Angular](angular-long.png) | [Fluid](fluid-long.png) |
 | Empty collection | [Angular](angular-empty.png) | [Fluid](fluid-empty.png) |
 
-Angular slides the complete sheet upward on a short diagonal. The title, writing and numbered tab travel together, then the note settles on the writing rules. Fluid reveals the next leaf beneath the first. A moving fold and narrowing shadow mark the lifted page. Both papers, their edges, and their ink respond to the selected shell palette. Long titles and bodies elide inside their own areas. Empty collections omit the folio.
+Angular keeps the sheet and writing rules anchored. The numbered tab pulls left under tension, the next note and number register together, and the tab catches on its fold. Three short strokes pass along the ruled margin. In the encoded preview the new body is fully readable 56 ms after motion starts and the last moving frame ends at 140 ms. The earlier whole-sheet transition took 630 ms. [Synchronized comparison, previous on the left](angular-comparison.webp). Fluid reveals the next leaf beneath the first. A moving fold and narrowing shadow mark the lifted page. Both papers, their edges, and their ink respond to the selected shell palette. Long titles and bodies elide inside their own areas. Empty collections omit the folio.
 
 `NotesFace.qml` owns the sheet change. `NotePage.qml` draws the writing surface. `Study.qml` supplies synthetic entries and destroys the face when the fixture workspace is occupied. A settled face has no animation timer. For reduced motion the fixture applies the destination directly.
 

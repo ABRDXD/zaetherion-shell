@@ -30,21 +30,18 @@ Item {
             width:book.width-13; height:book.height-16; clip:true
             readonly property real edge:width*(1-face.progress)
             NotePage {
-                width:aperture.width; height:aperture.height
-                x:face.fluid?0:(1-face.progress)*26
-                y:face.fluid?0:(1-face.progress)*aperture.height
-                fluid:face.fluid
-                entry:face.entries[1]??null; ordinal:2; count:face.entries.length
+                anchors.fill:parent
+                fluid:face.fluid; strike:face.fluid?0:face.t
+                readonly property bool advanced:face.fluid || face.t>=0.32
+                entry:face.entries[advanced?1:0]??null
+                ordinal:advanced?2:1; count:face.entries.length
             }
             Item {
-                id: outgoing
-                width:face.fluid?aperture.edge:aperture.width
+                visible:face.fluid; width:aperture.edge
                 height:aperture.height; clip:true
-                x:face.fluid?0:-26*face.progress
-                y:face.fluid?0:-aperture.height*face.progress
                 NotePage {
                     width:aperture.width; height:aperture.height
-                    fluid:face.fluid; entry:face.entries[0]??null
+                    fluid:true; entry:face.entries[0]??null
                     ordinal:1; count:face.entries.length
                 }
             }
