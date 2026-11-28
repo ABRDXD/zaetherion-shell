@@ -27,6 +27,8 @@ def render(bundle, form, palettes):
               sample(1, missing=True), sample(1, occupied=True), sample(1),
               sample(1, compact=True), sample(0), sample(1), sample(1, compact=True, longCopy=True)]
     compact_motion = [frame | {"compact": True} for frame in sequence] if form == "angular" else []
+    light_probe = [sample(1, palette="light-fixture")] if form == "angular" else []
+    samples = sequence + probes + light_probe + compact_motion
     output = bundle / form
     output.mkdir()
     env = dict(os.environ, QT_QPA_PLATFORM="offscreen", QT_QUICK_BACKEND="software",
@@ -37,14 +39,23 @@ def render(bundle, form, palettes):
                XDG_CONFIG_HOME=str(bundle / "config"), XDG_CACHE_HOME=str(bundle / "cache"),
                XDG_STATE_HOME=str(bundle / "state"), XDG_RUNTIME_DIR=str(bundle),
                NOTES_PALETTES=json.dumps(palettes), NOTES_FORM=form, NOTES_OUTPUT=str(output),
-               NOTES_FRAMES=json.dumps(sequence + probes + compact_motion))
+               NOTES_FRAMES=json.dumps(samples))
     run = subprocess.run(["qs", "-n", "--no-color", "-p", str(bundle / "Study.qml")],
                          env=env, capture_output=True, text=True, timeout=30)
     log = run.stdout + run.stderr
     if run.returncode or any(msg in log for msg in ("ReferenceError", "TypeError", "Unable to assign", "Binding loop", "ERROR:")):
         raise RuntimeError(log)
+    if form == "angular":
+        check = subprocess.run(["qs", "-n", "--no-color", "-p", str(bundle / "NativeCheck.qml")],
+                               env=env, capture_output=True, text=True, timeout=10)
+        result = check.stdout + check.stderr
+        if check.returncode or "NOTES_PASS" not in result or any(
+            msg in result for msg in ("ReferenceError", "TypeError", "Unable to assign", "Binding loop", "ERROR:")
+        ):
+            raise RuntimeError(f"Native check exited {check.returncode}\n{result}")
+        print(next(line for line in result.splitlines() if "NOTES_PASS" in line))
     frames = []
-    for idx in range(len(sequence) + len(probes) + len(compact_motion)):
+    for idx in range(len(samples)):
         with Image.open(output / f"{idx}.png") as shot:
             assert shot.size == (824, 398)
             frames.append(shot.convert("RGB"))
@@ -64,6 +75,9 @@ def render(bundle, form, palettes):
             assert not matches(0, hold, box)
         assert any(matches(i, hold, title) and matches(i, normal[0], first) for i in range(1,steps))
         assert any(matches(i, hold, first) and matches(i, normal[0], second) for i in range(1,steps))
+        light = frames[len(sequence) + len(probes)]
+        assert light.getpixel((225, 90)) == (246, 244, 238)
+        light.save(HERE / "angular-light.png")
         small = [im.crop((235, 102, 589, 295)) for im in frames[-len(compact_motion):]]
         assert len({im.tobytes() for im in small}) >= 20
         small[0].save(HERE / "angular-compact.webp", save_all=True, append_images=small[1:],
@@ -95,6 +109,8 @@ def main():
         shutil.copyfile(HERE.parent / "password-lock-study/Sky.qml", bundle / "Sky.qml")
         entries = catalogue(*(bundle / n for n in ("presets", "themes", "generated")))
         palettes = {k: entries["amoled:" + k]["colors"] for k in ("crimson", "ice")}
+        palettes["light-fixture"] = dict(palettes["ice"], islandBackground="#f6f4ee",
+                                         text="#171921", accent="#244587", background="#ffffff")
         for form in ("angular", "fluid"):
             render(bundle, form, palettes)
 
