@@ -20,12 +20,13 @@ def sample(position, **options):
 
 
 def render(bundle, form, palettes):
-    steps = 13 if form == "angular" else 36
-    exposure = 14 if form == "angular" else 18
+    steps = 24 if form == "angular" else 36
+    exposure = 20 if form == "angular" else 18
     sequence = [sample(i / steps) for i in range(steps + 1)]
     probes = [sample(1), sample(1, palette="ice"), sample(1),
               sample(1, missing=True), sample(1, occupied=True), sample(1),
               sample(1, compact=True), sample(0), sample(1), sample(1, compact=True, longCopy=True)]
+    compact_motion = [frame | {"compact": True} for frame in sequence] if form == "angular" else []
     output = bundle / form
     output.mkdir()
     env = dict(os.environ, QT_QPA_PLATFORM="offscreen", QT_QUICK_BACKEND="software",
@@ -36,27 +37,37 @@ def render(bundle, form, palettes):
                XDG_CONFIG_HOME=str(bundle / "config"), XDG_CACHE_HOME=str(bundle / "cache"),
                XDG_STATE_HOME=str(bundle / "state"), XDG_RUNTIME_DIR=str(bundle),
                NOTES_PALETTES=json.dumps(palettes), NOTES_FORM=form, NOTES_OUTPUT=str(output),
-               NOTES_FRAMES=json.dumps(sequence + probes))
+               NOTES_FRAMES=json.dumps(sequence + probes + compact_motion))
     run = subprocess.run(["qs", "-n", "--no-color", "-p", str(bundle / "Study.qml")],
                          env=env, capture_output=True, text=True, timeout=30)
     log = run.stdout + run.stderr
     if run.returncode or any(msg in log for msg in ("ReferenceError", "TypeError", "Unable to assign", "Binding loop", "ERROR:")):
         raise RuntimeError(log)
     frames = []
-    for idx in range(len(sequence) + len(probes)):
+    for idx in range(len(sequence) + len(probes) + len(compact_motion)):
         with Image.open(output / f"{idx}.png") as shot:
             assert shot.size == (824, 398)
             frames.append(shot.convert("RGB"))
     normal = frames[:len(sequence)]
-    hold, ice, restored, missing, empty, rebuilt, compact, direct_start, direct_end, long_copy = frames[len(sequence):]
+    hold, ice, restored, missing, empty, rebuilt, compact, direct_start, direct_end, long_copy = frames[len(sequence):len(sequence) + len(probes)]
     assert hold.tobytes() == restored.tobytes() == normal[-1].tobytes()
     assert len({im.tobytes() for im in (hold, ice, missing, empty, compact)}) == 5
     if form == "angular":
-        assert len({im.tobytes() for im in normal}) >= 10
-        # The writing has already changed at impact. Its body stays still thereafter.
-        body = (171, 178, 459, 201)
-        assert normal[0].crop(body).tobytes() != hold.crop(body).tobytes()
-        assert all(im.crop(body).tobytes() == hold.crop(body).tobytes() for im in normal[5:])
+        # With the cursor between title and writing, the two regions belong to
+        # different entries. A little later only the second line is still old.
+        title = (176, 116, 448, 151)
+        first = (172, 183, 451, 199)
+        second = (172, 215, 451, 230)
+        def matches(i, reference, box):
+            return normal[i].crop(box).tobytes() == reference.crop(box).tobytes()
+        for box in (title, first, second):
+            assert not matches(0, hold, box)
+        assert any(matches(i, hold, title) and matches(i, normal[0], first) for i in range(1,steps))
+        assert any(matches(i, hold, first) and matches(i, normal[0], second) for i in range(1,steps))
+        small = [im.crop((235, 102, 589, 295)) for im in frames[-len(compact_motion):]]
+        assert len({im.tobytes() for im in small}) >= 20
+        small[0].save(HERE / "angular-compact.webp", save_all=True, append_images=small[1:],
+                      duration=[1100] + [exposure] * (steps - 1) + [1500], lossless=True, loop=0)
     else:
         assert len({im.tobytes() for im in normal}) >= 30
     assert compact.tobytes() != long_copy.tobytes()

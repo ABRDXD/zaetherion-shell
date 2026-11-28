@@ -9,13 +9,6 @@ Item {
     required property int ordinal
     required property int count
     required property bool fluid
-    // Angular's folded tab takes the hit and transfers it to the ruled margin.
-    property real strike: 0
-    readonly property real tabThrow: strike < 0.32 ? -28*Math.sin(strike/0.32*Math.PI/2)
-        : strike < 0.56 ? -28+33*(strike-0.32)/0.24
-        : strike < 0.80 ? 5*(1-(strike-0.56)/0.24) : 0
-    readonly property real impression: strike < 0.32 || strike >= 0.74 ? 0
-        : Math.pow(1-(strike-0.32)/0.42,2)
     readonly property color base: Design.islandFill
     readonly property color accent: Design.accent
     readonly property color ink: Design.ink
@@ -27,8 +20,6 @@ Item {
         id: substrate
         anchors.fill:parent
         property var colors:[page.ink,page.base,page.accent,page.paper]
-        property real strike: page.strike
-        onStrikeChanged:requestPaint()
         onColorsChanged:requestPaint()
         onPaint: {
             const c=getContext("2d")
@@ -53,26 +44,14 @@ Item {
                 poly([w-84,0,w-31,0,w,30,w,54,w-91,107],tint(page.accent,0.55))
                 for(let i=0;i<12;i++)
                     rule(w-101+i*9,0,w-148+i*9,h,Qt.alpha(page.accent,0.19),0.8)
-                const dx=page.tabThrow, dy=-dx*0.18
-                poly([w-115+dx,83+dy,w,62,w,139,w-132+dx,160+dy],page.accent)
-                poly([w-132+dx,160+dy,w-115,166,w-115,157],tint(page.accent,0.45))
+                poly([w-115,83,w,62,w,139,w-132,160],page.accent)
+                poly([w-132,160,w-115,166,w-115,157],tint(page.accent,0.45))
                 for(let i=0;i<4;i++)
                     rule(32,137+i*28,w-133-i*5,137+i*28,Qt.alpha(page.ink,0.14),0.7)
                 rule(18,39,18,h-22,Qt.alpha(page.accent,0.42),0.8)
                 for(let j=0;j<5;j++)
                     rule(14,52+j*32,21,52+j*32,page.accent,1)
                 rule(14,1,w-32,1,Qt.alpha(page.accent,0.69),1)
-                // Registration travels down the existing ruling, one line behind the next.
-                for(let i=0;i<3;i++) {
-                    const phase=(page.strike-0.18-i*0.065)/0.50
-                    if(phase<=0 || phase>=1) continue
-                    const right=w-139-i*5, tip=right-(right-18)*phase
-                    const tail=Math.min(right,tip+52*(1-phase))
-                    const y=137+i*28
-                    rule(tip,y,tail,y,Qt.alpha(page.accent,1-phase*0.6),1.7)
-                }
-                if(page.impression>0)
-                    poly([13,49,23+12*page.impression,49,21+12*page.impression,55,13,55],page.accent)
             } else {
                 // A leaf with a long convex fore edge, sewn at the left.
                 c.beginPath(); c.moveTo(26,2); c.bezierCurveTo(107,-1,272,6,w-83,1)
@@ -106,7 +85,7 @@ Item {
     }
     Label { x:page.fluid?46:34; y:page.fluid?21:18; text:"NOTES"; color:page.fluid?page.base:page.accent }
     Text {
-        x:page.fluid?44:30+4*page.impression; y:page.fluid?46:42; width:page.fluid?342:313
+        x:page.fluid?44:30; y:page.fluid?46:42; width:page.fluid?342:313
         text:page.filled?page.entry.title:"No notes"
         textFormat:Text.PlainText; color:page.writing
         font.family:page.fluid?"DejaVu Serif":Design.sans
@@ -124,7 +103,7 @@ Item {
     }
     Text {
         visible:!page.fluid && page.filled
-        x:page.width-112+page.tabThrow; y:72-page.tabThrow*0.18; width:105; text:page.ordinal.toString().padStart(2,"0")
+        x:page.width-112; y:72; width:105; text:page.ordinal.toString().padStart(2,"0")
         horizontalAlignment:Text.AlignHCenter; color:page.base
         font.family:Design.sans; font.weight:Font.Black; font.pixelSize:62
         font.letterSpacing:-2
