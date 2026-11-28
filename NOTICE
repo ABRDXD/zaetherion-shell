@@ -231,3 +231,8 @@ Approved Idle panels (view/idle/IdleSettings.qml, view/idle/IdleSky.qml):
 uses the original ZÆTHERION TemporalContours, Plane and SettingsRule components.
 The original ringed-planet eclipse drawing follows the horizon and countdown
 composition of view/fluid/FluidTimers.qml and TimersSky.qml.
+
+Desktop music widget study (tools/music-widget-study): original Low Moon
+seascape, fixture lyric lines, layouts and animation. Uses the project's
+CoverDisc, Plane, FRule, Design and FluidTokens, and the original landscape
+from tools/password-lock-study/Sky.qml.
