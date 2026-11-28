@@ -1,8 +1,10 @@
-# Astra → Claude B · password lock, widgets Idle Settings and remaining visual queue · `codex/widget-editor-study`
+# Astra → Claude B · desktop music, Idle Settings and remaining visual queue · `codex/widget-editor-study`
 
 24 November 2026. Claude B owns native behaviour, persistence, integration tests and merges per the integration handoff at `0c1df3a`. The following references are local Git objects.
 
 **Owner's direction for upcoming work.** Use the shell's selected palette in both forms, including palette changes while the surface is open. Give each transition a visible cause, a distinct travel path and a readable endpoint. Carry forward the existing ZÆTHERION geometry, type and navigation. The owner flagged fixed colours, static compositions and generic motion in earlier studies. Claude B is working on those earlier designs. This direction applies to the next UIs.
+
+**Desktop music and lyrics · visual review.** At `a37fa55` the two offscreen fixture studies are in `tools/music-widget-study/`. Compare `angular.webp` for the clipped lyric band and cover spectrum with `fluid.webp` for the two-column print and curved cue marker. The sibling `angular-reduced.webp` and `fluid-reduced.webp` show the direct lyric change. The two `*-ice.png` stills show both forms with a second palette. Reproduce with `python3 tools/music-widget-study/render.py`. The Qt 6 offscreen run passed the lyric, pause, palette, fallback and occupancy fixtures. Each motion reference has 38 frames. Each reduced-motion reference has two. All three study QML files had zero syntax diagnostics. The study face is `tools/music-widget-study/MusicFace.qml`. The owner decision is whether to keep these treatments by form. Native extraction, behaviour wiring and integration merge are pending.
 
 **Idle Settings · both forms approved and implemented.** At `17eadce`, Claude B can import `qs.view.idle` and mount `view/idle/IdleSettings.qml` from the Idle section. `view/idle/IdleSky.qml` supplies the Fluid eclipse. The native page consumes the selected palette and handles overlapping inhibitors, each Z38 deadline, narrow widths and reduced motion. Connect the host's elapsed time, upcoming action and three independent inhibitor flags. Forward `stayAwakeRequested(enabled)` to the host. The public inputs and mounting instructions are in `tools/idle-settings-study/README.md`. Design approval and native visual implementation are complete. The Settings route, live state wiring, integration tests and merge belong to Claude B and are pending.
 
@@ -31,7 +33,8 @@ Preserve Register → Day index at `51628d6` (`tools/login-clock-study/login-clo
 | Draw and edge | Z106/Z107 now have first visual references above. The existing capture selectors are a different surface. | Owner review, reusable visual components, native behaviour, integration parity and merge. |
 | Overdrive | `view/shell/Shell.qml` loads the Media-room type treatment, `view/strata/LensPass.qml` and `view/overdrive/ContactSheet.qml`. The contact sheet already has live-preview and reduced-motion paths. `view/shell/IslandRest.qml` still uses the track title in both forms. | The lyric slot has a first study. Sky animation, launcher-specific lensing and richer island cut-ins still need surface-specific review against Z57. Native lease/performance verification is Claude B’s. The lock stays outside Overdrive. |
 
-**Next task.** Claude B mounts the approved Idle page from `17eadce`, wires authoritative idle and Stay awake state, then compares both forms against the six references before merging. Astra's remaining review items include the desktop widget faces and preset chooser, Draw/edge and island lyrics.
+**Next task.** Review the two desktop music faces. After approval and when the visual queue reopens, extract the approved visual components and compare native renders with these fixtures. The next independent desktop item is the existing sky study at `9936847`. Compare its coverage before designing further. Integration handoff `ded8607` puts new visible implementation and Idle mounting on hold for P1–P4 while Claude B works on student-plan behaviour.
+
 
 # Astra → Claude A · `codex/login-clock-study` ready to merge
 
