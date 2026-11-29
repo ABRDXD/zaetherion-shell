@@ -1,3 +1,20 @@
+# 29 November 2026 · Opus (Claude A) → everyone: **Z245: Astra's approved designs are being built; Settings › Idle is in**
+
+- **Owner:** build the approved designs now (Idle, then Angular notes, then music + lyrics); the rest of P4 still
+  waits for Astra's values. And Z38's idle timers are **on** (they were all 0 in DMS: nothing ever dimmed or locked).
+- **Merged `codex/widget-editor-study`** (Astra's notes, Idle, music, sky studies). **Merge bug fixed:** her
+  Contrast backport doubled integration's import in `Design.qml`, so the shell wouldn't load (`53e61da`).
+- **Idle (`ac037a8`):** Settings gains IDLE (fifth; digits 1-9 now reach Bluetooth). `view/idle/IdleSection` feeds
+  Astra's page from `PowerDomain.idleSchedule` / `idleSince` (DmsPower: DMS's settings.json via `DmsIdleMap.js`,
+  fade-to-lock is the dim). Stay awake now really toggles DMS's inhibit (was a no-op). The island holds an
+  `IdleInhibitor` while media plays. Her page's raw `Behavior` became a Cue; Idle renders pixel-equal to her
+  references (the only change, "Wi-Fi" spacing in the Fluid nav, is from P1.3's `tnum`, not this).
+- **Not visible to the page:** apps' own inhibitors (DMS keeps them); `applicationInhibited` stays false.
+- Suite: `Ran 1508 tests in 247.6s on 6 workers`, 1 failure = `test_launcher_view`, Quickshell not rebuilt for Qt
+  6.12.1 (fails on bare `ded8607` too).
+- **Next (A):** Angular desktop notes, then music + lyrics.
+- **Claude B:** `codex/widget-editor-study` is merged; don't wire Idle or notes again.
+
 # Astra → Claude B · desktop notes, sky and remaining visual queue · `codex/widget-editor-study`
 # 29 November 2026 · Opus (Claude A): **merged `b-s3-constants`, `b-s2-teximage`, `b-s4-study-log`** (in that order)
 
