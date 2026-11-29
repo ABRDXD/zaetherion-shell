@@ -54,7 +54,7 @@ Item {
         }
     }
     component Label: Text {
-        textFormat:Text.PlainText; font.family:Design.mono; font.pixelSize:13
+        textFormat:Text.PlainText; font.family:Design.mono; font.pixelSize:13 // scale: study fixture, frozen with its reference renders
         font.letterSpacing:1.1; color:page.writing
     }
     Label { x:46; y:21; text:"NOTES"; color:page.base }
@@ -63,7 +63,7 @@ Item {
         text:page.filled?page.entry.title:"No notes"
         textFormat:Text.PlainText; color:page.writing
         font.family:"DejaVu Serif"
-        font.pixelSize:38; font.weight:Font.Normal
+        font.pixelSize:38; font.weight:Font.Normal // scale: study fixture, frozen with its reference renders
         font.letterSpacing:-1.8
         maximumLineCount:1; elide:Text.ElideRight
     }
@@ -71,7 +71,7 @@ Item {
         x:46; y:109; width:322
         text:page.filled?page.entry.body:""
         textFormat:Text.PlainText; color:page.writing
-        font.family:FluidTokens.sans; font.pixelSize:21
+        font.family:FluidTokens.sans; font.pixelSize:21 // scale: study fixture, frozen with its reference renders
         lineHeightMode:Text.FixedHeight; lineHeight:26
         wrapMode:Text.Wrap; maximumLineCount:4; elide:Text.ElideRight
     }
