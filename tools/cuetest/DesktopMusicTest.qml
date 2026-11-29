@@ -36,6 +36,10 @@ Scope {
         running: true; interval: 300
         onTriggered: {
             test.check(stage.music === null && !media.holds("position"), "no.player.no.widget")
+            media.active = ({ title: "Instagram", artist: "", artUrl: "", length: 1, playing: false })
+            test.check(!stage.isTrack(media.active), "a.short.clip.is.not.music")
+            test.check(!stage.isTrack(({ title: "", length: 200, playing: true })), "no.title.is.not.music")
+            test.check(stage.isTrack(({ title: "Radio", length: 0, playing: true })), "a.stream.is.music")
             at(1)
             media.active = ({ title: "Low Moon", artist: "Vesper Field", artUrl: "", length: 198, playing: true })
             later.start()

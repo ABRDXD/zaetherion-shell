@@ -27,6 +27,14 @@ Item {
         return Qt.rect(r.x, r.y, r.width, r.height);
     }
     readonly property var music: musicLoader.item?.music ?? null
+    // A real track, not a browser tab's clip (owner, 29 Nov: Instagram showed as "paused, 0:01"): a title, and a
+    // length of at least SHORTEST seconds when one is known (a stream reports none and still counts).
+    readonly property int shortest: 30 // scale: seconds; shorter is a clip, not music
+    function isTrack(player) {
+        if (!player || !(player.title ?? "")) return false;
+        const length = player.length ?? 0;
+        return !(length > 0 && length < shortest);
+    }
     // The lyrics are among the host's deferred domains: the music widget asks for them when it appears.
     signal musicShown()
     // While the login lands into it (Z55) the clock is drawn by the login, then shown here.
@@ -77,7 +85,7 @@ Item {
         id: musicLoader
         objectName: "desktopMusic"
         onLoaded: root.musicShown()
-        active: root.media !== null && root.lyrics !== null && root.media.active !== null
+        active: root.media !== null && root.lyrics !== null && root.isTrack(root.media.active)
         x: root.musicRect.x
         y: root.musicRect.y
         width: root.musicRect.width

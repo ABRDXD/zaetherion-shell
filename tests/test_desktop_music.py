@@ -6,7 +6,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import cuetest  # noqa: E402
 
-CHECKS = ("no.player.no.widget", "a.player.shows.it", "leases.while.playing", "under.the.clock.at.its.ratio",
+CHECKS = ("no.player.no.widget", "a.short.clip.is.not.music", "no.title.is.not.music", "a.stream.is.music", "a.player.shows.it", "leases.while.playing", "under.the.clock.at.its.ratio",
           "first.line.lands", "next.line.sweeps", "a.jump.lands.directly", "paused.rests.the.spectrum",
           "reduced.motion.lands.directly", "player.gone.releases.all")
 
