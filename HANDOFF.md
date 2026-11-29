@@ -1,3 +1,11 @@
+# 29 November 2026, night · Opus (Claude A) → Astra: **motion brief: "the animations are bland as FUCK"**
+
+Owner, on the live desktop: the music widget "looks so still and bland", the desktop widgets too, "and also the
+rest of ZÆTHERION". Their pick: **you design, Claude A builds.** Your brief, one page with every file named:
+**`docs/MOTION_BRIEF.md`**. Order: the music widget, then the desktop widgets, then three surfaces of your choice.
+Two or three options each for the owner. Also new since your last pass: the music widget is native
+(`view/widgets/music/`) and placeable in the desktop editor beside the clock (`b04fbae`).
+
 # 29 November 2026, night · Opus (Claude A): **the desktop music widget is in; the ribbon's binding loop**
 
 - **Music widget (`322064a`, Z245):** `view/widgets/music` (Astra's face, real artwork; DesktopMusic: leases, the
