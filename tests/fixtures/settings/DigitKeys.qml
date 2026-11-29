@@ -24,8 +24,8 @@ Scope {
             root.check("a digit does nothing to closed settings", !root.key("3") && dashboard.preferencesSection === "palette");
             dashboard.openSettings("palette");
             root.check("3 opens the third section", root.key("3") && dashboard.preferencesSection === "presets");
-            root.check("8 opens the eighth section", root.key("8") && dashboard.preferencesSection === "bluetooth");
-            root.check("9 is past the index", !root.key("9") && dashboard.preferencesSection === "bluetooth");
+            root.check("8 opens the eighth section", root.key("8") && dashboard.preferencesSection === "wifi");
+            root.check("9 opens the ninth section", root.key("9") && dashboard.preferencesSection === "bluetooth");
             root.check("0 is not a section", !root.key("0") && dashboard.preferencesSection === "bluetooth");
             Qt.quit();
         }

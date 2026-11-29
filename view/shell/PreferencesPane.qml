@@ -6,6 +6,7 @@ import qs.view.fluid
 import qs.view.ui
 import qs.view.cues
 import qs.view.contract
+import qs.view.idle
 
 // Settings are drawn and clipped inside FART. Opening grows this section; closing folds it back.
 Item {
@@ -14,11 +15,13 @@ Item {
     required property HostAdapter host
     property bool expanded: false
     property bool wideLayout: false
-    // palette · wallpaper · presets (Z177) · island (Z201) · notifications (Z207) · clips (Z184, Z202) · Wi-Fi · Bluetooth (Z194).
+    // palette · wallpaper · presets (Z177) · island (Z201) · idle (Z245) · notifications (Z207) · clips (Z184, Z202) · Wi-Fi · Bluetooth (Z194).
     // A section is active only while it is shown.
     property string section: "palette"
-    readonly property var sections: [["palette", "PALETTE"], ["wallpaper", "WALLPAPER"], ["presets", "PRESETS"], ["island", "ISLAND"], ["notifications", "NOTIFICATIONS"], ["clips", "CLIPS"], ["wifi", "WI-FI"], ["bluetooth", "BLUETOOTH"]]
+    readonly property var sections: [["palette", "PALETTE"], ["wallpaper", "WALLPAPER"], ["presets", "PRESETS"], ["island", "ISLAND"], ["idle", "IDLE"], ["notifications", "NOTIFICATIONS"], ["clips", "CLIPS"], ["wifi", "WI-FI"], ["bluetooth", "BLUETOOTH"]]
     signal sectionPicked(string section)
+    // Pages that carry their own heading: Bluetooth (Side column, Z223, with its power state) and Idle (Astra's, Z245).
+    readonly property bool ownHeading: section === "bluetooth" || section === "idle"
     onSectionChanged: pageIn.replay()
     Cue {
         id: pageIn
@@ -111,22 +114,21 @@ Item {
                 onClicked: root.closed()
             }
             FluidText {
-                visible: Design.fluid && root.section !== "bluetooth"
+                visible: Design.fluid && !root.ownHeading
                 text: root.section === "wifi" ? "Wi-Fi" : root.section[0].toUpperCase() + root.section.slice(1)
                 font.pixelSize: Design.readout
                 font.weight: Font.DemiBold
             }
             FText {
                 Layout.fillWidth: true
-                // Bluetooth (Side column, Z223) heads its own page with its power state, in both forms.
-                visible: !Design.fluid && root.section !== "bluetooth"
+                visible: !Design.fluid && !root.ownHeading
                 text: root.sections.find(section => section[0] === root.section)?.[1] ?? "SETTINGS"
                 headline: true
                 font.pixelSize: Design.readout
                 font.weight: Font.DemiBold
             }
             SettingsRule {
-                visible: root.section !== "bluetooth"
+                visible: !root.ownHeading
                 Layout.fillWidth: true
             }
             RowLayout {
@@ -271,6 +273,19 @@ Item {
                             visible: root.section === "island"
                             core: root.core
                             active: root.expanded && visible
+                        }
+                        // Astra's page (Z245) owns its heading; made while shown, gone when the section closes.
+                        Loader {
+                            Layout.fillWidth: true
+                            Layout.alignment: Qt.AlignTop
+                            visible: root.section === "idle"
+                            active: root.expanded && visible
+                            sourceComponent: IdleSection {
+                                width: parent?.width ?? 0
+                                power: root.host.power
+                                media: root.host.media
+                                active: root.expanded
+                            }
                         }
                         NotificationsSettings {
                             Layout.fillWidth: true

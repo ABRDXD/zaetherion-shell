@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 from smoke import prepare  # noqa: E402
 
 CHECKS = ("a digit does nothing to closed settings", "3 opens the third section", "8 opens the eighth section",
-          "9 is past the index", "0 is not a section")
+          "9 opens the ninth section", "0 is not a section")
 
 
 @unittest.skipUnless(shutil.which("qs"), "Quickshell is not installed")

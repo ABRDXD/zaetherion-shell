@@ -31,6 +31,14 @@
   "family": 0,
   "spacing": 0
  },
+ "idle": {
+  "alpha": 6,
+  "colour": 0,
+  "duration": 0,
+  "easing": 0,
+  "family": 0,
+  "spacing": 3
+ },
  "lock": {
   "alpha": 11,
   "colour": 5,
@@ -75,7 +83,7 @@
   "alpha": 59,
   "colour": 1,
   "duration": 14,
-  "easing": 22,
+  "easing": 20,
   "family": 0,
   "spacing": 41
  },
@@ -96,7 +104,7 @@
   "spacing": 22
  },
  "widgets": {
-  "alpha": 4,
+  "alpha": 6,
   "colour": 42,
   "duration": 1,
   "easing": 0,

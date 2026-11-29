@@ -62,6 +62,12 @@ Scope {
         PanelWindow {
             id: panel
             property string trayItem: ""
+            // Z38: playing media holds idle. The island is the one surface always shown, so it holds the inhibitor
+            // (a fullscreen window hides the island, and a fullscreen player holds its own).
+            IdleInhibitor {
+                window: panel
+                enabled: root.host.media.active?.playing === true
+            }
             readonly property int draftLength: frame.draftLength
             readonly property var coveredEvent: frame.coveredEvent
             readonly property var headerOsd: frame.headerOsd

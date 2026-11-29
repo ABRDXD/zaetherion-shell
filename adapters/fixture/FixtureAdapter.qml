@@ -132,6 +132,7 @@ HostAdapter {
         profile: "balanced"
         profiles: ["power-saver", "balanced", "performance"]
         brightness: ({ available: true, level: 0.5 })
+        idleSchedule: [150, 300, 450, 600]
     }
     palette: PaletteDomain { available: true; colors: ({ background: "#123456", text: "#f0f0f0" }); opacity: 0.62; radius: 6 }
     // FART's default motion (docs/CUES.md §15).

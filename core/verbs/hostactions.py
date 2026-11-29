@@ -10,7 +10,7 @@ from core.verbs.base import Result, Usage, Verb
 
 TARGETS = (("update", "updates", "the host's update page"),)
 # FART's settings tabs, in PreferencesPane's order (tests/test_core_verbs.py keeps them equal).
-SECTIONS = ("palette", "wallpaper", "presets", "island", "notifications", "clips", "wifi", "bluetooth")
+SECTIONS = ("palette", "wallpaper", "presets", "island", "idle", "notifications", "clips", "wifi", "bluetooth")
 ALIASES = {"wi-fi": "wifi", "bt": "bluetooth", "notif": "notifications", "clipboard": "clips", "theme": "palette",
            "wall": "wallpaper"}
 SETTINGS_USAGE = "settings [" + " | ".join(SECTIONS) + " | dms]"

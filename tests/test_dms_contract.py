@@ -51,6 +51,7 @@ class DmsContract(unittest.TestCase):
         text = (DMS / "DmsPower.qml").read_text()
         self.assertEqual(sorted(re.findall(r"execDetached\((\[[^\]]*\])\)", text)),
                          sorted(['["dms", "ipc", "call", "lock", "lock"]', '["systemctl", "suspend"]',
+                                 '["dms", "ipc", "call", "inhibit", on ? "enable" : "disable"]',
                                  '["systemctl", "reboot"]', '["systemctl", "poweroff"]']))
         self.assertIn('Hyprland.dispatch("hl.dsp.exit()")', text)
 

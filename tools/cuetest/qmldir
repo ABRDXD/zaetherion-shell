@@ -18,6 +18,8 @@ FluidTimersTest 1.0 FluidTimersTest.qml
 GateTest 1.0 GateTest.qml
 HomeFoldTest 1.0 HomeFoldTest.qml
 HomeTest 1.0 HomeTest.qml
+IdleSectionTest 1.0 IdleSectionTest.qml
+IdleSettingsTest 1.0 IdleSettingsTest.qml
 InboxAnswerTest 1.0 InboxAnswerTest.qml
 InboxSkyTest 1.0 InboxSkyTest.qml
 InboxTest 1.0 InboxTest.qml

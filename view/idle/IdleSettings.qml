@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick as Quick
 import QtQuick.Controls
 import qs.view.ui
+import qs.view.cues
 import qs.view.rooms
 import qs.view.shell
 import qs.view.fluid
@@ -17,46 +18,50 @@ Item {
     required property real elapsedSeconds
     required property int nextStage
     signal stayAwakeRequested(bool enabled)
+    // Z38's stages in seconds of inactivity, [dim, lock, screen off, suspend], from the host; 0 is a stage that is off.
+    property var schedule: [150, 300, 450, 600]
 
     implicitWidth: fluid ? 756 : 802
     implicitHeight: inhibitors.y + inhibitors.implicitHeight + 12
     readonly property bool compact: width < 660
     readonly property bool fluid: Design.fluid
     readonly property bool paused: stayAwake || mediaPlaying || applicationInhibited
-    property real holdProgress: paused ? 1 : 0
-    Behavior on holdProgress {
-        enabled: !room.reducedMotion
-        NumberAnimation {
-            duration: room.fluid ? 510 : 400
-            easing.type: Easing.InOutCubic
-        }
+    // The hold and its release (Astra's, approved 24 Nov): 400 ms Angular, 510 ms Fluid; reduced motion settles.
+    property real holdProgress: holdCue.value  // a fixture may set it (tools/idle-settings-study)
+    Cue {
+        id: holdCue
+        name: "idle.hold"
+        on: room.paused
+        scope: room
+        enter: room.reducedMotion ? 0 : room.fluid ? 510 : 400 // scale: Astra's approved hold, one per form
+        easing: Easing.InOutCubic // scale: Astra's approved hold curve
     }
     readonly property string status: stayAwake ? "Held by Stay awake" : mediaPlaying ? "Held by media playback" : applicationInhibited ? "Held by application" : hasReading ? "Counting down" : "Awaiting idle time"
     readonly property var steps: [
         {
             label: "Dim display",
             caption: "Until display dims",
-            deadline: 150
+            deadline: room.schedule[0] ?? 0
         },
         {
             label: "Lock",
             caption: "Until lock",
-            deadline: 300
+            deadline: room.schedule[1] ?? 0
         },
         {
             label: "Screen off",
             caption: "Until screen turns off",
-            deadline: 450
+            deadline: room.schedule[2] ?? 0
         },
         {
             label: "Suspend",
             caption: "Until suspend",
-            deadline: 600
+            deadline: room.schedule[3] ?? 0
         }
     ]
     readonly property bool hasStage: nextStage >= 0 && nextStage < steps.length
     readonly property bool hasReading: hasStage && elapsedSeconds >= 0 && Number.isFinite(elapsedSeconds)
-    readonly property int intervalStart: hasStage && nextStage > 0 ? steps[nextStage - 1].deadline : 0
+    readonly property int intervalStart: hasStage ? Math.max(0, ...steps.slice(0, nextStage).map(step => step.deadline)) : 0
     readonly property int deadline: hasStage ? steps[nextStage].deadline : 0
     readonly property real intervalSeconds: hasReading ? Math.max(0, Math.min(deadline - intervalStart, elapsedSeconds - intervalStart)) : 0
     readonly property int seconds: hasReading ? Math.max(0, Math.ceil(deadline - elapsedSeconds)) : 0
@@ -251,7 +256,7 @@ Item {
                     y: room.fluid ? 9 : 13
                     width: room.fluid ? parent.width : parent.width * .55
                     text: stage.modelData.label
-                    font.pixelSize: room.fluid ? (room.width < 390 ? Design.caption : Design.body) : Design.readout
+                    font.pixelSize: room.fluid ? (room.width < 390 ? Design.caption : Design.body) : Design.readout // scale: the page's narrow width (390 px), not a size
                     horizontalAlignment: room.fluid ? Text.AlignHCenter : Text.AlignLeft
                     color: room.fluid ? Design.ink : blade.textColor
                 }
@@ -260,7 +265,7 @@ Item {
                     anchors.rightMargin: room.fluid ? 0 : 20
                     width: room.fluid ? parent.width : implicitWidth
                     y: room.fluid ? 32 : 14
-                    text: room.stamp(stage.modelData.deadline)
+                    text: stage.modelData.deadline > 0 ? room.stamp(stage.modelData.deadline) : "OFF"
                     font.weight: Font.DemiBold
                     font.pixelSize: Design.readout
                     horizontalAlignment: room.fluid ? Text.AlignHCenter : Text.AlignRight
