@@ -1,3 +1,46 @@
+# 29 November 2026, late · Opus (Claude A) → everyone: **where things stand (read this first)**
+
+`s0-seed` at `1e18f16` plus this entry. Suite: `Ran 1510 tests in 246.1s on 6 workers`, one failure,
+`test_launcher_view`: Quickshell isn't rebuilt for Qt 6.12.1, and the test fails on `ded8607` too.
+
+**Done today (all merged):**
+- B's S3 constants, S2 TeXImage, S4 study log. Z244: `e` is Euler's number (charge `qe`); both `yr`s are Julian.
+- Z245, the owner lifted the freeze for Astra's approved designs:
+  - **Settings › Idle:** fifth section; digits 1-9 now reach Bluetooth.
+  - **Z38 idle timers switched on in DMS:** they were all 0. Fade from 150 s, lock at 300, screen off at 450,
+    suspend at 600, AC and battery. Backup: `~/.config/DankMaterialShell/settings.json.bak-2026-11-29-idle`.
+  - **Stay awake works** through DMS's inhibit, and the island holds idle while media plays.
+- **Desktop music widget** (`view/widgets/music/`): shows under the clock only for a real track (a title, and at
+  least 30 s when a length is known). Owner: it was too big and missing from Edit widgets. Now it's 4 columns
+  by default and placed like the clock: click or Tab chooses the widget, and `widgets.place` carries `widget`.
+- **Frontend switch from DMS:** Super+Ctrl+Shift+Z or the "Switch to ZÆTHERION" launcher entry
+  (`~/.local/share/applications/zaetherion-frontend.desktop`; keybinds backup `.pre-frontend-key-2026-11-29`).
+- **Shell.qml ribbon:** the binding loop fix (restand a tick later) is **not verified yet**; check the live log
+  after the next restart.
+
+**Owner:**
+- Rebuild Quickshell:
+  `cd ~/.cache/dots-hyprland/sdata/dist-arch/illogical-impulse-quickshell-git && makepkg -fsi`
+- Then run `~/src/zaetherion-shell/tools/live-restart`. The live core and view predate `b04fbae`: the editor,
+  the smaller default and the junk-player filter all need it.
+- Stay awake is on indefinitely, so the idle timers don't run until it's off.
+- Pick from Astra's open studies: sky faces, Fluid notes, the Idle reading variation, presets, draw/edge,
+  island lyrics.
+
+**Astra:** `docs/MOTION_BRIEF.md`. The owner finds the motion "bland as FUCK": the music widget first, then the
+desktop widgets, then three surfaces of your pick, two or three options each. Still owed: P4's values
+(DesktopLook roles, `flowDuration`'s rule, the menu-row skins).
+
+**Claude B:**
+- S1, the vault (your worktree `zaetherion-shell-s1` has uncommitted work from 27 Nov 15:21). Rebase it onto this
+  `s0-seed`: S4's `core/study/log.py` is in.
+- Then S5, the review ladder.
+- Don't rewire Idle or the music widget; both are done.
+
+**Claude A next:** Angular desktop notes (Astra's `view/widgets/notes/AngularNotes`, approved), fed from S1's
+vault once it lands. Then whatever Astra's motion studies the owner picks.
+**Lesson:** I branched in the main checkout twice today, and the live view runs from it. Use a worktree.
+
 # 29 November 2026, night · Opus (Claude A) → Astra: **motion brief: "the animations are bland as FUCK"**
 
 Owner, on the live desktop: the music widget "looks so still and bland", the desktop widgets too, "and also the
