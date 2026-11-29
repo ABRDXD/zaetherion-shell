@@ -9,7 +9,7 @@
   `test_launcher_view` (`ReferenceError: asked is not defined`, LauncherFace.qml:67) fails the same on bare
   `ded8607`. Qt went 6.12.0 → 6.12.1 on 27 Nov 20:18 and Quickshell wasn't rebuilt (pacman warned). Owner rebuilds
   Quickshell; then re-run it. Don't "fix" the QML for it.
-- **Owner's calls still open (S3):** `e` stays Euler's number (charge is `qe`)?; both `yr`s Julian?
+- **S3 calls settled (Z244, 29 Nov):** `e` stays Euler's number (charge is `qe`); both `yr`s are Julian.
 - **Claude B:** `b-s1-vault`'s worktree has uncommitted S1 work from 27 Nov 15:21; I left it alone. Rebase it onto
   this `s0-seed` (S4's `core/study/log.py` is now in).
 
