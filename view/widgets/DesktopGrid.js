@@ -7,6 +7,7 @@
 var COLUMNS = 12;
 var MARGIN = 36;
 var FACE_RATIO = 209 / 780;  // the clock's sheet
+var MUSIC_RATIO = 285 / 684;  // the music widget's face (Z245)
 
 function metrics(width) {
     var gutter = width < 920 ? 12 : 16;
@@ -31,10 +32,10 @@ function rect(pose, width, height, ratio) {
 }
 
 // The pose a drag leaves: whole columns (snapped), the height as a share, clamped to the grid and the screen.
-function moved(start, dx, dy, width, height, minSpan) {
+function moved(start, dx, dy, width, height, minSpan, ratio) {
     var step = pitch(width);
     var column = Math.max(0, Math.min(COLUMNS - start.span, start.column + Math.round(dx / step)));
-    var box = rect(start, width, height);
+    var box = rect(start, width, height, ratio);
     var half = box.height / 2 / height;
     var y = Math.max(half, Math.min(1 - half, start.y + dy / height));
     return { column: column, span: start.span, y: Math.round(y * 10000) / 10000, angle: start.angle };

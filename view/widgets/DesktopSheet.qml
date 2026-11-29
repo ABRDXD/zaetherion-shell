@@ -18,7 +18,7 @@ FocusScope {
     property real presence: 1
     signal dismissed()
     signal openSettings(string section)
-    signal placed(var pose)
+    signal placed(string widget, var pose)
     signal showWidgets(bool on)
     signal switchFrontend()
     readonly property bool shown: widgets?.shown !== false
@@ -93,7 +93,7 @@ FocusScope {
             screenSize: Qt.size(root.width, root.height)
             widgets: root.widgets
             wallpaper: root.wallpaper
-            onPlaced: pose => root.placed(pose)
+            onPlaced: (widget, pose) => root.placed(widget, pose)
             onShowWidgets: on => root.showWidgets(on)
             onClosed: root.dismissed()
         }

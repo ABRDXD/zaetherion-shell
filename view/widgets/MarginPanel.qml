@@ -10,6 +10,7 @@ Rectangle {
     required property color signal
     required property string sans
     required property string labelFamily
+    property string name: "Modern Clock"
     required property string tool
     required property string activeTool
     required property int column
@@ -39,7 +40,7 @@ Rectangle {
     color: panel.look.sheet
     Item {
         x: 24; y: 40; width: parent.width - 48; height: parent.height - y
-        Words { y: 7; text: "Modern Clock"; color: panel.stock; font.pixelSize: panel.titleSize; font.weight: Font.DemiBold }
+        Words { y: 7; text: panel.name; color: panel.stock; font.pixelSize: panel.titleSize; font.weight: Font.DemiBold }
         Rectangle { y: 77; width: parent.width; height: 1; color: panel.look.sheetRule }
         Column {
             y: 97; width: parent.width; spacing: 6
@@ -75,9 +76,9 @@ Rectangle {
         }
         Fine {
             y: 365; width: parent.width; wrapMode: Text.WordWrap; color: panel.look.sheetNote
-            text: panel.tool === "Move" ? "Set the starting column on the ruler. Drag the clock to place it vertically."
-                : panel.tool === "Resize" ? "Set the width in columns on the ruler, or drag across the clock."
-                : "Set the angle on the ruler, or turn the clock about its centre."
+            text: panel.tool === "Move" ? "Set the starting column on the ruler. Drag the widget to place it vertically. Click the other widget to edit it."
+                : panel.tool === "Resize" ? "Set the width in columns on the ruler, or drag across the widget."
+                : "Set the angle on the ruler, or turn the widget about its centre."
         }
     }
 }

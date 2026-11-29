@@ -11,6 +11,7 @@ Item {
     required property color signal
     required property color signalInk
     required property string labelFamily
+    property string name: "Modern Clock"
     property alias rotationTarget: rotateTab
     property alias resizeTarget: resizeTab
     readonly property int labelSize: 13 // the study's handle labels
@@ -23,7 +24,7 @@ Item {
     Rectangle {
         x: 0; y: -32; width: clockName.implicitWidth + 20; height: 29
         color: handles.stock; radius: handles.fluid ? 10 : 0
-        Label { id: clockName; anchors.centerIn: parent; text: "Modern Clock"; color: handles.paper }
+        Label { id: clockName; anchors.centerIn: parent; text: handles.name; color: handles.paper }
     }
     Rectangle {
         anchors.horizontalCenter: parent.horizontalCenter; y: -34

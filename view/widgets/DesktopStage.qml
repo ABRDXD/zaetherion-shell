@@ -21,9 +21,9 @@ Item {
     property var media: null
     property var lyrics: null
     readonly property var musicPose: widgets?.monitors?.[monitor]?.music ?? widgets?.defaults?.music
-        ?? ({ column: 3, span: 6, y: 0.77, angle: 0 })
+        ?? ({ column: 4, span: 4, y: 0.71, angle: 0 })
     readonly property rect musicRect: {
-        const r = Grid.rect(musicPose, width, height, 285 / 684);
+        const r = Grid.rect(musicPose, width, height, Grid.MUSIC_RATIO);
         return Qt.rect(r.x, r.y, r.width, r.height);
     }
     readonly property var music: musicLoader.item?.music ?? null

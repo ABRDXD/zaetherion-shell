@@ -36,14 +36,15 @@ Scope {
     QtObject {
         id: core
         property var calls: []
-        property var widgetsData: ({ layout: "Default", layouts: ["Default"], columns: 12, minSpan: { clock: 3 }, monitors: ({}),
-            defaults: { clock: { column: 2, span: 8, y: 0.42, angle: 0 } }, face: {} })
+        property var widgetsData: ({ layout: "Default", layouts: ["Default"], columns: 12, minSpan: { clock: 3, music: 3 }, monitors: ({}),
+            defaults: { clock: { column: 2, span: 8, y: 0.42, angle: 0 }, music: { column: 4, span: 4, y: 0.71, angle: 0 } }, face: {} })
         property var wallpaperData: ({ applied: "" })
         function request(op, args, callback) {
             calls = calls.concat([[op, args]]);
             if (op === "widgets.place") {
                 const monitors = Object.assign({}, widgetsData.monitors);
-                monitors[args.monitor] = { clock: { column: args.column, span: args.span, y: args.y, angle: args.angle } };
+                monitors[args.monitor] = Object.assign({}, monitors[args.monitor] ?? {},
+                    { [args.widget ?? "clock"]: { column: args.column, span: args.span, y: args.y, angle: args.angle } });
                 widgetsData = Object.assign({}, widgetsData, { monitors: monitors });
             }
             if (callback) callback(true, widgetsData);
@@ -140,9 +141,35 @@ Scope {
             case 18: {
                 const last = harness.places().slice(-1)[0];
                 harness.say("rulerSaved", [last.angle, harness.sheet.editor.tool]);
+                // Z245: the music widget is placed the same way; Tab chooses it.
+                const ed = harness.sheet.editor;
+                harness.say("bothOnTheDesk", [!!harness.named(ed, "editorClock"), !!harness.named(ed, "editorMusic")]);
+                ed.selectNext();
+                harness.say("musicChosen", [ed.selected, ed.pose.column, ed.pose.span, harness.named(ed, "marginPanel").name]);
+                harness.named(ed, "marginPanel").toolRequested("Resize");
+                harness.named(ed, "marginPanel").valueRequested(5);
+                break;
+            }
+            case 19: {
+                const ed = harness.sheet.editor;
+                const last = harness.places().slice(-1)[0];
+                harness.say("musicSaved", [last.widget, last.span, last.column]);
+                const c = ed.box, w = ed.screenSize.width;
+                ed.begin("Move", Qt.point(c.x + 10, c.y + 10)); ed.track(Qt.point(c.x + 10 + 2 * (w / 12), c.y + 10)); ed.end();
+                break;
+            }
+            case 20: {
+                const last = harness.places().slice(-1)[0];
+                harness.say("musicMoved", [last.widget, last.column, last.span]);
+                harness.say("clockKept", core.widgetsData.monitors[harness.mon].clock.angle);
+                harness.sheet.editor.closed();
+                break;
+            }
+            case 21:
+                harness.say("stageMusicPose", [harness.stage.musicPose.column, harness.stage.musicPose.span]);
                 harness.say("done", true);
                 Qt.quit();
-            }
+                break;
             }
         }
     }
@@ -206,6 +233,15 @@ class DesktopEditorRun(unittest.TestCase):
         self.assertEqual(self.heard("fluidEditor"), [True, True, True, False])
         self.assertEqual(self.heard("reopenedPose"), [0, 6, 90])  # what was saved, after reopening
         self.assertEqual(self.heard("rulerSaved"), [-30, "Rotate"])
+
+    def test_the_music_widget_is_placed_like_the_clock(self):
+        # Z245, owner 29 Nov: it was missing from the editor.
+        self.assertEqual(self.heard("bothOnTheDesk"), [True, True])
+        self.assertEqual(self.heard("musicChosen"), ["music", 4, 4, "Music"])
+        self.assertEqual(self.heard("musicSaved"), ["music", 5, 4])
+        self.assertEqual(self.heard("musicMoved"), ["music", 6, 5])
+        self.assertEqual(self.heard("clockKept"), -30)   # editing the music widget leaves the clock's pose
+        self.assertEqual(self.heard("stageMusicPose"), [6, 5])
 
 
 if __name__ == "__main__":

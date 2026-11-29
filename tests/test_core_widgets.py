@@ -21,8 +21,8 @@ class WidgetsTests(unittest.TestCase):
         self.assertEqual(snap["monitors"], {})
         self.assertEqual(snap["defaults"]["clock"], DEFAULT_POSE)
         # Z245: the music widget has its own place, under the clock.
-        self.assertEqual(snap["defaults"]["music"], {"column": 3, "span": 6, "y": 0.77, "angle": 0})
-        self.assertEqual(snap["minSpan"]["music"], 4)
+        self.assertEqual(snap["defaults"]["music"], {"column": 4, "span": 4, "y": 0.71, "angle": 0})
+        self.assertEqual(snap["minSpan"]["music"], 3)
         self.assertEqual(snap["face"], FACE)
         self.assertFalse((self.dir / "widgets.json").exists())
 

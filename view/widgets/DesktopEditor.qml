@@ -1,13 +1,15 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import qs.view.ui
+import qs.view.widgets.music
 import "DesktopGrid.js" as Grid
 
 // Edit widgets (Z46, Z86; Astra's tools/widget-editor-study, owner's picks 24 Nov: A · Chase in Angular,
-// B · Margin in Fluid). One screen's desktop, scaled into the sheet with its 12 columns; the clock at its pose.
-// Chase: drag the clock to move it, the upper tab turns it, the lower-right tab changes its span. Margin: choose
-// Move, Resize or Rotate in the side panel, then drag the clock or set the value on its ruler. Every change is
-// saved through the core (widgets.place) a moment after it settles; Escape or Preview returns to the desktop.
+// B · Margin in Fluid). One screen's desktop, scaled into the sheet with its 12 columns; each widget at its pose.
+// A click (or Tab) chooses the widget to edit: the clock or the music widget (Z245). Chase: drag it to move it, the
+// upper tab turns it, the lower-right tab changes its span. Margin: choose Move, Resize or Rotate in the side
+// panel, then drag it or set the value on its ruler. Every change is saved through the core (widgets.place) a
+// moment after it settles; Escape or Preview returns to the desktop.
 FocusScope {
     id: root
     required property bool fluid
@@ -17,14 +19,36 @@ FocusScope {
     property string wallpaper: ""
     // Placement follows the form (the owner's picks); a test may ask for the other.
     property bool margin: fluid
-    signal placed(var pose)
+    signal placed(string widget, var pose)
     signal closed()
     signal showWidgets(bool on)
     readonly property bool shown: widgets?.shown !== false
 
-    readonly property var savedPose: widgets?.monitors?.[monitor]?.clock ?? widgets?.defaults?.clock
-        ?? ({ column: 2, span: 8, y: 0.42, angle: 0 })
-    readonly property int minSpan: widgets?.minSpan?.clock ?? 3
+    // The widgets the editor places, in Tab order: name shown on the handles, the face's height to width, the
+    // pose before the core answers.
+    readonly property var kinds: ({
+        clock: { name: "Modern Clock", ratio: Grid.FACE_RATIO, fallback: { column: 2, span: 8, y: 0.42, angle: 0 } },
+        music: { name: "Music", ratio: Grid.MUSIC_RATIO, fallback: { column: 4, span: 4, y: 0.71, angle: 0 } }
+    })
+    readonly property var order: ["clock", "music"]
+    property string selected: "clock"
+    readonly property string selectedName: kinds[selected].name
+    readonly property real ratio: kinds[selected].ratio
+    function saved(widget) {
+        return widgets?.monitors?.[monitor]?.[widget] ?? widgets?.defaults?.[widget] ?? kinds[widget].fallback;
+    }
+    function boxOf(widget, p) {
+        const r = Grid.rect(p, screenSize.width, screenSize.height, kinds[widget].ratio);
+        return Qt.rect(r.x, r.y, r.width, r.height);
+    }
+    function select(widget) {
+        if (widget === selected || gesture) return;
+        if (commit.running) { commit.stop(); root.placed(selected, pose); }
+        selected = widget;
+        pose = savedPose;
+    }
+    readonly property var savedPose: saved(selected)
+    readonly property int minSpan: widgets?.minSpan?.[selected] ?? 3
     property var pose: savedPose
     onSavedPoseChanged: if (!gesture && !commit.running) pose = savedPose
     property string tool: "Move"
@@ -47,10 +71,7 @@ FocusScope {
     readonly property int wordSize: look.wordSize
     readonly property int fineSize: look.fineSize
 
-    readonly property rect box: {
-        const r = Grid.rect(pose, screenSize.width, screenSize.height);
-        return Qt.rect(r.x, r.y, r.width, r.height);
-    }
+    readonly property rect box: boxOf(selected, pose)
 
     function change(next) {
         pose = next;
@@ -69,12 +90,12 @@ FocusScope {
         if (!gesture) return;
         const dx = point.x - origin.x, dy = point.y - origin.y;
         if (gesture === "Move") {
-            change(Grid.moved(start, dx, dy, screenSize.width, screenSize.height, minSpan));
+            change(Grid.moved(start, dx, dy, screenSize.width, screenSize.height, minSpan, ratio));
         } else if (gesture === "Resize") {
             const rad = start.angle * Math.PI / 180;
             change(Grid.resized(start, dx * Math.cos(rad) + dy * Math.sin(rad), screenSize.width, minSpan));
         } else {
-            const r = Grid.rect(start, screenSize.width, screenSize.height);
+            const r = Grid.rect(start, screenSize.width, screenSize.height, ratio);
             const centre = Qt.point(r.x + r.width / 2, r.y + r.height / 2);
             change(Grid.turned(start, bearing(point, centre) - bearing(origin, centre)));
         }
@@ -82,13 +103,15 @@ FocusScope {
     function end() {
         gesture = "";
         commit.stop();
-        root.placed(pose);
+        root.placed(selected, pose);
     }
 
-    Timer { id: commit; interval: 250; onTriggered: root.placed(root.pose) }
+    Timer { id: commit; interval: 250; onTriggered: root.placed(root.selected, root.pose) }
 
     focus: true
     Keys.onEscapePressed: root.closed()
+    function selectNext() { select(order[(order.indexOf(selected) + 1) % order.length]); }
+    Keys.onTabPressed: selectNext()
 
     component Words: Text {
         font.family: root.sans
@@ -203,13 +226,24 @@ FocusScope {
                     x: root.box.x; y: 25; width: root.box.width; height: 3
                     color: root.look.frame
                 }
+                // The widget not being edited: at its saved pose, dimmed; a click chooses it.
+                Item {
+                    readonly property string widget: root.selected === "clock" ? "music" : "clock"
+                    readonly property rect at: root.boxOf(widget, root.saved(widget))
+                    objectName: widget === "music" ? "editorMusic" : "editorClock"
+                    x: at.x; y: at.y; width: at.width; height: at.height
+                    rotation: root.saved(widget).angle
+                    opacity: (root.shown ? 1 : 0.35) * 0.55
+                    Loader { anchors.fill: parent; sourceComponent: parent.widget === "music" ? musicPreview : clockPreview }
+                    TapHandler { onTapped: root.select(parent.widget) }
+                }
                 Item {
                     id: selection
-                    objectName: "editorClock"
+                    objectName: root.selected === "music" ? "editorMusic" : "editorClock"
                     x: root.box.x; y: root.box.y; width: root.box.width; height: root.box.height
                     rotation: root.pose.angle
                     opacity: root.shown ? 1 : 0.35  // hidden on the desktop; still placeable here
-                    DesktopClock { anchors.fill: parent; fluid: root.fluid; face: root.widgets?.face ?? ({}) }
+                    Loader { anchors.fill: parent; sourceComponent: root.selected === "music" ? musicPreview : clockPreview }
                     DragSurface { objectName: "moveArea"; anchors.fill: parent; kind: root.margin ? root.tool : "Move" }
                     // Registration marks show the actual rotated bounds.
                     Repeater {
@@ -227,6 +261,7 @@ FocusScope {
                         active: !root.margin
                         sourceComponent: ChaseHandles {
                             id: handles
+                            name: root.selectedName
                             angle: root.pose.angle; span: root.pose.span
                             fluid: root.fluid; stock: root.stock; paper: root.paper
                             signal: root.signal; signalInk: root.signalInk
@@ -247,6 +282,7 @@ FocusScope {
                 objectName: "marginPanel"
                 fluid: root.fluid; stock: root.stock; paper: root.paper; signal: root.signal
                 sans: root.sans; labelFamily: root.fluid ? root.sans : root.mono
+                name: root.selectedName
                 tool: root.tool; activeTool: root.activeTool
                 column: root.pose.column; span: root.pose.span; angle: root.pose.angle
                 minimum: tool === "Rotate" ? -180 : tool === "Move" ? 1 : root.minSpan
@@ -259,6 +295,24 @@ FocusScope {
                     else next.span = value;
                     root.change(next);
                 }
+            }
+        }
+    }
+
+    Component {
+        id: clockPreview
+        DesktopClock { fluid: root.fluid; face: root.widgets?.face ?? ({}) }
+    }
+    // The music widget's face with no player (what it shows before a track), scaled like the desktop's.
+    Component {
+        id: musicPreview
+        Item {
+            MusicFace {
+                width: 684; height: 285
+                scale: parent.width / 684
+                transformOrigin: Item.TopLeft
+                available: false; playing: false; hasCover: false; artUrl: ""
+                title: ""; artist: ""; lines: []; cuePosition: 0; elapsed: 0; duration: 0; spectrum: [] // scale: a track length (none), not a motion
             }
         }
     }

@@ -69,8 +69,8 @@ Scope {
         root.core?.request("widgets.show", { on: on },
                            (ok, result) => { if (!ok) console.warn("widgets.show: " + (result?.message ?? "failed")); });
     }
-    function place(monitor, pose) {
-        root.core?.request("widgets.place", { monitor: monitor, column: pose.column, span: pose.span, y: pose.y, angle: pose.angle },
+    function place(monitor, widget, pose) {
+        root.core?.request("widgets.place", { monitor: monitor, widget: widget, column: pose.column, span: pose.span, y: pose.y, angle: pose.angle },
                            (ok, result) => { if (!ok) console.warn("widgets.place: " + (result?.message ?? "failed")); });
     }
 
@@ -119,7 +119,7 @@ Scope {
                 target: slot.sheet
                 function onDismissed() { slot.sheetMode = ""; }
                 function onOpenSettings(section) { root.openSettings(section); }
-                function onPlaced(pose) { root.place(slot.monitor, pose); }
+                function onPlaced(widget, pose) { root.place(slot.monitor, widget, pose); }
                 function onShowWidgets(on) { root.show(on); }
                 function onSwitchFrontend() { root.switchFrontend(); }
             }
