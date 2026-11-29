@@ -1367,8 +1367,10 @@ Item {
                     && Math.abs(standX - field.ribbonX) < 0.5
                 Appear { id: ribbonIn; shown: navigation.wanted; scope: root; name: "shell.ribbon" }
                 function restand() { if (ribbonIn.value === 0) standX = field.ribbonX; }
-                Connections { target: ribbonIn; function onValueChanged() { navigation.restand(); } }
-                Connections { target: field; function onRibbonXChanged() { navigation.restand(); } }
+                // A tick later: while the panel is hidden the fade settles at once, and moving here in the same
+                // breath re-decided `wanted`, which settled the fade again (a binding loop on `value` and `wanted`).
+                Connections { target: ribbonIn; function onValueChanged() { Qt.callLater(navigation.restand); } }
+                Connections { target: field; function onRibbonXChanged() { Qt.callLater(navigation.restand); } }
                 Component.onCompleted: standX = field.ribbonX
                 x: standX
                 y: field.peekY + 8

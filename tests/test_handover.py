@@ -57,10 +57,13 @@ class Handover(unittest.TestCase):
             env.update(XDG_RUNTIME_DIR=str(runtime), FORM=form)
             run = subprocess.run(["qs", "--no-color", "--log-rules", "qml.debug=true", "-p", env["FART_VIEW_ENTRY"]],
                                  env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=90)
+        self.loops = [l for l in (run.stdout + run.stderr).splitlines() if "Binding loop" in l]
         return frames(run.stdout + run.stderr)
 
     def check(self, form):
         rows = self.measure(form)
+        # The ribbon's stand and its fade once set each other while hidden (live log, 29 Nov).
+        self.assertEqual(self.loops, [])
         self.assertEqual(sorted(set(r[0] for r in rows) & set(PHASES)), sorted(PHASES), "a phase didn't run")
         self.assertTrue(all(set(PARTS) <= set(r[2]) for r in rows if r[0] in PHASES), "a part went missing")
         self.assertEqual(problems(rows), [])
