@@ -98,7 +98,7 @@ class StudyUnitsTests(unittest.TestCase):
         for text, shown in [("1 pc to ly", "1 pc = 3.26156 ly"), ("5 MeV to J", "5 MeV = 8.01088e-13 J"),
                             ("1 AU to km", "1 AU = 1.49598e+08 km"), ("5000 Å to nm", "5000 Å = 500 nm"),
                             ("1 erg to eV", "1 erg = 6.24151e+11 eV"), ("2 solar mass to kg", "2 M☉ = 3.97694e+30 kg"),
-                            ("1 light year to km", "1 ly = 9.46073e+12 km"), ("10 parsecs to km", "10 pc = 3.08568e+14 km"),
+                            ("1 light year to km", "1 ly = 9.46073e+12 km"), ("1 yr to days", "1 yr = 365.25 d"), ("10 parsecs to km", "10 pc = 3.08568e+14 km"),
                             ("1 solar luminosity to erg/s", "1 L☉ = 3.828e+33 erg/s"), ("3 mJy to Jy", "3 mJy = 0.003 Jy"),
                             ("1 Jy to W/m2/Hz", "1 Jy = 1e-26 W m⁻² Hz⁻¹"), ("1 Mpc to ly", "1 Mpc = 3.26156e+06 ly"),
                             ("1 kcal to J", "1 kcal = 4184 J")]:

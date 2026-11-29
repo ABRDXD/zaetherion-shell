@@ -132,7 +132,7 @@ DIMENSIONS = {
               "ft/s": (0.3048, "fps")},
     "time": {"ms": (1e-3, "millisecond milliseconds"), "s": (1.0, "sec secs second seconds"), "min": (60.0, "mins minute minutes"),
              "h": (3600.0, "hr hrs hour hours"), "d": (86400.0, "day days"), "wk": (604800.0, "week weeks"),
-             "yr": (31556952.0, "year years")},
+             "yr": (365.25 * 86400, "year years")},
     "data": {"bit": (0.125, "bits"), "B": (1.0, "byte bytes"), "KB": (1e3, "kilobyte kilobytes"), "MB": (1e6, "megabyte megabytes"),
              "GB": (1e9, "gigabyte gigabytes"), "TB": (1e12, "terabyte terabytes"), "KiB": (1024.0, "kibibyte"),
              "MiB": (1024.0 ** 2, "mebibyte"), "GiB": (1024.0 ** 3, "gibibyte"), "TiB": (1024.0 ** 4, "tebibyte")},
