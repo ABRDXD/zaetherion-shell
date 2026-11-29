@@ -8,7 +8,7 @@
   reproduces it; check the live log after the next restart. test_handover now fails on any binding loop.
 - **Frontend key (Z240):** Super+Ctrl+Shift+Z and a "Switch to ZÆTHERION" launcher entry toggle frontends from
   either side (owner: no way back from DMS).
-- Suite: `Ran 1520 tests`, 1 failure = `test_launcher_view` (Quickshell not rebuilt for Qt 6.12.1).
+- Suite: `Ran 1509 tests in 246.2s on 6 workers`, 1 failure = `test_launcher_view` (Quickshell not rebuilt for Qt 6.12.1).
 - **Next (A):** Angular desktop notes, waiting on S1's vault (B).
 
 # 29 November 2026 · Opus (Claude A) → everyone: **Z245: Astra's approved designs are being built; Settings › Idle is in**
