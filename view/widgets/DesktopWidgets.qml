@@ -17,6 +17,10 @@ Scope {
     property var core: null
     // The host's wallpaper domain: a screen that shows its own picture (DMS per-screen) inks against that one.
     property var hostWallpaper: null
+    // The host's media and lyrics domains, for the music widget (Z245); without them it never shows.
+    property var hostMedia: null
+    property var hostLyrics: null
+    signal musicShown()
     function wallpaperFor(monitor) {
         return root.hostWallpaper?.byScreen?.[monitor] || (root.core?.wallpaperData?.applied ?? "");
     }
@@ -197,6 +201,9 @@ Scope {
                     item.stage.presence = Qt.binding(() => deskIn.value);
                     item.widgets = Qt.binding(() => root.core?.widgetsData ?? null);
                     item.stage.wallpaper = Qt.binding(() => slot.wallpaper);
+                    item.stage.media = Qt.binding(() => root.hostMedia);
+                    item.stage.lyrics = Qt.binding(() => root.hostLyrics);
+                    item.stage.musicShown.connect(root.musicShown);
                     item.stage.clockHidden = Qt.binding(() => slot.arriving || !root.arrivalChecked);
                 }
             }
@@ -214,6 +221,8 @@ Scope {
                         anchors.fill: parent
                         widgets: root.core?.widgetsData ?? null
                         wallpaper: slot.wallpaper
+                        media: root.hostMedia
+                        lyrics: root.hostLyrics
                         monitor: slot.monitor
                         clockHidden: slot.arriving
                         presence: deskIn.value

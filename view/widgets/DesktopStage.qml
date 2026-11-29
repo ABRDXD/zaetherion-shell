@@ -1,9 +1,10 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import qs.view.ui
+import qs.view.widgets.music
 import "DesktopGrid.js" as Grid
 
-// What one screen's desktop holds: the clock at its pose on the 12-column grid (core/widgets.py's snapshot; the
+// What one screen's desktop holds: the clock and, while a player is, the music widget (Z245), each at its pose on the 12-column grid (core/widgets.py's snapshot; the
 // default pose until the core answers). The window around it is DesktopLayer (or a test's plain window).
 Item {
     id: root
@@ -16,6 +17,18 @@ Item {
         return Qt.rect(r.x, r.y, r.width, r.height);
     }
     readonly property alias clock: clockItem
+    // The music widget: Astra's 684 × 285 face, scaled to its pose's width.
+    property var media: null
+    property var lyrics: null
+    readonly property var musicPose: widgets?.monitors?.[monitor]?.music ?? widgets?.defaults?.music
+        ?? ({ column: 3, span: 6, y: 0.77, angle: 0 })
+    readonly property rect musicRect: {
+        const r = Grid.rect(musicPose, width, height, 285 / 684);
+        return Qt.rect(r.x, r.y, r.width, r.height);
+    }
+    readonly property var music: musicLoader.item?.music ?? null
+    // The lyrics are among the host's deferred domains: the music widget asks for them when it appears.
+    signal musicShown()
     // While the login lands into it (Z55) the clock is drawn by the login, then shown here.
     property bool clockHidden: false
     // How far the desk's own arrival or leaving has come (DesktopWidgets: 0 gone … 1 here).
@@ -58,5 +71,33 @@ Item {
         transform: widgetsIn.shift
         face: root.widgets?.face ?? ({})
         wallpaperTone: root.wallpaperTone
+    }
+
+    Loader {
+        id: musicLoader
+        objectName: "desktopMusic"
+        onLoaded: root.musicShown()
+        active: root.media !== null && root.lyrics !== null && root.media.active !== null
+        x: root.musicRect.x
+        y: root.musicRect.y
+        width: root.musicRect.width
+        height: root.musicRect.height
+        rotation: root.musicPose.angle
+        visible: widgetsIn.present
+        opacity: widgetsIn.value * root.presence
+        // The Loader sizes its item to the pose, so the face (drawn at 684 × 285) is scaled inside a plain holder.
+        sourceComponent: Item {
+            readonly property alias music: music
+            DesktopMusic {
+                id: music
+                width: 684
+                height: 285
+                scale: root.musicRect.width / 684
+                transformOrigin: Item.TopLeft
+                media: root.media
+                lyrics: root.lyrics
+                shown: widgetsIn.present && root.presence > 0
+            }
+        }
     }
 }

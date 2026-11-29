@@ -18,8 +18,11 @@ from core.store import read_json, write_json
 log = logging.getLogger("fart.widgets")
 
 COLUMNS = 12
-WIDGETS = {"clock": {"minSpan": 3}}
-DEFAULT_POSE = {"column": 2, "span": 8, "y": 0.42, "angle": 0}
+DEFAULT_POSE = {"column": 2, "span": 8, "y": 0.42, "angle": 0}  # the clock's
+# Each widget's smallest span and default pose. The music widget (Z245, shown while a player is) sits centred under
+# the clock: six columns, its centre at 77 % of the height (on 1920 × 1080 it ends 60 px above the bottom).
+WIDGETS = {"clock": {"minSpan": 3, "pose": DEFAULT_POSE},
+           "music": {"minSpan": 4, "pose": {"column": 3, "span": 6, "y": 0.77, "angle": 0}}}
 # The ink is "auto" (owner, 25 Nov): the palette's ink or background, whichever reads on the wallpaper.
 FACE = {"spacing": "original", "date": "full", "hours": 24, "ink": "auto"}
 VERSION = 2
@@ -95,12 +98,12 @@ class Widgets:
     def snapshot(self) -> dict:
         layout = self.state["layouts"][self.state["layout"]]
         return {"shown": self.state["shown"], "layout": self.state["layout"], "layouts": list(self.state["layouts"]),
-                "monitors": {m: dict(p) for m, p in layout.items()}, "defaults": {w: dict(DEFAULT_POSE) for w in WIDGETS},
+                "monitors": {m: dict(p) for m, p in layout.items()}, "defaults": {w: dict(spec["pose"]) for w, spec in WIDGETS.items()},
                 "columns": COLUMNS, "minSpan": {w: spec["minSpan"] for w, spec in WIDGETS.items()},
                 "face": dict(self.state["face"])}
 
     def pose(self, monitor: str, widget: str = "clock") -> dict:
-        return dict(self.state["layouts"][self.state["layout"]].get(monitor, {}).get(widget, DEFAULT_POSE))
+        return dict(self.state["layouts"][self.state["layout"]].get(monitor, {}).get(widget, WIDGETS.get(widget, {}).get("pose", DEFAULT_POSE)))
 
     def _commit(self):
         write_json(self.path, self.state)

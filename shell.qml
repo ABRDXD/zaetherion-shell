@@ -82,6 +82,9 @@ ShellRoot {
         wanted: root.islandWanted
         workspaces: adapter.workspaces
         hostWallpaper: adapter.wallpaper
+        hostMedia: adapter.media
+        hostLyrics: adapter.lyrics
+        onMusicShown: adapter.loadDeferred()
         core: client
         // Settings over the last room shown (Z232, audit F16: it landed on Devices), once the menu has gone, so
         // the hand-over reads as one move. (When the menu folds, P4.2, this waits for the fold's end.)
