@@ -1,6 +1,7 @@
 pragma Singleton
 import qs.view.contract
 import qs.view.shell
+import "Contrast.js" as Contrast
 import QtQuick
 import Quickshell
 import "Contrast.js" as Contrast
@@ -96,6 +97,10 @@ Singleton {
     readonly property color atmosphere: "#6fb7d6" // a planet's thin air, lit by the disc (Fluid Timers)
     function starColor(rank: int): color { return spectral[Math.max(0, Math.min(rank, spectral.length - 1))]; }
 
+    function readable(fg: color, grounds: var): color { return Contrast.readable(fg, grounds); }
+    function inkOn(ground: color, dark: var, light: var): color {
+        return Contrast.inkOn(ground, dark ?? background, light ?? ink);
+    }
     function linearChannel(value: real): real {
         return value <= 0.04045 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4);
     }
