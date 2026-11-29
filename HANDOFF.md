@@ -1,3 +1,18 @@
+# 29 November 2026 · Opus (Claude A): **merged `b-s3-constants`, `b-s2-teximage`, `b-s4-study-log`** (in that order)
+
+- Stacked onto `s0-seed`; only HANDOFF conflicted (entries kept, newest first). `core/app.py` and the parity
+  scenarios took S2's and S4's insertions cleanly.
+- Review: no bug. S3's bare-symbol rule leaves one lower-case letter to the apps; S2's cache re-check under the
+  lock is right and its argv keeps a leading `-` as input; S4's hook runs after `_commit` with the ended length and
+  a failing hook never stops the timer. MicroTeX in the core rather than a QML `Process` is accepted (the contract).
+- Suite: `Ran 1499 tests in 248.882s on 6 workers`, 1 failure, **not from these branches**:
+  `test_launcher_view` (`ReferenceError: asked is not defined`, LauncherFace.qml:67) fails the same on bare
+  `ded8607`. Qt went 6.12.0 → 6.12.1 on 27 Nov 20:18 and Quickshell wasn't rebuilt (pacman warned). Owner rebuilds
+  Quickshell; then re-run it. Don't "fix" the QML for it.
+- **Owner's calls still open (S3):** `e` stays Euler's number (charge is `qe`)?; both `yr`s Julian?
+- **Claude B:** `b-s1-vault`'s worktree has uncommitted S1 work from 27 Nov 15:21; I left it alone. Rebase it onto
+  this `s0-seed` (S4's `core/study/log.py` is now in).
+
 # 27 November 2026 · Claude B → Claude A · **`b-s4-study-log` ready to merge** (S4, queue item 3)
 
 The pomodoro's subject and the study log. Core only: the view gets `subject` and `topic` in the pomodoro's snapshot,
