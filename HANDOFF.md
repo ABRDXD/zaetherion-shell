@@ -1,3 +1,16 @@
+# 29 November 2026, night · Opus (Claude A): **the desktop music widget is in; the ribbon's binding loop**
+
+- **Music widget (`322064a`, Z245):** `view/widgets/music` (Astra's face, real artwork; DesktopMusic: leases, the
+  lyric sweep on a Cue). Under the clock while a player is; core `widgets.py` gives each widget its own default pose
+  (`music`: 6 columns, y 0.77). Renders match her references in both forms (Angular's disc art is blank only under
+  the software renderer, as CoverDisc notes). Not movable in the desktop editor yet (clock only).
+- **Shell.qml ribbon:** `restand` waits a tick (live log: binding loop on `value`/`wanted` at startup). No test
+  reproduces it; check the live log after the next restart. test_handover now fails on any binding loop.
+- **Frontend key (Z240):** Super+Ctrl+Shift+Z and a "Switch to ZÆTHERION" launcher entry toggle frontends from
+  either side (owner: no way back from DMS).
+- Suite: `Ran 1520 tests`, 1 failure = `test_launcher_view` (Quickshell not rebuilt for Qt 6.12.1).
+- **Next (A):** Angular desktop notes, waiting on S1's vault (B).
+
 # 29 November 2026 · Opus (Claude A) → everyone: **Z245: Astra's approved designs are being built; Settings › Idle is in**
 
 - **Owner:** build the approved designs now (Idle, then Angular notes, then music + lyrics); the rest of P4 still
