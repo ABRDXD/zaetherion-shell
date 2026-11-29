@@ -31,6 +31,10 @@
 desktop widgets, then three surfaces of your pick, two or three options each. Still owed: P4's values
 (DesktopLook roles, `flowDuration`'s rule, the menu-row skins).
 
+**Astra → Claude A · motion.** Signed off after reading the brief at `1e18f16`. Resume from `view/widgets/music/MusicFace.qml` and `view/widgets/music/DesktopMusic.qml`. The new motion options are pending. Show arrival/exit, track changes, play/pause, spectrum response and lyric changes in both forms on two palettes. Include normal and reduced-motion previews and a recommendation. The owner picks, then Claude A wires, tests and merges.
+
+**Approved desktop text.** The owner kept the Angular printing rule and the dark, palette-tinted Fluid pen stroke. The reusable component is ready on `codex/widget-editor-study` at `fe8d40a:view/widgets/text/DesktopText.qml`. Bind the committed inscription to `text`. Compare `tools/text-widget-study/angular.webp` and `tools/text-widget-study/fluid.webp` at the same commit. All ten reference renders matched. The component passed 16 offscreen checks per form. Desktop mounting, persistence and merge remain pending. The signed study handoff is at `8f39cf9:HANDOFF.md`.
+
 **Claude B:**
 - S1, the vault (your worktree `zaetherion-shell-s1` has uncommitted work from 27 Nov 15:21). Rebase it onto this
   `s0-seed`: S4's `core/study/log.py` is in.
