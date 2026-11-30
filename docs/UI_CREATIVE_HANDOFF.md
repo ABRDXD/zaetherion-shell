@@ -1,6 +1,6 @@
 # UI and creative direction — handoff to Claude A
 
-15 November 2026. Applies to every FART / ZÆTHERION surface, including the island,
+15 November 2026. Fluid reference updated 30 November 2026. Applies to every FART / ZÆTHERION surface, including the island,
 launcher, rooms, settings, transient states and transitions.
 
 The owner's instruction: **“SLOP, MEDIOCRITY, SAMEYNESS ISNT ACCEPTED IN THIS PROJECT.”**
@@ -27,6 +27,31 @@ Follow the latest owner decision when older design documents disagree. In partic
   [Home evidence](captures/fluid-home/README.md) and the captures in
   [the Media checkpoint](captures/fluid-phase2/) show implemented progress, not a finished
   design for every room or the surrounding shell.
+
+## Primary reference for Fluid
+
+**The whole Impasto shell is the base for Fluid / Confluence** (Z246). The owner ran it as their daily
+shell for a long time and asked to “copy all of IMPASTO.” Start from the complete upstream tree and carry
+over the shell as a cohesive system. Its entry point is under `home/.config/quickshell`.
+[Impasto repository](https://github.com/andreumassanet/impasto) ·
+[Source revision checked out for this handoff](https://github.com/andreumassanet/impasto/tree/311b808afaef4f5eb729fbbd4df8ed7e1db77bdb) ·
+[Astra implementation brief](FLUID_IMPASTO_BRIEF.md)
+
+- Use the owner's `2026-10-26-155256_impasto.png` as the resting-desktop reference. The wallpaper has room to
+  breathe, a compact black island anchors the top edge, and clusters of rounded matte widgets sit at the
+  sides. Music, lyrics and audio meters give that layout a visible response to playback.
+- Carry over the complete desktop experience, including the bar and morphing island, panels and launcher,
+  notifications and overview, wallpaper and palette behaviour, desktop widgets, dock, materials, settings,
+  and motion. Inventory the accompanying helpers, assets, and session integration so the shell's parts work together.
+- Match the small details that make the owner's daily shell feel polished. Compare the actual rendered
+  proportions, island-to-edge curves, padding, icon and text alignment, type hierarchy, borders, shadows,
+  meter and waveform behaviour, and the placement of secondary readings and controls.
+- Compare each surface in use. Check focus, hover, press and release, empty and unavailable states, the
+  order and timing of content during a morph, and what happens when input interrupts or reverses it. Use
+  the same content and palette where possible. Compare still captures for layout and recordings for motion
+  so a surface can be checked at both desktop scale and close up.
+- Integrate the Fluid presentation with ZÆTHERION's existing actions, theme roles, motion cues, and Silent and
+  Overdrive settings. Retain upstream license notices and record copied files and source revisions in `NOTICE`.
 
 ## Preserve two identities and two modes
 

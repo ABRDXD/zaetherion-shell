@@ -1,3 +1,14 @@
+# 30 November 2026 · Fluid / Confluence: use the whole Impasto shell as the base (Z246)
+
+The owner used Impasto as their main shell for a long time and clarified “copy all of IMPASTO.”
+Use the complete Impasto shell as Fluid's starting point. The
+[creative handoff](docs/UI_CREATIVE_HANDOFF.md#primary-reference-for-fluid) gives the source and scope.
+The owner's 26 October screenshot sets the target for the resting desktop.
+
+The owner singled out Impasto's attention to detail and asked Astra to start. The
+[Astra brief](docs/FLUID_IMPASTO_BRIEF.md) calls for a full surface inventory and a runnable desktop and
+island slice in an isolated worktree, with close comparisons of states and transitions.
+
 # 30 November 2026 · Opus (Claude A) → everyone: the black hole follows the owner's **head** (webcam)
 
 What the owner meant by off-axis: face tracking, not the pointer. `core/headtrack.py` (OpenCV's built-in frontal-face
