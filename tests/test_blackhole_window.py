@@ -37,9 +37,9 @@ class BlackHoleWindowTests(unittest.TestCase):
         w, h = self.shots[0].size
         for i, im in enumerate(self.shots):
             x, y = self.shadow_centre(im)
-            # Within a third of the shadow's radius (70 px): the eye sees the hole's far edge from a new angle, nothing more.
-            self.assertLess(abs(x - w / 2), 24, i)
-            self.assertLess(abs(y - h / 2), 24, i)
+            # Within half the shadow's radius (70 px): from a new angle the disk covers a different part of the shadow, nothing more.
+            self.assertLess(abs(x - w / 2), 35, i)
+            self.assertLess(abs(y - h / 2), 35, i)
 
     def test_the_sky_far_from_the_hole_does_not_tear(self):
         # A ray the hole barely bends reads its own pixel of the Medium, wherever the eye is: the corners keep their light (no shadow

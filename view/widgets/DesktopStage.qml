@@ -84,7 +84,8 @@ Item {
     Loader {
         id: musicLoader
         objectName: "desktopMusic"
-        onLoaded: root.musicShown()
+        // Later: loading the deferred domains changes media and lyrics, which this Loader's `active` reads (a binding loop).
+        onLoaded: Qt.callLater(root.musicShown)
         active: root.media !== null && root.lyrics !== null && root.isTrack(root.media.active)
         x: root.musicRect.x
         y: root.musicRect.y

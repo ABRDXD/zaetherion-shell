@@ -18,6 +18,8 @@ ShellRoot {
     readonly property bool orbit: showing && state.cx !== undefined
     property real time: 0
     property real eyeX: 0
+    property real viewerX: 0
+    property real viewerY: 0
     property real eyeY: 0
     property int frames: 0
     property bool readySent: false
@@ -25,7 +27,18 @@ ShellRoot {
         id: link
         path: Quickshell.env("FART_HEAVY_SOCKET") ?? ""
         connected: true
-        parser: SplitParser { onRead: data => { try { root.state = JSON.parse(data); } catch (error) {} } }
+        parser: SplitParser {
+            onRead: data => {
+                // "eye x y": where the viewer looks from, on its own line so it never replaces the state (and every binding on it).
+                if (data.startsWith("eye ")) {
+                    const v = data.split(" ");
+                    root.viewerX = Number(v[1]) || 0;
+                    root.viewerY = Number(v[2]) || 0;
+                    return;
+                }
+                try { root.state = JSON.parse(data); } catch (error) {}
+            }
+        }
         onConnectedChanged: {
             if (connected)
                 root.linked = true;
@@ -68,9 +81,9 @@ ShellRoot {
         onTriggered: {
             root.time += frameTime;
             // The eye follows the viewer softly, and drifts back straight-on when the pointer leaves the orbit.
-            const v = root.state.viewer ?? { x: 0, y: 0 }, follow = 1 - Math.exp(-frameTime * 5);
-            root.eyeX += (v.x - root.eyeX) * follow;
-            root.eyeY += (v.y - root.eyeY) * follow;
+            const follow = 1 - Math.exp(-frameTime * 9);
+            root.eyeX += ((root.orbit ? root.viewerX : 0) - root.eyeX) * follow;
+            root.eyeY += ((root.orbit ? root.viewerY : 0) - root.eyeY) * follow;
             medium.advance(frameTime);
             medium.emitters = root.showing ? Laws.emitters(root.room, root.time, root.state.data) : [];
             if (++root.frames >= 4 && !root.readySent) {

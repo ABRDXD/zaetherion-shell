@@ -19,6 +19,23 @@ Scope {
     readonly property bool showing: up && scene !== null
     readonly property string message: JSON.stringify(Object.assign({ showing: showing }, scene ?? {}))
     onMessageChanged: send()
+    // Where the viewer looks from ({ x, y }, -1..1, or null): not part of the scene, so a pointer moving at a mouse's rate (up to
+    // 1000 events a second) neither rebuilds the scene nor floods the socket. One short line, at most once a frame.
+    property var viewer: null
+    property string sentEye: ""
+    onViewerChanged: if (!eyeTick.running) eyeTick.start()
+    Timer {
+        id: eyeTick
+        interval: 16 // scale: one frame at 60 Hz; the heavy layer eases the eye between lines
+        onTriggered: {
+            const v = root.viewer, line = v ? "eye " + v.x.toFixed(3) + " " + v.y.toFixed(3) : "eye 0 0";
+            if (root.peer && line !== root.sentEye) {
+                root.sentEye = line;
+                root.peer.write(line + "\n");
+                root.peer.flush();
+            }
+        }
+    }
     function send() {
         if (peer) {
             peer.write(message + "\n");
@@ -35,6 +52,7 @@ Scope {
             onConnectedChanged: {
                 if (connected) {
                     root.peer = link;
+                    root.sentEye = "";
                     root.send();
                 } else if (root.peer === link) {
                     root.peer = null;

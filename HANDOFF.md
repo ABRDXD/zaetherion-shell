@@ -7,6 +7,11 @@ black hole in the overview**. Done for the first two; FBX waits (Qt Quick 3D and
   the smoke doesn't tear. `BlackHole.viewer` (-1..1); `OrbitSystem.viewer` from the pointer over the orbit (null in Silent);
   sent in the heavy scene; `shell-heavy.qml` eases the eye (rate 5/s) and drifts back straight-on when the pointer leaves.
 - **Virtual shadow:** the hole and disk shade a wall `SKY_DEPTH` behind them; it slides against the hole as the eye moves.
+- **Fix, same day (owner: "lagging a lot … it just doesn't work"):** the viewer rode in the scene JSON, so every pointer event
+  (up to 1000/s) rebuilt the scene and replaced the heavy layer's whole state. Now `HeavyLayer.viewer` goes as its own
+  `eye x y` line at most once a frame and never touches the state; `WINDOW` 0.42 → 0.62 so it reads; eye eases at 9/s.
+  Checked end to end on the real heavy process (eye line → new view). Also: `DesktopStage`'s music Loader calls
+  `musicShown` later (`Qt.callLater`): the live log had a binding loop on its `active`.
 - **Still at rest** holds: the eye only moves when the pointer does. Overdrive only (the heavy layer never runs otherwise).
 - Study: `tools/blackhole-window-study/render.py <dir>` (six eyes, hidden desktop); `tests/test_blackhole_window.py`.
 - **Next if the owner likes it:** a webcam head tracker in place of the pointer (opt-in; `/dev/video0` exists), then the
