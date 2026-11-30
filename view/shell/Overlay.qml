@@ -333,7 +333,6 @@ Scope {
     Binding { target: body.shell; property: "spaceBelow"; value: heavy.showing; when: body.shell !== null }
     HeavyLayer {
         id: heavy
-        onShowingChanged: console.info("EYEPROBE showing", showing, "orbitOpen", body.shell?.orbitOpen, "orbit", !!body.shell?.orbit, "drive", Cues.Motion.drive, "engaged", Cues.Motion.engaged)
         opened: root.retained
         // The orbit's centre, in the panel's coordinates; only while the orbit is on the screen and nothing is flying past it.
         scene: {

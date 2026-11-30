@@ -19,7 +19,6 @@ ShellRoot {
     property real time: 0
     property real eyeX: 0
     property real viewerX: 0
-    property int probeN: 0
     property real viewerY: 0
     property real eyeY: 0
     property int frames: 0
@@ -35,7 +34,6 @@ ShellRoot {
                     const v = data.split(" ");
                     root.viewerX = Number(v[1]) || 0;
                     root.viewerY = Number(v[2]) || 0;
-                    if (root.probeN++ % 30 === 0) console.info("EYEPROBE heavy", data, "orbit", root.orbit, "eye", root.eyeX.toFixed(2), root.eyeY.toFixed(2));
                     return;
                 }
                 try { root.state = JSON.parse(data); } catch (error) {}

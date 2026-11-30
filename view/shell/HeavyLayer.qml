@@ -23,8 +23,7 @@ Scope {
     // 1000 events a second) neither rebuilds the scene nor floods the socket. One short line, at most once a frame.
     property var viewer: null
     property string sentEye: ""
-    property int probeN: 0
-    onViewerChanged: { if (probeN++ % 60 === 0) console.info("EYEPROBE panel viewer", JSON.stringify(viewer), "peer", !!peer, "showing", showing); if (!eyeTick.running) eyeTick.start(); }
+    onViewerChanged: if (!eyeTick.running) eyeTick.start()
     Timer {
         id: eyeTick
         interval: 16 // scale: one frame at 60 Hz; the heavy layer eases the eye between lines
