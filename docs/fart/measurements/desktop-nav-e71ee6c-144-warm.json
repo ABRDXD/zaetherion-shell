@@ -1,0 +1,1365 @@
+{
+  "schema": 1,
+  "timestamp": "2026-11-30T17:18:07.624405+00:00",
+  "source": "~/src/zaetherion-shell-motion",
+  "source_commit": "e71ee6c5d087c81f4de9465437b0f8c3c7d50bab",
+  "platform": "wayland/opengl",
+  "motion": "fart",
+  "keep_shell": true,
+  "unfolds": 3,
+  "passes": 2,
+  "warm_cache": true,
+  "dwell_s": 0.25,
+  "interaction": "quiet",
+  "dgpu_before": {
+    "0000:01:00.0": "active",
+    "0000:01:00.1": "suspended"
+  },
+  "dgpu_after": {
+    "0000:01:00.0": "active",
+    "0000:01:00.1": "suspended"
+  },
+  "vrr": false,
+  "checks": {
+    "missed_steady": {
+      "measured": 152,
+      "limit": 0,
+      "status": "fail"
+    },
+    "missed_per_load": {
+      "measured": 7,
+      "limit": 1,
+      "status": "fail"
+    },
+    "gpu_p99_ms": {
+      "measured": 4.9563,
+      "limit": 6.9,
+      "status": "pass"
+    },
+    "render_thread_p99_ms": {
+      "measured": 5,
+      "limit": 6.9,
+      "status": "pass"
+    }
+  },
+  "frames": {
+    "navigations": 27,
+    "refresh_hz": 144.00301,
+    "period_ms": 6.944299289299578,
+    "missed_threshold_ms": 10.416448933949367,
+    "budget_ms": 6.9,
+    "intervals": {
+      "count": 2421,
+      "median": 6.966,
+      "p95": 11.946,
+      "p99": 14.685,
+      "max": 83.35,
+      "over": 147
+    },
+    "rooms": {
+      "fold": {
+        "load_frame_ms": {
+          "count": 3,
+          "median": 7.277,
+          "p95": 7.29,
+          "p99": 7.29,
+          "max": 7.29,
+          "over": 0
+        },
+        "load_frames_in_order_ms": [
+          7.181,
+          7.29,
+          7.277
+        ],
+        "create_ms_in_order": [],
+        "polish_max_ms_in_order": [],
+        "interval_ms": {
+          "count": 266,
+          "median": 6.936999999999999,
+          "p95": 7.303,
+          "p99": 7.814,
+          "max": 8.277,
+          "over": 0
+        },
+        "missed_steady": 0,
+        "missed_per_load_max": 0,
+        "gpu_ms": {
+          "count": 172,
+          "median": 0.7362,
+          "p95": 3.1122,
+          "p99": 3.8329,
+          "max": 3.9364,
+          "over": 0
+        },
+        "render_thread_work_ms": {
+          "count": 343,
+          "median": 0,
+          "p95": 2,
+          "p99": 3,
+          "max": 5,
+          "over": 0
+        },
+        "vsync_wait_ms": {
+          "count": 343,
+          "median": 6,
+          "p95": 7,
+          "p99": 7,
+          "max": 9,
+          "over": null
+        },
+        "misses_at_ms": [],
+        "gc_runs": 0
+      },
+      "unfold": {
+        "load_frame_ms": {
+          "count": 3,
+          "median": 7.469,
+          "p95": 8.764,
+          "p99": 8.764,
+          "max": 8.764,
+          "over": 0
+        },
+        "load_frames_in_order_ms": [
+          8.764,
+          7.469,
+          6.47
+        ],
+        "create_ms_in_order": [
+          2,
+          0,
+          1
+        ],
+        "polish_max_ms_in_order": [
+          9,
+          6,
+          4
+        ],
+        "interval_ms": {
+          "count": 618,
+          "median": 6.9475,
+          "p95": 7.315,
+          "p99": 8.633,
+          "max": 15.65,
+          "over": 3
+        },
+        "missed_steady": 3,
+        "missed_per_load_max": 0,
+        "gpu_ms": {
+          "count": 616,
+          "median": 0.7227,
+          "p95": 0.9385,
+          "p99": 0.9579,
+          "max": 0.9758,
+          "over": 0
+        },
+        "render_thread_work_ms": {
+          "count": 621,
+          "median": 0,
+          "p95": 0,
+          "p99": 1,
+          "max": 1,
+          "over": 0
+        },
+        "vsync_wait_ms": {
+          "count": 621,
+          "median": 6,
+          "p95": 6,
+          "p99": 6,
+          "max": 7,
+          "over": null
+        },
+        "misses_at_ms": [
+          [
+            36.0,
+            15.65
+          ],
+          [
+            35.2,
+            11.23
+          ],
+          [
+            48.6,
+            11.55
+          ]
+        ],
+        "gc_runs": 0
+      },
+      "home": {
+        "load_frame_ms": {
+          "count": 2,
+          "median": 10.3025,
+          "p95": 13.563,
+          "p99": 13.563,
+          "max": 13.563,
+          "over": 1
+        },
+        "load_frames_in_order_ms": [
+          7.042,
+          13.563
+        ],
+        "create_ms_in_order": [
+          0,
+          7
+        ],
+        "polish_max_ms_in_order": [
+          0,
+          19
+        ],
+        "interval_ms": {
+          "count": 106,
+          "median": 7.078,
+          "p95": 13.931,
+          "p99": 19.93,
+          "max": 37.646,
+          "over": 17
+        },
+        "missed_steady": 21,
+        "missed_per_load_max": 1,
+        "gpu_ms": {
+          "count": 107,
+          "median": 1.374,
+          "p95": 3.7024,
+          "p99": 4.553,
+          "max": 5.8872,
+          "over": 0
+        },
+        "render_thread_work_ms": {
+          "count": 107,
+          "median": 1,
+          "p95": 2,
+          "p99": 4,
+          "max": 7,
+          "over": 1
+        },
+        "vsync_wait_ms": {
+          "count": 107,
+          "median": 2,
+          "p95": 6,
+          "p99": 6,
+          "max": 6,
+          "over": null
+        },
+        "misses_at_ms": [
+          [
+            0.0,
+            13.56
+          ],
+          [
+            13.6,
+            11.42
+          ],
+          [
+            42.1,
+            13.42
+          ],
+          [
+            65.2,
+            11.99
+          ],
+          [
+            173.5,
+            13.97
+          ],
+          [
+            187.4,
+            13.93
+          ],
+          [
+            201.4,
+            13.88
+          ],
+          [
+            215.3,
+            13.82
+          ],
+          [
+            229.1,
+            13.93
+          ],
+          [
+            243.0,
+            13.99
+          ],
+          [
+            257.0,
+            13.27
+          ],
+          [
+            313.1,
+            13.07
+          ],
+          [
+            326.1,
+            13.5
+          ],
+          [
+            361.7,
+            13.53
+          ],
+          [
+            375.3,
+            13.47
+          ],
+          [
+            404.4,
+            10.93
+          ],
+          [
+            422.1,
+            37.65
+          ],
+          [
+            459.8,
+            19.93
+          ]
+        ],
+        "gc_runs": 0
+      },
+      "media": {
+        "load_frame_ms": {
+          "count": 2,
+          "median": 35.0165,
+          "p95": 56.974,
+          "p99": 56.974,
+          "max": 56.974,
+          "over": 2
+        },
+        "load_frames_in_order_ms": [
+          56.974,
+          13.059
+        ],
+        "create_ms_in_order": [
+          42,
+          7
+        ],
+        "polish_max_ms_in_order": [
+          4,
+          2
+        ],
+        "interval_ms": {
+          "count": 124,
+          "median": 7.098,
+          "p95": 14.545,
+          "p99": 15.628,
+          "max": 23.933,
+          "over": 31
+        },
+        "missed_steady": 32,
+        "missed_per_load_max": 7,
+        "gpu_ms": {
+          "count": 127,
+          "median": 1.405,
+          "p95": 3.7519,
+          "p99": 4.9563,
+          "max": 6.6305,
+          "over": 0
+        },
+        "render_thread_work_ms": {
+          "count": 127,
+          "median": 1,
+          "p95": 2,
+          "p99": 4,
+          "max": 13,
+          "over": 1
+        },
+        "vsync_wait_ms": {
+          "count": 127,
+          "median": 0,
+          "p95": 3,
+          "p99": 3,
+          "max": 6,
+          "over": null
+        },
+        "misses_at_ms": [
+          [
+            0.0,
+            56.97
+          ],
+          [
+            57.0,
+            23.93
+          ],
+          [
+            89.6,
+            11.06
+          ],
+          [
+            110.9,
+            11.37
+          ],
+          [
+            122.2,
+            11.95
+          ],
+          [
+            186.6,
+            12.35
+          ],
+          [
+            336.9,
+            13.18
+          ],
+          [
+            350.0,
+            13.03
+          ],
+          [
+            0.0,
+            13.06
+          ],
+          [
+            23.1,
+            11.7
+          ],
+          [
+            34.8,
+            14.74
+          ],
+          [
+            49.6,
+            13.31
+          ],
+          [
+            62.9,
+            14.69
+          ],
+          [
+            77.6,
+            12.71
+          ],
+          [
+            90.3,
+            14.45
+          ],
+          [
+            104.7,
+            13.6
+          ],
+          [
+            118.3,
+            15.36
+          ],
+          [
+            133.7,
+            12.2
+          ],
+          [
+            145.9,
+            14.54
+          ],
+          [
+            160.4,
+            13.15
+          ],
+          [
+            194.4,
+            15.63
+          ],
+          [
+            210.1,
+            12.1
+          ],
+          [
+            222.2,
+            13.9
+          ],
+          [
+            236.1,
+            14.13
+          ],
+          [
+            250.2,
+            14.36
+          ],
+          [
+            264.6,
+            13.2
+          ],
+          [
+            333.1,
+            14.16
+          ],
+          [
+            382.0,
+            13.66
+          ],
+          [
+            403.3,
+            13.02
+          ],
+          [
+            426.5,
+            10.79
+          ],
+          [
+            465.2,
+            14.58
+          ],
+          [
+            479.8,
+            13.5
+          ],
+          [
+            521.0,
+            10.87
+          ]
+        ],
+        "gc_runs": 0
+      },
+      "performance": {
+        "load_frame_ms": {
+          "count": 2,
+          "median": 11.9185,
+          "p95": 15.378,
+          "p99": 15.378,
+          "max": 15.378,
+          "over": 1
+        },
+        "load_frames_in_order_ms": [
+          8.459,
+          15.378
+        ],
+        "create_ms_in_order": [
+          4,
+          7
+        ],
+        "polish_max_ms_in_order": [
+          3,
+          3
+        ],
+        "interval_ms": {
+          "count": 132,
+          "median": 7.016,
+          "p95": 13.712,
+          "p99": 14.52,
+          "max": 15.391,
+          "over": 17
+        },
+        "missed_steady": 17,
+        "missed_per_load_max": 1,
+        "gpu_ms": {
+          "count": 135,
+          "median": 1.3726,
+          "p95": 3.167,
+          "p99": 4.4591,
+          "max": 5.2018,
+          "over": 0
+        },
+        "render_thread_work_ms": {
+          "count": 135,
+          "median": 1,
+          "p95": 2,
+          "p99": 3,
+          "max": 4,
+          "over": 0
+        },
+        "vsync_wait_ms": {
+          "count": 135,
+          "median": 3,
+          "p95": 4,
+          "p99": 6,
+          "max": 6,
+          "over": null
+        },
+        "misses_at_ms": [
+          [
+            0.0,
+            15.38
+          ],
+          [
+            22.0,
+            10.59
+          ],
+          [
+            32.6,
+            14.26
+          ],
+          [
+            46.9,
+            12.42
+          ],
+          [
+            59.3,
+            15.39
+          ],
+          [
+            74.7,
+            13.13
+          ],
+          [
+            87.8,
+            13.61
+          ],
+          [
+            101.4,
+            12.96
+          ],
+          [
+            114.4,
+            13.87
+          ],
+          [
+            128.3,
+            13.71
+          ],
+          [
+            149.2,
+            13.93
+          ],
+          [
+            163.1,
+            13.14
+          ],
+          [
+            373.8,
+            13.12
+          ],
+          [
+            386.9,
+            14.52
+          ],
+          [
+            401.5,
+            11.02
+          ],
+          [
+            440.7,
+            13.96
+          ],
+          [
+            476.1,
+            13.07
+          ],
+          [
+            517.2,
+            13.59
+          ]
+        ],
+        "gc_runs": 0
+      },
+      "workspaces": {
+        "load_frame_ms": {
+          "count": 2,
+          "median": 14.901,
+          "p95": 15.289,
+          "p99": 15.289,
+          "max": 15.289,
+          "over": 2
+        },
+        "load_frames_in_order_ms": [
+          15.289,
+          14.513
+        ],
+        "create_ms_in_order": [
+          7,
+          6
+        ],
+        "polish_max_ms_in_order": [
+          2,
+          2
+        ],
+        "interval_ms": {
+          "count": 152,
+          "median": 6.9535,
+          "p95": 9.058,
+          "p99": 14.089,
+          "max": 14.126,
+          "over": 5
+        },
+        "missed_steady": 5,
+        "missed_per_load_max": 1,
+        "gpu_ms": {
+          "count": 152,
+          "median": 1.3866,
+          "p95": 2.5263,
+          "p99": 3.5532,
+          "max": 3.7195,
+          "over": 0
+        },
+        "render_thread_work_ms": {
+          "count": 152,
+          "median": 1.0,
+          "p95": 2,
+          "p99": 2,
+          "max": 5,
+          "over": 0
+        },
+        "vsync_wait_ms": {
+          "count": 152,
+          "median": 3.0,
+          "p95": 4,
+          "p99": 5,
+          "max": 5,
+          "over": null
+        },
+        "misses_at_ms": [
+          [
+            0.0,
+            15.29
+          ],
+          [
+            0.0,
+            14.51
+          ],
+          [
+            14.5,
+            13.38
+          ],
+          [
+            27.9,
+            14.13
+          ],
+          [
+            42.0,
+            13.61
+          ],
+          [
+            55.6,
+            14.09
+          ],
+          [
+            69.7,
+            13.63
+          ]
+        ],
+        "gc_runs": 0
+      },
+      "devices": {
+        "load_frame_ms": {
+          "count": 2,
+          "median": 15.4225,
+          "p95": 17.033,
+          "p99": 17.033,
+          "max": 17.033,
+          "over": 2
+        },
+        "load_frames_in_order_ms": [
+          13.812,
+          17.033
+        ],
+        "create_ms_in_order": [
+          9,
+          11
+        ],
+        "polish_max_ms_in_order": [
+          2,
+          2
+        ],
+        "interval_ms": {
+          "count": 170,
+          "median": 6.947,
+          "p95": 8.53,
+          "p99": 10.929,
+          "max": 15.851,
+          "over": 4
+        },
+        "missed_steady": 4,
+        "missed_per_load_max": 1,
+        "gpu_ms": {
+          "count": 172,
+          "median": 1.3909,
+          "p95": 3.8064,
+          "p99": 4.2804,
+          "max": 5.9132,
+          "over": 0
+        },
+        "render_thread_work_ms": {
+          "count": 172,
+          "median": 1.0,
+          "p95": 2,
+          "p99": 2,
+          "max": 3,
+          "over": 0
+        },
+        "vsync_wait_ms": {
+          "count": 172,
+          "median": 3.0,
+          "p95": 4,
+          "p99": 4,
+          "max": 4,
+          "over": null
+        },
+        "misses_at_ms": [
+          [
+            0.0,
+            13.81
+          ],
+          [
+            13.8,
+            10.6
+          ],
+          [
+            0.0,
+            17.03
+          ],
+          [
+            17.0,
+            15.85
+          ],
+          [
+            341.4,
+            10.62
+          ],
+          [
+            365.6,
+            10.93
+          ]
+        ],
+        "gc_runs": 0
+      },
+      "tasks": {
+        "load_frame_ms": {
+          "count": 2,
+          "median": 11.736,
+          "p95": 12.167,
+          "p99": 12.167,
+          "max": 12.167,
+          "over": 2
+        },
+        "load_frames_in_order_ms": [
+          11.305,
+          12.167
+        ],
+        "create_ms_in_order": [
+          6,
+          6
+        ],
+        "polish_max_ms_in_order": [
+          3,
+          2
+        ],
+        "interval_ms": {
+          "count": 158,
+          "median": 7.0095,
+          "p95": 13.797,
+          "p99": 14.662,
+          "max": 16.107,
+          "over": 23
+        },
+        "missed_steady": 23,
+        "missed_per_load_max": 1,
+        "gpu_ms": {
+          "count": 160,
+          "median": 1.3598,
+          "p95": 2.8783,
+          "p99": 3.6063,
+          "max": 3.7376,
+          "over": 0
+        },
+        "render_thread_work_ms": {
+          "count": 160,
+          "median": 1.0,
+          "p95": 1,
+          "p99": 2,
+          "max": 2,
+          "over": 0
+        },
+        "vsync_wait_ms": {
+          "count": 160,
+          "median": 0.0,
+          "p95": 4,
+          "p99": 4,
+          "max": 4,
+          "over": null
+        },
+        "misses_at_ms": [
+          [
+            0.0,
+            11.3
+          ],
+          [
+            21.4,
+            13.77
+          ],
+          [
+            35.1,
+            13.75
+          ],
+          [
+            48.9,
+            14.14
+          ],
+          [
+            63.0,
+            14.66
+          ],
+          [
+            77.7,
+            14.17
+          ],
+          [
+            91.9,
+            12.49
+          ],
+          [
+            111.8,
+            13.8
+          ],
+          [
+            125.6,
+            13.43
+          ],
+          [
+            162.2,
+            12.13
+          ],
+          [
+            312.4,
+            11.64
+          ],
+          [
+            507.1,
+            10.62
+          ],
+          [
+            0.0,
+            12.17
+          ],
+          [
+            21.7,
+            13.09
+          ],
+          [
+            41.8,
+            14.49
+          ],
+          [
+            56.3,
+            13.36
+          ],
+          [
+            104.9,
+            16.11
+          ],
+          [
+            121.0,
+            11.52
+          ],
+          [
+            166.6,
+            14.29
+          ],
+          [
+            312.9,
+            14.14
+          ],
+          [
+            356.8,
+            11.21
+          ],
+          [
+            375.9,
+            13.6
+          ],
+          [
+            417.5,
+            13.74
+          ],
+          [
+            473.1,
+            13.72
+          ],
+          [
+            521.1,
+            10.88
+          ]
+        ],
+        "gc_runs": 0
+      },
+      "timers": {
+        "load_frame_ms": {
+          "count": 2,
+          "median": 11.7285,
+          "p95": 12.815,
+          "p99": 12.815,
+          "max": 12.815,
+          "over": 2
+        },
+        "load_frames_in_order_ms": [
+          10.642,
+          12.815
+        ],
+        "create_ms_in_order": [
+          5,
+          7
+        ],
+        "polish_max_ms_in_order": [
+          5,
+          31
+        ],
+        "interval_ms": {
+          "count": 157,
+          "median": 6.926,
+          "p95": 9.81,
+          "p99": 42.534,
+          "max": 83.35,
+          "over": 6
+        },
+        "missed_steady": 23,
+        "missed_per_load_max": 1,
+        "gpu_ms": {
+          "count": 160,
+          "median": 1.379,
+          "p95": 2.891,
+          "p99": 3.3623,
+          "max": 3.7512,
+          "over": 0
+        },
+        "render_thread_work_ms": {
+          "count": 160,
+          "median": 1.0,
+          "p95": 1,
+          "p99": 2,
+          "max": 2,
+          "over": 0
+        },
+        "vsync_wait_ms": {
+          "count": 160,
+          "median": 3.0,
+          "p95": 4,
+          "p99": 21,
+          "max": 29,
+          "over": null
+        },
+        "misses_at_ms": [
+          [
+            0.0,
+            10.64
+          ],
+          [
+            0.0,
+            12.81
+          ],
+          [
+            22.4,
+            12.64
+          ],
+          [
+            236.0,
+            11.66
+          ],
+          [
+            264.7,
+            12.77
+          ],
+          [
+            569.2,
+            37.72
+          ],
+          [
+            606.9,
+            83.35
+          ],
+          [
+            690.3,
+            42.53
+          ]
+        ],
+        "gc_runs": 0
+      },
+      "clipboard": {
+        "load_frame_ms": {
+          "count": 2,
+          "median": 31.6115,
+          "p95": 52.059,
+          "p99": 52.059,
+          "max": 52.059,
+          "over": 2
+        },
+        "load_frames_in_order_ms": [
+          11.164,
+          52.059
+        ],
+        "create_ms_in_order": [
+          6,
+          27
+        ],
+        "polish_max_ms_in_order": [
+          2,
+          2
+        ],
+        "interval_ms": {
+          "count": 158,
+          "median": 6.9595,
+          "p95": 9.185,
+          "p99": 12.943,
+          "max": 16.03,
+          "over": 3
+        },
+        "missed_steady": 3,
+        "missed_per_load_max": 6,
+        "gpu_ms": {
+          "count": 159,
+          "median": 1.3949,
+          "p95": 3.1221,
+          "p99": 3.9884,
+          "max": 4.3917,
+          "over": 0
+        },
+        "render_thread_work_ms": {
+          "count": 159,
+          "median": 1,
+          "p95": 1,
+          "p99": 4,
+          "max": 4,
+          "over": 0
+        },
+        "vsync_wait_ms": {
+          "count": 159,
+          "median": 3,
+          "p95": 4,
+          "p99": 5,
+          "max": 7,
+          "over": null
+        },
+        "misses_at_ms": [
+          [
+            0.0,
+            11.16
+          ],
+          [
+            354.3,
+            10.56
+          ],
+          [
+            0.0,
+            52.06
+          ],
+          [
+            66.1,
+            16.03
+          ],
+          [
+            82.1,
+            12.94
+          ]
+        ],
+        "gc_runs": 0
+      },
+      "notifications": {
+        "load_frame_ms": {
+          "count": 2,
+          "median": 12.9725,
+          "p95": 17.497,
+          "p99": 17.497,
+          "max": 17.497,
+          "over": 1
+        },
+        "load_frames_in_order_ms": [
+          17.497,
+          8.448
+        ],
+        "create_ms_in_order": [
+          11,
+          4
+        ],
+        "polish_max_ms_in_order": [
+          2,
+          2
+        ],
+        "interval_ms": {
+          "count": 173,
+          "median": 6.941,
+          "p95": 8.084,
+          "p99": 10.904,
+          "max": 12.259,
+          "over": 2
+        },
+        "missed_steady": 2,
+        "missed_per_load_max": 2,
+        "gpu_ms": {
+          "count": 175,
+          "median": 1.3602,
+          "p95": 2.782,
+          "p99": 3.1048,
+          "max": 3.3509,
+          "over": 0
+        },
+        "render_thread_work_ms": {
+          "count": 175,
+          "median": 1,
+          "p95": 1,
+          "p99": 2,
+          "max": 3,
+          "over": 0
+        },
+        "vsync_wait_ms": {
+          "count": 175,
+          "median": 3,
+          "p95": 4,
+          "p99": 4,
+          "max": 5,
+          "over": null
+        },
+        "misses_at_ms": [
+          [
+            0.0,
+            17.5
+          ],
+          [
+            17.5,
+            12.26
+          ],
+          [
+            264.3,
+            10.9
+          ]
+        ],
+        "gc_runs": 0
+      },
+      "codex": {
+        "load_frame_ms": {
+          "count": 2,
+          "median": 15.7075,
+          "p95": 16.897,
+          "p99": 16.897,
+          "max": 16.897,
+          "over": 2
+        },
+        "load_frames_in_order_ms": [
+          14.518,
+          16.897
+        ],
+        "create_ms_in_order": [
+          7,
+          11
+        ],
+        "polish_max_ms_in_order": [
+          2,
+          2
+        ],
+        "interval_ms": {
+          "count": 181,
+          "median": 7.054,
+          "p95": 13.797,
+          "p99": 15.872,
+          "max": 16.695,
+          "over": 19
+        },
+        "missed_steady": 19,
+        "missed_per_load_max": 1,
+        "gpu_ms": {
+          "count": 184,
+          "median": 1.3579500000000002,
+          "p95": 3.5676,
+          "p99": 4.9384,
+          "max": 5.6059,
+          "over": 0
+        },
+        "render_thread_work_ms": {
+          "count": 184,
+          "median": 1.0,
+          "p95": 2,
+          "p99": 5,
+          "max": 5,
+          "over": 0
+        },
+        "vsync_wait_ms": {
+          "count": 184,
+          "median": 2.5,
+          "p95": 3,
+          "p99": 5,
+          "max": 10,
+          "over": null
+        },
+        "misses_at_ms": [
+          [
+            0.0,
+            14.52
+          ],
+          [
+            112.2,
+            13.77
+          ],
+          [
+            126.0,
+            13.74
+          ],
+          [
+            139.7,
+            13.23
+          ],
+          [
+            161.1,
+            13.66
+          ],
+          [
+            174.8,
+            15.87
+          ],
+          [
+            303.1,
+            16.7
+          ],
+          [
+            361.4,
+            15.3
+          ],
+          [
+            389.8,
+            13.97
+          ],
+          [
+            403.8,
+            14.19
+          ],
+          [
+            418.0,
+            13.09
+          ],
+          [
+            437.5,
+            14.33
+          ],
+          [
+            451.9,
+            13.8
+          ],
+          [
+            495.6,
+            12.3
+          ],
+          [
+            507.9,
+            14.39
+          ],
+          [
+            522.2,
+            12.96
+          ],
+          [
+            583.9,
+            13.85
+          ],
+          [
+            632.9,
+            13.61
+          ],
+          [
+            646.5,
+            13.85
+          ],
+          [
+            0.0,
+            16.9
+          ],
+          [
+            16.9,
+            12.99
+          ]
+        ],
+        "gc_runs": 0
+      }
+    },
+    "units": {
+      "create": "synchronous command handling, whole ms (Date.now)",
+      "polish": "largest GUI polish phase in the segment, whole ms",
+      "interval": "GUI frame interval, sub-ms (FrameAnimation)",
+      "gpu": "RHI timestamps, sub-ms",
+      "render_thread_work": "sync + render, whole ms truncated",
+      "vsync_wait": "swap phase, whole ms",
+      "misses_at": "[ms from the step's start, interval ms] per late frame",
+      "gc_runs": "QML garbage collections in the segment (only with qt.qml.gc.statistics on)"
+    }
+  }
+}

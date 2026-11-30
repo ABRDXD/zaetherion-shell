@@ -10,8 +10,11 @@ main checkout.
   reduced, hidden window and Overdrive. It times every name and checks every cue's endpoint after each step. The
   whole suite also ran once in a throwaway copy that logged every `Motion.begin/end`: 103 names seen. Under reduced
   motion **0** animations started anywhere, **0** cues ended off target, and **nothing** moved at rest in either
-  form. Frames: `tools/measure/desktop_nav.py` on the hidden desktop: Media's first entry drops 2–3 frames (54 ms),
-  Codex and Notifications one each; everything else stays within a 60 Hz frame.
+  form.
+- **Frames at 144 Hz (owner at the desk, hands off, warm cache):** room switches miss **147 of 2 421 frames**
+  (> 10.4 ms; max 83 ms). GPU and render thread pass, so it's the GUI thread: rooms take 4–11 ms to build (≈ 1 ms on
+  6 Nov), Media 42 ms the first time. 6 Nov's run missed 11 of 2 861 (other profile, before the orbit flight and
+  Astra's rooms, so not like for like). Not diagnosed. Raw: `docs/fart/measurements/desktop-nav-e71ee6c-144-*.json`.
 - **Fix 1 (`e33c505`):** 19 `Appear`s (empty states, hover details) had no scope and ran on a folded panel (the Inbox
   emptying with nobody looking ran `empty.state`; reproduced in both forms). They now take their room or button as
   scope; timing and look are unchanged. Test: `tests/test_motion_audit.py` (`AppearScopeTest.qml`: hidden lands at
@@ -20,8 +23,7 @@ main checkout.
 - **Noted, not fixed:** unreported `FrameAnimation`s (fuse, occultation, orbit masses, Fluid's cat), all gated on
   Overdrive or a held press; `shell-heavy.qml`'s three raw 600 ms `Behavior`s (Overdrive only, and Claude A's file).
 - **Suite:** `Ran 1515 tests in 247.152s on 6 workers`, `FAILED (units=1)` = the known `test_launcher_view` (Quickshell not rebuilt for Qt 6.12.1). An earlier run also failed `test_handover.test_fluid` and two `test_desktop_editor` tests once under load; both files pass alone, twice.
-- **Couldn't measure:** 144 Hz frame budgets (the hidden desktop is 60 Hz, and the observer saw the owner's own
-  desktop), layer-shell surfaces as real layers, the heavy layer and black hole (Claude A's), shader pacing by
+- **Couldn't measure:** why the GUI thread misses frames (needs a profiling pass), layer-shell surfaces as real layers, the heavy layer and black hole (Claude A's), shader pacing by
   eye, live DMS OSD events.
 - **Top 10 for Astra, short:** music widget track/pause · desk clock minute/day · desk arrival · the generic `Appear`
   (35 sites; Angular fades only) · island track/events · island dock/wings (100 ms) · launcher results while typing
