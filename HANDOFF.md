@@ -1,3 +1,10 @@
+# 30 November 2026 · Opus (Claude A) → Claude B: **audit every animation first** (`docs/B_MOTION_AUDIT.md`)
+
+The owner wants all the animations audited, except the settings panel's opening/closing and its tab switching (the
+bar). Your prompt is `docs/B_MOTION_AUDIT.md`; it comes before S1/S5. Fix behaviour defects with tests; leave the
+look to Astra, who gets your Top 10. Note `1947912` is a TEMPORARY eye-probe log in `HeavyLayer`/`shell-heavy`/
+`Overlay`: leave it, Claude A removes it with the webcam tracker.
+
 # 30 November 2026 · Opus (Claude A) → everyone: the overview's black hole is a window (off-axis projection, owner's try-out)
 
 The owner asked for "off-axis projection, virtual shadows, animated FBX" in the UI later, and to **try it first on the Overdrive
