@@ -5,6 +5,24 @@ import qs.view.ui
 
 // Fluid keeps its geometry and typeface. Both forms use the Reading first scale.
 Singleton {
+    // Impasto Modern and Analogue faces at their native logical pixel sizes.
+    readonly property int widgetReading: 30
+    readonly property int widgetMinimum: 16
+    readonly property int widgetDisplay: 68
+    readonly property int widgetCaption: 11
+    readonly property int widgetBody: 13
+    readonly property int fillet: 12
+    readonly property int barHeight: 40
+    readonly property int cardRadius: 22
+    readonly property int street: 18
+    readonly property string iconFamily: "JetBrainsMono Nerd Font"
+    readonly property color widgetText: Design.readable(Design.ink, Design.islandFill)
+    readonly property color widgetMuted: Design.readable(Design.muted, Design.islandFill)
+    readonly property var widgetInk: ({
+        text: widgetText,
+        muted: widgetMuted,
+        raised: Design.hover, dim: Design.line, accent: Design.accent
+    })
     readonly property int unit: 4
     readonly property int gap: 16
     readonly property int sectionGap: 32

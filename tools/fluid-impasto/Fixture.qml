@@ -1,0 +1,105 @@
+pragma ComponentBehavior: Bound
+import QtQuick
+import Quickshell
+import qs.view.contract
+import qs.core.client
+import qs.view.cues
+import qs.view.ui
+import qs.view.fluid.impasto as Impasto
+
+ShellRoot {
+    id: demo
+    readonly property string output: Quickshell.env("FLUID_OUTPUT") || ""
+    readonly property string mode: Quickshell.env("FLUID_MODE") || "playing"
+    property bool playing: mode !== "paused"
+    readonly property bool reference: Quickshell.env("FLUID_UPSTREAM") === "1"
+    readonly property var rows: [
+        {name:"Browser", description:"Web browser", kind:"app", id:"browser"},
+        {name:"Calendar", description:"Dates and events", kind:"app", id:"calendar"},
+        {name:"Files", description:"File manager", kind:"app", id:"files"},
+        {name:"Music", description:"Music library", kind:"app", id:"music"},
+        {name:"Settings", description:"Desktop preferences", kind:"app", id:"settings"},
+        {name:"Terminal", description:"Terminal emulator", kind:"app", id:"terminal"}
+    ]
+    readonly property var palette: ({background:"#000000", surface:"#000000", surfaceRaised:"#191a1c",
+        text:"#f0f3f6", textMuted:"#aabaca", line:"#2a2c30", accent:"#303642", highlight:"#b2bac7",
+        success:"#32d74b", warm:"#ffb440", danger:"#ff453a", islandBackground:"#000000"})
+    Component.onCompleted: {
+        Design.selection = palette; Design.form = "fluid"
+        Motion.reduced = mode === "reduced"; Motion.overdrive = mode === "overdrive"
+    }
+    CoreClient {
+        id: fixtureCore
+        path: ""
+        function request(op, args, callback) {
+            if (op === "launcher.query") {
+                const line = args.text.toLowerCase()
+                callback(true, {rows:demo.rows.filter(row => row.name.toLowerCase().includes(line))})
+            } else if (op === "launcher.launch") callback(true, {id:args.id})
+            else callback(false, {message:"Unavailable in fixture"})
+        }
+    }
+    HostAdapter {
+        id: fixture
+        property int sample: 0
+        Timer {
+            interval: 75; repeat: true
+            running: demo.playing && fixture.media.holds("spectrum") && (demo.output === "" || demo.mode === "overdrive")
+            onTriggered: fixture.sample++
+        }
+        media: MediaDomain {
+            active: demo.mode === "clock" ? null : ({title:"AIYOU",artist:"Eve",length:238,playing:demo.playing,
+                canToggle:true,canNext:true,canPrevious:true,artUrl:Qt.resolvedUrl("label.png").toString()})
+            position: 11; recordCalls: true
+            spectrum: Array.from({length:56}, (_, i) => {
+                const x = i / 55
+                const envelope = Math.min(1, Math.max(0, Math.min(x - 0.05, 0.95 - x) * 8))
+                return envelope * (0.16 + 0.7 * Math.pow(Math.abs(Math.sin(i * 1.83 + fixture.sample / 3) * Math.cos(i / 6)), 1.7))
+            })
+            function togglePlaying() { record("togglePlaying", []); demo.playing = !demo.playing }
+        }
+        system.cpu: ({available:true, usage:0.13})
+        system.memory: ({available:true, total:100, used:77})
+        power.battery: ({available:true, level:0.80, charging:false})
+        network.connected: true; network.kind: "wifi"; network.name: "Wireless"
+        workspaces.workspaces: [1,2,3,4,5].map(i => ({id:i, active:i===5}))
+        tray.items: [{glyph:"󰌾"}, {glyph:"󰓓"}]
+        audio.output: ({volume:0.30})
+        lyrics.status: "ok"; lyrics.trackKey: "fixture"; lyrics.currentKey: "fixture"
+        lyrics.lines: [{time:0,text:"Through the quiet"}, {time:8,text:"Across the water"}, {time:16,text:"Turn toward the light"}, {time:24,text:"Over the horizon"}]
+        apps.recordCalls: true
+    }
+    Window {
+        id: win
+        width: Number(Quickshell.env("FLUID_WIDTH") || 1920); height: Number(Quickshell.env("FLUID_HEIGHT") || 1080)
+        flags: Qt.Window | Qt.FramelessWindowHint
+        visible: true; title: "Fluid · Impasto fixture"; color: "#e4eaf0"
+        Item {
+            id: scene
+            anchors.fill: parent
+            Rectangle { anchors.fill: parent; color: win.color }
+            Image { anchors.fill: parent; fillMode: Image.PreserveAspectCrop; source: Quickshell.env("FLUID_WALLPAPER") || "" }
+            Impasto.Desktop {
+                id: desktop
+                anchors.fill: parent; host: fixture; now: new Date(2026,9,26,15,52)
+                batteryEstimate: "1 h 45 min left"; energy: "20.8 W · 36.4 Wh"
+                usageReading: "4 h 47 min"; usageNote: "Browser · 2 h 13 min"; week: [0,0,0,0,0,0,0.76]
+            }
+            MouseArea {
+                anchors.fill: parent; enabled: edge.opened
+                onClicked: edge.opened = false
+            }
+            Impasto.Island { id: edge; width: parent.width; height: implicitHeight; core: fixtureCore; host: fixture; now: desktop.now }
+            Shortcut { sequence: "Ctrl+Space"; onActivated: fixture.keybinds.appsPressed() }
+            Shortcut { sequence: "Ctrl+P"; onActivated: fixture.media.togglePlaying() }
+            Shortcut { sequence: "Ctrl+R"; onActivated: Motion.reduced = !Motion.reduced }
+            Shortcut { sequence: "Ctrl+D"; onActivated: Motion.overdrive = !Motion.overdrive }
+            Loader {
+                anchors.fill: parent
+                active: demo.output !== ""
+                source: "Capture.qml"
+                onLoaded: { item.start(scene, edge, fixture, demo) }
+            }
+        }
+    }
+}

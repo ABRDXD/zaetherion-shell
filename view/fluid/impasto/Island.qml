@@ -1,0 +1,146 @@
+// ╭──────────────────────────────────────────────────────────────────────────╮
+// │                                                                          │
+// │   D Y N A M I C   I S L A N D                                            │
+// │   morphing centre capsule · hosts every island layer                     │
+// │                                                                          │
+// │   github.com/andreumassanet/impasto                                      │
+// │                                                                          │
+// ╰──────────────────────────────────────────────────────────────────────────╯
+// Adapted for ZÆTHERION, 2026-11-30: carry the attached band and launcher morph into a fixture-safe FocusScope.
+
+pragma ComponentBehavior: Bound
+import QtQuick
+import QtQuick.Controls
+import qs.core.client
+import qs.view.contract
+import qs.view.ui
+import qs.view.cues
+import qs.view.fluid
+
+FocusScope {
+    id: island
+    required property HostAdapter host
+    required property CoreClient core
+    property date now: Clock.date
+    property bool opened: false
+    property bool glance: false
+    property bool held: false
+    property bool landing: false
+    readonly property var player: host.media.active
+    readonly property alias panel: loader.item
+    readonly property alias body: ground
+    readonly property bool settled: ground.width === ground.goalWidth && ground.height === ground.goalHeight
+    readonly property int brim: FluidTokens.fillet
+    implicitHeight: ground.height
+    function toggle() { opened = !opened }
+    onOpenedChanged: {
+        glance = false; held = pointer.hovered; landing = !opened && !Motion.reduced
+        dwell.stop(); grace.stop()
+        if (!opened) key.forceActiveFocus()
+    }
+    onSettledChanged: if (settled) landing = false
+    Connections { target: island.host.keybinds; function onAppsPressed() { island.toggle() } }
+    Connections {
+        target: Motion
+        function onReducedChanged() {
+            if (Motion.reduced) {
+                widthRun.complete(); heightRun.complete(); restRun.complete(); fieldRun.complete()
+                island.landing = false
+            }
+        }
+    }
+    Timer { id: dwell; interval: 80; onTriggered: if (!island.held && !island.opened && !island.landing && pointer.hovered) island.glance = true }
+    Timer { id: grace; interval: 260; onTriggered: if (!pointer.hovered) island.glance = false }
+
+    // Soft, small shadow cast straight down from the attached black band.
+    Repeater {
+        model: 4
+        Rectangle {
+            required property int index
+            anchors.horizontalCenter: ground.horizontalCenter
+            width: ground.width + (4 - index) * 2
+            height: ground.height + (4 - index)
+            radius: ground.radius + 4 - index
+            topLeftRadius: 0; topRightRadius: 0
+            color: Qt.alpha(Design.islandFill, 0.085) // scale: four nested falloff steps at the bezel
+        }
+    }
+    Rectangle {
+        id: ground
+        readonly property real goalWidth: Math.min(island.width - 2 * island.brim, island.opened ? 560 : island.glance ? (island.player ? 620 : 420) : 632)
+        readonly property real goalHeight: island.opened ? 528 : island.glance ? 158 : FluidTokens.barHeight
+        anchors.horizontalCenter: parent.horizontalCenter
+        property real animatedWidth: Math.max(0, goalWidth)
+        property real animatedHeight: goalHeight
+        width: Motion.reduced ? Math.max(0, goalWidth) : animatedWidth
+        height: Motion.reduced ? goalHeight : animatedHeight
+        color: Design.islandFill
+        radius: island.opened ? 18 : 20
+        topLeftRadius: 0; topRightRadius: 0
+        Behavior on animatedWidth { NumberAnimation { id: widthRun; duration: Motion.impastoMorph; easing.type: Motion.impastoEasing } }
+        Behavior on animatedHeight { NumberAnimation { id: heightRun; duration: Motion.impastoMorph; easing.type: Motion.impastoEasing } }
+        HoverHandler {
+            id: pointer
+            onHoveredChanged: {
+                if (hovered) { grace.stop(); if (!island.held) dwell.restart() }
+                else { dwell.stop(); grace.restart(); island.held = false }
+            }
+        }
+        Repeater {
+            model: 2
+            NotchFillet {
+                required property int index
+                mirrored: index === 0
+                x: mirrored ? -width : ground.width
+                width: island.brim; height: width; color: ground.color
+            }
+        }
+        AbstractButton {
+            id: key
+            objectName: "fluidRestKey"
+            anchors.fill: parent; enabled: !island.opened
+            focusPolicy: Qt.StrongFocus
+            Accessible.name: qsTr("Open launcher")
+            background: Item {}
+            onClicked: island.toggle()
+            Keys.onRightPressed: island.glance = true
+            Keys.onLeftPressed: island.glance = false
+            Keys.onEscapePressed: island.glance = false
+        }
+        Item {
+            id: contents
+            anchors.fill: parent; clip: true
+            Item {
+                anchors.centerIn: parent
+                width: Math.min(parent.width, 632); height: FluidTokens.barHeight
+                opacity: island.opened || island.glance ? 0 : 1
+                visible: opacity > 0
+                Behavior on opacity { NumberAnimation { id: restRun; duration: Motion.impastoRestFade; easing.type: Motion.impastoEasing } }
+                RestBand { anchors.fill: parent; host: island.host; now: island.now }
+            }
+            Loader {
+                anchors.fill: parent
+                active: island.glance && !island.opened
+                sourceComponent: Glance { media: island.host.media; now: island.now }
+            }
+            Loader {
+                id: loader
+                active: island.opened
+                x: 20; y: 28; width: Math.max(0, parent.width - 40); height: Math.max(0, parent.height - 48)
+                opacity: island.opened ? 1 : 0
+                Behavior on opacity { NumberAnimation { id: fieldRun; duration: Motion.impastoMedium; easing.type: Motion.impastoEasing } }
+                sourceComponent: LauncherList {
+                    core: island.core; apps: island.host.apps
+                    clipboard: island.host.clipboard; engine: island.host.launcher
+                    onClose: island.opened = false
+                }
+            }
+        }
+        Rectangle {
+            anchors.fill: parent; color: "transparent"; radius: ground.radius
+            topLeftRadius: 0; topRightRadius: 0
+            border.color: FluidTokens.widgetMuted
+            border.width: key.enabled && Design.focused(key) ? 1 : 0
+        }
+    }
+}

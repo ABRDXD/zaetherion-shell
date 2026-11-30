@@ -8,6 +8,12 @@ import Quickshell
 Singleton {
     id: root
     // Bound by Overlay from the FART preference; cues never read view state themselves.
+    // Impasto Theme.qml's Smooth preset. The compositor profile is independent.
+    readonly property int impastoMorph: scaled(380)
+    readonly property int impastoMedium: scaled(200)
+    readonly property int impastoFast: scaled(140)
+    readonly property int impastoRestFade: scaled(110)
+    readonly property int impastoEasing: Easing.OutCubic
     property bool reduced: false
     // Idle loops (Idle.qml) run only while this is on; Shell binds it to the ambient preference.
     property bool ambient: true
