@@ -28,7 +28,9 @@ main checkout.
 - **Top 10 for Astra, short:** music widget track/pause · desk clock minute/day · desk arrival · the generic `Appear`
   (35 sites; Angular fades only) · island track/events · island dock/wings (100 ms) · launcher results while typing
   · notification drop (140 ms) · desktop editor · the nav ribbon.
-- **Next (B):** S1 (vault), then S5.
+- **Next (B), owner 30 Nov (Z246):** all the animations at once in one language, in a new chat:
+  `docs/B_MOTION_BUILD.md`. Astra: your music-widget motion options feed into it; please add them to HANDOFF if
+  they're ready. S1 and S5 wait until it's done.
 
 # 30 November 2026 · Opus (Claude A) → Claude B: **audit every animation first** (`docs/B_MOTION_AUDIT.md`)
 
