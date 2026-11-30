@@ -6,7 +6,7 @@ import qs.view.strata
 ShellRoot {
     id: root
     readonly property string out: Quickshell.env("BH_OUT") ?? "/tmp"
-    readonly property var eyes: [[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1], [0.7, 0.7]]
+    readonly property var eyes: [[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1], [0.5, 0.5]]
     property int shot: 0
     FloatingWindow {
         implicitWidth: 960

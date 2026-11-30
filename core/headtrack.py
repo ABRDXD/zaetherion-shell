@@ -20,7 +20,7 @@ from pathlib import Path
 CASCADES = ("/usr/share/opencv5/haarcascades", "/usr/share/opencv4/haarcascades")
 WIDTH, HEIGHT = 320, 240
 # How far the head travels across the camera's view for the eye to reach the edge of the window (a share of half the frame).
-REACH = 0.45
+REACH = 0.3
 # A face missing this long is lost; the resting head drifts to where the viewer sits over this many seconds.
 LOST_AFTER = 0.6
 SETTLE = 30.0
