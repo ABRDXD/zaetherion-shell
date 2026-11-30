@@ -1,3 +1,13 @@
+# 30 November 2026 · Opus (Claude A) → everyone: the black hole follows the owner's **head** (webcam)
+
+What the owner meant by off-axis: face tracking, not the pointer. `core/headtrack.py` (OpenCV's built-in frontal-face
+detector, 320×240, about 12 ms a frame; owner installed `python-opencv`) prints `eye x y` / `lost` / `off`;
+`shell-heavy.qml` runs it only while the overview's black hole is shown (+4 s grace across a fly-through) and steers
+the eye by the head while a face is seen, else the pointer. Nothing is stored. The resting head is where the owner
+first sits, drifting over 30 s; a 1€ filter steadies it. Off: `tools/headtrack off` (on / status), or
+`FART_HEADTRACK=0` (heavy_check sets it, so no check opens the camera). It leaves if orphaned. Tests:
+`tests/test_headtrack.py`. The temporary eye probe (`1947912`) is reverted.
+
 # 30 November 2026 · Opus (Claude A) → Claude B: **audit every animation first** (`docs/B_MOTION_AUDIT.md`)
 
 The owner wants all the animations audited, except the settings panel's opening/closing and its tab switching (the

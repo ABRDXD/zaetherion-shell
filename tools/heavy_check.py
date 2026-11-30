@@ -28,7 +28,7 @@ with tempfile.TemporaryDirectory(prefix='fart-desk-') as tmp:
     runtime = os.environ['XDG_RUNTIME_DIR']
     env = dict(PATH=os.environ['PATH'], LANG='C.UTF-8', HOME=str(base), XDG_RUNTIME_DIR=str(run), XDG_CONFIG_HOME=str(base/'config'), XDG_CACHE_HOME=str(base/'cache'),
                XDG_STATE_HOME=str(base/'state'), XDG_DATA_HOME=str(base/'data'), FART_RUNTIME_DIR=str(run/'core'), FART_STATE_DIR=str(base/'state/fixture'), FART_CACHE_DIR=str(base/'cache/fixture'),
-               FART_MIRROR='0', FART_HEAVY_CARD='integrated', FART_HEAVY='1', QML_XHR_ALLOW_FILE_READ='1', FART_HOST='fixture', FART_FIXTURE_LOG=str(base/'actions'), FART_VIEW_ENTRY=str(bundle/'shell.qml'), FART_VIEW_STDOUT=str(base/'view.log'),
+               FART_MIRROR='0', FART_HEAVY_CARD='integrated', FART_HEAVY='1', FART_HEADTRACK='0', QML_XHR_ALLOW_FILE_READ='1', FART_HOST='fixture', FART_FIXTURE_LOG=str(base/'actions'), FART_VIEW_ENTRY=str(bundle/'shell.qml'), FART_VIEW_STDOUT=str(base/'view.log'),
                QT_QPA_PLATFORM='wayland', WAYLAND_DISPLAY=os.path.join(runtime, os.environ['WAYLAND_DISPLAY']),
                DBUS_SESSION_BUS_ADDRESS='unix:path='+str(base/'no-bus'), DBUS_SYSTEM_BUS_ADDRESS='unix:path='+str(base/'no-bus'))
     core = subprocess.Popen([sys.executable, '-I', str(ROOT/'core/fartd.py')], env=env, stdin=subprocess.DEVNULL, cwd=base)

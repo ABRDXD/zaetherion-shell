@@ -22,6 +22,32 @@ ShellRoot {
     property real viewerY: 0
     property real eyeY: 0
     property int frames: 0
+    // The viewer's head, from the webcam (core/headtrack.py): while a face is seen it steers the eye; otherwise the pointer does.
+    property real headX: 0
+    property real headY: 0
+    property bool headSeen: false
+    // The camera is open only while the black hole is on the screen, kept a few seconds past a fly-through so it doesn't blink.
+    readonly property bool headWanted: root.orbit || headGrace.running
+    onOrbitChanged: if (!orbit) headGrace.restart()
+    Timer { id: headGrace; interval: 4000 }
+    Process {
+        id: headTrack
+        running: root.headWanted
+        command: ["python3", "-I", Quickshell.shellDir + "/core/headtrack.py"]
+        onRunningChanged: if (!running) root.headSeen = false
+        stdout: SplitParser {
+            onRead: line => {
+                if (line.startsWith("eye ")) {
+                    const v = line.split(" ");
+                    root.headX = Number(v[1]) || 0;
+                    root.headY = Number(v[2]) || 0;
+                    root.headSeen = true;
+                } else {
+                    root.headSeen = false;
+                }
+            }
+        }
+    }
     property bool readySent: false
     Socket {
         id: link
@@ -80,10 +106,12 @@ ShellRoot {
         running: root.showing || (root.linked && !root.readySent)
         onTriggered: {
             root.time += frameTime;
-            // The eye follows the viewer softly, and drifts back straight-on when the pointer leaves the orbit.
+            // The eye follows the viewer softly: their head while the camera sees it, else the pointer, else straight on.
             const follow = 1 - Math.exp(-frameTime * 9);
-            root.eyeX += ((root.orbit ? root.viewerX : 0) - root.eyeX) * follow;
-            root.eyeY += ((root.orbit ? root.viewerY : 0) - root.eyeY) * follow;
+            const toX = !root.orbit ? 0 : root.headSeen ? root.headX : root.viewerX;
+            const toY = !root.orbit ? 0 : root.headSeen ? root.headY : root.viewerY;
+            root.eyeX += (toX - root.eyeX) * follow;
+            root.eyeY += (toY - root.eyeY) * follow;
             medium.advance(frameTime);
             medium.emitters = root.showing ? Laws.emitters(root.room, root.time, root.state.data) : [];
             if (++root.frames >= 4 && !root.readySent) {
