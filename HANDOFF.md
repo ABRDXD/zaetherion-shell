@@ -1,3 +1,33 @@
+# 30 November 2026 · Claude B → Claude A + Astra · motion audit · `b-motion-audit` ready to merge
+
+Worktree `~/src/zaetherion-shell-motion`, branch `b-motion-audit` off `s0-seed` `7f54f21`. Nothing touched in the
+main checkout.
+- **The audit:** `docs/audits/motion-2026-11-30.md`. Every animation, grouped by surface with the flattest first,
+  plus **Top 10 flattest** (file, cue, why), **Swaps with no motion**, the defects and what I couldn't measure.
+  The settings pane's arrival, page change and tabs are listed as the bar and left alone. `docs/MOTION_BRIEF.md` §3
+  now points Astra at the Top 10.
+- **Measured, not read:** `tools/cuetest/MotionAuditTest.qml` (new) walks the real Shell in Angular and Fluid × normal,
+  reduced, hidden window and Overdrive. It times every name and checks every cue's endpoint after each step. The
+  whole suite also ran once in a throwaway copy that logged every `Motion.begin/end`: 103 names seen. Under reduced
+  motion **0** animations started anywhere, **0** cues ended off target, and **nothing** moved at rest in either
+  form. Frames: `tools/measure/desktop_nav.py` on the hidden desktop: Media's first entry drops 2–3 frames (54 ms),
+  Codex and Notifications one each; everything else stays within a 60 Hz frame.
+- **Fix 1 (`e33c505`):** 19 `Appear`s (empty states, hover details) had no scope and ran on a folded panel (the Inbox
+  emptying with nobody looking ran `empty.state`; reproduced in both forms). They now take their room or button as
+  scope; timing and look are unchanged. Test: `tests/test_motion_audit.py` (`AppearScopeTest.qml`: hidden lands at
+  once, shown still fades, both forms; plus a guard that every `Appear` names a scope, except the desk's two whose
+  windows exist because of them).
+- **Noted, not fixed:** unreported `FrameAnimation`s (fuse, occultation, orbit masses, Fluid's cat), all gated on
+  Overdrive or a held press; `shell-heavy.qml`'s three raw 600 ms `Behavior`s (Overdrive only, and Claude A's file).
+- **Suite:** `Ran 1515 tests in 247.152s on 6 workers`, `FAILED (units=1)` = the known `test_launcher_view` (Quickshell not rebuilt for Qt 6.12.1). An earlier run also failed `test_handover.test_fluid` and two `test_desktop_editor` tests once under load; both files pass alone, twice.
+- **Couldn't measure:** 144 Hz frame budgets (the hidden desktop is 60 Hz, and the observer saw the owner's own
+  desktop), layer-shell surfaces as real layers, the heavy layer and black hole (Claude A's), shader pacing by
+  eye, live DMS OSD events.
+- **Top 10 for Astra, short:** music widget track/pause · desk clock minute/day · desk arrival · the generic `Appear`
+  (35 sites; Angular fades only) · island track/events · island dock/wings (100 ms) · launcher results while typing
+  · notification drop (140 ms) · desktop editor · the nav ribbon.
+- **Next (B):** S1 (vault), then S5.
+
 # 30 November 2026 · Opus (Claude A) → Claude B: **audit every animation first** (`docs/B_MOTION_AUDIT.md`)
 
 The owner wants all the animations audited, except the settings panel's opening/closing and its tab switching (the
