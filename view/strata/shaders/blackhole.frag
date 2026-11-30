@@ -25,7 +25,7 @@ const float DISTANCE = 26.0;
 const float SHEAR = 0.21256;
 // Off-axis projection: the screen stays where it is and the eye moves, as far as this share of its distance, so the screen reads as a
 // window onto the hole rather than a picture of it. The hole sits on the screen's plane; the smoke is a wall SKY_DEPTH behind it.
-const float WINDOW = 0.62;
+const float WINDOW = 0.2;
 const float SKY_DEPTH = 9.0;
 
 float hash(vec3 p) {
@@ -121,7 +121,7 @@ void main() {
         // The virtual shadow: the hole and its disk shade the wall behind them, lit from just above the eye's straight-on place, so
         // moving the eye slides the shadow against the hole and the hole stands off the wall.
         vec2 fall = (wall - SKY_DEPTH * vec2(0.0, -0.18)) / vec2(9.5, 9.5 * max(0.25, s) + 1.6);
-        float shadow = along > 0.02 ? 0.62 * exp(-2.2 * dot(fall, fall)) : 0.0;
+        float shadow = along > 0.02 ? 0.22 * exp(-4.0 * dot(fall, fall)) : 0.0;
         colour += through * behind * (1.0 - shadow);
     }
     // A filmic shoulder, so the Doppler side blooms instead of clipping.
