@@ -243,7 +243,7 @@ Item {
                 radius: Design.fluid ? Design.roundSmall : 0
                 color: Design.hover
                 // A hover detail fades on the feedback beat instead of popping (quality-of-life pass).
-                Appear { id: actHoverIn; shown: act.hovered || act.activeFocus; enter: Motion.feedback; name: "hover.detail" }
+                Appear { id: actHoverIn; shown: act.hovered || act.activeFocus; enter: Motion.feedback; scope: act; name: "hover.detail" }
                 visible: actHoverIn.present
                 opacity: actHoverIn.value
             }

@@ -114,7 +114,7 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
         // An empty list's message comes and goes through the appear part (it popped as lists emptied and filled).
-        Appear { id: entriesEmptyIn; shown: !root.listing.exists || (root.listing.entries ?? []).length === 0; name: "empty.state" }
+        Appear { id: entriesEmptyIn; shown: !root.listing.exists || (root.listing.entries ?? []).length === 0; scope: root; name: "empty.state" }
         visible: entriesEmptyIn.present
         opacity: entriesEmptyIn.value
         spacing: Design.baseline * 2

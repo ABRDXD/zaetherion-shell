@@ -123,7 +123,7 @@ ColumnLayout {
             SettingsText {
                 anchors.centerIn: parent
                 // An empty list's message comes and goes through the appear part (it popped as lists emptied and filled).
-                Appear { id: looksEmptyIn; shown: root.looks.length === 0; name: "empty.state" }
+                Appear { id: looksEmptyIn; shown: root.looks.length === 0; scope: root; name: "empty.state" }
                 visible: looksEmptyIn.present
                 opacity: looksEmptyIn.value
                 width: parent.width - Design.baseline * 8

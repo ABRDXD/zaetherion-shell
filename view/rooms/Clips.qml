@@ -148,7 +148,7 @@ ColumnLayout {
         FText {
             anchors.centerIn: parent
             // An empty list's message comes and goes through the appear part (it popped as lists emptied and filled).
-            Appear { id: sheetEmptyIn; shown: sheet.count === 0; name: "empty.state" }
+            Appear { id: sheetEmptyIn; shown: sheet.count === 0; scope: root; name: "empty.state" }
             visible: sheetEmptyIn.present
             opacity: sheetEmptyIn.value
             text: root.search ? "NO MATCHES" : "ARCHIVE EMPTY"
