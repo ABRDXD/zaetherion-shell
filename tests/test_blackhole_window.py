@@ -1,4 +1,4 @@
-"""The overview's black hole as a window (off-axis projection, tools/blackhole-window-study): the eye moves, the screen stays put."""
+"""The overview's black hole, orbited by the viewer's head (KerrLab's orbit camera; tools/blackhole-window-study)."""
 import shutil, subprocess, sys, tempfile, unittest
 from pathlib import Path
 from PIL import Image, ImageChops, ImageStat
