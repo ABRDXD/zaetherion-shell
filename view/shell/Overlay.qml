@@ -345,7 +345,8 @@ Scope {
             if (!orbit || !shell.orbitOpen)
                 return theme;
             const at = orbit.mapToItem(surface.contentItem, orbit.homeScreenX, orbit.homeScreenY);
-            return Object.assign(theme, { cx: at.x, cy: at.y, radius: orbit.inner * 0.66 * orbit.camS, elevation: orbit.elevation });
+            return Object.assign(theme, { cx: at.x, cy: at.y, radius: orbit.inner * 0.66 * orbit.camS, elevation: orbit.elevation,
+                                         viewer: orbit.viewer ? { x: Math.round(orbit.viewer.x * 200) / 200, y: Math.round(orbit.viewer.y * 200) / 200 } : null });
         }
     }
     // Only levels and counts leave for the heavy process (view/strata/MediumLaws.js), and only those of the room in view, so a room's sampling never wakes for this.

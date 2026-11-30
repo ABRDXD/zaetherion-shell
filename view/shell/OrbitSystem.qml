@@ -275,6 +275,12 @@ FocusScope {
     readonly property var pointerMass: pointer.hovered && Motion.drive > 0
         ? { x: camX + (pointer.point.position.x - width / 2) / camS, y: camY + (pointer.point.position.y - height / 2) / camS }
         : null
+    // Where the viewer looks from, -1..1 across the orbit from Home (null off the orbit or in Silent): the heavy layer's black hole moves
+    // its eye there and keeps the screen put, so the screen reads as a window onto it (off-axis projection; the pointer stands in for a head).
+    readonly property var viewer: pointer.hovered && Motion.drive > 0 ? {
+        x: Math.max(-1, Math.min(1, (pointer.point.position.x - homeScreenX) / Math.max(1, width / 2))),
+        y: Math.max(-1, Math.min(1, (pointer.point.position.y - homeScreenY) / Math.max(1, height / 2)))
+    } : null
     // The pointer pulls the tiles near it towards it a little (0 in Silent).
     function leanOf(px, py) {
         const m = pointerMass;

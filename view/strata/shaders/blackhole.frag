@@ -15,6 +15,7 @@ layout(std140, binding = 0) uniform buf {
     vec4 accent;    // the theme's: the disk's body
     vec4 hot;       // the theme's text colour: the disk's inner edge
     vec4 deep;      // the theme's background: the sky
+    vec2 viewer;    // where the viewer's eye is, -1..1 across the screen from the hole (0, 0: straight on)
 };
 layout(binding = 1) uniform sampler2D sky;     // the Medium as seen, bent by the rays that escape
 
@@ -22,6 +23,10 @@ const int STEPS = 96;
 const float SHADOW = 2.598;
 const float DISTANCE = 26.0;
 const float SHEAR = 0.21256;
+// Off-axis projection: the screen stays where it is and the eye moves, as far as this share of its distance, so the screen reads as a
+// window onto the hole rather than a picture of it. The hole sits on the screen's plane; the smoke is a wall SKY_DEPTH behind it.
+const float WINDOW = 0.42;
+const float SKY_DEPTH = 9.0;
 
 float hash(vec3 p) {
     return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453);
@@ -49,8 +54,12 @@ void main() {
     vec3 forward = -normalize(eye);
     vec3 right = vec3(1.0, 0.0, 0.0);
     vec3 up = normalize(cross(right, forward));
+    // The pixel on the screen's plane (through the hole, facing the eye); the eye, moved off the axis to where the viewer is.
+    vec3 pixel = DISTANCE * (right * (p.x * k) + up * (-p.y * k));
+    vec3 offset = DISTANCE * WINDOW * (right * viewer.x - up * viewer.y);
+    eye += offset;
     vec3 pos = eye;
-    vec3 vel = normalize(forward + right * (p.x * k) + up * (-p.y * k));
+    vec3 vel = normalize(pixel - eye);
     vec3 h = cross(pos, vel);
     float h2 = dot(h, h);
 
@@ -94,15 +103,26 @@ void main() {
     vec3 colour = light;
     if (!captured) {
         // Where the bent ray would have met the sky, had it come straight from the eye: the screen position to read the Medium at.
+        // Where the escaping ray, leaving from the eye, crosses the screen's plane: a ray the hole never bent reads its own pixel.
         vec3 v = normalize(vel);
         float along = dot(v, forward);
         vec2 seen = centre;
+        vec2 wall = vec2(0.0);
         if (along > 0.02) {
-            vec2 q = vec2(dot(v, right), -dot(v, up)) / (along * k);
+            vec3 cross0 = eye + v * (-dot(eye, forward) / along);
+            vec2 q = vec2(dot(cross0, right), -dot(cross0, up)) / (DISTANCE * k);
+            // and where it meets the wall behind, measured from the hole's own shadow on it
+            vec3 cross1 = eye + v * ((SKY_DEPTH - dot(eye, forward)) / along);
+            wall = vec2(dot(cross1, right), -dot(cross1, up));
             q.x -= q.y * SHEAR;
             seen = centre + q;
         }
-        colour += through * (along > 0.02 ? texture(sky, clamp(seen / size, vec2(0.0), vec2(1.0))).rgb : background(v));
+        vec3 behind = along > 0.02 ? texture(sky, clamp(seen / size, vec2(0.0), vec2(1.0))).rgb : background(v);
+        // The virtual shadow: the hole and its disk shade the wall behind them, lit from just above the eye's straight-on place, so
+        // moving the eye slides the shadow against the hole and the hole stands off the wall.
+        vec2 fall = (wall - SKY_DEPTH * vec2(0.0, -0.18)) / vec2(9.5, 9.5 * max(0.25, s) + 1.6);
+        float shadow = along > 0.02 ? 0.62 * exp(-2.2 * dot(fall, fall)) : 0.0;
+        colour += through * behind * (1.0 - shadow);
     }
     // A filmic shoulder, so the Doppler side blooms instead of clipping.
     colour = colour / (colour + 0.82) * 1.5;

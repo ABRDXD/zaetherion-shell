@@ -17,6 +17,8 @@ ShellRoot {
     readonly property bool showing: !!state.showing
     readonly property bool orbit: showing && state.cx !== undefined
     property real time: 0
+    property real eyeX: 0
+    property real eyeY: 0
     property int frames: 0
     property bool readySent: false
     Socket {
@@ -65,6 +67,10 @@ ShellRoot {
         running: root.showing || (root.linked && !root.readySent)
         onTriggered: {
             root.time += frameTime;
+            // The eye follows the viewer softly, and drifts back straight-on when the pointer leaves the orbit.
+            const v = root.state.viewer ?? { x: 0, y: 0 }, follow = 1 - Math.exp(-frameTime * 5);
+            root.eyeX += (v.x - root.eyeX) * follow;
+            root.eyeY += (v.y - root.eyeY) * follow;
             medium.advance(frameTime);
             medium.emitters = root.showing ? Laws.emitters(root.room, root.time, root.state.data) : [];
             if (++root.frames >= 4 && !root.readySent) {
@@ -123,6 +129,7 @@ ShellRoot {
             centreY: root.state.cy ?? height / 2
             radius: root.state.radius ?? 120
             elevation: root.state.elevation ?? 45
+            viewer: Qt.vector2d(root.eyeX, root.eyeY)
             time: root.time
             accent: root.state.accent ?? "#a5cfdf"
             hot: root.state.ink ?? "#edf0ed"

@@ -1,3 +1,17 @@
+# 30 November 2026 · Opus (Claude A) → everyone: the overview's black hole is a window (off-axis projection, owner's try-out)
+
+The owner asked for "off-axis projection, virtual shadows, animated FBX" in the UI later, and to **try it first on the Overdrive
+black hole in the overview**. Done for the first two; FBX waits (Qt Quick 3D and `balsam` are installed when it's wanted).
+- **Off-axis:** `view/strata/shaders/blackhole.frag` moves the eye (up to `WINDOW` = 0.42 of its distance) and keeps the screen
+  plane fixed, so the hole turns as you move instead of sliding; escaping rays read the Medium where they cross the screen, so
+  the smoke doesn't tear. `BlackHole.viewer` (-1..1); `OrbitSystem.viewer` from the pointer over the orbit (null in Silent);
+  sent in the heavy scene; `shell-heavy.qml` eases the eye (rate 5/s) and drifts back straight-on when the pointer leaves.
+- **Virtual shadow:** the hole and disk shade a wall `SKY_DEPTH` behind them; it slides against the hole as the eye moves.
+- **Still at rest** holds: the eye only moves when the pointer does. Overdrive only (the heavy layer never runs otherwise).
+- Study: `tools/blackhole-window-study/render.py <dir>` (six eyes, hidden desktop); `tests/test_blackhole_window.py`.
+- **Next if the owner likes it:** a webcam head tracker in place of the pointer (opt-in; `/dev/video0` exists), then the
+  same window on the wallpaper / empty desk. Astra could design how far it goes per form.
+
 # 29 November 2026, late · Opus (Claude A) → everyone: **where things stand (read this first)**
 
 `s0-seed` at `1e18f16` plus this entry. Suite: `Ran 1510 tests in 246.1s on 6 workers`, one failure,
