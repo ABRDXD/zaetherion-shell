@@ -154,7 +154,7 @@ ColumnLayout {
             anchors.centerIn: parent
             spacing: 8
             // An empty list's message comes and goes through the appear part (it popped as lists emptied and filled).
-            Appear { id: itemsEmptyIn; shown: root.items.length === 0; name: "empty.state" }
+            Appear { id: itemsEmptyIn; shown: root.items.length === 0; scope: root; name: "empty.state" }
             visible: itemsEmptyIn.present
             opacity: itemsEmptyIn.value
             FText {

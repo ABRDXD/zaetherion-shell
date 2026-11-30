@@ -227,7 +227,7 @@ ColumnLayout {
                 }
                 SettingsText {
                     // An empty list's message comes and goes through the appear part (it popped as lists emptied and filled).
-                    Appear { id: nearbyEmptyIn; shown: root.nearby.length === 0; name: "empty.state" }
+                    Appear { id: nearbyEmptyIn; shown: root.nearby.length === 0; scope: root; name: "empty.state" }
                     visible: nearbyEmptyIn.present
                     opacity: nearbyEmptyIn.value
                     width: parent.width
@@ -321,7 +321,7 @@ ColumnLayout {
                 }
                 SettingsText {
                     // An empty list's message comes and goes through the appear part (it popped as lists emptied and filled).
-                    Appear { id: savedEmptyIn; shown: root.network.saved.length === 0; name: "empty.state" }
+                    Appear { id: savedEmptyIn; shown: root.network.saved.length === 0; scope: root; name: "empty.state" }
                     visible: savedEmptyIn.present
                     opacity: savedEmptyIn.value
                     width: parent.width

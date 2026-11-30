@@ -53,7 +53,7 @@ Item {
     onHoveredChanged: if (hovered !== "") labelled = hovered
     FText {
         // A hover detail fades on the feedback beat instead of popping (quality-of-life pass).
-        Appear { id: labelIn; shown: root.hovered !== ""; enter: Motion.feedback; name: "hover.detail" }
+        Appear { id: labelIn; shown: root.hovered !== ""; enter: Motion.feedback; scope: root; name: "hover.detail" }
         visible: labelIn.present
         opacity: labelIn.value
         x: Math.min(root.span - implicitWidth, (root.slabs.find(s => s.app === root.labelled)?.x ?? 0))

@@ -165,7 +165,7 @@ Item {
                 FluidText {
                     objectName: "tasks.empty"
                     // An empty list's message comes and goes through the appear part (it popped as lists emptied and filled).
-                    Appear { id: groupsEmptyIn; shown: root.groups.length === 0; name: "empty.state" }
+                    Appear { id: groupsEmptyIn; shown: root.groups.length === 0; scope: root; name: "empty.state" }
                     visible: groupsEmptyIn.present
                     opacity: groupsEmptyIn.value
                     text: root.controller.core.tasks.available ? "Nothing here yet. Type above to add a task." : "The core is offline."

@@ -143,7 +143,7 @@ ColumnLayout {
             SettingsText { text: "No pictures are kept from these apps."; technical: true; aside: true; color: Design.muted }
             SettingsText {
                 // An empty list's message comes and goes through the appear part (it popped as lists emptied and filled).
-                Appear { id: privateAppsEmptyIn; shown: root.privateApps.length === 0; name: "empty.state" }
+                Appear { id: privateAppsEmptyIn; shown: root.privateApps.length === 0; scope: root; name: "empty.state" }
                 visible: privateAppsEmptyIn.present
                 opacity: privateAppsEmptyIn.value
                 text: "None yet"

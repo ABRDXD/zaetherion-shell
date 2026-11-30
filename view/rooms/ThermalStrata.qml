@@ -23,7 +23,7 @@ Item {
             HoverHandler { id: layerHover }
             FText {
                 // A hover detail fades on the feedback beat instead of popping (quality-of-life pass).
-                Appear { id: tempIn; shown: layerHover.hovered && Number.isFinite(parent.modelData.temp); enter: Motion.feedback; name: "hover.detail" }
+                Appear { id: tempIn; shown: layerHover.hovered && Number.isFinite(parent.modelData.temp); enter: Motion.feedback; scope: root; name: "hover.detail" }
                 visible: tempIn.present
                 opacity: tempIn.value
                 x: -implicitWidth - 6
