@@ -240,3 +240,7 @@ from tools/password-lock-study/Sky.qml.
 Desktop sky widget study (tools/sky-widget-study): the sunrise terrain, solar print, faceted ridge and reflected water study are original procedural artwork. Offscreen references use the existing password-lock sky fixture as their desktop backdrop.
 
 Desktop notes widget (view/widgets/notes, extracted from tools/notes-widget-study): original procedural stationery, binding and paper-fold artwork. The desktop backdrop is the existing password-lock sky fixture.
+
+YuNet face detector (core/models/face_detection_yunet_2023mar.onnx), from OpenCV Zoo
+(https://huggingface.co/opencv/face_detection_yunet), Copyright (c) 2020 Shiqi Yu, MIT License
+(licenses/YuNet-MIT.txt). Used unmodified by core/headtrack.py.

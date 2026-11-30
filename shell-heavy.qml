@@ -26,6 +26,9 @@ ShellRoot {
     property real headX: 0
     property real headY: 0
     property bool headSeen: false
+    // The camera is steering (it hasn't said "off"): the pointer stays out of it, even through a lost face, so the view
+    // never jumps between the head and wherever the pointer happens to be (the owner's "snapping all over the place").
+    property bool headOn: false
     // The camera is open only while the black hole is on the screen, kept a few seconds past a fly-through so it doesn't blink.
     readonly property bool headWanted: root.orbit || headGrace.running
     onOrbitChanged: if (!orbit) headGrace.restart()
@@ -34,7 +37,10 @@ ShellRoot {
         id: headTrack
         running: root.headWanted
         command: ["python3", "-I", Quickshell.shellDir + "/core/headtrack.py"]
-        onRunningChanged: if (!running) root.headSeen = false
+        onRunningChanged: {
+            root.headSeen = false;
+            root.headOn = running;
+        }
         stdout: SplitParser {
             onRead: line => {
                 if (line.startsWith("eye ")) {
@@ -44,6 +50,8 @@ ShellRoot {
                     root.headSeen = true;
                 } else {
                     root.headSeen = false;
+                    if (line === "off")
+                        root.headOn = false;
                 }
             }
         }
@@ -106,10 +114,11 @@ ShellRoot {
         running: root.showing || (root.linked && !root.readySent)
         onTriggered: {
             root.time += frameTime;
-            // The eye follows the viewer softly: their head while the camera sees it, else the pointer, else straight on.
-            const follow = 1 - Math.exp(-frameTime * 9);
-            const toX = !root.orbit ? 0 : root.headSeen ? root.headX : root.viewerX;
-            const toY = !root.orbit ? 0 : root.headSeen ? root.headY : root.viewerY;
+            // The eye follows the viewer softly: their head while the camera steers (straight on while it has lost them),
+            // the pointer only when there's no camera. The tracker sends about 15 positions a second; this eases between them.
+            const follow = 1 - Math.exp(-frameTime * 6);
+            const toX = !root.orbit ? 0 : root.headOn ? (root.headSeen ? root.headX : 0) : root.viewerX;
+            const toY = !root.orbit ? 0 : root.headOn ? (root.headSeen ? root.headY : 0) : root.viewerY;
             root.eyeX += (toX - root.eyeX) * follow;
             root.eyeY += (toY - root.eyeY) * follow;
             medium.advance(frameTime);
