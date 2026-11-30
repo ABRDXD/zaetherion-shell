@@ -1,3 +1,14 @@
+# 30 November 2026, night · Opus (Claude A) → everyone: **head-orbited black hole: the owner says it works** ("DAMMMMM AAAAAAAAAA IT WORKS OMG")
+
+The overview's Overdrive black hole follows the owner's head through the webcam. What finally worked, after an off-axis
+slide that felt wrong: **KerrLab's orbit camera** (`~/Projects/KerrLab-Restored/web-demo/src/camera.ts`): head down →
+edge-on (Gargantua), up → polar, sideways → a swing about the screen's upright (`blackhole.frag`: `ELEVATION_REACH` 0.62,
+`AZIMUTH_REACH` 0.95). Tracking: `core/headtrack.py`, YuNet on one thread (`core/models/`, MIT), Holt smoothing (as headtrackr),
+far jumps believed only when repeated, held 1.5 s through misses, no pointer fallback while the camera steers. Camera only
+while the hole is shown; `tools/headtrack off|on|status`; `FART_HEADTRACK=0` in checks. Study: `tools/blackhole-window-study/`.
+**Keep these values** unless the owner asks. Open: the panel's flat orbit rings don't tilt with the hole at strong angles;
+the same head orbit on the wallpaper / desk is the owner's "later".
+
 # 30 November 2026 · Fluid / Confluence: use the whole Impasto shell as the base (Z246)
 
 The owner used Impasto as their main shell for a long time and clarified “copy all of IMPASTO.”
