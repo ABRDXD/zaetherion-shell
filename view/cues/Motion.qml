@@ -170,8 +170,10 @@ Singleton {
     // that point and a direction; every Felt surface takes its share by distance.
     property bool impact: true
     signal jolt(point at, real strength, real dx, real dy)
-    function strike(item: Item, strength: real, dx: real, dy: real) {
-        if (!root.impact || !item || !root.live(item)) return;
+    function strike(item: Item, strength: real, dx: real, dy: real, quiet: var) {
+        if (!item || !root.live(item)) return;
+        if (!quiet) root.sound_("land", strength, item);
+        if (!root.impact) return;
         const c = item.mapToGlobal(item.width / 2, item.height / 2);
         root.jolt(Qt.point(c.x, c.y), strength, dx, dy);
     }
@@ -180,17 +182,35 @@ Singleton {
         return item ? Math.min(10, Math.sqrt(item.width * item.height) / 28) : 0;  // scale: a 500 × 130 card jolts about 9 px
     }
     readonly property int followStep: scaled(40)  // scale: a reading-order step, open for Astra to retune
+    // Carry's second set of traits (owner, 1 Dec, after the rollout: "still missing something"; picked all of a
+    // wind-up, squash and stretch, depth and sound, and "too slow / floaty"). Each a switch for the study.
+    // wind: a thing pulls back a little before it goes. squash: it crouches, stretches with its speed and squashes as
+    // it lands. depth: arrivals come from behind and lift toward the person, casting a shadow while they move; what is
+    // pushed out falls away. snap: about 30 % quicker. sound: landings thud and the clock ticks (`sounded`, played by
+    // the view through the core's sound gate, so the host's mute and do-not-disturb still apply).
+    property bool wind: false
+    property bool squash: false
+    property bool depth: false
+    property bool snap: false
+    property bool sound: false
+    readonly property var character: ({ wind: root.wind, squash: root.squash, depth: root.depth, snap: root.snap })
+    // A moment the view may play: "land" (strength in px, as a jolt's) or "tick".
+    signal sounded(string kind, real strength)
+    function sound_(kind: string, strength: real, item: Item) {
+        if (root.sound && root.live(item)) root.sounded(kind, strength);
+    }
     // A verb's length from how far its thing travels (px) and how much its size changes (0–1): near things are
     // quick, far things travel; leaving takes 0.72 of arriving. 0 when reduced.
     // The grammar for parts outside view/cues (Appear): time to eased progress, and an arrival's pose.
     function ease(fluid: bool, departing: bool, t: real, weight: bool): real {
-        return Grammar.ease(fluid, departing, t, weight);
+        return Grammar.ease(fluid, departing, t, weight, root.language === "carry" ? root.character : null);
     }
-    function arrivePose(fluid: bool, e: real, fromX: real, fromY: real, distance: real, weight: bool): var {
-        return Grammar.arrive(root.language, fluid, e, fromX, fromY, distance, weight);
+    function arrivePose(fluid: bool, e: real, fromX: real, fromY: real, distance: real, weight: bool, t: var): var {
+        return Grammar.arrive(root.language, fluid, e, fromX, fromY, distance, weight,
+                              root.language === "carry" ? root.character : null, t ?? undefined);
     }
     function verbDuration(travel: real, sizeChange: real, departing: bool, fluid: bool): int {
-        return scaled(Grammar.duration(fluid, travel, sizeChange, departing));
+        return scaled(Grammar.duration(fluid, travel, sizeChange, departing, root.language === "carry" && root.snap));
     }
     // Effective durations: 0 when reduced.
     readonly property int feedback: scaled(roles.feedback.duration)

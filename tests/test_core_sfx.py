@@ -67,7 +67,7 @@ class GateTests(unittest.TestCase):
                                 "overdrive.off": True, **{f"foley.{n}": True for n in ("pin", "relay", "paper", "ruler", "splice")},
                                 **{f"quiet.{n}": True for n in ("thrash", "burst", "device")},
                                 **{f"chord.{n}.{pan}": True for n in range(10) for pan in "lcr"},
-                                **{n: True for n in ("hold.confirm", "hold.charge", "osd.tick", "power.plug", "power.unplug", "battery.low",
+                                **{n: True for n in ("hold.confirm", "hold.charge", "osd.tick", "motion.land", "motion.tick", "power.plug", "power.unplug", "battery.low",
                                                      "net.up", "net.down", "dnd.on", "dnd.off")}})
         self.profile.volume = 0.5
         for name in ("ui.click", "ui.key", "ui.switch", "ui.error", "cmd.run"):

@@ -31,8 +31,12 @@ Item {
     // Not `visible: present`: gone, it would hide its own scope, and the next arrival would land at once. The drawn
     // layer hides itself when there is nothing to draw (Seam: no opacity, or an empty window).
     readonly property bool heavy: Motion.weight && direction === "carry"
-    readonly property real eased: cue.on ? Grammar.ease(fluid, false, cue.value, heavy) : 1 - Grammar.ease(fluid, true, 1 - cue.value)
-    readonly property var pose: Grammar.arrive(direction, fluid, eased, fromX, fromY, distance, heavy)
+    readonly property var character: direction === "carry" ? Motion.character : null
+    readonly property real eased: cue.on ? Grammar.ease(fluid, false, cue.value, heavy, character) : 1 - Grammar.ease(fluid, true, 1 - cue.value, false, character)
+    readonly property var pose: Grammar.arrive(direction, fluid, eased, fromX, fromY, distance, heavy, character, cue.on ? cue.value : undefined)
+    // A card casts a shadow while depth lifts it (Seam); words don't.
+    property bool solid: false
+    property real radius: 0
     property real emphasis: 1
     function emphasise() {
         if (!Motion.live(root.scope) || root.direction === "") return;
@@ -65,6 +69,8 @@ Item {
     Seam {
         id: seam
         axis: root.pose.axis ?? "y"
+        shadowed: root.solid
+        radius: root.radius
         pose: emphasisRun.running ? Object.assign({}, root.pose, {
             dx: root.pose.dx + root.stress.dx, dy: root.pose.dy + root.stress.dy,
             turn: root.pose.turn + root.stress.turn, hinge: root.stress.turn ? root.stress.hinge : root.pose.hinge }) : root.pose

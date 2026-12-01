@@ -34,7 +34,7 @@ QtObject {
         run.duration = ms;
         run.start();
     }
-    onTChanged: if (ready) value = start + (target - start) * Grammar.ease(fluid, false, t, Motion.weight && direction === "carry")
+    onTChanged: if (ready) value = start + (target - start) * Grammar.ease(fluid, false, t, Motion.weight && direction === "carry", direction === "carry" ? Motion.character : null)
     property NumberAnimation run: NumberAnimation {
         target: root
         property: "t"

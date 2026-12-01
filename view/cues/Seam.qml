@@ -7,6 +7,10 @@ Item {
     id: root
     property var pose: ({ dx: 0, dy: 0, opacity: 1, scale: 1, turn: 0, hinge: 0.5, from: 0, to: 1, tilt: 0 })
     property string axis: "x"
+    // Depth (carry's trait): a thing lifted toward the person casts a soft shadow that grows and drops away from it
+    // with its `pose.elevation`; nothing is drawn at rest. Only for solid things (a card), never for words.
+    property bool shadowed: false
+    property real radius: 0
     default property alias content: body.data
     anchors.fill: parent
     readonly property bool across: axis === "x"
@@ -40,10 +44,30 @@ Item {
             // Applied in order: the hinge turn, the scale, the shift, then the window's lean undone (last).
             transform: [
                 Rotation { axis { x: 1; y: 0; z: 0 } angle: root.pose.turn ?? 0; origin.x: root.width / 2; origin.y: (root.pose.hinge ?? 0.5) * root.height },
-                Scale { xScale: root.pose.scale ?? 1; yScale: root.pose.scale ?? 1; origin.x: root.width / 2; origin.y: root.height / 2 },
+                Scale {
+                    xScale: (root.pose.scale ?? 1) * (root.pose.sx ?? 1); yScale: (root.pose.scale ?? 1) * (root.pose.sy ?? 1)
+                    origin.x: root.width / 2; origin.y: root.height / 2
+                },
                 Translate { x: root.pose.dx ?? 0; y: root.pose.dy ?? 0 },
                 Rotation { angle: -root.theta; origin.x: win.x + win.width / 2; origin.y: win.y + win.height / 2 }
             ]
+            // The shadow: three soft layers, wider and fainter outwards, falling further below as it lifts.
+            Repeater {
+                model: root.shadowed && (root.pose.elevation ?? 0) > 0 ? 3 : 0
+                Rectangle {
+                    required property int index
+                    readonly property real spread: [3, 8, 15][index]  // scale: a soft edge from three layers
+                    readonly property real lift: root.pose.elevation ?? 0
+                    z: -1
+                    x: -spread
+                    y: -spread + 18 * lift  // scale: how far the shadow falls at full lift, open for Astra
+                    width: root.width + 2 * spread
+                    height: root.height + 2 * spread
+                    radius: root.radius + spread
+                    color: "black"
+                    opacity: [0.22, 0.12, 0.06][index] * lift
+                }
+            }
         }
     }
 }

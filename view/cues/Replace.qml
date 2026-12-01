@@ -21,6 +21,8 @@ Item {
     property string name: "replace"
     // Its place in its card's reading order (cover 0, title 1, …): with Motion.follow it starts that many steps late.
     property int order: 0
+    // A moment to sound when the push starts (Motion.sound): "tick" for a clock digit; "" is silent.
+    property string sound: ""
     readonly property bool heavy: Motion.weight && direction === "carry"
     property Item scope: root
     // Two layers take turns: the new value goes into the one at the back, so the old one leaves as it was drawn (an
@@ -63,8 +65,11 @@ Item {
     property SequentialAnimation run: SequentialAnimation {
         PauseAnimation { id: lag }
         // Impact: the push jolts the desk the way the new content moves (lighter than a landing).
-        ScriptAction { script: if (root.direction === "carry") Motion.strike(root, Motion.mass(root) * 0.6,
-                                   root.axis === "x" ? -root.way : 0, root.axis === "x" ? 0 : -root.way) }
+        ScriptAction { script: {
+            if (root.direction !== "carry") return;
+            Motion.strike(root, Motion.mass(root) * 0.6, root.axis === "x" ? -root.way : 0, root.axis === "x" ? 0 : -root.way, true);
+            if (root.sound !== "") Motion.sound_(root.sound, Motion.mass(root), root);
+        } }
         NumberAnimation { id: travel; target: root; property: "progress"; from: 0; to: 1 }
         onRunningChanged: running ? Motion.begin(root.name) : Motion.end(root.name)
     }
@@ -78,7 +83,7 @@ Item {
             visible: (front || root.moving) && opacity > 0 && pose.to > pose.from
             z: front ? 1 : 0
             pose: !root.moving ? Grammar.replace("", false, "in", 1, 1, root.axis, root.size)
-                : Grammar.replace(root.direction, root.fluid, front ? "in" : "out", root.progress, root.way, root.axis, root.size, root.heavy)
+                : Grammar.replace(root.direction, root.fluid, front ? "in" : "out", root.progress, root.way, root.axis, root.size, root.heavy, Motion.character)
             Loader {
                 anchors.fill: parent
                 sourceComponent: root.delegate
@@ -87,7 +92,7 @@ Item {
         }
     }
     // Carry's edge (Motion.edge): a hairline on the push's leading edge, leaning on the house angle in Angular.
-    readonly property var arriving: Grammar.replace(direction, fluid, "in", progress, way, axis, size, heavy)
+    readonly property var arriving: Grammar.replace(direction, fluid, "in", progress, way, axis, size, heavy, Motion.character)
     Rectangle {
         readonly property real at: (root.axis === "x" ? root.arriving.dx : root.arriving.dy) + (root.way > 0 ? 0 : root.size)
         visible: Motion.edge && root.direction === "carry" && root.moving && root.progress > 0

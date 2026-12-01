@@ -33,6 +33,7 @@ Row {
                 value: slot.glyph
                 // With Motion.follow, the last digit first (an odometer): its place counts the digits to its right.
                 order: (root.text.slice(root.text.length - slot.index).match(/[0-9]/g) ?? []).length
+                sound: /[0-9]/.test(slot.glyph) ? "tick" : ""
                 delegate: root.delegate
                 sense: root.sense
                 axis: "y"

@@ -49,27 +49,64 @@ function land(t) {
 
 // Time (0..1) to eased progress. Leaving never overshoots: it goes and is gone. `weight` (carry's trait) lands a
 // little past rest and settles.
-function ease(fluid, departing, t, weight) {
-    t = clamp(t);
+function curve(fluid, departing, t, weight) {
     if (departing)
         return fluid ? 1 - Math.pow(1 - t, 3) : t * t * t;
     if (weight)
         return fluid ? heavy(t) : land(t);
     return fluid ? spring(t) : 1 - Math.pow(1 - t, 4);
 }
+// `ch` is carry's second set of traits (owner, 1 Dec: "still missing something": a wind-up, squash and stretch, depth,
+// sound, and snappier), each a switch: { wind, squash, depth, snap }. Absent, a verb moves as before.
+// wind: anticipation. For the first WIND of its run a thing pulls back WIND_BACK of its travel, against the way it is
+// about to go, then is released along its curve from there (it still ends exactly at rest).
+var WIND = 0.2, WIND_BACK = 0.08;
+function ease(fluid, departing, t, weight, ch) {
+    t = clamp(t);
+    if (!(ch && ch.wind)) return curve(fluid, departing, t, weight);
+    if (t < WIND) return -WIND_BACK * Math.sin(Math.PI / 2 * t / WIND);
+    return -WIND_BACK + (1 + WIND_BACK) * curve(fluid, departing, (t - WIND) / (1 - WIND), weight);
+}
+
+// squash: a thing's shape along its way of travel (`along`) and across it, at time t of an arrival. It crouches while
+// it winds up, stretches with its speed, and squashes when it lands past its rest; exactly 1, 1 at rest and at
+// both ends. Volume is roughly kept (across moves half as far, the other way).
+var STRETCH = 0.12, CROUCH = 0.06, SQUASH = 0.07;
+function deform(fluid, t, weight, ch) {
+    var none = { along: 1, across: 1 };
+    if (!(ch && ch.squash) || t <= 0 || t >= 1) return none;
+    var wind = ch.wind ? WIND : 0, k = 0;
+    if (t < wind) k = -CROUCH * Math.sin(Math.PI / 2 * t / wind);
+    else {
+        var h = 0.005, a = Math.max(0, t - h), b = Math.min(1, t + h);
+        var v = Math.abs(ease(fluid, false, b, weight, ch) - ease(fluid, false, a, weight, ch)) / (b - a);
+        var u = (t - wind) / (1 - wind);
+        var release = Math.min(1, u / 0.12);                        // out of the crouch into the stretch
+        var stretch = STRETCH * clamp(v / 4) * release;             // full at OutQuart's launch speed
+        var crouch = wind ? -CROUCH * (1 - release) : 0;
+        var land = weight ? SQUASH * (u > 0.5 && u < 0.92 ? Math.sin(Math.PI * (u - 0.5) / 0.42) : 0) : 0;
+        k = stretch + crouch - land;
+    }
+    return { along: 1 + k, across: 1 - k / 2 };
+}
+
+// depth: how far a moving thing is lifted toward the person (0 at rest), for its scale and its shadow. Arrivals come
+// from behind (small) and swell a little past their size mid-flight; replacements lift as they cross.
+function lift(e) { return e <= 0 || e >= 1 ? 0 : Math.sin(Math.PI * e); }
 
 function pose() {
-    return { dx: 0, dy: 0, opacity: 1, scale: 1, turn: 0, hinge: 0.5, from: 0, to: 1, tilt: 0 };
+    return { dx: 0, dy: 0, opacity: 1, scale: 1, sx: 1, sy: 1, elevation: 0, turn: 0, hinge: 0.5, from: 0, to: 1, tilt: 0 };
 }
 
 // Replace: `role` "in" (the new value) or "out" (the old one) at time t (0..1 of its run; eased here, since a
 // split-flap eases each half on its own). `sense` ±1 is the change's way
 // (+1: next track, a rising figure), `axis` "x" or "y", `size` the slot's extent along it in px.
 // Window [from, to] is the part of the slot a layer shows, in fractions along the axis (a cut's seam); `tilt` leans it.
-function replace(direction, fluid, role, t, sense, axis, size, weight) {
+function replace(direction, fluid, role, t, sense, axis, size, weight, ch) {
     var p = pose(), incoming = role === "in", s = sense < 0 ? -1 : 1, along = axis === "x" ? "dx" : "dy";
     var heavyCarry = !!weight && direction === "carry";
-    var e = ease(fluid, false, t, heavyCarry && incoming);
+    var traits = direction === "carry" ? ch : null;
+    var e = ease(fluid, false, t, heavyCarry && incoming, traits);
     if (direction === "cut") {
         // The seam enters on the side the change comes from and crosses to the far side.
         var seam = s > 0 ? 1 - e : e;
@@ -97,6 +134,16 @@ function replace(direction, fluid, role, t, sense, axis, size, weight) {
         if (fluid) p.opacity = incoming ? Math.min(1, 0.35 + e) : 1 - 0.5 * clamp(e);
         // Weight: the old recedes into the slot and dims as it goes.
         if (heavyCarry && !incoming) { p.scale = 1 - 0.08 * clamp(e); p.opacity = 1 - 0.7 * clamp(e); }
+        if (traits && traits.depth) {
+            // The new one lifts toward the person as it crosses; the old falls away behind it.
+            if (incoming) { p.scale = 1 + 0.05 * lift(e); p.elevation = lift(e); }
+            else p.scale = 1 - 0.14 * clamp(e);
+        }
+        if (traits && traits.squash && incoming) {
+            var d = deform(fluid, t, heavyCarry, traits);
+            p.sx = axis === "x" ? d.along : d.across;
+            p.sy = axis === "x" ? d.across : d.along;
+        }
     } else {
         // Today: a swap.
         p.opacity = incoming ? (e > 0 ? 1 : 0) : (e > 0 ? 0 : 1);
@@ -106,7 +153,7 @@ function replace(direction, fluid, role, t, sense, axis, size, weight) {
 
 // Arrive (e 0 → 1) and leave (e 1 → 0, on the departing curve): `fromX`, `fromY` point to the source's side (−1..1,
 // e.g. 0, −1 for something that comes down from the island), `distance` px it travels from there.
-function arrive(direction, fluid, e, fromX, fromY, distance, weight) {
+function arrive(direction, fluid, e, fromX, fromY, distance, weight, ch, t) {
     var p = pose(), away = 1 - e;
     if (direction === "cut") {
         // Revealed from the source's edge: the window grows away from it.
@@ -128,6 +175,16 @@ function arrive(direction, fluid, e, fromX, fromY, distance, weight) {
         if (!fluid && fromY !== 0) p.dx -= p.dy * SLANT;
         p.opacity = clamp(e * 2.5);
         if (fluid || weight) p.scale = 0.94 + 0.06 * e;
+        if (ch && ch.depth) {
+            // From behind: small, then a little past its size as it is lifted toward the person, then down onto rest.
+            p.scale = 0.86 + 0.14 * e + 0.05 * lift(e);
+            p.elevation = lift(e);
+        }
+        if (ch && ch.squash && t !== undefined) {
+            var d = deform(fluid, t, weight, ch), vertical = Math.abs(fromY) >= Math.abs(fromX);
+            p.sx = vertical ? d.across : d.along;
+            p.sy = vertical ? d.along : d.across;
+        }
     } else {
         // Today: Appear's fade (Fluid also rises its 6 px).
         p.opacity = clamp(e);
@@ -161,9 +218,14 @@ function respond(direction, fluid, press) {
 // How long a verb takes: near things are quick, far things travel. `travel` px moved, `sizeChange` 0..1.
 // Angular on the bar's cut rule (Motion.cutDuration); Fluid on its spring's settling, a little longer, never under
 // 220 ms. Leaving takes 0.72 of arriving. Unscaled ms (Motion.verbDuration scales and zeroes it when reduced).
-function duration(fluid, travel, sizeChange, departing) {
+// snap (owner: "too slow / floaty"): about 30 % quicker. Angular 110 + 9·√d (140–330 ms); Fluid 130 + 10·√d
+// (160–380 ms).
+function duration(fluid, travel, sizeChange, departing, snap) {
     var distance = Math.abs(travel) + 240 * Math.abs(sizeChange || 0);
-    var ms = fluid ? Math.max(220, Math.min(520, 190 + 13 * Math.sqrt(distance)))
-                   : Math.max(200, Math.min(460, 160 + 12 * Math.sqrt(distance)));
+    var ms = snap
+        ? (fluid ? Math.max(160, Math.min(380, 130 + 10 * Math.sqrt(distance)))
+                 : Math.max(140, Math.min(330, 110 + 9 * Math.sqrt(distance))))
+        : fluid ? Math.max(220, Math.min(520, 190 + 13 * Math.sqrt(distance)))
+                : Math.max(200, Math.min(460, 160 + 12 * Math.sqrt(distance)));
     return Math.round(ms * (departing ? 0.72 : 1));
 }
