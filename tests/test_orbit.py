@@ -133,7 +133,7 @@ class FlightKeepsTheOrbitQuiet(unittest.TestCase):
         output = cuetest.run("FlightQuietTest.qml", timeout=120)
         self.assertIn("CUE_DONE", output, output[-2000:])
         self.assertEqual([line for line in output.splitlines() if "CUE_FAIL" in line], [])
-        for name in ("flight.dives", "flight.enter.quiet"):
+        for name in ("flight.dives", "flight.enter.quiet", "flight.rings.geometry"):
             self.assertIn(f"CUE_PASS {name}", output)
 
 

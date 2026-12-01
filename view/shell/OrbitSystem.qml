@@ -916,8 +916,12 @@ FocusScope {
         x: root.cx
         y: root.cy
         z: 0
-        preferredRendererType: Shape.CurveRenderer
-        readonly property int steps: root.elevation === Orbit.ELEVATION ? 72 : 36
+        // At rest the curve renderer (smooth, antialiased). While the tilt swings the 18 dashed halves are rebuilt every
+        // frame, and the curve renderer's processing of them was most of a flight's GUI work, so in flight they take the
+        // plain geometry renderer (tools/measure/flight_frames.py: median 8.2 → 4.0 ms a frame).
+        readonly property bool swinging: root.elevation !== Orbit.ELEVATION
+        preferredRendererType: swinging ? Shape.GeometryRenderer : Shape.CurveRenderer
+        readonly property int steps: swinging ? 36 : 72
         readonly property var outlines: root.radii.map(r => Orbit.outline(r, 0, 0, root.camView, steps))
         Instantiator {
             model: root.rooms.length
