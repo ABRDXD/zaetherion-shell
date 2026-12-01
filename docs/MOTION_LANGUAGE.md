@@ -1,7 +1,7 @@
 # The motion language · Z247 · 1 December 2026
 
-One grammar that every surface of ZÆTHERION speaks, in both forms. The owner picks one **direction** of it; the
-parts in `view/cues/` then speak that direction everywhere (Step 2 of `docs/B_MOTION_BUILD.md`). **Every number on
+One grammar that every surface of ZÆTHERION speaks, in both forms. The owner picked **carry, with all four of its
+traits** (1 Dec 2026, below); the parts in `view/cues/` speak it everywhere (Step 2 of `docs/B_MOTION_BUILD.md`). **Every number on
 this page is open for Astra to retune.** The pure poses live in `view/cues/Grammar.js` (tested under Node by
 `tests/test_grammar.py`), so the comparison renders and the shipped parts draw the same thing.
 
@@ -57,6 +57,20 @@ track comes from the right, a rising minute from below, a notice out of the isla
 along its orbit to its new place. It reads at a glance at 144 Hz and in both forms. Cut is the most Angular, but it
 slices words mid-letter on a text change. Turn suits figures, but it is heavy on titles and lists.
 
+## The pick: carry, with weight and impact (owner, 1 Dec 2026)
+
+"carry seems the best but also lacks some things that i cant really explain, but i love that one", then, shown
+carry's variants: "no sense of actual weight, that's what I wanted to say. I want them to feel as if they are
+physically there, and have effects on the rest of the desktop", and "YES. ALL OF IT". So `Motion.language` is
+`"carry"` and its four traits are on (each a `Motion` switch, so a study can turn one off):
+
+| Trait | What it does | Where |
+|---|---|---|
+| **weight** | Arrivals land a little past rest and settle back: Angular OutBack held to ~4 % (`Grammar.land`), Fluid a heavier spring (ζ 0.7, ω 7.4, ~4.6 %). The outgoing content shrinks to 0.92 and dims as it is pushed. | `Grammar.ease(…, weight)`, `replace`, `arrive` |
+| **impact** | A landing jolts what is near it. `Motion.strike(item, strength, dx, dy)` sends a `jolt` from the item's centre; every `Felt` within reach (700 px) is pushed by strength·e^(−d/700), reached at 2 400 px/s, and settles back exactly at rest (Angular one knock in 420 ms, Fluid a dip and a rebound in 640 ms). Strength is `Motion.mass(item)` = min(10, √(w·h)/28) px. | `Motion.strike`, `Felt` (the desk clock and music widget feel it) |
+| **follow-through** | Parts of one change start a step apart (`Motion.followStep`, 40 px of travel): title, then artist; a figure's digits from the right, like an odometer; the desk menu's rows from the top. | `Replace.order`, `Figures`, `DesktopMenu.unfold` |
+| **edge** | A thin line in the palette's accent leads the incoming content across its slot (leaning 12° in Angular), brightest mid-change. | `Replace` |
+
 ## Rules every part keeps
 
 - **Reduced motion** lands every verb at its endpoint in the same frame (`Motion.verbDuration` → 0).
@@ -81,5 +95,10 @@ From `codex/motion-inputs` (c55d41f), `docs/audits/impasto-motion-2026-12.md`:
   transition is what `Replace` now gives every surface. Sleeve's layout is hers to land on top of the chosen
   direction.
 
-Open for Astra to retune: the ranges above, the spring, the 12° drift, the cut's 8 px nudge, the seam glint's
+## Surfaces and the verb each speaks (Step 2)
+
+The rollout, row by row against the audit, is in `docs/audits/motion-2026-12-01.md`.
+
+Open for Astra to retune: the traits' sizes (weight's ~4 %, impact's reach, 2 400 px/s and run lengths, mass's
+divisor, follow's 40 px step, the edge's opacity), the palette blend's 240 px-equivalent duration, the ranges above, the spring, the 12° drift, the cut's 8 px nudge, the seam glint's
 opacity, the emphasis sizes (turn 16°/10°, carry 10 px), the Fluid carry's opacity floor, and leaving's 0.72.

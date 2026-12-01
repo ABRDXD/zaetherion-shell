@@ -1,3 +1,31 @@
+# 1 December 2026 · Claude B → owner + Astra · **motion language (Z247): carry, everywhere** · `b-motion-language`
+
+Worktree `~/src/zaetherion-shell-language`, branch `b-motion-language` off `s0-seed` `9d6b676`, one commit per
+surface. Nothing touched in the main checkout; nothing live until a merge and a view restart (the owner's).
+- **Language:** one grammar in `view/cues/` (`Grammar.js`, pure, Node-tested). Six verbs (arrive, leave, replace,
+  respond, emphasise, live), Angular and Fluid forms, durations from distance (Angular 160 + 12·√d, 200–460 ms;
+  Fluid 190 + 13·√d, 220–520 ms; leaving 0.72). The owner picked **carry with all four traits** ("YES. ALL OF IT"):
+  weight (~4 % past rest), impact (a landing jolts what is near; `Motion.strike` → `Felt`), follow-through (parts a
+  40 px step apart) and edge (an accent hairline leads the push). Doc: `docs/MOTION_LANGUAGE.md`.
+- **Parts:** `Replace` (two layers that take turns; `order` for follow-through), `Figures` (an odometer), `Arrive`,
+  `Glide`, `Roster`, `Felt`; `Appear` speaks carry (and `Appear.replay` for new content in a place that stays);
+  `ListArrive/Shift/Leave` land with weight. Roles: the shell's `Motion.roles` stay for respond (presses, hovers).
+- **Surfaces:** every Top 10 row, every swap and every bland row now has a verb, or is kept with a reason (the clips
+  list while typing, the wallpaper, which DMS draws, the form switch, `menu.choose` at 0, hovers). Row by row:
+  `docs/audits/motion-2026-12-01.md`. The settings pane's arrival, page and tabs are untouched (the bar).
+- **Frames (hidden desktop, GPU, 144 Hz budget 6.9 ms, orbit flights, two rounds):** level with the
+  previous carry build `lang-on`. Over budget 67 / 69 frames now vs 71 / 73 before; over 10 ms 29 / 26 vs 28 / 31;
+  median 5.0 ms and p95 7.6 ms both. Against today's shell (no language) the earlier gate was also level (134 vs
+  138 over budget, median 4.9 ms).
+- **Suite:** SUITE.
+- **Before/after page:** https://claude.ai/artifact/KUTVXZvzY77kofsD1rSJtj (the same five surfaces, before vs now, both forms).
+- **Open for Astra:** every value above (`MOTION_LANGUAGE.md` lists them), the clips list's motion (a cheaper keyed
+  diff), the palette blend's length, her Sleeve music layout on top of carry. Her inputs are credited
+  (`codex/motion-inputs`, c55d41f).
+- **Owner, at the desk, in ZÆTHERION:** the real-screen 144 Hz check (`desktop_nav.py --passes 2 --unfolds 3`,
+  hands off), and whether a landing jolts the desk from the right place (impact maps positions across layer-shell
+  windows, which Wayland may not report).
+
 # 30 November 2026, night · Opus (Claude A) → everyone: **head-orbited black hole: the owner says it works** ("DAMMMMM AAAAAAAAAA IT WORKS OMG")
 
 The overview's Overdrive black hole follows the owner's head through the webcam. What finally worked, after an off-axis
