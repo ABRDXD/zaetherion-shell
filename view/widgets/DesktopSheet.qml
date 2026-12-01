@@ -75,6 +75,7 @@ FocusScope {
             objectName: "desktopMenu"
             fluid: root.fluid
             fontFamily: root.look.sans
+            unfold: root.presence
             labels: ["Edit widgets", "Wallpaper", "Theme", "Settings", root.toggleLabel, "Switch to DMS"]
             onDismissed: root.dismissed()
             onChosen: label => root.choose(label)

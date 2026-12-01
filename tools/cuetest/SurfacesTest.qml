@@ -5,6 +5,7 @@ import qs.view.satellites
 import qs.view.cues
 import qs.view.shell
 import qs.view.ui
+import qs.view.widgets
 
 // Surfaces brought into the motion language one by one (Z247 step 2) whose own tests don't reach the motion:
 // each moves while seen in the way of its change, lands exactly at rest, and lands at once under reduced motion.
@@ -40,6 +41,10 @@ ShellRoot {
         if (item.objectName === name) return item;
         for (const c of item.children) { const f = find(c, name); if (f) return f; }
         return null;
+    }
+    FloatingWindow {
+        implicitWidth: 260; implicitHeight: 360; visible: true
+        DesktopMenu { id: deskMenu; fluid: false; fontFamily: "sans"; unfold: 1 }
     }
     property string track: "First Light"
     readonly property Item trayRows: tray.children.find(c => c.hasOwnProperty("currentIndex")) ?? null
@@ -120,6 +125,15 @@ ShellRoot {
                         done();
                     }));
                 }));
+            });
+            // The desk menu's rows unfold after the sheet, from the top; at rest every row is in place.
+            steps.push(done => {
+                const top = root.find(deskMenu, "desktopAction0"), bottom = root.find(deskMenu, "desktopAction" + deskMenu.last);
+                deskMenu.unfold = 0.5;
+                check("deskmenu.follows", top.opacity > bottom.opacity && bottom.transform[0].y < 0, [top.opacity, bottom.opacity]);
+                deskMenu.unfold = 1;
+                check("deskmenu.rests", top.opacity === 1 && bottom.opacity === 1 && bottom.transform[0].y === 0, [bottom.opacity]);
+                done();
             });
             // The track card rises in when it first shows, and a new title is carried in.
             steps.push(done => {
