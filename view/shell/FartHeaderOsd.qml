@@ -23,18 +23,28 @@ Item {
     // The readout keeps the last level while it slides back up.
     property var shown: null
     onEventChanged: if (event) shown = event
+    // The motion language (Z247, carry): the plate drops out of the edge with weight, as the alert does, and
+    // nudges the desk lightly when it lands (half the alert's: it shows on every volume key).
+    readonly property bool carrying: Motion.language === "carry"
+    readonly property real landed: !carrying ? drop.value
+        : drop.on ? Motion.ease(Design.fluid, false, drop.value, Motion.weight) : 1 - Motion.ease(Design.fluid, true, 1 - drop.value, false)
     Cue {
         id: drop
         on: !!root.event
         scope: root
         name: "fart.osd"
-        enter: Design.fluid ? Motion.flowDuration(root.headerTop + root.headerHeight, 0, false, "notice")
+        enter: root.carrying ? Motion.verbDuration(root.headerTop + root.headerHeight, 0, false, Design.fluid)
+            : Design.fluid ? Motion.flowDuration(root.headerTop + root.headerHeight, 0, false, "notice")
             : Motion.cutDuration(root.headerTop + root.headerHeight, 0, false)
-        exit: Design.fluid ? Motion.flowDuration(root.headerTop + root.headerHeight, 0, true, "notice")
+        exit: root.carrying ? Motion.verbDuration(root.headerTop + root.headerHeight, 0, true, Design.fluid)
+            : Design.fluid ? Motion.flowDuration(root.headerTop + root.headerHeight, 0, true, "notice")
             : Motion.cutDuration(root.headerTop + root.headerHeight, 0, true)
-        easing: Design.fluid ? Motion.standard : Motion.cutIn
-        exitEasing: Design.fluid ? Motion.standard : Motion.cutOut
-        onSettled: if (!on) root.shown = null
+        easing: root.carrying ? Motion.linear : Design.fluid ? Motion.standard : Motion.cutIn
+        exitEasing: root.carrying ? Motion.linear : Design.fluid ? Motion.standard : Motion.cutOut
+        onSettled: {
+            if (!on) root.shown = null;
+            else if (root.carrying) Motion.strike(plate, Motion.mass(plate) * 0.5, 0, 1);
+        }
     }
 
     readonly property string glyph: {
@@ -64,7 +74,7 @@ Item {
             objectName: "fartHeaderOsd"
             width: parent.width
             height: root.headerHeight
-            y: -height + drop.value * (root.headerTop + height)
+            y: -height + root.landed * (root.headerTop + height)
             IslandFrame {
                 id: frame
                 anchors.fill: parent

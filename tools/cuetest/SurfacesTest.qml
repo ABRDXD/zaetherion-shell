@@ -32,6 +32,15 @@ ShellRoot {
         implicitWidth: 300; implicitHeight: 120; visible: true
         Loader { id: cardLoader; active: false; sourceComponent: SatelliteCard { fade: true; value: root.track } }
     }
+    FloatingWindow {
+        implicitWidth: 400; implicitHeight: 80; visible: true
+        FartHeaderOsd { id: osd; width: 400; height: 80; headerTop: 8 }
+    }
+    function find(item, name) {
+        if (item.objectName === name) return item;
+        for (const c of item.children) { const f = find(c, name); if (f) return f; }
+        return null;
+    }
     property string track: "First Light"
     readonly property Item trayRows: tray.children.find(c => c.hasOwnProperty("currentIndex")) ?? null
 
@@ -91,6 +100,26 @@ ShellRoot {
                 check("palette.reduced", Qt.colorEqual(Design.background, "#102030") && Motion.active === 0, Motion.activeNames);
                 Motion.reduced = false;
                 done();
+            });
+            // The volume plate drops out of the edge with weight, past its rest and back, and lands on the row.
+            for (const form of ["angular", "fluid"]) steps.push(done => {
+                Design.form = form;
+                const plate = root.find(osd, "fartHeaderOsd");
+                let deepest = -Infinity;
+                const watch = () => { deepest = Math.max(deepest, plate.y); };
+                plate.yChanged.connect(watch);
+                osd.event = { kind: "volume", value: 0.4, muted: false };
+                check("osd." + form + ".reports", Motion.activeNames.includes("fart.osd"), Motion.activeNames);
+                after(30, () => untilIdle(() => {
+                    plate.yChanged.disconnect(watch);
+                    check("osd." + form + ".weight", deepest > osd.headerTop + 0.5, deepest);
+                    check("osd." + form + ".lands", plate.y === osd.headerTop, plate.y);
+                    osd.event = null;
+                    after(30, () => untilIdle(() => {
+                        check("osd." + form + ".leaves", !plate.parent.visible, plate.y);
+                        done();
+                    }));
+                }));
             });
             // The track card rises in when it first shows, and a new title is carried in.
             steps.push(done => {
