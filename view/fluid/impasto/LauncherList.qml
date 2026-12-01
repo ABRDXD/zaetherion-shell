@@ -86,7 +86,8 @@ LauncherSession {
                 Rectangle {
                     Layout.preferredWidth: 26; Layout.preferredHeight: 26; radius: width / 2
                     color: Design.hover
-                    Mark { text: "󰀻"; font.pixelSize: FluidTokens.widgetBody; visible: icon.status !== Image.Ready }
+                    // kindColour: an app's stand-in glyph is the accent, at 14.
+                    Mark { text: "󰀻"; font.pixelSize: 14; color: Design.accent; visible: icon.status !== Image.Ready } // scale: LauncherPanel badge glyph
                     Image { id: icon; anchors.fill: parent; source: row.modelData.icon || ""; fillMode: Image.PreserveAspectFit }
                 }
                 ColumnLayout {

@@ -174,8 +174,22 @@ Item {
             }
         }
     }
-    Bands { x: desk.inset; y: desk.floorY - 4 * desk.stride - desk.gutter - height; width: desk.wide; height: desk.stride; bins: desk.bins; tint: Design.accent }
-    Bands { anchors.right: parent.right; anchors.rightMargin: desk.inset; anchors.bottom: parent.bottom; anchors.bottomMargin: desk.floorInset; width: Math.min(8 * desk.stride - desk.gutter, desk.width - desk.wide - 3 * desk.inset); height: desk.stride; bins: desk.bins; tint: Design.accent }
+    // A strip takes only free cells (DesktopService.nearestFree): above the left column while the board has
+    // the row, and along the floor clear of the right column, shortened to end before it when they would meet.
+    readonly property real rightBottom: topY + 6 * stride - gutter
+    readonly property real floorStripTop: height - floorInset - stride
+    readonly property real floorStripEnd: floorStripTop >= rightBottom + gutter ? width - inset : rightX - gutter
+    Bands {
+        x: desk.inset; y: desk.floorY - 4 * desk.stride - desk.gutter - height; width: desk.wide; height: desk.stride
+        visible: y >= desk.topY
+        bins: desk.bins; tint: Design.accent
+    }
+    Bands {
+        width: Math.max(0, Math.min(8 * desk.stride - desk.gutter, desk.floorStripEnd - (desk.inset + desk.wide + desk.gutter)))
+        x: desk.floorStripEnd - width; y: desk.floorStripTop; height: desk.stride
+        visible: width >= 4 * desk.stride - desk.gutter
+        bins: desk.bins; tint: Design.accent
+    }
     Repeater {
         model: 4
         ScreenCorner {
