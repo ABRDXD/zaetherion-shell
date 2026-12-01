@@ -20,6 +20,8 @@ Scope {
     // The host's media and lyrics domains, for the music widget (Z245); without them it never shows.
     property var hostMedia: null
     property var hostLyrics: null
+    // The whole host, for Fluid's Impasto widget board (Z246), which reads power, system and network too.
+    property var host: null
     signal musicShown()
     function wallpaperFor(monitor) {
         return root.hostWallpaper?.byScreen?.[monitor] || (root.core?.wallpaperData?.applied ?? "");
@@ -203,6 +205,7 @@ Scope {
                     item.stage.wallpaper = Qt.binding(() => slot.wallpaper);
                     item.stage.media = Qt.binding(() => root.hostMedia);
                     item.stage.lyrics = Qt.binding(() => root.hostLyrics);
+                    item.stage.host = Qt.binding(() => root.host);
                     item.stage.musicShown.connect(root.musicShown);
                     item.stage.clockHidden = Qt.binding(() => slot.arriving || !root.arrivalChecked);
                 }
@@ -223,6 +226,7 @@ Scope {
                         wallpaper: slot.wallpaper
                         media: root.hostMedia
                         lyrics: root.hostLyrics
+                        host: root.host
                         monitor: slot.monitor
                         clockHidden: slot.arriving
                         presence: deskIn.value

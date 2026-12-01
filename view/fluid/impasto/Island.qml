@@ -7,6 +7,7 @@
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 // Adapted for ZÆTHERION, 2026-11-30: carry the attached band and launcher morph into a fixture-safe FocusScope.
+// Adapted for ZÆTHERION, 2026-12-01: the host toggles it (LauncherRoutes live, the fixture's own key here).
 
 pragma ComponentBehavior: Bound
 import QtQuick
@@ -31,6 +32,9 @@ FocusScope {
     readonly property alias body: ground
     readonly property bool settled: ground.width === ground.goalWidth && ground.height === ground.goalHeight
     readonly property int brim: FluidTokens.fillet
+    readonly property int openHeight: 528 // scale: LauncherPanel's fixed 520 plus the field's lip
+    // How deep the island's window must be: the open launcher and its four-step shadow.
+    readonly property int deepest: openHeight + 4
     implicitHeight: ground.height
     function toggle() { opened = !opened }
     onOpenedChanged: {
@@ -47,7 +51,6 @@ FocusScope {
         if (pointer.hovered && !held) dwell.restart()
     }
     onSettledChanged: checkLanded()
-    Connections { target: island.host.keybinds; function onAppsPressed() { island.toggle() } }
     Connections {
         target: Motion
         function onReducedChanged() {
@@ -78,7 +81,7 @@ FocusScope {
     Rectangle {
         id: ground
         readonly property real goalWidth: Math.min(island.width - 2 * island.brim, island.opened ? 560 : island.glance ? (island.player ? 620 : 420) : 632)
-        readonly property real goalHeight: island.opened ? 528 : island.glance ? 158 : FluidTokens.barHeight
+        readonly property real goalHeight: island.opened ? island.openHeight : island.glance ? 158 : FluidTokens.barHeight
         anchors.horizontalCenter: parent.horizontalCenter
         property real animatedWidth: Math.max(0, goalWidth)
         property real animatedHeight: goalHeight

@@ -84,6 +84,7 @@ ShellRoot {
         hostWallpaper: adapter.wallpaper
         hostMedia: adapter.media
         hostLyrics: adapter.lyrics
+        host: adapter
         onMusicShown: adapter.loadDeferred()
         core: client
         // Settings over the last room shown (Z232, audit F16: it landed on Devices), once the menu has gone, so

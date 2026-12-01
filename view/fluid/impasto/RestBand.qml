@@ -107,6 +107,6 @@ Item {
             asynchronous: true
             sourceSize.width: 44; sourceSize.height: 44 // scale: decoded at twice the chip
         }
-        Mark { visible: art.status !== Image.Ready; text: "󰎇"; font.pixelSize: Math.round(cover.width * 0.55); color: FluidTokens.indicator }
+        Mark { visible: art.status !== Image.Ready; text: "󰎇"; font.pixelSize: Math.round(cover.width * 0.55); color: FluidTokens.indicator } // scale: IslandRest cover glyph, 0.55 of the round art
     }
 }

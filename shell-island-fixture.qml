@@ -101,12 +101,16 @@ ShellRoot {
                 lastNotificationAction: args[1] ?? "", lastReplyLength: args[2]?.length ?? 0,
                 lastReply: args[2] ?? "", keyboard: island.companionWindow?.keyboardRequest ?? "",
                 powerCalls: fixture.power.calls.map(call => call.method),
-                coveredEvent: island.coveredEvent?.kind ?? "" });
+                coveredEvent: island.coveredEvent?.kind ?? "",
+                impasto: island.companionWindow?.impastoShown ?? false,
+                impastoOpen: island.companionWindow?.impastoIsland?.opened ?? false,
+                exclusiveZone: island.companionWindow?.exclusiveZone ?? -1 });
         }
         function focus(): void { island.focusIsland(); }
         function tray(): void { island.openTray("sample"); }
         function power(): void { island.openSession(); }
         function clips(): void { island.toggleClips(); }
+        function launcher(): void { island.toggleLauncher(); }
         // Ctrl+Alt+Del: the session card (Z158, Z208).
         function session(): void { island.toggleSession(); }
         function panel(room: string): void { root.togglePanel(room); }

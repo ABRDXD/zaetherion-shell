@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.view.ui
 import qs.view.widgets.music
+import qs.view.fluid.impasto as Impasto
 import "DesktopGrid.js" as Grid
 
 // What one screen's desktop holds: the clock and, while a player is, the music widget (Z245), each at its pose on the 12-column grid (core/widgets.py's snapshot; the
@@ -35,6 +36,9 @@ Item {
         const length = player.length ?? 0;
         return !(length > 0 && length < shortest);
     }
+    // Fluid draws Impasto's widget board in place of the clock and music card (Z246) when the host is given.
+    property var host: null
+    readonly property bool impasto: Design.fluid && host !== null
     // The lyrics are among the host's deferred domains: the music widget asks for them when it appears.
     signal musicShown()
     // While the login lands into it (Z55) the clock is drawn by the login, then shown here.
@@ -74,7 +78,7 @@ Item {
         height: root.clockRect.height
         rotation: root.pose.angle
         // The login's hand-over (clockHidden) stays instant: the login draws the clock until then.
-        visible: !root.clockHidden && widgetsIn.present
+        visible: !root.clockHidden && widgetsIn.present && !root.impasto
         opacity: widgetsIn.value * root.presence
         transform: widgetsIn.shift
         face: root.widgets?.face ?? ({})
@@ -86,7 +90,7 @@ Item {
         objectName: "desktopMusic"
         // Later: loading the deferred domains changes media and lyrics, which this Loader's `active` reads (a binding loop).
         onLoaded: Qt.callLater(root.musicShown)
-        active: root.media !== null && root.lyrics !== null && root.isTrack(root.media.active)
+        active: !root.impasto && root.media !== null && root.lyrics !== null && root.isTrack(root.media.active)
         x: root.musicRect.x
         y: root.musicRect.y
         width: root.musicRect.width
@@ -108,5 +112,17 @@ Item {
                 shown: widgetsIn.present && root.presence > 0
             }
         }
+    }
+
+    Loader {
+        id: board
+        objectName: "impastoDesktop"
+        anchors.fill: parent
+        active: root.impasto
+        visible: widgetsIn.present
+        opacity: widgetsIn.value * root.presence
+        // Its music and lyrics faces read the deferred domains, as the music card does.
+        onLoaded: Qt.callLater(root.musicShown)
+        sourceComponent: Impasto.Desktop { host: root.host }
     }
 }

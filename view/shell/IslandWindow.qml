@@ -5,6 +5,8 @@ import Quickshell.Wayland
 import qs.view.contract
 import qs.core.client
 import qs.view.ui
+import qs.view.fluid
+import qs.view.fluid.impasto as Impasto
 
 Scope {
     id: root
@@ -74,10 +76,12 @@ Scope {
             function dismissCovered(id: string): void { frame.dismissCovered(id); }
             readonly property string keyboardRequest: frame.keyboardRequest
             readonly property bool wantsKeyboard: frame.wantsKeyboard
+            // The island being drawn: Impasto's body while it shows (always at the top edge), else the old frame.
+            readonly property Item drawn: impastoShown ? impasto.item.body : frame
             readonly property var islandRect: ({
-                x: ((root.output?.width ?? frame.width) - frame.width) / 2,
-                y: root.bottomEdge ? (root.output?.height ?? frame.height) - root.edgeGap - frame.height : root.edgeGap,
-                width: frame.width, height: frame.height, edge: root.bottomEdge ? "bottom" : "top"
+                x: ((root.output?.width ?? drawn.width) - drawn.width) / 2,
+                y: root.bottomEdge ? (root.output?.height ?? drawn.height) - root.edgeGap - drawn.height : root.edgeGap,
+                width: drawn.width, height: drawn.height, edge: root.bottomEdge ? "bottom" : "top"
             })
             function focusIsland(): void { frame.enterKeyboard(); }
             function openSession(): void { frame.openSession(); }
@@ -96,19 +100,48 @@ Scope {
             // mask keeps input to the island, and the transparent gap is inside it (a layer-shell margin would add
             // to the reserved zone).
             // Quick paste (S3) is shallower than the launcher at any row count, so it fits without a resize too.
-            readonly property int deepest: frame.deepest
+            readonly property int deepest: impasto.active ? Math.max(frame.deepest, impasto.item.deepest) : frame.deepest
             implicitWidth: root.output?.width ?? frame.width
             implicitHeight: deepest + root.edgeGap
-            exclusiveZone: frame.restHeight
+            // Fluid's band (Impasto's bar height) reserves the same edge whichever island is drawing, so windows
+            // don't jump when a notice hands over to the old island.
+            exclusiveZone: impasto.active ? FluidTokens.barHeight : frame.restHeight
             color: "transparent"
             WlrLayershell.namespace: "zaetherion-island"
             WlrLayershell.layer: WlrLayer.Top
             WlrLayershell.keyboardFocus: frame.keyboardRequest === "exclusive" ? WlrKeyboardFocus.Exclusive
                 : frame.keyboardRequest === "ondemand" ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
-            mask: Region { item: frame }
+            mask: Region { item: panel.drawn }
+
+            // Z246 hybrid (owner, 1 Dec): in Fluid at the top edge the Impasto island draws rest, glance and
+            // launcher; the old island stays underneath and owns the queue, keyboard and grab. Anything else it
+            // shows (a notice, OSD, quick paste, tray, session) hands the window back to it until those are ported.
+            readonly property var impastoIsland: impasto.item
+            readonly property bool impastoShown: impasto.active && (!frame.expansion || frame.launcherOpen)
+            Loader {
+                id: impasto
+                active: Design.fluid && !root.bottomEdge
+                y: root.edgeGap
+                width: panel.width
+                visible: panel.impastoShown
+                sourceComponent: Impasto.Island { host: root.host; core: root.core }
+                // The launcher opens and closes in step with the old island's queue entry, both ways.
+                Connections {
+                    target: impasto.item
+                    function onOpenedChanged() {
+                        if (impasto.item.opened === frame.launcherOpen) return;
+                        if (impasto.item.opened) frame.openLauncher(); else frame.closeLauncher();
+                    }
+                }
+                Connections {
+                    target: frame
+                    function onLauncherOpenChanged() { if (impasto.item) impasto.item.opened = frame.launcherOpen; }
+                }
+            }
 
             IslandSurface {
                 id: frame
+                visible: !panel.impastoShown
                 host: root.host
                 maximumWidth: root.output?.width ?? 420
                 motionLevel: root.motionLevel
