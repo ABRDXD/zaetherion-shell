@@ -12,13 +12,14 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.view.contract
 
-// shortcut: one page, the six defaults, no chevrons; paging and the Wi-Fi/Bluetooth/power/mic detail panels come
-// with the arranging port.
+// shortcut: one page, the six defaults; Wi-Fi and Bluetooth get their chevrons with their pages (stage D), paging
+// with arranging.
 Item {
     id: root
     required property HostAdapter host
     property int cols: 2
     property int rows: 3
+    signal pageRequested(string page)
     readonly property int gutter: 12 // scale: upstream centreGutter
     readonly property var network: host.network
     readonly property var bluetooth: host.bluetooth
@@ -44,6 +45,7 @@ Item {
           detail: power.profile === "power-saver" ? qsTr("Saver") : power.profile === "performance" ? qsTr("Performance")
                 : power.profile === "balanced" ? qsTr("Balanced") : qsTr("Unknown"),
           // SystemService.togglePower: shifted goes back to balanced, else to saver.
+          page: power.profiles.length > 0 ? "power" : "",
           run: () => power.setProfile(powerShifted ? "balanced" : "power-saver") },
         { key: "focus", label: qsTr("Focus"), active: host.notifications.dnd, available: true,
           icon: host.notifications.dnd ? "󰂛" : "󰂚",
@@ -51,7 +53,7 @@ Item {
           run: () => host.notifications.setDnd(!host.notifications.dnd) },
         { key: "microphone", label: qsTr("Microphone"), active: !!input && !input.muted, available: !!input,
           icon: input?.muted ?? true ? "󰍭" : "󰍬",
-          detail: input?.muted ?? true ? qsTr("Muted") : qsTr("Live"),
+          detail: input?.muted ?? true ? qsTr("Muted") : qsTr("Live"), page: input ? "microphone" : "",
           run: () => host.audio.setMuted(input.id, !input.muted) },
         { key: "airplane", label: qsTr("Airplane"), active: airborne, available: true,
           icon: airborne ? "󰀝" : "󰀞",
@@ -71,7 +73,9 @@ Item {
             width: root.tileWidth; height: root.tileHeight
             icon: modelData.icon; label: modelData.label; detail: modelData.detail
             active: modelData.active; available: modelData.available
+            expandable: (modelData.page ?? "") !== ""
             onToggled: modelData.run()
+            onExpanded: root.pageRequested(modelData.page)
         }
     }
 }

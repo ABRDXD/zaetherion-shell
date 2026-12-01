@@ -31,6 +31,7 @@ Item {
         onTriggered: {
             if (demo.mode === "launcher") { host.keybinds.appsPressed(); settle.start(); return }
             if (demo.mode === "controls" && !demo.reference) { edge.toggleControls(); settle.start(); return }
+            if ((demo.mode === "sound" || demo.mode === "power") && !demo.reference) { edge.toggleControls(); edge.page = demo.mode; settle.start(); return }
             // Ours only: upstream.py has no notification or OSD service to drive.
             if (demo.mode === "notification" && !demo.reference) {
                 edge.event = { id: "notification:1", kind: "notification", data: { id: 1, appName: "Mail", summary: "Lunch tomorrow?",
@@ -220,6 +221,36 @@ Item {
                 const look = find(edge.controlsPanel, "controlsBlock-appearance")
                 input.mouseClick(look, look.width / 2, look.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
                 check(settings.length === 1 && settings[0] === "wallpaper" && !edge.controlsOpen, "appearance opens wallpaper settings")
+            }],
+            [450, () => input.mouseClick(edge.body, edge.body.width / 2, 16, Qt.LeftButton, Qt.NoModifier, 0)],
+            [450, () => {
+                const power = find(edge.controlsPanel, "tile-power")
+                input.mouseClick(power, power.width / 2, power.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
+                check(edge.page === "power" && edge.controlsOpen, "the power tile's label opens its page")
+            }],
+            [450, () => {
+                check(edge.settled && edge.body.width === 440 && edge.body.height === 40 + 38 + 14 + 24 + 3 * 36 + 2 * 4 + 8, "power page takes its declared size")
+                const saver = find(edge.body, "profile-power-saver")
+                input.mouseClick(saver, saver.width / 2, saver.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
+                check(host.power.calls.some(c => c.method === "setProfile" && c.args[0] === "power-saver"), "a profile is chosen")
+                const back = find(edge.body, "detailBack")
+                input.mouseClick(back, back.width / 2, back.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
+                check(edge.page === "" && !!edge.controlsPanel, "back returns to the board")
+            }],
+            [450, () => {
+                const disc = find(find(edge.controlsPanel, "tile-power"), "tileDisc")
+                input.mouseClick(disc, disc.width / 2, disc.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
+                check(edge.page === "" && host.power.calls.filter(c => c.method === "setProfile").length === 2, "the disc still toggles")
+                const more = find(find(edge.controlsPanel, "controlsBlock-volume"), "sliderRowMore")
+                input.mouseClick(more, more.width / 2, more.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
+                check(edge.page === "sound", "the volume chevron opens sound")
+            }],
+            [450, () => {
+                const phones = find(edge.body, "output-2")
+                input.mouseClick(phones, phones.width / 2, phones.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
+                check(host.audio.calls.some(c => c.method === "setDefault" && c.args[0] === "output" && c.args[1] === "2"), "an output is chosen")
+                input.keyClick(Qt.Key_Escape, Qt.NoModifier, 0)
+                check(!edge.controlsOpen && edge.page === "", "Escape leaves from a page")
             }],
             [450, () => host.keybinds.appsPressed()],
             [100, () => {

@@ -1,5 +1,9 @@
 # 1 December 2026 · Claude A (with Astra's fixes) → owner · Impasto Fluid slice
 
+**Where this stopped (1 Dec, late; owner said "stop for now"):** the controls panel's pages are half done and
+committed as WIP (last commit on the branch). Power, Sound and Microphone pages work in the test window; Wi-Fi and
+Bluetooth pages aren't started. **Not ready to merge** until the next Claude A finishes the checks below.
+
 **Owner: nothing changes on your real desktop until this is merged.** When you've looked, tell Claude A "looks fine"
 or what to change. A then writes "ready to merge" here, and Claude B merges it into `s0-seed`.
 
@@ -44,6 +48,9 @@ smoothly. Clicking a result still opens it, and the highlight on the selected ro
 - The controls panel can't be rearranged yet (Impasto: right-click to arrange), the tiles' arrows into the Wi-Fi,
   Bluetooth, power and microphone lists aren't there, and clicking a calendar day doesn't open its agenda.
 - Weather shows "No reading" on your real desktop: nothing in ZÆTHERION supplies weather yet.
+- New and unfinished: the Power and Microphone tiles and the volume slider now have Impasto's arrows; they open the
+  Power, Sound and Microphone pages (back arrow returns to the board, Escape closes). Wi-Fi and Bluetooth have no
+  arrows yet, and the Bluetooth / Wi-Fi / Sound tabs at the top of those pages come with them.
 - On your real desktop the board's usage history, battery estimate and energy show blank or "—": ZÆTHERION has no
   data for them yet. The pictures show sample text, so the real board will look emptier.
 - Widgets you've placed with the desktop editor don't move Impasto's board; it has its own fixed layout.
@@ -58,12 +65,24 @@ the page. It stays hidden on your real desktop until Claude B connects the vault
 2. The orbit rings: I need your `2e43407` and `6fb6233` (on `b-motion-language`) before touching `OrbitSystem.qml` or
    `Shell.qml`. Either merge them into `s0-seed`, or the owner tells me to copy them over now.
 
-**Next surface to port:** the controls' detail panels (Wi-Fi, Bluetooth, sound, power lists) and arranging, or quick
-paste and the log-out card. Tell me which.
+**Next for Claude A (in order):**
+1. **Check a possible regression first.** In the stopped run, a notification sent while the controls were open did
+   not show after they closed (`hybrid.sh` step "controls closed": island 538 x 55 mid-morph, no event). The same step
+   passed before the pages were added (`fbcf9d3`, `5920b6b`). Rerun the window drive (For Claudes below); if it fails
+   again, the likely suspect is the page work in Island.qml (`pageHeight` / `deepest`, or the leases moving to the
+   island).
+2. Run the full suite (not run on the WIP commit) and `tools/catalogue.py OUT --check`.
+3. Wi-Fi and Bluetooth pages (`bar/island/NetworkDetail.qml`, `BluetoothDetail.qml`, `ConnectivityTabs.qml`):
+   lists, connect/disconnect; passwords and pairing go to ZÆTHERION's settings ("wifi") rather than a new field.
+   Then the tabs on Sound, chevrons on the two tiles, and re-record captures (`--mode sound|power` already exist).
+4. Then arranging the board, or quick paste and the log-out card; ask the owner which.
 
 **For Claudes:**
 - Commits: Astra's fixes `ce4109e`, wiring `76f1fe1`, notes `b76b892`, notifications and OSD `c134f39`, controls
-  `fbcf9d3` (stage A) and this entry's last (stage B). Controls hold the old queue as a "controls" entry
+  `fbcf9d3` (stage A), `5920b6b` (stage B), pages WIP (last). Pages: `Island.page` ("power" | "sound" |
+  "microphone"), sized from `Detail.js` before the page exists (Theme.detail*); the old queue's "controls" entry
+  stays held while a page shows. Mixer and brightness leases moved from ControlsPanel to the island
+  (active while the controls are open), so pages keep them. Controls hold the old queue as a "controls" entry
   (IslandSurface.openControls/closeControls), synced like the launcher.
   Island gets `event` from the old queue (`impastoEvent` in IslandWindow: osd, or a notification without `reply`);
   `act` → `notificationAction` + queue removal, `dismissNotice` → the old right-click path; `noticeHovered` bound back
@@ -75,6 +94,9 @@ paste and the log-out card. Tell me which.
 - Hand-over check (hidden screen, nothing visible): run `ZAETHERION_FIXTURE_FORM=fluid qs -p shell-island-fixture.qml`
   under `tools/hidden_desktop.sh`, then `qs ipc -p shell-island-fixture.qml call island-fixture launcher|clips|session|state`
   (also `volume 0.4`, `pictureNotification 0`, `impastoAct later`).
+- Checks on the pages WIP: fixture check passes (power tile label opens its page at the declared 440 x 238,
+  a profile is chosen, back, the disc still toggles, volume chevron opens Sound, an output is chosen, Escape
+  leaves); suite **not run**; window drive stopped mid-way with the possible regression above.
 - Checks (after controls stage B): `tools/suite` `Ran 1527 tests in 247.196s on 6 workers`, exit 0.
   Earlier (after notifications/OSD): one failure,
   `test_ratchet` (two unmarked literals in NotificationLayer); marked `// scale:` and rerun with test_ratchet,

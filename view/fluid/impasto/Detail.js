@@ -1,0 +1,31 @@
+// ╭──────────────────────────────────────────────────────────────────────────╮
+// │                                                                          │
+// │   D E T A I L   M E T R I C S
+// │   the shared page measures · heading, sections, rows
+// │                                                                          │
+// │   github.com/andreumassanet/impasto                                      │
+// │                                                                          │
+// ╰──────────────────────────────────────────────────────────────────────────╯
+// Adapted for ZÆTHERION, 2026-12-01: Theme.qml's detail block, as a singleton-free helper the island sizes pages from.
+
+.pragma library
+
+// Theme.detail*: a heading, then titled sections of rows; every bar on a page starts at `label`.
+var header = 38;
+var title = 24;
+var row = 36;
+var rowGap = 4;
+var gap = 14;
+var label = 128;
+var width = 440;  // AudioService / SystemService panelWidth
+var padding = 20; // Theme.panelPadding
+
+// The height of a titled section of `rows` rows, with its gap above.
+function section(rows) {
+    return gap + title + rows * row + Math.max(0, rows - 1) * rowGap;
+}
+// A page: padding, the heading, then its sections (each a row count; 0 leaves it out).
+function page(sections) {
+    return 2 * padding + header + sections.filter(function (n) { return n > 0; })
+        .reduce(function (sum, n) { return sum + section(n); }, 0);
+}

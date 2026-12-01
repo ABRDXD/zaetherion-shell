@@ -158,7 +158,9 @@ ZÆTHERION, <date>: <what changed>" line (GPL-3.0 section 5a).
   (bar/island/ControlsPanel.qml), MediaCard, NotificationList, TopButtons
   (bar/island/controls/), TogglesBlock, WeatherCard, CalendarCard,
   AppearanceCard (bar/island/controls/), Card, SliderRow and QuickTile
-  (components/).
+  (components/), PowerDetail, SoundDetail, MicrophoneDetail, DetailHeading,
+  DetailSection, DetailChoice, LevelRow (bar/island/), Detail.js (theme/Theme.qml
+  detail metrics).
 - view/cues/Motion.qml impasto* timings and view/fluid/FluidTokens.qml sizes:
   values from theme/Theme.qml.
 - tools/fluid-impasto/upstream.py renders the unmodified upstream files from a

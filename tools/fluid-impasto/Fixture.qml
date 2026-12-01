@@ -69,7 +69,11 @@ ShellRoot {
         weather.available: true; weather.current: ({icon:"cloud", tempC:24})
         workspaces.workspaces: [1,2,3,4,5].map(i => ({id:i, active:i===5}))
         tray.items: [{glyph:"󰌾"}, {glyph:"󰓓"}]
-        audio.output: ({id:"1", volume:0.30, muted:false})
+        audio.output: ({id:"1", name:"Speakers", volume:0.30, muted:false})
+        audio.input: ({id:"3", name:"Built-in microphone", volume:0.55, muted:true})
+        audio.outputs: [{id:"1", name:"Speakers", isDefault:true}, {id:"2", name:"Headphones", isDefault:false}]
+        audio.inputs: [{id:"3", name:"Built-in microphone", isDefault:true}]
+        audio.streams: [{id:"9", app:"Firefox", volume:0.8, muted:false}]
         audio.recordCalls: true
         power.brightness: ({available:true, level:0.62})
         power.recordCalls: true

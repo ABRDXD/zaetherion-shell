@@ -25,6 +25,8 @@ ColumnLayout {
     property date now: new Date()
     signal closed()
     signal settingsRequested(string section)
+    // A tile or slider asked for its page (power, sound, microphone); the island shows it in the panel's place.
+    signal pageRequested(string page)
     // Theme.centre*: six columns of eight rows, 140 × 64 cells, 12 px gutters; the top row and its gap.
     readonly property int columns: 6
     readonly property int rows: 8
@@ -53,9 +55,6 @@ ColumnLayout {
     readonly property var battery: host.power.battery
     readonly property int brightness: Math.round((host.power.brightness?.level ?? 0) * 100)
     spacing: rowGap
-    // The volume and brightness blocks read leased data, as Devices does.
-    HostLease { domain: root.host.audio; feature: "mixer" }
-    HostLease { domain: root.host.power; feature: "brightness" }
     Keys.onEscapePressed: root.closed()
     // The panel takes the keyboard on mount so Escape reaches it.
     Component.onCompleted: root.forceActiveFocus()
@@ -132,6 +131,8 @@ ColumnLayout {
                 dimmed: root.output?.muted ?? false
                 onMoved: value => root.host.audio.setVolume(root.output.id, value / 100)
                 onIconClicked: if (root.output) root.host.audio.setMuted(root.output.id, !root.output.muted)
+                expandable: true
+                onExpandClicked: root.pageRequested("sound")
             }
         }
     }
@@ -149,7 +150,7 @@ ColumnLayout {
             }
         }
     }
-    Component { id: togglesBlock; TogglesBlock { host: root.host; cols: 2; rows: 3 } }
+    Component { id: togglesBlock; TogglesBlock { host: root.host; cols: 2; rows: 3; onPageRequested: page => root.pageRequested(page) } }
     Component { id: mediaBlock; MediaCard { media: root.host.media } }
     Component { id: notificationsBlock; NotificationList { notifications: root.host.notifications } }
     Component {

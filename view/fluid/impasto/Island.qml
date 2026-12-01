@@ -19,6 +19,7 @@ import qs.view.contract
 import qs.view.ui
 import qs.view.cues
 import qs.view.fluid
+import "Detail.js" as Detail
 
 FocusScope {
     id: island
@@ -28,6 +29,20 @@ FocusScope {
     property bool opened: false  // the launcher
     property bool controlsOpen: false
     readonly property bool expanded: opened || controlsOpen
+    // A page opened from the controls (power, sound, microphone) in the panel's place; "" is the board.
+    property string page: ""
+    onControlsOpenChanged: if (!controlsOpen) page = ""
+    // The board's sliders and the pages read leased data (as Devices does), held for as long as the controls are.
+    HostLease { domain: island.host.audio; feature: "mixer"; active: island.controlsOpen }
+    HostLease { domain: island.host.power; feature: "brightness"; active: island.controlsOpen }
+    // Declared like upstream's panelHeight, since the island takes its size before the page exists.
+    readonly property int pageHeight: {
+        const audio = host.audio;
+        if (page === "power") return Detail.page([host.power.profiles.length]);
+        if (page === "sound") return Detail.page([1, audio.streams.length, audio.outputs.length, audio.inputs.length]);
+        if (page === "microphone") return Detail.page([1, Math.max(1, audio.inputs.length)]);
+        return 0;
+    }
     property bool glance: false
     property bool held: false
     property bool landing: false
@@ -52,7 +67,7 @@ FocusScope {
     // How deep the island's window must be: the open launcher and its four-step shadow.
     readonly property int controlsWidth: 940 // scale: ControlsPanel's board 900 + panelPadding 2 × 20
     readonly property int controlsHeight: 686 // scale: ControlsPanel's 638 + panelPadding 2 × 20 + the lip 8
-    readonly property int deepest: Math.max(openHeight, controlsHeight) + 4
+    readonly property int deepest: Math.max(openHeight, controlsHeight, pageHeight + 8) + 4 // scale: the lip
     implicitHeight: ground.height
     function toggle() { opened = !opened; if (opened) controlsOpen = false }
     function toggleControls() { controlsOpen = !controlsOpen; if (controlsOpen) opened = false }
@@ -101,11 +116,11 @@ FocusScope {
         id: ground
         // DynamicIsland layerSizes: panel, notification (400 wide), osd (260 × capsule), the glance, then rest.
         readonly property real goalWidth: Math.min(island.width - 2 * island.brim, island.opened ? 560
-            : island.controlsOpen ? island.controlsWidth
+            : island.controlsOpen ? (island.page !== "" ? Detail.width : island.controlsWidth)
             : island.shows === "notification" ? 400 : island.shows === "osd" ? 260
             : island.glance ? (island.player ? 620 : 420) : 632) // scale: upstream layer widths
         readonly property real goalHeight: island.opened ? island.openHeight
-            : island.controlsOpen ? island.controlsHeight
+            : island.controlsOpen ? (island.page !== "" ? island.pageHeight + 8 : island.controlsHeight) // scale: the lip
             : island.shows === "notification" ? 2 * island.toastPadding + (noticeLayer.item?.contentHeight ?? 54)
             : island.shows === "osd" ? FluidTokens.barHeight
             : island.glance ? 158 : FluidTokens.barHeight
@@ -189,8 +204,23 @@ FocusScope {
                 sourceComponent: Glance { media: island.host.media; now: island.now }
             }
             Loader {
+                id: detailPage
+                objectName: "detailPage"
+                active: island.controlsOpen && island.page !== ""
+                x: Detail.padding; y: Detail.padding + 8 // scale: the lip
+                width: Math.max(0, parent.width - 2 * Detail.padding); height: Math.max(0, parent.height - 2 * Detail.padding - 8)
+                sourceComponent: island.page === "power" ? powerPage : island.page === "sound" ? soundPage
+                    : island.page === "microphone" ? microphonePage : null
+                // Escape leaves the island from a page too, as upstream (the back arrow returns to the board).
+                Keys.onEscapePressed: island.controlsOpen = false
+                onLoaded: item.forceActiveFocus()
+            }
+            Component { id: powerPage; PowerDetail { power: island.host.power; onBack: island.page = "" } }
+            Component { id: soundPage; SoundDetail { audio: island.host.audio; onBack: island.page = "" } }
+            Component { id: microphonePage; MicrophoneDetail { audio: island.host.audio; onBack: island.page = "" } }
+            Loader {
                 id: controls
-                active: island.controlsOpen
+                active: island.controlsOpen && island.page === ""
                 x: 20; y: 28; width: Math.max(0, parent.width - 40); height: Math.max(0, parent.height - 48) // scale: panelPadding and the lip, as the launcher
                 opacity: island.controlsOpen ? 1 : 0
                 Tween on opacity { NumberAnimation { id: controlsRun; duration: Motion.impastoMedium; easing.type: Motion.impastoEasing } }
@@ -198,6 +228,7 @@ FocusScope {
                     host: island.host; core: island.core; now: island.now
                     onClosed: island.controlsOpen = false
                     onSettingsRequested: section => { island.controlsOpen = false; island.settingsRequested(section) }
+                    onPageRequested: page => island.page = page
                 }
             }
             Loader {

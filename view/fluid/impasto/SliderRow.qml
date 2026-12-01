@@ -92,6 +92,7 @@ Item {
         }
         MouseArea {
             id: more
+            objectName: "sliderRowMore"
             anchors.right: parent.right
             width: 32; height: parent.height // scale: upstream chevron lane
             visible: root.expandable
