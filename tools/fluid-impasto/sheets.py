@@ -6,7 +6,7 @@
 Run it on the hidden desktop: the offscreen software renderer can't clip round artwork. For each size it renders
 every still state and the two morph recordings, ours and upstream (`preview --reference`), then writes
 `<size>-<state>.png` (both desktops, then the top band at full size), `<size>-motion.gif` / `-reduced.gif`
-(ours left, upstream right, at the recorded frame times), `<size>-reduced-endpoint.png`, and close views of the
+(ours left, upstream right, on one shared 20 ms clock, each half at its latest frame), `<size>-reduced-endpoint.png`, and close views of the
 owner's 26 October screenshot against ours (`reference-vs-ours-*.png`).
 """
 import argparse
@@ -60,20 +60,35 @@ def still(work, out, size, mode):
     sheet.save(out / f"{size}-{mode}.png", optimize=True)
 
 
+def stamp(path):
+    return int(re.search(r"-(\d+)\.ppm$", path.name).group(1))
+
+
+TICK = 20  # ms; GIF viewers stretch shorter delays to 100 ms
+
+
+def timeline(*runs):
+    """One playback clock for every run: a TICK grid to the last recorded time, each run at its latest frame."""
+    clock = list(range(0, max(stamp(run[-1]) for run in runs) + 1, TICK))
+    pick = [[max((p for p in run if stamp(p) <= t), key=stamp, default=run[0]) for run in runs] for t in clock]
+    return clock, pick
+
+
 def motion(work, out, size, mode):
-    runs = [sorted((work / size / name).glob("frame-*.ppm")) for name in (mode, "up-" + mode)]
-    frames, times = [], []
-    for ours, upstream in zip(*runs):
+    runs = [sorted((work / size / name).glob("frame-*.ppm"), key=stamp) for name in (mode, "up-" + mode)]
+    clock, pairs = timeline(*runs)
+    frames, cache = [], {}
+    for ours, upstream in pairs:
+        if (ours, upstream) in cache:
+            frames.append(cache[ours, upstream]); continue
         a, b = Image.open(ours), Image.open(upstream)
         w = a.size[0]
         box = (w // 2 - 180, 0, w // 2 + 180, 280 * w // 960)
         frame = Image.new("RGB", (726, box[3]), "red")
         frame.paste(a.crop(box), (0, 0))
         frame.paste(b.crop(box), (366, 0))
-        frames.append(frame)
-        stamp = re.search(r"-(\d+)\.ppm$", ours.name)
-        times.append(int(stamp.group(1)) if stamp else 0)
-    durations = [max(20, later - earlier) for earlier, later in zip(times, times[1:])] + [600]
+        frames.append(cache.setdefault((ours, upstream), frame))
+    durations = [TICK] * (len(frames) - 1) + [600]
     palette = [f.convert("P", palette=Image.Palette.ADAPTIVE, colors=64) for f in frames]
     palette[0].save(out / f"{size}-{mode}.gif", save_all=True, append_images=palette[1:], duration=durations,
                     loop=0, optimize=True)

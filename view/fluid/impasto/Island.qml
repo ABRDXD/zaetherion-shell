@@ -34,22 +34,30 @@ FocusScope {
     implicitHeight: ground.height
     function toggle() { opened = !opened }
     onOpenedChanged: {
-        glance = false; held = pointer.hovered; landing = !opened && !Motion.reduced
+        glance = false; landing = !opened
         dwell.stop(); grace.stop()
-        if (!opened) key.forceActiveFocus()
+        if (!opened) {
+            key.forceActiveFocus()
+            Qt.callLater(checkLanded)
+        }
     }
-    onSettledChanged: if (settled) landing = false
+    function checkLanded() {
+        if (!landing || !settled || opened) return
+        landing = false
+        if (pointer.hovered && !held) dwell.restart()
+    }
+    onSettledChanged: checkLanded()
     Connections { target: island.host.keybinds; function onAppsPressed() { island.toggle() } }
     Connections {
         target: Motion
         function onReducedChanged() {
             if (Motion.reduced) {
-                widthRun.complete(); heightRun.complete(); restRun.complete(); fieldRun.complete()
-                island.landing = false
+                widthRun.complete(); heightRun.complete(); radiusRun.complete(); restRun.complete(); fieldRun.complete()
+                island.checkLanded()
             }
         }
     }
-    Activity { name: "island.morph"; running: widthRun.running || heightRun.running }
+    Activity { name: "island.morph"; running: widthRun.running || heightRun.running || radiusRun.running }
     Activity { name: "island.fade"; running: restRun.running || fieldRun.running }
     Timer { id: dwell; interval: 80; onTriggered: if (!island.held && !island.opened && !island.landing && pointer.hovered) island.glance = true }
     Timer { id: grace; interval: 260; onTriggered: if (!pointer.hovered) island.glance = false }
@@ -77,10 +85,11 @@ FocusScope {
         width: Motion.reduced ? Math.max(0, goalWidth) : animatedWidth
         height: Motion.reduced ? goalHeight : animatedHeight
         color: Design.islandFill
-        radius: island.opened ? 18 : 20
+        radius: island.opened ? FluidTokens.imageRadius : Math.min(height / 2, FluidTokens.cardRadius)
         topLeftRadius: 0; topRightRadius: 0
         Tween on animatedWidth { NumberAnimation { id: widthRun; duration: Motion.impastoMorph; easing.type: Motion.impastoEasing } }
         Tween on animatedHeight { NumberAnimation { id: heightRun; duration: Motion.impastoMorph; easing.type: Motion.impastoEasing } }
+        Tween on radius { NumberAnimation { id: radiusRun; duration: Motion.impastoMedium; easing.type: Motion.impastoEasing } }
         HoverHandler {
             id: pointer
             onHoveredChanged: {
@@ -105,10 +114,17 @@ FocusScope {
             Accessible.name: qsTr("Open launcher")
             background: Item {}
             onClicked: island.toggle()
+            TapHandler {
+                onTapped: { island.held = true; island.toggle() }
+                gesturePolicy: TapHandler.ReleaseWithinBounds
+                cursorShape: Qt.PointingHandCursor
+            }
             Keys.onRightPressed: island.glance = true
             Keys.onLeftPressed: island.glance = false
             Keys.onEscapePressed: island.glance = false
         }
+        // Consume panel margins behind the field and results before the outside-dismiss area.
+        MouseArea { anchors.fill: parent; enabled: island.opened; acceptedButtons: Qt.AllButtons }
         Item {
             id: contents
             anchors.fill: parent; clip: true

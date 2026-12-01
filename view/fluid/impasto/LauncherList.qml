@@ -20,6 +20,7 @@ LauncherSession {
     id: panel
     inputField: field
     rows: 24
+    readonly property alias resultView: list
     Rectangle {
         anchors.top: fieldBox.bottom
         anchors.topMargin: FluidTokens.unit * 3
@@ -76,7 +77,8 @@ LauncherSession {
             required property var modelData
             required property int index
             width: list.width; height: 48; radius: Design.roundSmall
-            color: ListView.isCurrentItem ? Design.hover : "transparent"
+            color: list.currentIndex === row.index ? Design.hover : "transparent"
+            Tween on color { scope: row; ColorAnimation { duration: Motion.impastoFast; easing.type: Motion.impastoTintEasing } }
             Accessible.role: Accessible.ListItem
             Accessible.name: modelData.name
             Accessible.onPressAction: panel.launch(row.index)

@@ -17,6 +17,8 @@ Singleton {
     readonly property int impastoBeat: scaled(70)
     readonly property int impastoSweep: scaled(90)
     readonly property int impastoEasing: Easing.OutCubic
+    // LauncherPanel's row tint: a bare ColorAnimation over durationFast, so Qt's default Linear curve.
+    readonly property int impastoTintEasing: Easing.Linear
     property bool reduced: false
     // Idle loops (Idle.qml) run only while this is on; Shell binds it to the ambient preference.
     property bool ambient: true
