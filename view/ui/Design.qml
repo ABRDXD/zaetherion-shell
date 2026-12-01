@@ -1,6 +1,7 @@
 pragma Singleton
 import qs.view.contract
 import qs.view.shell
+import qs.view.cues
 import QtQuick
 import Quickshell
 import "Contrast.js" as Contrast
@@ -62,6 +63,8 @@ Singleton {
     readonly property color faint: palette.textFaint ?? "#999999"
     readonly property color line: palette.line ?? "#555555"
     readonly property color accent: palette.accent ?? "#ffffff"
+    // Carry's edge rides in the palette's accent (Z247).
+    property Binding edgeColour: Binding { target: Motion; property: "edgeColor"; value: root.accent }
     readonly property color warm: palette.warm ?? "#ffcc00"
     readonly property color warning: warm
     readonly property color danger: palette.danger ?? "#dd0000"

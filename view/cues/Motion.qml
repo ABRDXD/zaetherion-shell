@@ -155,20 +155,20 @@ Singleton {
         return departing ? fold : unfold;
     }
     // The motion language (Z247, docs/MOTION_LANGUAGE.md, view/cues/Grammar.js): one grammar every surface speaks.
-    // Its direction is the owner's pick from the studies: "cut", "turn" or "carry". "" is the shell before Z247
-    // (replacements swap, arrivals fade), kept so the studies can set today beside each direction.
-    property string language: ""
-    // Carry's traits (owner picked carry, 1 Dec: "lacks some things that i cant really explain"; the study shows each).
+    // The owner picked carry with all its traits (1 Dec 2026: "YES. ALL OF IT"). "cut" and "turn" stay for the studies;
+    // "" is the shell before Z247 (replacements swap, arrivals fade), kept so they can set today beside each.
+    property string language: "carry"
+    // Carry's traits (the owner found carry alone "lacks some things", then wanted weight; the study shows each).
     // follow: a card's parts leave and arrive in reading order, a step apart. edge: a hairline in `edgeColor` rides
     // the push's leading edge. weight: the old recedes and dims, the new lands a little past its rest and settles.
-    property bool follow: false
-    property bool edge: false
-    property bool weight: false
+    property bool follow: true
+    property bool edge: true
+    property bool weight: true
     property color edgeColor: "white"
     // impact: what lands or is pushed jolts the desk around it (owner, 1 Dec: "feel as if they are physically there,
     // and have effects on the rest of the desktop"). A jolt starts at a point (screen px), with a strength in px at
     // that point and a direction; every Felt surface takes its share by distance.
-    property bool impact: false
+    property bool impact: true
     signal jolt(point at, real strength, real dx, real dy)
     function strike(item: Item, strength: real, dx: real, dy: real) {
         if (!root.impact || !item || !root.live(item)) return;
@@ -182,6 +182,13 @@ Singleton {
     readonly property int followStep: scaled(40)  // scale: a reading-order step, open for Astra to retune
     // A verb's length from how far its thing travels (px) and how much its size changes (0–1): near things are
     // quick, far things travel; leaving takes 0.72 of arriving. 0 when reduced.
+    // The grammar for parts outside view/cues (Appear): time to eased progress, and an arrival's pose.
+    function ease(fluid: bool, departing: bool, t: real, weight: bool): real {
+        return Grammar.ease(fluid, departing, t, weight);
+    }
+    function arrivePose(fluid: bool, e: real, fromX: real, fromY: real, distance: real, weight: bool): var {
+        return Grammar.arrive(root.language, fluid, e, fromX, fromY, distance, weight);
+    }
     function verbDuration(travel: real, sizeChange: real, departing: bool, fluid: bool): int {
         return scaled(Grammar.duration(fluid, travel, sizeChange, departing));
     }

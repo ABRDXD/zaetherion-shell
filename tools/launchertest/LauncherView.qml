@@ -3,6 +3,7 @@ import Quickshell
 import qs.adapters.fixture
 import qs.core.client
 import qs.view.contract
+import qs.view.cues
 import qs.view.shell
 import qs.view.ui
 
@@ -40,6 +41,8 @@ ShellRoot {
     }
     readonly property var input: find(island, "launcherInput")
     readonly property var face: input ? input.parent.parent : null
+    // Until nothing moves (Z247: the bodies travel out from the centre as they are born).
+    function untilIdle(fn) { const poll = () => Motion.active > 0 ? after(10, poll) : fn(); poll(); }
     function shot(name, fn) {
         if (!shots) { fn(); return; }
         after(250, () => scene.grabToImage(result => { result.saveToFile(shots + "/" + name + ".png"); fn(); }));
@@ -115,7 +118,7 @@ ShellRoot {
                 });
             },
             // The orbit (Z196): bodies mirror each other about the island's axis, and the selection wraps both ways.
-            () => {
+            () => root.untilIdle(() => {
                 const orbit = root.find(island, "launcherOrbit");
                 const bodies = [];
                 const walk = node => { if (!node) return; if (node.objectName === "launcherBody") bodies.push(node); for (const c of node.children) walk(c); };
@@ -133,7 +136,7 @@ ShellRoot {
                     check("orbit.settles", Math.abs(orbit.spin - orbit.turn) < 1e-6, [orbit.spin, orbit.turn]);
                     next();
                 });
-            },
+            }),
             () => type("mon", () => {
                 check("type.ranks", root.face.results[0].id === "sample-monitor", root.face.results);
                 shot("02-typed", next);
