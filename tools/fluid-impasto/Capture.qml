@@ -86,11 +86,13 @@ Item {
     property real tintGoal: 0
     property var acts: []
     property int dismissals: 0
+    property var settings: []
     Connections {
         target: harness.edge
         ignoreUnknownSignals: true
         function onAct(id, action) { harness.acts = harness.acts.concat([[id, action]]) }
         function onDismissNotice() { harness.dismissals++ }
+        function onSettingsRequested(section) { harness.settings = harness.settings.concat([section]) }
     }
     function find(item, name) {
         if (!item) return null
@@ -177,6 +179,18 @@ Item {
                 check(edge.settled && edge.body.width === 940 && edge.body.height === 686, "controls take Impasto's panel shape")
                 check(find(edge.controlsPanel, "mediaCardTitle")?.text === "AIYOU", "media block shows the track")
                 check(find(edge.controlsPanel, "notificationCount")?.text === "2", "notification block counts the history")
+                const wifi = find(edge.controlsPanel, "tile-wifi")
+                check(find(wifi, "tileDetail")?.text === "Wireless" && wifi.active, "Wi-Fi tile shows the network")
+                input.mouseClick(wifi, wifi.width / 2, wifi.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
+                check(host.network.calls.some(c => c.method === "setWifiEnabled" && c.args[0] === false), "Wi-Fi tile turns Wi-Fi off")
+                const plane = find(edge.controlsPanel, "tile-airplane")
+                check(!plane.active, "airplane off while radios are on")
+                check(find(edge.controlsPanel, "weatherTemperature")?.text === "24°", "weather block shows the reading")
+                check(find(edge.controlsPanel, "calendarMonth")?.text === Qt.formatDate(edge.now, "MMMM"), "calendar opens on this month")
+                check(!!find(edge.controlsPanel, "calendarTodayCell"), "today is marked")
+                const next = find(edge.controlsPanel, "calendarNext")
+                input.mouseClick(next, next.width / 2, next.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
+                check(!find(edge.controlsPanel, "calendarTodayCell") && find(edge.controlsPanel, "calendarToday").visible, "next month, with a way back to today")
                 const volume = find(find(edge.controlsPanel, "controlsBlock-volume"), "sliderRowInput")
                 input.mouseClick(volume, volume.width * 0.8, volume.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
                 const set = host.audio.calls.find(c => c.method === "setVolume")
@@ -198,7 +212,16 @@ Item {
                 input.keyClick(Qt.Key_Escape, Qt.NoModifier, 0)
                 check(!edge.controlsOpen, "Escape closes controls from the panel")
             }],
-            [450, () => { check(edge.settled && edge.body.height === 40, "controls return to rest"); host.keybinds.appsPressed() }],
+            [450, () => {
+                check(edge.settled && edge.body.height === 40, "controls return to rest")
+                input.mouseClick(edge.body, edge.body.width / 2, 16, Qt.LeftButton, Qt.NoModifier, 0)
+            }],
+            [450, () => {
+                const look = find(edge.controlsPanel, "controlsBlock-appearance")
+                input.mouseClick(look, look.width / 2, look.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
+                check(settings.length === 1 && settings[0] === "wallpaper" && !edge.controlsOpen, "appearance opens wallpaper settings")
+            }],
+            [450, () => host.keybinds.appsPressed()],
             [100, () => {
                 beforeTurn = edge.body.height
                 check(beforeTurn > 40 && beforeTurn < 528, "sample inside opening morph")

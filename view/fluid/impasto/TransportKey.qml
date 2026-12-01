@@ -7,6 +7,7 @@
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 // Adapted for ZÆTHERION, 2026-11-30: support keyboard activation, focus and the shared control states.
+// Adapted for ZÆTHERION, 2026-12-01: the label takes the button's font, so a caller can size it.
 
 import QtQuick
 import QtQuick.Controls
@@ -21,6 +22,8 @@ AbstractButton {
     implicitHeight: Math.max(Design.minHit, 28)
     focusPolicy: Qt.StrongFocus
     hoverEnabled: true
+    font.family: FluidTokens.iconFamily
+    font.pixelSize: FluidTokens.widgetMinimum
     background: Rectangle {
         radius: Design.roundSmall
         color: key.down ? Design.line : key.hovered ? Design.hover : "transparent"
@@ -30,8 +33,7 @@ AbstractButton {
     contentItem: Text {
         text: key.text
         color: Design.readable(Design.ink, [Design.islandFill, Design.hover])
-        font.family: FluidTokens.iconFamily
-        font.pixelSize: FluidTokens.widgetMinimum
+        font: key.font
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
     }

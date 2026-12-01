@@ -62,6 +62,11 @@ ShellRoot {
         system.memory: ({available:true, total:100, used:77})
         power.battery: ({available:true, level:0.80, charging:false})
         network.connected: true; network.kind: "wifi"; network.name: "Wireless"
+        network.available: true; network.wifiEnabled: true; network.recordCalls: true
+        bluetooth.available: true; bluetooth.enabled: true; bluetooth.recordCalls: true
+        power.profiles: ["power-saver", "balanced", "performance"]; power.profile: "balanced"
+        notifications.available: true
+        weather.available: true; weather.current: ({icon:"cloud", tempC:24})
         workspaces.workspaces: [1,2,3,4,5].map(i => ({id:i, active:i===5}))
         tray.items: [{glyph:"󰌾"}, {glyph:"󰓓"}]
         audio.output: ({id:"1", volume:0.30, muted:false})

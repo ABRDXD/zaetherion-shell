@@ -147,6 +147,7 @@ Scope {
                         if (panel.impastoEvent) frame.dismissCovered(panel.impastoEvent.id);
                     }
                     function onDismissNotice() { frame.dismissNotice(); }
+                    function onSettingsRequested(section) { root.openSettings(section); }
                     function onControlsOpenChanged() {
                         if (impasto.item.controlsOpen === frame.controlsOpen) return;
                         if (impasto.item.controlsOpen) frame.openControls(); else frame.closeControls();

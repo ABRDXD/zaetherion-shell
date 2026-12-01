@@ -37,6 +37,8 @@ FocusScope {
     readonly property string shows: !event || expanded ? "" : event.kind === "osd" ? "osd" : "notification"
     signal act(string id, string action)
     signal dismissNotice()
+    // A block asked for one of ZÆTHERION's settings pages (the controls close first).
+    signal settingsRequested(string section)
     readonly property bool noticeHovered: noticeLayer.item?.hovered ?? false
     readonly property var player: host.media.active
     readonly property alias panel: loader.item
@@ -192,7 +194,11 @@ FocusScope {
                 x: 20; y: 28; width: Math.max(0, parent.width - 40); height: Math.max(0, parent.height - 48) // scale: panelPadding and the lip, as the launcher
                 opacity: island.controlsOpen ? 1 : 0
                 Tween on opacity { NumberAnimation { id: controlsRun; duration: Motion.impastoMedium; easing.type: Motion.impastoEasing } }
-                sourceComponent: ControlsPanel { host: island.host; now: island.now; onClosed: island.controlsOpen = false }
+                sourceComponent: ControlsPanel {
+                    host: island.host; core: island.core; now: island.now
+                    onClosed: island.controlsOpen = false
+                    onSettingsRequested: section => { island.controlsOpen = false; island.settingsRequested(section) }
+                }
             }
             Loader {
                 id: loader

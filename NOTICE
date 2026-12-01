@@ -156,7 +156,9 @@ ZÆTHERION, <date>: <what changed>" line (GPL-3.0 section 5a).
   NotchFillet, ScreenCorner, TransportKey (components/IconButton.qml), Mark,
   NotificationLayer and OsdLayer (bar/island/, same names), ControlsPanel
   (bar/island/ControlsPanel.qml), MediaCard, NotificationList, TopButtons
-  (bar/island/controls/), Card and SliderRow (components/).
+  (bar/island/controls/), TogglesBlock, WeatherCard, CalendarCard,
+  AppearanceCard (bar/island/controls/), Card, SliderRow and QuickTile
+  (components/).
 - view/cues/Motion.qml impasto* timings and view/fluid/FluidTokens.qml sizes:
   values from theme/Theme.qml.
 - tools/fluid-impasto/upstream.py renders the unmodified upstream files from a

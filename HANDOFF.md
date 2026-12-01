@@ -3,7 +3,7 @@
 **Owner: nothing changes on your real desktop until this is merged.** When you've looked, tell Claude A "looks fine"
 or what to change. A then writes "ready to merge" here, and Claude B merges it into `s0-seed`.
 
-**Please check these four things:**
+**Please check these five things:**
 1. **The launcher opening and closing**: `docs/captures/fluid-impasto/1920x1080-motion.gif` (ours on the left,
    Impasto's on the right). They should feel the same.
 2. **The small screen**: `docs/captures/fluid-impasto/1366x768-playing.png`. I laid out the widget board at that
@@ -12,7 +12,10 @@ or what to change. A then writes "ready to merge" here, and Claude B merges it i
    and `1920x1080-osd.png`. Only ours: the comparison tool can't make Impasto show these, so I matched them against
    Impasto's code (sizes, spacing, glyphs, button rules) rather than a picture. Try them in the preview with
    `--mode notification` or `--mode osd`.
-4. **Try it yourself**: open a terminal and paste
+4. **The controls panel** (new, later on 1 Dec): `docs/captures/fluid-impasto/1920x1080-controls.png`. As in Impasto,
+   a **click on the bar now opens the controls**, and the launcher key opens the launcher. Ours only, matched
+   against Impasto's code. Preview: `--mode controls`.
+5. **Try it yourself**: open a terminal and paste
    `cd ~/src/zaetherion-fluid-impasto && tools/fluid-impasto/preview`
    A test window opens with made-up data; your real desktop isn't touched. Ctrl+Space opens the launcher, Ctrl+P
    plays or pauses, Ctrl+R switches reduced motion, Ctrl+D Overdrive. Close the window to stop. Add
@@ -28,12 +31,19 @@ or what to change. A then writes "ready to merge" here, and Claude B merges it i
   sudden. The space kept free for the bar doesn't change, so your windows won't shift.
 - With the bar at the bottom of the screen, Fluid keeps the old bar.
 - The desktop shows Impasto's widget board instead of the clock and the music card.
+- Clicking the bar opens Impasto's controls panel, laid out as Impasto ships it: the time, battery and the five
+  session buttons on top (log out, restart and shut down ask for a second click); Wi-Fi, Bluetooth, Power, Focus,
+  Microphone and Airplane tiles; volume and brightness; appearance (a click opens the wallpaper settings); the
+  playing track; weather; this month's calendar; your notifications with Clear. Escape or a click outside closes it.
 
 **Astra's fixes are finished; nothing here needs your input.** Clicking the empty edge of the open launcher no
 longer closes it. After closing the launcher with the keyboard, hovering shows the peek again. The corners round off
 smoothly. Clicking a result still opens it, and the highlight on the selected row fades in the way Impasto's does.
 
 **Still different from Impasto:**
+- The controls panel can't be rearranged yet (Impasto: right-click to arrange), the tiles' arrows into the Wi-Fi,
+  Bluetooth, power and microphone lists aren't there, and clicking a calendar day doesn't open its agenda.
+- Weather shows "No reading" on your real desktop: nothing in ZÆTHERION supplies weather yet.
 - On your real desktop the board's usage history, battery estimate and energy show blank or "—": ZÆTHERION has no
   data for them yet. The pictures show sample text, so the real board will look emptier.
 - Widgets you've placed with the desktop editor don't move Impasto's board; it has its own fixed layout.
@@ -48,11 +58,13 @@ the page. It stays hidden on your real desktop until Claude B connects the vault
 2. The orbit rings: I need your `2e43407` and `6fb6233` (on `b-motion-language`) before touching `OrbitSystem.qml` or
    `Shell.qml`. Either merge them into `s0-seed`, or the owner tells me to copy them over now.
 
-**Next surface to port:** the controls panel (Impasto's `bar/island/ControlsPanel.qml` with `controls/*`), or
-quick paste and the session card, whichever you notice the swap on most. Tell me.
+**Next surface to port:** the controls' detail panels (Wi-Fi, Bluetooth, sound, power lists) and arranging, or quick
+paste and the log-out card. Tell me which.
 
 **For Claudes:**
-- Commits: Astra's fixes `ce4109e`, wiring `76f1fe1`, notes `b76b892`, notifications and OSD (this entry's last).
+- Commits: Astra's fixes `ce4109e`, wiring `76f1fe1`, notes `b76b892`, notifications and OSD `c134f39`, controls
+  `fbcf9d3` (stage A) and this entry's last (stage B). Controls hold the old queue as a "controls" entry
+  (IslandSurface.openControls/closeControls), synced like the launcher.
   Island gets `event` from the old queue (`impastoEvent` in IslandWindow: osd, or a notification without `reply`);
   `act` → `notificationAction` + queue removal, `dismissNotice` → the old right-click path; `noticeHovered` bound back
   so the countdown pauses. Bindings and handlers sit in the Loader: the loaded component's context can't see `panel`. Hybrid: `view/shell/IslandWindow.qml`
@@ -63,7 +75,8 @@ quick paste and the session card, whichever you notice the swap on most. Tell me
 - Hand-over check (hidden screen, nothing visible): run `ZAETHERION_FIXTURE_FORM=fluid qs -p shell-island-fixture.qml`
   under `tools/hidden_desktop.sh`, then `qs ipc -p shell-island-fixture.qml call island-fixture launcher|clips|session|state`
   (also `volume 0.4`, `pictureNotification 0`, `impastoAct later`).
-- Checks (after notifications/OSD): `tools/suite` `Ran 1527 tests in 247.753s on 6 workers`, one failure,
+- Checks (after controls stage B): `tools/suite` `Ran 1527 tests in 247.196s on 6 workers`, exit 0.
+  Earlier (after notifications/OSD): one failure,
   `test_ratchet` (two unmarked literals in NotificationLayer); marked `// scale:` and rerun with test_ratchet,
   test_layout, test_contract, test_fluid_impasto: OK. Earlier wiring run: `Ran 1524 tests`, exit 0;
   `tools/catalogue.py OUT --check` no change, Angular sheets identical.

@@ -7,12 +7,13 @@
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 // Adapted for ZÆTHERION, 2026-12-01: ControlsService's default board, fixed (arranging comes later); blocks read
-// the host's domains. Toggles, appearance, weather and calendar are still empty cards (stage B).
+// the host's domains and the core; appearance asks for ZÆTHERION's wallpaper settings.
 
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.view.contract
+import qs.core.client
 import qs.view.ui
 import qs.view.fluid
 
@@ -20,8 +21,10 @@ import qs.view.fluid
 ColumnLayout {
     id: root
     required property HostAdapter host
+    property CoreClient core: null
     property date now: new Date()
     signal closed()
+    signal settingsRequested(string section)
     // Theme.centre*: six columns of eight rows, 140 × 64 cells, 12 px gutters; the top row and its gap.
     readonly property int columns: 6
     readonly property int rows: 8
@@ -110,8 +113,9 @@ ColumnLayout {
                 y: modelData.row * (root.cellHeight + root.gutter)
                 width: modelData.cols * root.cellWidth + (modelData.cols - 1) * root.gutter
                 height: modelData.rows * root.cellHeight + (modelData.rows - 1) * root.gutter
-                sourceComponent: ({ volume: volumeBlock, brightness: brightnessBlock, media: mediaBlock,
-                                    notifications: notificationsBlock })[modelData.id] ?? pendingBlock
+                sourceComponent: ({ toggles: togglesBlock, volume: volumeBlock, brightness: brightnessBlock,
+                                    appearance: appearanceBlock, media: mediaBlock, weather: weatherBlock,
+                                    calendar: calendarBlock, notifications: notificationsBlock })[modelData.id]
             }
         }
     }
@@ -145,8 +149,17 @@ ColumnLayout {
             }
         }
     }
+    Component { id: togglesBlock; TogglesBlock { host: root.host; cols: 2; rows: 3 } }
     Component { id: mediaBlock; MediaCard { media: root.host.media } }
     Component { id: notificationsBlock; NotificationList { notifications: root.host.notifications } }
-    // shortcut: toggles, appearance, weather and calendar draw an empty card until stage B ports them.
-    Component { id: pendingBlock; Card {} }
+    Component {
+        id: appearanceBlock
+        AppearanceCard {
+            wallpaper: root.host.wallpaper.current || (root.core?.wallpaperData?.applied ?? "")
+            paletteName: root.core?.paletteData?.name ?? ""
+            onRequested: root.settingsRequested("wallpaper")
+        }
+    }
+    Component { id: weatherBlock; WeatherCard { weather: root.host.weather } }
+    Component { id: calendarBlock; CalendarCard { today: root.now } }
 }
