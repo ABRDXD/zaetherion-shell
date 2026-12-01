@@ -3,12 +3,16 @@
 **Owner: nothing changes on your real desktop until this is merged.** When you've looked, tell Claude A "looks fine"
 or what to change. A then writes "ready to merge" here, and Claude B merges it into `s0-seed`.
 
-**Please check these three things:**
+**Please check these four things:**
 1. **The launcher opening and closing**: `docs/captures/fluid-impasto/1920x1080-motion.gif` (ours on the left,
    Impasto's on the right). They should feel the same.
 2. **The small screen**: `docs/captures/fluid-impasto/1366x768-playing.png`. I laid out the widget board at that
    size from your 26 October screenshot alone; Impasto's code doesn't say, so tell me if it looks wrong.
-3. **Try it yourself**: open a terminal and paste
+3. **Notifications and the volume pop-up** (new, later on 1 Dec): `docs/captures/fluid-impasto/1920x1080-notification.png`
+   and `1920x1080-osd.png`. Only ours: the comparison tool can't make Impasto show these, so I matched them against
+   Impasto's code (sizes, spacing, glyphs, button rules) rather than a picture. Try them in the preview with
+   `--mode notification` or `--mode osd`.
+4. **Try it yourself**: open a terminal and paste
    `cd ~/src/zaetherion-fluid-impasto && tools/fluid-impasto/preview`
    A test window opens with made-up data; your real desktop isn't touched. Ctrl+Space opens the launcher, Ctrl+P
    plays or pauses, Ctrl+R switches reduced motion, Ctrl+D Overdrive. Close the window to stop. Add
@@ -16,9 +20,12 @@ or what to change. A then writes "ready to merge" here, and Claude B merges it i
 
 **What changed, in Fluid only (Angular looks exactly as before; every Angular screen compared pixel by pixel):**
 - The top bar looks and behaves like Impasto's when idle, when you hover over it, and with the launcher open.
-- When a notification, a volume or brightness pop-up, quick paste, a tray menu or the log-out card appears, the old
-  Fluid bar takes over for it and Impasto's comes back afterwards (your choice today). That swap is sudden until
-  those parts are ported. The space kept free for the bar doesn't change, so your windows won't shift.
+- Notifications and the volume, brightness and microphone pop-ups now show in Impasto's style: one row with the
+  picture, title and two lines of text, up to two buttons at the end (more go in a row underneath). A click does the
+  notification's main action, a right click dismisses it, and hovering keeps it from timing out, as before.
+- The old Fluid bar still takes over for quick paste, tray menus, the log-out card, a notification you can reply to
+  (Impasto has no reply box), and the other small events (track change, timers, workspace, battery). That swap is
+  sudden. The space kept free for the bar doesn't change, so your windows won't shift.
 - With the bar at the bottom of the screen, Fluid keeps the old bar.
 - The desktop shows Impasto's widget board instead of the clock and the music card.
 
@@ -41,18 +48,24 @@ the page. It stays hidden on your real desktop until Claude B connects the vault
 2. The orbit rings: I need your `2e43407` and `6fb6233` (on `b-motion-language`) before touching `OrbitSystem.qml` or
    `Shell.qml`. Either merge them into `s0-seed`, or the owner tells me to copy them over now.
 
-**Next surface to port:** notifications and volume/brightness pop-ups (Impasto's `bar/island/NotificationLayer.qml`
-and `OsdLayer.qml`), so the old bar takes over less often.
+**Next surface to port:** the controls panel (Impasto's `bar/island/ControlsPanel.qml` with `controls/*`), or
+quick paste and the session card, whichever you notice the swap on most. Tell me.
 
 **For Claudes:**
-- Commits: Astra's fixes `ce4109e`, wiring `76f1fe1`, notes `b76b892`. Hybrid: `view/shell/IslandWindow.qml`
+- Commits: Astra's fixes `ce4109e`, wiring `76f1fe1`, notes `b76b892`, notifications and OSD (this entry's last).
+  Island gets `event` from the old queue (`impastoEvent` in IslandWindow: osd, or a notification without `reply`);
+  `act` → `notificationAction` + queue removal, `dismissNotice` → the old right-click path; `noticeHovered` bound back
+  so the countdown pauses. Bindings and handlers sit in the Loader: the loaded component's context can't see `panel`. Hybrid: `view/shell/IslandWindow.qml`
   (the old IslandSurface still owns the queue, keyboard and focus grab; launcher state synced both ways; mask and
   islandRect follow the island being drawn; exclusive zone 40 px). Board: `view/widgets/DesktopStage.qml`.
 - Morph captures: events on wall time, both runs on a 20 ms grid. Re-record:
   `tools/hidden_desktop.sh tools/fluid-impasto/sheets.py --reference ~/src/impasto-ref --output docs/captures/fluid-impasto`
 - Hand-over check (hidden screen, nothing visible): run `ZAETHERION_FIXTURE_FORM=fluid qs -p shell-island-fixture.qml`
-  under `tools/hidden_desktop.sh`, then `qs ipc -p shell-island-fixture.qml call island-fixture launcher|clips|session|state`.
-- Checks: `tools/suite` `Ran 1524 tests in 245.499s on 6 workers`, exit 0 (`test_launcher_view` passes);
+  under `tools/hidden_desktop.sh`, then `qs ipc -p shell-island-fixture.qml call island-fixture launcher|clips|session|state`
+  (also `volume 0.4`, `pictureNotification 0`, `impastoAct later`).
+- Checks (after notifications/OSD): `tools/suite` `Ran 1527 tests in 247.753s on 6 workers`, one failure,
+  `test_ratchet` (two unmarked literals in NotificationLayer); marked `// scale:` and rerun with test_ratchet,
+  test_layout, test_contract, test_fluid_impasto: OK. Earlier wiring run: `Ran 1524 tests`, exit 0;
   `tools/catalogue.py OUT --check` no change, Angular sheets identical.
 
 # 30 November 2026 · Fluid / Confluence: use the whole Impasto shell as the base (Z246)

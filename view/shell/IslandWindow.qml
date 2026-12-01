@@ -115,9 +115,14 @@ Scope {
 
             // Z246 hybrid (owner, 1 Dec): in Fluid at the top edge the Impasto island draws rest, glance and
             // launcher; the old island stays underneath and owns the queue, keyboard and grab. Anything else it
-            // shows (a notice, OSD, quick paste, tray, session) hands the window back to it until those are ported.
+            // shows hands the window back to it until ported: quick paste, tray, session, the other events, and a
+            // notification with a reply field (Impasto has none). Notifications and OSDs are Impasto's (1 Dec).
             readonly property var impastoIsland: impasto.item
-            readonly property bool impastoShown: impasto.active && (!frame.expansion || frame.launcherOpen)
+            function impastoDraws(event: var): bool {
+                return event?.kind === "osd" || (event?.kind === "notification" || event?.kind === "critical") && !event.data?.reply;
+            }
+            readonly property var impastoEvent: impastoDraws(frame.expansion) ? frame.expansion : null
+            readonly property bool impastoShown: impasto.active && (!frame.expansion || frame.launcherOpen || impastoEvent !== null)
             Loader {
                 id: impasto
                 active: Design.fluid && !root.bottomEdge
@@ -125,9 +130,23 @@ Scope {
                 width: panel.width
                 visible: panel.impastoShown
                 sourceComponent: Impasto.Island { host: root.host; core: root.core }
+                // From here, not inside the component: `panel` doesn't resolve in the loaded island's context.
+                Binding { target: impasto.item; property: "event"; value: panel.impastoEvent; when: impasto.item !== null }
+                // A notification's countdown pauses while the pointer is on it (Z175).
+                Binding {
+                    target: frame; property: "noticeHovered"
+                    value: impasto.item?.noticeHovered ?? false
+                    when: panel.impastoShown && panel.impastoEvent !== null
+                }
                 // The launcher opens and closes in step with the old island's queue entry, both ways.
                 Connections {
                     target: impasto.item
+                    // As the old notice card: the action goes to the sender, the island lets it go (the Inbox keeps it).
+                    function onAct(id, action) {
+                        root.notificationAction(id, action, "");
+                        if (panel.impastoEvent) frame.dismissCovered(panel.impastoEvent.id);
+                    }
+                    function onDismissNotice() { frame.dismissNotice(); }
                     function onOpenedChanged() {
                         if (impasto.item.opened === frame.launcherOpen) return;
                         if (impasto.item.opened) frame.openLauncher(); else frame.closeLauncher();

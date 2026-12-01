@@ -10,6 +10,8 @@ LyricsFace 1.0 LyricsFace.qml
 Mark 1.0 Mark.qml
 MusicCard 1.0 MusicCard.qml
 NotchFillet 1.0 NotchFillet.qml
+NotificationLayer 1.0 NotificationLayer.qml
+OsdLayer 1.0 OsdLayer.qml
 Record 1.0 Record.qml
 RestBand 1.0 RestBand.qml
 RingIndicator 1.0 RingIndicator.qml

@@ -153,7 +153,8 @@ ZÆTHERION, <date>: <what changed>" line (GPL-3.0 section 5a).
   LyricsFace (desktop/faces/), Bands (desktop/SpectrumBars.qml and
   spectrum.frag), Waveform (components/Spectrum.qml), Spectrum.js
   (services/CavaService.qml arithmetic), RingIndicator, UsageBar,
-  NotchFillet, ScreenCorner, TransportKey (components/IconButton.qml), Mark.
+  NotchFillet, ScreenCorner, TransportKey (components/IconButton.qml), Mark,
+  NotificationLayer and OsdLayer (bar/island/, same names).
 - view/cues/Motion.qml impasto* timings and view/fluid/FluidTokens.qml sizes:
   values from theme/Theme.qml.
 - tools/fluid-impasto/upstream.py renders the unmodified upstream files from a

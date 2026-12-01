@@ -30,6 +30,16 @@ Item {
         id: startDelay; interval: 550
         onTriggered: {
             if (demo.mode === "launcher") { host.keybinds.appsPressed(); settle.start(); return }
+            // Ours only: upstream.py has no notification or OSD service to drive.
+            if (demo.mode === "notification" && !demo.reference) {
+                edge.event = { id: "notification:1", kind: "notification", data: { id: 1, appName: "Mail", summary: "Lunch tomorrow?",
+                    body: "Noon at the usual place, I'll book the table", actions: [{ id: "yes", label: "Yes" }, { id: "no", label: "Later" }] } }
+                settle.start(); return
+            }
+            if (demo.mode === "osd" && !demo.reference) {
+                edge.event = { id: "osd", kind: "osd", data: { kind: "volume", level: 0.42, muted: false } }
+                settle.start(); return
+            }
             if (demo.mode === "motion" || demo.mode === "reduced" || demo.mode === "overdrive") {
                 startTime = Date.now(); frames.start(); cueNext(); return
             }
@@ -39,7 +49,7 @@ Item {
     }
     Timer {
         id: settle; interval: 600
-        onTriggered: shoot(scene, "launcher", Qt.quit)
+        onTriggered: shoot(scene, demo.mode, Qt.quit)
     }
     // One real rendered frame per grab. Store wall times for variable-frame-rate playback.
     Timer {
@@ -73,6 +83,20 @@ Item {
     // Actual Qt input, including presses inside the opening shape and after teardown.
     property real beforeTurn: 0
     property real tintGoal: 0
+    property var acts: []
+    property int dismissals: 0
+    Connections {
+        target: harness.edge
+        ignoreUnknownSignals: true
+        function onAct(id, action) { harness.acts = harness.acts.concat([[id, action]]) }
+        function onDismissNotice() { harness.dismissals++ }
+    }
+    function find(item, name) {
+        if (!item) return null
+        if (item.objectName === name) return item
+        for (const k of Array.from(item.children ?? [])) { const hit = find(k, name); if (hit) return hit }
+        return null
+    }
     property var clicked
     property var steps: []
     function exercise() {
@@ -115,7 +139,34 @@ Item {
                 check(edge.glance, "pointer still over the landed island receives a fresh dwell")
                 input.mouseMove(scene, 8, scene.height / 2, 0, Qt.NoButton, Qt.NoModifier)
             }],
-            [720, () => host.keybinds.appsPressed()],
+            [720, () => {
+                edge.event = { id: "notification:7", kind: "notification", data: { id: 7, appName: "Mail", summary: "Lunch?",
+                    body: "Noon at the usual place", actions: [{ id: "yes", label: "Yes" }, { id: "no", label: "Later" }] } }
+            }],
+            [420, () => {
+                check(edge.settled && edge.body.width === 400 && edge.body.height === 78, "notification takes Impasto's toast shape")
+                check(!edge.glance, "no glance under a notification")
+                const yes = find(edge.body, "noticeTitle")
+                check(yes && yes.text === "Lunch?", "notification title")
+                const first = find(edge.body, "noticeButton0")
+                input.mouseClick(first, first.width / 2, first.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
+                check(acts.length === 1 && acts[0][0] === "7" && acts[0][1] === "yes", "first button acts")
+                edge.event = { id: "notification:8", kind: "critical", data: { id: 8, appName: "Disk", summary: "Almost full",
+                    body: "", actions: [{ id: "a", label: "Open files" }, { id: "b", label: "Clean up" }, { id: "c", label: "Ignore" }] } }
+            }],
+            [420, () => {
+                check(edge.settled && edge.body.height === 118, "long buttons go to a row underneath")
+                input.mouseClick(edge.body, 60, 40, Qt.RightButton, Qt.NoModifier, 0)
+                check(dismissals === 1, "right click dismisses")
+                input.mouseClick(edge.body, 200, 40, Qt.LeftButton, Qt.NoModifier, 0)
+                check(acts.length === 2 && acts[1][1] === "default", "a click on the row is the default action")
+                edge.event = { id: "osd", kind: "osd", data: { kind: "volume", level: 0.42, muted: false } }
+            }],
+            [420, () => {
+                check(edge.settled && edge.body.width === 260 && edge.body.height === 40, "OSD takes Impasto's capsule")
+                edge.event = null
+            }],
+            [420, () => { check(edge.settled && edge.body.width === 632 && edge.body.height === 40, "back to rest"); host.keybinds.appsPressed() }],
             [100, () => {
                 beforeTurn = edge.body.height
                 check(beforeTurn > 40 && beforeTurn < 528, "sample inside opening morph")

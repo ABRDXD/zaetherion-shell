@@ -104,6 +104,7 @@ ShellRoot {
                 coveredEvent: island.coveredEvent?.kind ?? "",
                 impasto: island.companionWindow?.impastoShown ?? false,
                 impastoOpen: island.companionWindow?.impastoIsland?.opened ?? false,
+                impastoEvent: [island.companionWindow?.impastoEvent?.kind ?? "", island.companionWindow?.impastoIsland?.event?.kind ?? ""],
                 exclusiveZone: island.companionWindow?.exclusiveZone ?? -1 });
         }
         function focus(): void { island.focusIsland(); }
@@ -111,6 +112,11 @@ ShellRoot {
         function power(): void { island.openSession(); }
         function clips(): void { island.toggleClips(); }
         function launcher(): void { island.toggleLauncher(); }
+        // As a click on a button of the notification the Impasto island draws (Fluid).
+        function impastoAct(action: string): void {
+            const shown = island.companionWindow?.impastoEvent;
+            if (shown) island.companionWindow.impastoIsland.act(String(shown.data.id), action);
+        }
         // Ctrl+Alt+Del: the session card (Z158, Z208).
         function session(): void { island.toggleSession(); }
         function panel(room: string): void { root.togglePanel(room); }

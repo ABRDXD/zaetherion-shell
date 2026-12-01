@@ -22,6 +22,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 STILLS = ("clock", "playing", "paused", "launcher")
 MOTIONS = ("motion", "reduced")
+OURS_ONLY = ("notification", "osd")  # upstream.py can't drive Impasto's notification or OSD services
 # Close views of the owner's screenshot: the island, both widget columns and the floor spectrum.
 CLOSE = {"island": (640, 0, 1280, 46), "left": (30, 320, 460, 1050), "right": (1460, 70, 1890, 720),
          "bands": (1020, 930, 1900, 1060)}
@@ -126,6 +127,11 @@ def main():
                 still(work, args.output, size, mode)
             for mode in MOTIONS:
                 motion(work, args.output, size, mode)
+            for mode in OURS_ONLY:
+                render(size, mode, work / size / mode, None)
+                ours = Image.open(work / size / mode / f"{mode}.png").convert("RGB")
+                centre = ours.size[0] // 2
+                ours.crop((centre - 330, 0, centre + 330, 140)).save(args.output / f"{size}-{mode}.png", optimize=True)
         if "1920x1080" in args.sizes:
             against_reference(work, args.output)
 

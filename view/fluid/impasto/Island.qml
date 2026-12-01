@@ -7,7 +7,8 @@
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
 // Adapted for ZÆTHERION, 2026-11-30: carry the attached band and launcher morph into a fixture-safe FocusScope.
-// Adapted for ZÆTHERION, 2026-12-01: the host toggles it (LauncherRoutes live, the fixture's own key here).
+// Adapted for ZÆTHERION, 2026-12-01: the host toggles it (LauncherRoutes live, the fixture's own key here), and
+// hands it the queue's event to draw: a notification or an OSD (DynamicIsland's notification and osd layers).
 
 pragma ComponentBehavior: Bound
 import QtQuick
@@ -27,12 +28,21 @@ FocusScope {
     property bool glance: false
     property bool held: false
     property bool landing: false
+    // The event to draw over the rest band, from the host's queue: {id, kind, data}; kind "notification",
+    // "critical" or "osd". The host keeps its timing; a click comes back through act / dismissNotice.
+    property var event: null
+    readonly property string shows: !event || opened ? "" : event.kind === "osd" ? "osd" : "notification"
+    signal act(string id, string action)
+    signal dismissNotice()
+    readonly property bool noticeHovered: noticeLayer.item?.hovered ?? false
     readonly property var player: host.media.active
     readonly property alias panel: loader.item
     readonly property alias body: ground
     readonly property bool settled: ground.width === ground.goalWidth && ground.height === ground.goalHeight
     readonly property int brim: FluidTokens.fillet
     readonly property int openHeight: 528 // scale: LauncherPanel's fixed 520 plus the field's lip
+    readonly property int toastPadding: 12 // scale: NotificationService.toastPadding
+    readonly property int osdPadding: 10 // scale: DynamicIsland layerSizes.osd padding
     // How deep the island's window must be: the open launcher and its four-step shadow.
     readonly property int deepest: openHeight + 4
     implicitHeight: ground.height
@@ -62,7 +72,7 @@ FocusScope {
     }
     Activity { name: "island.morph"; running: widthRun.running || heightRun.running || radiusRun.running }
     Activity { name: "island.fade"; running: restRun.running || fieldRun.running }
-    Timer { id: dwell; interval: 80; onTriggered: if (!island.held && !island.opened && !island.landing && pointer.hovered) island.glance = true }
+    Timer { id: dwell; interval: 80; onTriggered: if (!island.held && !island.opened && !island.landing && island.shows === "" && pointer.hovered) island.glance = true }
     Timer { id: grace; interval: 260; onTriggered: if (!pointer.hovered) island.glance = false }
 
     // Soft, small shadow cast straight down from the attached black band.
@@ -80,8 +90,14 @@ FocusScope {
     }
     Rectangle {
         id: ground
-        readonly property real goalWidth: Math.min(island.width - 2 * island.brim, island.opened ? 560 : island.glance ? (island.player ? 620 : 420) : 632)
-        readonly property real goalHeight: island.opened ? island.openHeight : island.glance ? 158 : FluidTokens.barHeight
+        // DynamicIsland layerSizes: panel, notification (400 wide), osd (260 × capsule), the glance, then rest.
+        readonly property real goalWidth: Math.min(island.width - 2 * island.brim, island.opened ? 560
+            : island.shows === "notification" ? 400 : island.shows === "osd" ? 260
+            : island.glance ? (island.player ? 620 : 420) : 632) // scale: upstream layer widths
+        readonly property real goalHeight: island.opened ? island.openHeight
+            : island.shows === "notification" ? 2 * island.toastPadding + (noticeLayer.item?.contentHeight ?? 54)
+            : island.shows === "osd" ? FluidTokens.barHeight
+            : island.glance ? 158 : FluidTokens.barHeight
         anchors.horizontalCenter: parent.horizontalCenter
         property real animatedWidth: Math.max(0, goalWidth)
         property real animatedHeight: goalHeight
@@ -134,14 +150,31 @@ FocusScope {
             Item {
                 anchors.centerIn: parent
                 width: Math.min(parent.width, 632); height: FluidTokens.barHeight
-                opacity: island.opened || island.glance ? 0 : 1
+                opacity: island.opened || island.glance || island.shows !== "" ? 0 : 1
                 visible: opacity > 0
                 Tween on opacity { NumberAnimation { id: restRun; duration: Motion.impastoRestFade; easing.type: Motion.impastoEasing } }
                 RestBand { anchors.fill: parent; host: island.host; now: island.now }
             }
             Loader {
+                id: noticeLayer
+                x: island.toastPadding; y: island.toastPadding
+                width: Math.max(0, parent.width - 2 * island.toastPadding); height: Math.max(0, parent.height - 2 * island.toastPadding)
+                active: island.shows === "notification"
+                sourceComponent: NotificationLayer {
+                    notification: island.event?.data ?? null
+                    critical: island.event?.kind === "critical"
+                    onAct: action => island.act(String(island.event?.data?.id ?? ""), action)
+                    onDismiss: island.dismissNotice()
+                }
+            }
+            Loader {
+                x: island.osdPadding; width: Math.max(0, parent.width - 2 * island.osdPadding); height: parent.height
+                active: island.shows === "osd"
+                sourceComponent: OsdLayer { event: island.event?.data ?? ({}) }
+            }
+            Loader {
                 anchors.fill: parent
-                active: island.glance && !island.opened
+                active: island.glance && !island.opened && island.shows === ""
                 sourceComponent: Glance { media: island.host.media; now: island.now }
             }
             Loader {
