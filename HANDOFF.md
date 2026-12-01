@@ -17,7 +17,8 @@ surface. Nothing touched in the main checkout; nothing live until a merge and a 
   previous carry build `lang-on`. Over budget 67 / 69 frames now vs 71 / 73 before; over 10 ms 29 / 26 vs 28 / 31;
   median 5.0 ms and p95 7.6 ms both. Against today's shell (no language) the earlier gate was also level (134 vs
   138 over budget, median 4.9 ms).
-- **Suite:** SUITE.
+- **Suite (472513a):** `Ran 1542 tests`, `FAILED (failures=1, skipped=1)`, exit 1. The one failure is the known
+  `test_launcher_view` ReferenceError (`LauncherFace.qml:67 "asked is not defined"`), there before this branch.
 - **Before/after page:** https://claude.ai/artifact/KUTVXZvzY77kofsD1rSJtj (the same five surfaces, before vs now, both forms).
 - **Open for Astra:** every value above (`MOTION_LANGUAGE.md` lists them), the clips list's motion (a cheaper keyed
   diff), the palette blend's length, her Sleeve music layout on top of carry. Her inputs are credited
