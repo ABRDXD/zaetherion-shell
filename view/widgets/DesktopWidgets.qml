@@ -91,12 +91,14 @@ Scope {
             readonly property bool empty: !root.occupied(monitor)
             // The desk's clock comes when the desk empties and folds away when a window arrives, lingering about
             // 200 ms (Motion.settle) so it leaves rather than vanishes (Z232, amends Z85; audit F1). Its layer
-            // stays alive until the fold ends. The arrival's look is Astra's; until then it fades in.
+            // stays alive until the fold ends. In the motion language (Z247, carry) the desk rises into place when the
+            // last window leaves, lands with weight, and sinks back the way it came when one arrives.
             Appear {
                 id: deskIn
                 shown: slot.empty
                 name: "desktop.clock"
                 exit: Motion.settle
+                distance: 40  // scale: the desk rises further than a notice, open for Astra to retune
             }
             readonly property bool arriving: root.arrival !== null && root.arrival === slot.modelData
             readonly property var stage: layer.item?.stage ?? fixtureLayer.item?.stage ?? null
@@ -199,6 +201,7 @@ Scope {
                 onItemChanged: if (item) {
                     item.screen = slot.modelData;
                     item.stage.presence = Qt.binding(() => deskIn.value);
+                    item.stage.arrival = deskIn.shift;
                     item.widgets = Qt.binding(() => root.core?.widgetsData ?? null);
                     item.stage.wallpaper = Qt.binding(() => slot.wallpaper);
                     item.stage.media = Qt.binding(() => root.hostMedia);
@@ -226,6 +229,7 @@ Scope {
                         monitor: slot.monitor
                         clockHidden: slot.arriving
                         presence: deskIn.value
+                        arrival: deskIn.shift
                     }
                 }
             }

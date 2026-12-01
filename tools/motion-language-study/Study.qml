@@ -85,16 +85,21 @@ ShellRoot {
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: 10
             }
-            Felt {
-                x: 40; y: 170; width: 640; height: 171; fluid: Design.fluid; name: "desk.clock"
+            Felt { id: clockFelt; item: clockHolder; fluid: Design.fluid; name: "desk.clock" }
+            Felt { id: musicFelt; item: musicHolder; fluid: Design.fluid; name: "desk.music" }
+            Felt { id: launcherFelt; item: launcherHolder; fluid: Design.fluid; name: "desk.launcher" }
+            Item {
+                id: clockHolder
+                x: 40; y: 170; width: 640; height: 171; transform: clockFelt.shift
                 DesktopClock {
                     width: 780; height: 209
                     scale: 0.82; transformOrigin: Item.TopLeft
                     now: root.now; face: ({ hours: 24 }); fluid: Design.fluid
                 }
             }
-            Felt {
-                x: 40; y: 390; width: 560; height: 230; fluid: Design.fluid; name: "desk.music"
+            Item {
+                id: musicHolder
+                x: 40; y: 390; width: 560; height: 230; transform: musicFelt.shift
                 MusicFace {
                     scale: 0.82; transformOrigin: Item.TopLeft
                     title: root.tracks[root.track].title; artist: root.tracks[root.track].artist
@@ -104,8 +109,9 @@ ShellRoot {
                     playing: root.playing; available: true; hasCover: true; artUrl: root.covers[root.track]
                 }
             }
-            Felt {
-                x: 800; y: 180; width: 760; height: 560; fluid: Design.fluid; name: "desk.launcher"
+            Item {
+                id: launcherHolder
+                x: 800; y: 180; width: 760; height: 560; transform: launcherFelt.shift
                 Rectangle {
                     anchors.fill: parent
                     radius: Design.fluid ? 28 : 0

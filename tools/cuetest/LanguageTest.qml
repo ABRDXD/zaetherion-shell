@@ -48,7 +48,8 @@ Scope {
             Rectangle { anchors.fill: parent; color: "grey" }
         }
         Item { id: spot; y: 160; width: 10; height: 10 }
-        Felt { id: felt; x: 220; y: 0; width: 100; height: 100; name: "lang.felt" }
+        Item { id: feltSpot; x: 220; y: 0; width: 100; height: 100; transform: felt.shift }
+        Felt { id: felt; item: feltSpot; name: "lang.felt" }
     }
     Glide { id: glide; name: "lang.glide"; scope: spot; pixels: 40 }
 
