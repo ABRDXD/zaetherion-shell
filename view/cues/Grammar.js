@@ -63,6 +63,10 @@ function curve(fluid, departing, t, weight) {
 var WIND = 0.2, WIND_BACK = 0.08;
 function ease(fluid, departing, t, weight, ch) {
     t = clamp(t);
+    // Exactly at the ends: OutBack's land(0) is 2e-16, and a reader that tests `> 0` (the island's hover) would
+    // take rest for movement.
+    if (t === 0) return 0;
+    if (t === 1) return 1;
     if (!(ch && ch.wind)) return curve(fluid, departing, t, weight);
     if (t < WIND) return -WIND_BACK * Math.sin(Math.PI / 2 * t / WIND);
     return -WIND_BACK + (1 + WIND_BACK) * curve(fluid, departing, (t - WIND) / (1 - WIND), weight);

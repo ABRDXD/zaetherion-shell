@@ -62,6 +62,10 @@ ShellRoot {
         }
     }
     property var rows: [{ id: "a" }, { id: "b" }]
+    FloatingWindow {
+        implicitWidth: 900; implicitHeight: 120; visible: true
+        IslandSurface { id: island; host: fixture; pointerInside: false; x: 200; y: 10 }
+    }
     property string track: "First Light"
     readonly property Item trayRows: tray.children.find(c => c.hasOwnProperty("currentIndex")) ?? null
 
@@ -181,6 +185,15 @@ ShellRoot {
                         done();
                     });
                 });
+            });
+            // The island at rest is not hovered in any form (a reveal of 2e-16 once laid the title under the clock).
+            for (const form of ["angular", "fluid"]) steps.push(done => {
+                Design.form = form;
+                after(30, () => untilIdle(() => {
+                    const rest = island.restPaneItem;
+                    check("island.rest." + form, rest.reveal === 0 && !rest.hovered, [rest.reveal, rest.hovered]);
+                    done();
+                }));
             });
             // The track card rises in when it first shows, and a new title is carried in.
             steps.push(done => {

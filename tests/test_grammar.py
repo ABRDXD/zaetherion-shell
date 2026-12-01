@@ -82,6 +82,13 @@ class CarryTraitTests(GrammarTests):
             self.assertLess(out["opacity"], 0.5)
             self.at_rest(self.js(f"replace('carry', {str(fluid).lower()}, 'in', 1, 1, 'x', 100, true)"), "weight in")
 
+    def test_every_curve_starts_and_ends_exactly(self):
+        """Exactly 0 and 1, not 2e-16: the island read a weighted reveal's rounding as a hover and laid its title
+        under the clock (owner's screenshot, 1 Dec)."""
+        ends = self.js("""[false, true].flatMap(f => [false, true].flatMap(d => [false, true].flatMap(w =>
+            [null, {wind: 1, squash: 1, depth: 1, snap: 1}].flatMap(ch => [ease(f, d, 0, w, ch), ease(f, d, 1, w, ch)]))))""")
+        self.assertEqual(ends, [0, 1] * (len(ends) // 2))
+
     def test_jolt_ends_at_rest(self):
         for fluid in ("false", "true"):
             curve = self.js(f"Array.from({{length: 1001}}, (_, i) => felt({fluid}, i / 1000))")
@@ -109,7 +116,7 @@ class SurfaceMotionTests(unittest.TestCase):
         output = cuetest.run("SurfacesTest.qml")
         self.assertIn("CUE_DONE", output, output[-2000:])
         self.assertEqual([line for line in output.splitlines() if "CUE_FAIL" in line], [])
-        self.assertGreaterEqual(output.count("CUE_PASS"), 39)
+        self.assertGreaterEqual(output.count("CUE_PASS"), 41)
         self.assertTrue(cuetest.settled(output), output[-2000:])
 
 
