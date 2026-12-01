@@ -22,6 +22,7 @@ back to back, since a loaded machine shifts every number.
 import argparse
 import json
 import os
+import socket
 from pathlib import Path
 import subprocess
 import sys
@@ -75,7 +76,7 @@ def main():
     parser.add_argument("--passes", type=int, default=2)
     parser.add_argument("--dwell", type=float, default=1.2, help="seconds on each room (a flight lasts ≤ 1 s)")
     parser.add_argument("--pages", default="", help="comma-separated rooms instead of all nine")
-    parser.add_argument("--port", type=int, default=3768)
+    parser.add_argument("--port", type=int, default=0, help="QML debug port (default: a free one, so a view left over from a failed run can't block it)")
     parser.add_argument("--cache-home", type=Path, help="persistent XDG_CACHE_HOME (warm QML compile cache)")
     parser.add_argument("--trace", type=Path, help="keep the .qtd trace here")
     parser.add_argument("--list", action="store_true", help="print every frame")
@@ -84,6 +85,10 @@ def main():
     parser.add_argument("--output", "-o", type=Path)
     args = parser.parse_args()
     pages = args.pages.split(",") if args.pages else PAGES
+    if not args.port:
+        with socket.socket() as probe:
+            probe.bind(("localhost", 0))
+            args.port = probe.getsockname()[1]
     qs = subprocess.run(["sh", "-c", "command -v qs"], capture_output=True, text=True).stdout.strip() or "/usr/bin/qs"
     with tempfile.TemporaryDirectory(prefix="fart-flight-") as scratch:
         scratch = Path(scratch)
