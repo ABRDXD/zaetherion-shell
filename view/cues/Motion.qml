@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import "Grammar.js" as Grammar
 
 // Motion tokens, liveness and the activity count for every cue (docs/CUES.md §5, §8, §15).
 // Each role has a duration, an easing and an overshoot. The host's profile (the adapter's
@@ -152,6 +153,15 @@ Singleton {
         if (kind === "notice")
             return departing ? feedback : navigate;
         return departing ? fold : unfold;
+    }
+    // The motion language (Z247, docs/MOTION_LANGUAGE.md, view/cues/Grammar.js): one grammar every surface speaks.
+    // Its direction is the owner's pick from the studies: "cut", "turn" or "carry". "" is the shell before Z247
+    // (replacements swap, arrivals fade), kept so the studies can set today beside each direction.
+    property string language: ""
+    // A verb's length from how far its thing travels (px) and how much its size changes (0–1): near things are
+    // quick, far things travel; leaving takes 0.72 of arriving. 0 when reduced.
+    function verbDuration(travel: real, sizeChange: real, departing: bool, fluid: bool): int {
+        return scaled(Grammar.duration(fluid, travel, sizeChange, departing));
     }
     // Effective durations: 0 when reduced.
     readonly property int feedback: scaled(roles.feedback.duration)

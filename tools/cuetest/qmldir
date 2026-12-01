@@ -12,6 +12,7 @@ DevicesSkyTest 1.0 DevicesSkyTest.qml
 DevicesTest 1.0 DevicesTest.qml
 DiscoveryTest 1.0 DiscoveryTest.qml
 FalseRoomTest 1.0 FalseRoomTest.qml
+FlightQuietTest 1.0 FlightQuietTest.qml
 FlowDurationTest 1.0 FlowDurationTest.qml
 FluidKeysTest 1.0 FluidKeysTest.qml
 FluidPerformanceTest 1.0 FluidPerformanceTest.qml
@@ -26,6 +27,7 @@ InboxAnswerTest 1.0 InboxAnswerTest.qml
 InboxSkyTest 1.0 InboxSkyTest.qml
 InboxTest 1.0 InboxTest.qml
 KineticTest 1.0 KineticTest.qml
+LanguageTest 1.0 LanguageTest.qml
 MatchCutTest 1.0 MatchCutTest.qml
 MediaTest 1.0 MediaTest.qml
 MenuRowTest 1.0 MenuRowTest.qml
