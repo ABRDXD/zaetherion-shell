@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import qs.view.cues
 import qs.view.ui
 import qs.view.widgets.music
 import "DesktopGrid.js" as Grid
@@ -72,6 +73,13 @@ FocusScope {
     readonly property int fineSize: look.fineSize
 
     readonly property rect box: boxOf(selected, pose)
+    // Z247: the selection glides to each snapped place, size and angle (and over to the other widget when it is
+    // chosen), landing with weight; the pose, and what is saved, change at once.
+    Glide { id: glideX; target: root.box.x; pixels: 1; fluid: root.fluid; name: "editor.x"; scope: selection }
+    Glide { id: glideY; target: root.box.y; pixels: 1; fluid: root.fluid; name: "editor.y"; scope: selection }
+    Glide { id: glideW; target: root.box.width; pixels: 1; fluid: root.fluid; name: "editor.width"; scope: selection }
+    Glide { id: glideH; target: root.box.height; pixels: 1; fluid: root.fluid; name: "editor.height"; scope: selection }
+    Glide { id: glideTurn; target: root.pose.angle; pixels: root.box.width * Math.PI / 360; fluid: root.fluid; name: "editor.turn"; scope: selection }
 
     function change(next) {
         pose = next;
@@ -223,7 +231,7 @@ FocusScope {
                 }
                 Rectangle {
                     objectName: "spanRule"
-                    x: root.box.x; y: 25; width: root.box.width; height: 3
+                    x: glideX.value; y: 25; width: glideW.value; height: 3
                     color: root.look.frame
                 }
                 // The widget not being edited: at its saved pose, dimmed; a click chooses it.
@@ -240,8 +248,8 @@ FocusScope {
                 Item {
                     id: selection
                     objectName: root.selected === "music" ? "editorMusic" : "editorClock"
-                    x: root.box.x; y: root.box.y; width: root.box.width; height: root.box.height
-                    rotation: root.pose.angle
+                    x: glideX.value; y: glideY.value; width: glideW.value; height: glideH.value
+                    rotation: glideTurn.value
                     opacity: root.shown ? 1 : 0.35  // hidden on the desktop; still placeable here
                     Loader { anchors.fill: parent; sourceComponent: root.selected === "music" ? musicPreview : clockPreview }
                     DragSurface { objectName: "moveArea"; anchors.fill: parent; kind: root.margin ? root.tool : "Move" }
