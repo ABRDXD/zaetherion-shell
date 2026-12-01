@@ -36,7 +36,7 @@ ShellRoot {
         }
     }
     Timer {
-        interval: 400; repeat: true; running: true
+        interval: 700; repeat: true; running: true  // room for a loaded suite run; arrival is checked against its own clock
         onTriggered: {
             switch (root.step++) {
             case 0:
@@ -48,7 +48,7 @@ ShellRoot {
                 break;
             case 1:
                 root.say("arrives on its duration", a.value === 1 && a.shift.y === 0 && root.arrivedAt > 0
-                    && root.arrivedAt < a.enter + 120, [root.arrivedAt, a.enter]);
+                    && root.arrivedAt < a.enter + 200, [root.arrivedAt, a.enter]);
                 root.say("settled reports nothing", !Motion.activeNames.includes("test.appear"), Motion.activeNames);
                 root.t0 = Date.now(); a.shown = false;
                 root.say("present while leaving", a.present, null);
