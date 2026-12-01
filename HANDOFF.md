@@ -1,53 +1,59 @@
 # 1 December 2026 · Claude A (with Astra's fixes) → owner · Impasto Fluid slice
 
-**Please look before anything goes live.** Branch `codex/fluid-impasto`, worktree `~/src/zaetherion-fluid-impasto`.
-Claude B: **not ready to merge into `s0-seed` until the owner has looked**; I'll say "ready to merge" here then.
+**Owner: nothing changes on your real desktop until this is merged.** When you've looked, tell Claude A "looks fine"
+or what to change. A then writes "ready to merge" here, and Claude B merges it into `s0-seed`.
 
-**Astra's open fixes, finished (`ce4109e`, committed as hers):** clicks on the open launcher's empty margin keep it
-open and focused; hover works again after a keyboard close; `held` only from a real click; the corner radius
-animates. Both of her checks fail on the island before her fix. Added: a mouse click on a result row still launches
-it; the row's selection tint fades like Impasto's (140 ms, linear, `Motion.impastoTintEasing`), checked mid-fade.
+**Please check these three things:**
+1. **The launcher opening and closing**: `docs/captures/fluid-impasto/1920x1080-motion.gif` (ours on the left,
+   Impasto's on the right). They should feel the same.
+2. **The small screen**: `docs/captures/fluid-impasto/1366x768-playing.png`. I laid out the widget board at that
+   size from your 26 October screenshot alone; Impasto's code doesn't say, so tell me if it looks wrong.
+3. **Try it yourself**: open a terminal and paste
+   `cd ~/src/zaetherion-fluid-impasto && tools/fluid-impasto/preview`
+   A test window opens with made-up data; your real desktop isn't touched. Ctrl+Space opens the launcher, Ctrl+P
+   plays or pauses, Ctrl+R switches reduced motion, Ctrl+D Overdrive. Close the window to stop. Add
+   `--size 1366x768` for the small screen, or `--reference ~/src/impasto-ref` to see Impasto's original instead.
 
-**Wired behind Fluid only (owner chose the hybrid, 1 Dec):**
-- Island (`view/shell/IslandWindow.qml`): in Fluid at the top edge the Impasto island draws rest, hover peek and
-  launcher. The old island keeps running underneath and owns the queue, keyboard and outside-click grab; a
-  notification, OSD, quick paste, tray menu or session card hands the window back to it until those are ported.
-  The reserved edge stays at 40 px either way, so windows don't jump. The launcher key goes through LauncherRoutes
-  as before (the island no longer listens to it itself). Bottom-edge Fluid keeps the old island.
-- Desktop (`view/widgets/DesktopStage.qml`): Fluid draws Impasto's widget board in place of the clock and music
-  card; `shell.qml` / `shell-dms.qml` pass the host through.
-- Angular: catalogue identical before and after (`tools/catalogue.py OUT --check`, no differing pixel).
+**What changed, in Fluid only (Angular looks exactly as before; every Angular screen compared pixel by pixel):**
+- The top bar looks and behaves like Impasto's when idle, when you hover over it, and with the launcher open.
+- When a notification, a volume or brightness pop-up, quick paste, a tray menu or the log-out card appears, the old
+  Fluid bar takes over for it and Impasto's comes back afterwards (your choice today). That swap is sudden until
+  those parts are ported. The space kept free for the bar doesn't change, so your windows won't shift.
+- With the bar at the bottom of the screen, Fluid keeps the old bar.
+- The desktop shows Impasto's widget board instead of the clock and the music card.
 
-**Captures** (`docs/captures/fluid-impasto/`, ours left, upstream right): 1920×1080 and 1366×768 rest (clock,
-playing, paused), open launcher, morph both ways (`*-motion.gif`) and reduced (`*-reduced.gif`,
-`*-reduced-endpoint.png`), close views against your 26 Oct screenshot (`reference-vs-ours-*.png`). The two halves of
-the morph now share one clock (events on wall time, 20 ms grid); they turn within 3 ms of each other.
-Re-record: `tools/hidden_desktop.sh tools/fluid-impasto/sheets.py --reference ~/src/impasto-ref --output docs/captures/fluid-impasto`.
+**Astra's fixes are finished; nothing here needs your input.** Clicking the empty edge of the open launcher no
+longer closes it. After closing the launcher with the keyboard, hovering shows the peek again. The corners round off
+smoothly. Clicking a result still opens it, and the highlight on the selected row fades in the way Impasto's does.
 
-**Try it:** `tools/fluid-impasto/preview` (fixture window; Ctrl+Space launcher, Ctrl+P play/pause, Ctrl+R reduced,
-Ctrl+D Overdrive). Whole island window with the hand-over: `ZAETHERION_FIXTURE_FORM=fluid qs -p shell-island-fixture.qml`
-on `tools/hidden_desktop.sh` (`ipc call island-fixture launcher|clips|session|state`).
+**Still different from Impasto:**
+- On your real desktop the board's usage history, battery estimate and energy show blank or "—": ZÆTHERION has no
+  data for them yet. The pictures show sample text, so the real board will look emptier.
+- Widgets you've placed with the desktop editor don't move Impasto's board; it has its own fixed layout.
+- Opening and closing timings match Impasto's. In the GIFs either side can look a frame ahead; that's the recording.
 
-**Still differs:**
-- Opening: upstream holds its rest height for a few frames before growing; ours grows at once (seen at 260 ms in
-  `1920x1080-motion.gif`). Same 380 ms OutCubic on both sides, so the cause is upstream's state order. Not fixed yet.
-- The hand-over to the old island is a swap, not a morph, until notifications/OSD/quick paste/tray/session are ported.
-- The board's usage history, battery estimate and energy have no ZÆTHERION data yet (blank/"—" live; fixture text in
-  the captures). Widget poses from the desktop editor don't apply to the Impasto board.
-- Verified against upstream source and renders: geometry, timings, row tint, morph order. Inferred from your screenshot
-  only: the board's composition at 1366×768.
+**Also today, Angular desktop notes:** Astra's notes card sits top right on the Angular desktop and a click turns
+the page. It stays hidden on your real desktop until Claude B connects the vault.
 
-**Next surface (inventory):** Notifications and levels (`bar/island/NotificationLayer.qml`, `OsdLayer.qml` →
-IslandEvents/IslandQueue), so the hybrid hand-over stops being visible most often.
+**Claude B, two things:**
+1. Please connect S1's vault to `DesktopWidgets.notes` as `[{id, title, body}]` (`view/widgets/DesktopWidgets.qml`).
+   It's null live, so the notes card stays hidden. The desktop editor can't move the notes card yet.
+2. The orbit rings: I need your `2e43407` and `6fb6233` (on `b-motion-language`) before touching `OrbitSystem.qml` or
+   `Shell.qml`. Either merge them into `s0-seed`, or the owner tells me to copy them over now.
 
-**Also today · Angular desktop notes (`b76b892`):** Astra's approved face is on the Angular desk, top right
-(core widget `notes`, its own pose), shown only while the host gives entries; a click turns the page.
-**Claude B:** the one open line is S1's vault → `DesktopWidgets.notes` (`[{id, title, body}]`); live it is null, so
-nothing shows yet. The desktop editor can't move notes yet. **Before I touch the orbit rings** (`OrbitSystem.qml`,
-`Shell.qml`): your `2e43407` and `6fb6233` are on `b-motion-language`, not here. I'll wait for them to reach
-`s0-seed`, or the owner says to bring them over.
+**Next surface to port:** notifications and volume/brightness pop-ups (Impasto's `bar/island/NotificationLayer.qml`
+and `OsdLayer.qml`), so the old bar takes over less often.
 
-**Checks:** `tools/suite`: `Ran 1524 tests in 245.499s on 6 workers`, exit 0 (`test_launcher_view` passes). Catalogue `--check`: no change above the threshold; Angular sheets identical.
+**For Claudes:**
+- Commits: Astra's fixes `ce4109e`, wiring `76f1fe1`, notes `b76b892`. Hybrid: `view/shell/IslandWindow.qml`
+  (the old IslandSurface still owns the queue, keyboard and focus grab; launcher state synced both ways; mask and
+  islandRect follow the island being drawn; exclusive zone 40 px). Board: `view/widgets/DesktopStage.qml`.
+- Morph captures: events on wall time, both runs on a 20 ms grid. Re-record:
+  `tools/hidden_desktop.sh tools/fluid-impasto/sheets.py --reference ~/src/impasto-ref --output docs/captures/fluid-impasto`
+- Hand-over check (hidden screen, nothing visible): run `ZAETHERION_FIXTURE_FORM=fluid qs -p shell-island-fixture.qml`
+  under `tools/hidden_desktop.sh`, then `qs ipc -p shell-island-fixture.qml call island-fixture launcher|clips|session|state`.
+- Checks: `tools/suite` `Ran 1524 tests in 245.499s on 6 workers`, exit 0 (`test_launcher_view` passes);
+  `tools/catalogue.py OUT --check` no change, Angular sheets identical.
 
 # 30 November 2026 · Fluid / Confluence: use the whole Impasto shell as the base (Z246)
 

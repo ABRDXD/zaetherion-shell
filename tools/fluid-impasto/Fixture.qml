@@ -90,7 +90,8 @@ ShellRoot {
                 onClicked: edge.opened = false
             }
             Impasto.Island { id: edge; width: parent.width; height: implicitHeight; core: fixtureCore; host: fixture; now: desktop.now }
-            Connections { target: fixture.keybinds; function onAppsPressed() { edge.toggle() } }
+            // Upstream's wrapper (upstream.py) toggles its own island from the same key.
+            Connections { target: fixture.keybinds; enabled: !demo.reference; function onAppsPressed() { edge.toggle() } }
             Shortcut { sequence: "Ctrl+Space"; onActivated: fixture.keybinds.appsPressed() }
             Shortcut { sequence: "Ctrl+P"; onActivated: fixture.media.togglePlaying() }
             Shortcut { sequence: "Ctrl+R"; onActivated: Motion.reduced = !Motion.reduced }
