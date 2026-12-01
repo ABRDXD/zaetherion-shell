@@ -102,5 +102,16 @@ class LanguagePartsTests(unittest.TestCase):
         self.assertTrue(cuetest.settled(output), output[-2000:])
 
 
+class SurfaceMotionTests(unittest.TestCase):
+    def test_surfaces_move_their_way_and_land(self):
+        """Surfaces brought into the language whose own tests don't reach their motion (tools/cuetest/SurfacesTest.qml):
+        each moves the way of its change, lands at rest, and lands at once under reduced motion."""
+        output = cuetest.run("SurfacesTest.qml")
+        self.assertIn("CUE_DONE", output, output[-2000:])
+        self.assertEqual([line for line in output.splitlines() if "CUE_FAIL" in line], [])
+        self.assertGreaterEqual(output.count("CUE_PASS"), 13)
+        self.assertTrue(cuetest.settled(output), output[-2000:])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,73 @@
+import QtQuick
+import Quickshell
+import qs.adapters.fixture
+import qs.view.cues
+import qs.view.shell
+import qs.view.ui
+
+// Surfaces brought into the motion language one by one (Z247 step 2) whose own tests don't reach the motion:
+// each moves while seen in the way of its change, lands exactly at rest, and lands at once under reduced motion.
+ShellRoot {
+    id: root
+    FixtureAdapter { id: fixture }
+    function after(ms, fn) {
+        const timer = Qt.createQmlObject("import QtQuick; Timer {}", root);
+        timer.interval = ms;
+        timer.triggered.connect(() => { timer.destroy(); fn(); });
+        timer.start();
+    }
+    function check(name, ok, detail) { ok ? console.log("CUE_PASS", name) : console.log("CUE_FAIL", name, JSON.stringify(detail)); }
+    function untilIdle(fn) { const poll = () => Motion.active > 0 ? after(10, poll) : fn(); poll(); }
+    function series(steps, done) { steps.length ? steps[0](() => series(steps.slice(1), done)) : done(); }
+
+    FloatingWindow {
+        implicitWidth: 300; implicitHeight: 360; visible: true
+        IslandTrayMenu {
+            id: tray
+            entries: [{ id: "a", label: "Open" }, { id: "more", label: "More", children: [{ id: "b", label: "Inner" }] }]
+        }
+    }
+    readonly property Item trayRows: tray.children.find(c => c.hasOwnProperty("currentIndex")) ?? null
+
+    // A submenu comes in from the side it opens to (right); going back, the parent comes from the left.
+    function trayStep(label, act, side) {
+        return done => {
+            let first = null;
+            const watch = () => { if (first === null && root.trayRows.x !== 0) first = root.trayRows.x; };
+            root.trayRows.xChanged.connect(watch);
+            act();
+            watch();
+            check("tray." + label + ".reports", Motion.activeNames.includes("tray.depth"), Motion.activeNames);
+            after(30, () => untilIdle(() => {
+                root.trayRows.xChanged.disconnect(watch);
+                check("tray." + label + ".from", first !== null && Math.sign(first) === side, first);
+                check("tray." + label + ".lands", root.trayRows.x === 0, root.trayRows.x);
+                done();
+            }));
+        };
+    }
+    Component.onCompleted: {
+        Design.source = fixture.palette;
+        after(300, () => {
+            const steps = [];
+            for (const form of ["angular", "fluid"]) {
+                steps.push(done => { Design.form = form; done(); });
+                steps.push(trayStep(form + ".in", () => tray.showSubMenu(tray.entries[1]), 1));
+                steps.push(trayStep(form + ".back", () => tray.goBack(), -1));
+            }
+            steps.push(done => {
+                Motion.reduced = true;
+                tray.showSubMenu(tray.entries[1]);
+                check("tray.reduced", root.trayRows.x === 0 && Motion.active === 0, [root.trayRows.x, Motion.activeNames]);
+                tray.goBack();
+                Motion.reduced = false;
+                done();
+            });
+            series(steps, () => after(50, () => {
+                console.log("CUE_ACTIVE", Motion.active, JSON.stringify(Motion.activeNames));
+                console.log("CUE_DONE");
+                Qt.quit();
+            }));
+        });
+    }
+}
