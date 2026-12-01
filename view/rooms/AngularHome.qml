@@ -290,13 +290,20 @@ ColumnLayout {
             anchors.topMargin: 8
             anchors.bottomMargin: 8
             spacing: 18
-            CoverDisc {
+            Replace {
                 Layout.preferredWidth: signal.height - 16
                 Layout.preferredHeight: signal.height - 16
                 Layout.alignment: Qt.AlignVCenter
-                source: root.session.player?.artUrl ?? ""
-                progress: signal.progress
-                spinning: root.session.player?.playing ?? false
+                value: root.session.player?.artUrl ?? ""
+                axis: "x"; fluid: false; name: "home.cover"; scope: root
+                delegate: CoverDisc {
+                    property var value
+                    width: signal.height - 16
+                    height: signal.height - 16
+                    source: value ?? ""
+                    progress: signal.progress
+                    spinning: root.session.player?.playing ?? false
+                }
             }
             ColumnLayout {
                 Layout.fillWidth: true

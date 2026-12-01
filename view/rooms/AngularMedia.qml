@@ -47,21 +47,28 @@ Item {
         sourceComponent: HarmonicType { target: title; spectrum: root.session.media.spectrum }
     }
 
-    // The cover in its audio ring, with the transport centred under it.
-    CoverDisc {
+    // The cover in its audio ring, with the transport centred under it. A new track carries its cover in (Z247).
+    Replace {
         id: disc
         anchors.left: parent.left
         anchors.top: head.bottom
         anchors.topMargin: 22
         width: root.discSide
         height: root.discSide
-        source: root.session.player?.artUrl ?? ""
-        bars: 64
-        spectrum: root.session.media.spectrum
-        reactive: root.session.reactive
-        progress: root.session.progress
-        offsetFrame: true
-        spinning: root.session.player?.playing ?? false
+        value: root.session.player?.artUrl ?? ""
+        axis: "x"; fluid: false; name: "media.cover"; scope: root
+        delegate: CoverDisc {
+            property var value
+            width: root.discSide
+            height: root.discSide
+            source: value ?? ""
+            bars: 64
+            spectrum: root.session.media.spectrum
+            reactive: root.session.reactive
+            progress: root.session.progress
+            offsetFrame: true
+            spinning: root.session.player?.playing ?? false
+        }
     }
     FText {
         anchors.top: disc.top
