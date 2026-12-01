@@ -121,5 +121,21 @@ class OrbitTakesThePointer(unittest.TestCase):
         self.run_at(1600, 900, True)
 
 
+@unittest.skipUnless(shutil.which("qs"), "Quickshell is not installed")
+class FlightKeepsTheOrbitQuiet(unittest.TestCase):
+    """While a switch flies through the orbit it isn't interactive, so its zoom-to-enter chip isn't worked out every
+    frame of the dive (tools/cuetest/FlightQuietTest.qml; Z247 frame work, tools/measure/flight_frames.py)."""
+
+    def test_no_enter_candidate_in_flight(self):
+        import sys
+        sys.path.insert(0, str(ROOT / "tools"))
+        import cuetest
+        output = cuetest.run("FlightQuietTest.qml", timeout=120)
+        self.assertIn("CUE_DONE", output, output[-2000:])
+        self.assertEqual([line for line in output.splitlines() if "CUE_FAIL" in line], [])
+        for name in ("flight.dives", "flight.enter.quiet"):
+            self.assertIn(f"CUE_PASS {name}", output)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -394,8 +394,10 @@ FocusScope {
     function screenRect(r) {
         return { x: width / 2 + (r.x - camX) * camS, y: height / 2 + (r.y - camY) * camS, w: r.w * camS, h: r.h * camS };
     }
+    // Only while the orbit is interactive: in flight the camera moves every frame, and this ran over every room and
+    // system for a chip nobody could see (tools/measure/flight_frames.py).
     readonly property var enterCandidate: {
-        if (camS < 1.3)
+        if (!interactive || camS < 1.3)
             return null;
         const ids = pages.map(p => p.id);
         const rects = ids.map(id => ({ id: id, r: screenRect(rectOf(id)) }));
@@ -1274,16 +1276,19 @@ FocusScope {
     // back at Home; click it (or ".", Home, a double-click) to glide back to the whole system.
     Item {
         id: compass
-        readonly property real dx: root.homeScreenX - root.width / 2
-        readonly property real dy: root.homeScreenY - root.height / 2
+        // Shown only while interactive and Home is out of sight. Hidden, it holds still: in flight the camera moves every
+        // frame and the chip re-measured its label (a new distance) for nobody to see.
+        readonly property bool on: root.interactive && root.lost
+        readonly property real dx: on ? root.homeScreenX - root.width / 2 : 0
+        readonly property real dy: on ? root.homeScreenY - root.height / 2 : 0
         readonly property real angle: Math.atan2(dy, dx)
         // On the edge of the field, inset, along the line towards Home.
         readonly property real reach: Math.min((root.width / 2 - 90) / Math.max(0.001, Math.abs(Math.cos(angle))),
                                                (root.height / 2 - 40) / Math.max(0.001, Math.abs(Math.sin(angle))))
-        readonly property bool homeVisible: !(root.homeScreenX < -40 || root.homeScreenX > root.width + 40 || root.homeScreenY < -40 || root.homeScreenY > root.height + 40)
+        readonly property bool homeVisible: !on || !(root.homeScreenX < -40 || root.homeScreenX > root.width + 40 || root.homeScreenY < -40 || root.homeScreenY > root.height + 40)
         readonly property bool hovered: compassMouse.containsMouse
         readonly property color ink: hovered ? (Design.onSignal ?? Design.background) : (Design.onInk ?? Design.background)
-        visible: root.interactive && root.lost
+        visible: on
         z: 10
         x: homeVisible ? root.width / 2 - width / 2 : root.width / 2 + Math.cos(angle) * reach - width / 2
         y: homeVisible ? root.height - height - 16 : root.height / 2 + Math.sin(angle) * reach - height / 2
@@ -1393,7 +1398,8 @@ FocusScope {
                 FText {
                     anchors.centerIn: parent
                     visible: zoomKey.modelData.key === "level"
-                    text: Math.round(root.camS * 100) + "%"
+                    // Laid out only while the bar shows (in flight the scale changes every frame).
+                    text: root.interactive ? Math.round(root.camS * 100) + "%" : ""
                     technical: true
                     color: zoomKey.ink
                 }
