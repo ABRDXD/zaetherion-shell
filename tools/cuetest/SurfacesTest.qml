@@ -46,6 +46,8 @@ ShellRoot {
         implicitWidth: 260; implicitHeight: 360; visible: true
         DesktopMenu { id: deskMenu; fluid: false; fontFamily: "sans"; unfold: 1 }
     }
+    Item { id: replaySpot; width: 10; height: 10; parent: tray }
+    Appear { id: again; shown: true; scope: replaySpot; name: "test.replay"; fromX: 1; fromY: 0; distance: 40 }
     property string track: "First Light"
     readonly property Item trayRows: tray.children.find(c => c.hasOwnProperty("currentIndex")) ?? null
 
@@ -134,6 +136,19 @@ ShellRoot {
                 deskMenu.unfold = 1;
                 check("deskmenu.rests", top.opacity === 1 && bottom.opacity === 1 && bottom.transform[0].y === 0, [bottom.opacity]);
                 done();
+            });
+            // Appear.replay: new content in a place that stays shown arrives again from its side (week, message).
+            steps.push(done => {
+                again.replay();
+                check("replay.from", again.shift.x > 0 && Motion.activeNames.includes("test.replay"), again.shift.x);
+                after(30, () => untilIdle(() => {
+                    check("replay.lands", again.value === 1 && again.shift.x === 0, [again.value, again.shift.x]);
+                    Motion.reduced = true;
+                    again.replay();
+                    check("replay.reduced", again.value === 1 && Motion.active === 0, Motion.activeNames);
+                    Motion.reduced = false;
+                    done();
+                }));
             });
             // The track card rises in when it first shows, and a new title is carried in.
             steps.push(done => {

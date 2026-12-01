@@ -36,6 +36,8 @@ QtObject {
         x: root.speaking ? root.pose.dx : 0
         y: root.speaking ? root.pose.dy : (1 - root.value) * root.travel
     }
+    // New content in a place that stays shown (a week, a message): it arrives again from (fromX, fromY).
+    function replay() { cue.replay(); }
     readonly property Cue cue: Cue {
         on: root.shown
         name: root.name

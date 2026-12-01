@@ -109,7 +109,7 @@ class SurfaceMotionTests(unittest.TestCase):
         output = cuetest.run("SurfacesTest.qml")
         self.assertIn("CUE_DONE", output, output[-2000:])
         self.assertEqual([line for line in output.splitlines() if "CUE_FAIL" in line], [])
-        self.assertGreaterEqual(output.count("CUE_PASS"), 33)
+        self.assertGreaterEqual(output.count("CUE_PASS"), 36)
         self.assertTrue(cuetest.settled(output), output[-2000:])
 
 

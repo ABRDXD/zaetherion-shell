@@ -182,13 +182,13 @@ ColumnLayout {
         Layout.preferredHeight: cardText.implicitHeight + 28
         visible: !!root.selected
         Plane { id: plane; anchors.fill: parent; role: "ink"; backing: true; slant: 3 }
-        // Reading another notice: the plate stays put and its words arrive as a room's do (they swapped at once).
+        // Reading another notice: the plate stays put and its words are carried in from the side (Z247).
         readonly property string shownId: root.selected?.id ?? ""
         onShownIdChanged: readIn.replay()
-        Cue { id: readIn; name: "inbox.read"; on: true; scope: card; enter: Motion.navigate; easing: Motion.roles.navigate.easing }
+        Appear { id: readIn; shown: true; name: "inbox.read"; scope: card; fromX: 1; fromY: 0; distance: 24 } // scale: a line's push, open for Astra
         RowLayout {
-            opacity: Motion.roles.navigate.fromOpacity + (1 - Motion.roles.navigate.fromOpacity) * readIn.value
-            transform: Translate { x: Motion.roles.navigate.travel * (1 - readIn.value) }
+            opacity: readIn.value
+            transform: readIn.shift
             anchors.fill: parent
             anchors.leftMargin: 36
             anchors.rightMargin: 36

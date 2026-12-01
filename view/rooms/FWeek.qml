@@ -33,23 +33,20 @@ ColumnLayout {
     // The week changes on the click; the new tiles then fade and shift in (docs/CUES.md Q2).
     function shiftWeek(delta) {
         root.week = new Date(root.week.getFullYear(), root.week.getMonth(), root.week.getDate() + 7 * delta);
+        root.way = delta < 0 ? -1 : 1;
         swap.replay();
     }
     function today() {
+        root.way = monday(Clock.date) < root.week ? -1 : 1;
         root.week = monday(Clock.date);
         root.selectedDate = Clock.date;
         swap.replay();
     }
 
     spacing: 8
-    Cue {
-        id: swap
-        name: "calendar.swap"
-        on: true
-        scope: root
-        enter: Motion.swap
-        easing: Motion.roles.swap.easing
-    }
+    // Z247: the new week is carried in from the side it lies on (later weeks from the right).
+    property int way: 1
+    Appear { id: swap; shown: true; name: "calendar.swap"; scope: root; fromX: root.way; fromY: 0; distance: 40 } // scale: a week's push, open for Astra
     RowLayout {
         Layout.fillWidth: true
         spacing: 6
@@ -86,7 +83,7 @@ ColumnLayout {
         spacing: 6
         uniformCellSizes: true
         opacity: swap.value
-        transform: Translate { y: Motion.nudge * (1 - swap.value) }
+        transform: swap.shift
         Repeater {
             model: 7
             AbstractButton {
