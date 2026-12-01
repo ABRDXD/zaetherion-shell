@@ -374,13 +374,26 @@ FocusScope {
         eventFade.value = 0;
         eventFade.retarget();
     }
+    // The motion language (Z247, carry): a new event comes down out of the edge the island hangs from and pushes the
+    // old one (or the rest face) on; a notice's card arrives by itself (IslandExpansion), so its pane stays put.
+    readonly property bool carrying: Motion.language === "carry" && motionLevel !== "off"
+    readonly property real edgeSign: bottomEdge ? 1 : -1
+    readonly property real eventTravel: Design.baseline * 3  // scale: an event's push, open for Astra to retune
+    readonly property bool selfArriving: ["notification", "critical"].includes(shownEvent?.kind)
+    readonly property real eventIn: carrying ? Motion.ease(Design.fluid, false, eventFade.value, Motion.weight) : eventFade.value
+    readonly property real eventOut: carrying ? Motion.ease(Design.fluid, true, eventFade.value, false) : eventFade.value
     Cue {
         id: eventFade
         on: true
         scope: root
         name: "island.event"
-        enter: root.fadeDuration
-        onSettled: root.outgoingEvent = null
+        enter: root.carrying ? Motion.verbDuration(root.eventTravel, 0, false, Design.fluid) : root.fadeDuration
+        easing: root.carrying ? Motion.linear : Motion.standard
+        onSettled: {
+            root.outgoingEvent = null;
+            if (root.carrying && root.shownEvent && !root.selfArriving)
+                Motion.strike(eventPane, Motion.mass(eventPane) * 0.6, 0, -root.edgeSign);
+        }
     }
 
     IslandFrame {
@@ -472,12 +485,19 @@ FocusScope {
         height: root.restHeight
         active: !root.shownEvent || root.restVisible
         opacity: (root.shownEvent ? 1 - eventFade.value : root.outgoingEvent ? eventFade.value : 1) * undocked.value
+        // Pushed on by an event, back down from the edge when one leaves, and into the edge when the panel docks.
+        transform: Translate {
+            y: !root.carrying ? 0
+               : (root.shownEvent ? -root.edgeSign * root.eventOut * root.eventTravel
+                  : root.outgoingEvent ? root.edgeSign * (1 - root.eventIn) * root.eventTravel : 0)
+                 + root.edgeSign * (1 - root.dockIn) * root.restHeight
+        }
         enabled: !root.expansion && !root.docked
         sourceComponent: IslandRest {
             host: root.host
             preferClock: root.preferClock
             restItems: root.restItems
-            reveal: wingReveal.value
+            reveal: root.carrying ? Motion.ease(Design.fluid, false, wingReveal.value, Motion.weight) : wingReveal.value
             onOpenTray: itemId => root.openTray(itemId)
             reach: Math.max(0, (root.width - root.centreWidth) / 2)
             wings: root.wings && !root.expansion
@@ -501,6 +521,8 @@ FocusScope {
         height: item?.implicitHeight ?? 0
         active: !!root.outgoingEvent
         opacity: 1 - eventFade.value
+        scale: root.carrying && Motion.weight ? 1 - 0.08 * root.eventOut : 1
+        transform: Translate { y: root.carrying ? -root.edgeSign * root.eventOut * root.eventTravel : 0 }
         enabled: false
         sourceComponent: IslandExpansion {
             event: root.outgoingEvent
@@ -526,6 +548,7 @@ FocusScope {
         height: item?.implicitHeight ?? 0
         active: !!root.shownEvent
         opacity: eventFade.value
+        transform: Translate { y: root.carrying && !root.selfArriving ? root.edgeSign * (1 - root.eventIn) * root.eventTravel : 0 }
         sourceComponent: IslandExpansion {
             event: root.shownEvent
             privacy: root.host.audio.privacy
@@ -709,14 +732,19 @@ FocusScope {
         on: !root.docked
         scope: root
         name: "island.dock"
-        enter: root.fadeDuration
-        exit: root.fadeDuration
+        enter: root.carrying ? Motion.verbDuration(root.restHeight, 0, false, Design.fluid) : root.fadeDuration
+        exit: root.carrying ? Motion.verbDuration(root.restHeight, 0, true, Design.fluid) : root.fadeDuration
+        easing: root.carrying ? Motion.linear : Motion.standard
     }
+    readonly property real dockIn: !carrying ? 1 : undocked.on ? Motion.ease(Design.fluid, false, undocked.value, Motion.weight)
+                                                              : 1 - Motion.ease(Design.fluid, true, 1 - undocked.value, false)
     Cue {
         id: wingReveal
         on: root.wings && !root.expansion
         scope: root
         name: "island.wings"
-        enter: root.fadeDuration
+        // The wings' contents come out over about the distance the outline reaches (fixed: the width moves meanwhile).
+        enter: root.carrying ? Motion.verbDuration(Design.baseline * 16, 0, false, Design.fluid) : root.fadeDuration  // scale: a wing's reach
+        easing: root.carrying ? Motion.linear : Motion.standard
     }
 }
