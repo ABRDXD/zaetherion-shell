@@ -30,8 +30,9 @@ Item {
     readonly property real value: cue.value
     // Not `visible: present`: gone, it would hide its own scope, and the next arrival would land at once. The drawn
     // layer hides itself when there is nothing to draw (Seam: no opacity, or an empty window).
-    readonly property real eased: cue.on ? Grammar.ease(fluid, false, cue.value) : 1 - Grammar.ease(fluid, true, 1 - cue.value)
-    readonly property var pose: Grammar.arrive(direction, fluid, eased, fromX, fromY, distance)
+    readonly property bool heavy: Motion.weight && direction === "carry"
+    readonly property real eased: cue.on ? Grammar.ease(fluid, false, cue.value, heavy) : 1 - Grammar.ease(fluid, true, 1 - cue.value)
+    readonly property var pose: Grammar.arrive(direction, fluid, eased, fromX, fromY, distance, heavy)
     property real emphasis: 1
     function emphasise() {
         if (!Motion.live(root.scope) || root.direction === "") return;
@@ -50,7 +51,11 @@ Item {
         id: cue
         on: root.shown && (root.born || root.direction === "")
         name: root.name
-        onSettled: if (root.stressOnArrival && root.shown) root.emphasise()
+        onSettled: {
+            if (root.stressOnArrival && root.shown) root.emphasise();
+            // Impact: it lands, and the desk feels it in the way it travelled.
+            if (root.shown && root.direction === "carry") Motion.strike(root, Motion.mass(root), -root.fromX, -root.fromY);
+        }
         scope: root.scope
         easing: Motion.linear
         exitEasing: Motion.linear

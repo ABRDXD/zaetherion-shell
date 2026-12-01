@@ -68,6 +68,28 @@ class GrammarTests(unittest.TestCase):
         self.assertAlmostEqual(leave, far * 0.72, delta=1)
 
 
+@unittest.skipUnless(shutil.which("node"), "needs Node")
+class CarryTraitTests(GrammarTests):
+    """Carry's traits (owner, 1 Dec: weight, "physically there"): weight lands a little past rest and settles exactly;
+    a jolt's response peaks near 1 and ends at 0."""
+    def test_weight_lands_past_rest_and_settles(self):
+        for fluid in (False, True):
+            curve = self.js(f"Array.from({{length: 1001}}, (_, i) => ease({str(fluid).lower()}, false, i / 1000, true))")
+            self.assertEqual(curve[-1], 1)
+            self.assertGreater(max(curve), 1.03)
+            self.assertLess(max(curve), 1.06)
+            out = self.js(f"replace('carry', {str(fluid).lower()}, 'out', 1, 1, 'x', 100, true)")
+            self.assertLess(out["opacity"], 0.5)
+            self.at_rest(self.js(f"replace('carry', {str(fluid).lower()}, 'in', 1, 1, 'x', 100, true)"), "weight in")
+
+    def test_jolt_ends_at_rest(self):
+        for fluid in ("false", "true"):
+            curve = self.js(f"Array.from({{length: 1001}}, (_, i) => felt({fluid}, i / 1000))")
+            self.assertEqual(curve[0], 0)
+            self.assertAlmostEqual(curve[-1], 0, places=12)
+            self.assertAlmostEqual(max(curve), 1, delta=0.02)
+
+
 @unittest.skipUnless(shutil.which("qs"), "Quickshell is not installed")
 class LanguagePartsTests(unittest.TestCase):
     def test_parts_move_land_and_hold_still(self):

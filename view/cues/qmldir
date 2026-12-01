@@ -3,6 +3,7 @@ module qs.view.cues
 Activity 1.0 Activity.qml
 Arrive 1.0 Arrive.qml
 Cue 1.0 Cue.qml
+Felt 1.0 Felt.qml
 Figures 1.0 Figures.qml
 singleton FlashGate 1.0 FlashGate.qml
 Glide 1.0 Glide.qml

@@ -48,6 +48,7 @@ Scope {
             Rectangle { anchors.fill: parent; color: "grey" }
         }
         Item { id: spot; y: 160; width: 10; height: 10 }
+        Felt { id: felt; x: 220; y: 0; width: 100; height: 100; name: "lang.felt" }
     }
     Glide { id: glide; name: "lang.glide"; scope: spot; pixels: 40 }
 
@@ -93,6 +94,27 @@ Scope {
         const steps = [];
         for (const d of ["cut", "turn", "carry"])
             for (const fluid of [false, true]) steps.push(moving(d, fluid));
+        // Carry's traits: with impact, a push jolts the Felt beside it, which then settles back exactly at rest.
+        for (const fluid of [false, true]) steps.push(done => {
+            Motion.language = "carry";
+            Motion.impact = Motion.weight = Motion.follow = Motion.edge = true;
+            rep.fluid = felt.fluid = fluid;
+            const tag = fluid ? "fluid" : "angular";
+            record(() => { rep.value = "x" + (++root.n); }, seen => {
+                check("impact.felt." + tag, seen.includes("lang.felt") && seen.includes("lang.replace"), seen);
+                check("impact.rests." + tag, felt.k === 0 && rep.progress === 1, { k: felt.k, progress: rep.progress });
+                done();
+            });
+        });
+        steps.push(done => {
+            Motion.reduced = true;
+            record(() => { rep.value = "y" + (++root.n); }, seen => {
+                check("impact.reduced", !seen.includes("lang.felt") && felt.k === 0, seen);
+                Motion.reduced = false;
+                Motion.impact = Motion.weight = Motion.follow = Motion.edge = false;
+                done();
+            });
+        });
         steps.push(landsAtOnce("reduced", () => { Motion.reduced = true; }, () => { Motion.reduced = false; }));
         steps.push(done => {
             Motion.language = "";

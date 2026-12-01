@@ -126,7 +126,7 @@ Item {
                 x:251;y:20;width:parent.width-x-24;height:33
                 Plane { width: artistTag.width+30;height:28;slant:3;role:"ink" }
                 Legend { id:artistTag;x:14;y:6;width:Math.min(implicitWidth,parent.width*0.6-30);elide:Text.ElideRight;text:face.available ? face.artist : "No player";color:Design.background;opacity:0 }
-                Replace { x:14;y:0;width:artistTag.width;height:28;value:artistTag.text;axis:"x";fluid:false;name:"music.artist";scope:face
+                Replace { x:14;y:0;width:artistTag.width;height:28;value:artistTag.text;axis:"x";fluid:false;name:"music.artist";order:2;scope:face
                     delegate: Legend { property var value; y:6;width:parent?.width ?? 0;elide:Text.ElideRight;text:value ?? "";color:Design.background } }
                 Replace { anchors.right:parent.right;y:0;width:statusTag.implicitWidth;height:28;value:face.status;fluid:false;name:"music.status";scope:face
                     delegate: Legend { property var value; y:6;text:value ?? "" } }
@@ -135,7 +135,7 @@ Item {
             Replace {
                 x:244;y:52;width:parent.width-x-18;height:86
                 value: face.available ? face.title.toUpperCase() : "No track"
-                axis: "x"; fluid: false; name: "music.title"; scope: face
+                axis: "x"; fluid: false; name: "music.title"; order: 1; scope: face
                 delegate: Type {
                     property var value
                     width: parent?.width ?? 0
@@ -196,9 +196,9 @@ Item {
                         visible:!art.visible;text:"♪";font.pixelSize:Design.figure;color:Design.muted }
                 }
             }
-            Replace { x:28;y:192;width:207;height:38;value:face.available?face.title:"No track";axis:"x";fluid:true;name:"music.title";scope:face
+            Replace { x:28;y:192;width:207;height:38;value:face.available?face.title:"No track";axis:"x";fluid:true;name:"music.title";order:1;scope:face
                 delegate: Type { property var value; width:parent?.width ?? 0;text:value ?? "";font.pixelSize:Design.readout;font.weight:Font.DemiBold } }
-            Replace { x:29;y:232;width:198;height:22;value:face.available?face.artist:"";axis:"x";fluid:true;name:"music.artist";scope:face
+            Replace { x:29;y:232;width:198;height:22;value:face.available?face.artist:"";axis:"x";fluid:true;name:"music.artist";order:2;scope:face
                 delegate: Legend { property var value; width:parent?.width ?? 0;elide:Text.ElideRight;text:value ?? "" } }
             Replace { x:306;y:30;width:120;height:22;value:face.status;fluid:true;name:"music.status";scope:face
                 delegate: Legend { property var value; text:value ?? ""; color:Design.accent } }

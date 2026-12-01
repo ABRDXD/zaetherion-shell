@@ -25,11 +25,36 @@ function spring(t) {
     return 1 - Math.exp(-zeta * w * t) * (Math.cos(wd * t) + zeta * w / wd * Math.sin(wd * t));
 }
 
-// Time (0..1) to eased progress. Leaving never overshoots: it goes and is gone.
-function ease(fluid, departing, t) {
+// A heavier spring for carry's weight (ζ 0.7: about 4.6 % past rest, under 0.6 % left at the end).
+function heavy(t) {
+    if (t <= 0) return 0;
+    if (t >= 1) return 1;
+    var zeta = 0.7, w = 7.4, wd = w * Math.sqrt(1 - zeta * zeta);
+    return 1 - Math.exp(-zeta * w * t) * (Math.cos(wd * t) + zeta * w / wd * Math.sin(wd * t));
+}
+
+// A surface's response to a jolt (t 0..1 of its run), peaking near 1 and back to exactly 0 at t = 1. Angular: one
+// knock. Fluid: a damped wobble.
+function felt(fluid, t) {
+    if (t <= 0 || t >= 1) return 0;
+    if (fluid) return Math.exp(-3.5 * t) * Math.sin(3 * Math.PI * t) / 0.6;
+    return Math.pow(1 - t, 3) * Math.sin(Math.PI * t) / 0.3;
+}
+
+// Angular's landing with weight: OutBack held to about 4 % past rest (a cut that lands, not a bounce).
+function land(t) {
+    var s = 1.05, u = t - 1;
+    return 1 + (s + 1) * u * u * u + s * u * u;
+}
+
+// Time (0..1) to eased progress. Leaving never overshoots: it goes and is gone. `weight` (carry's trait) lands a
+// little past rest and settles.
+function ease(fluid, departing, t, weight) {
     t = clamp(t);
     if (departing)
         return fluid ? 1 - Math.pow(1 - t, 3) : t * t * t;
+    if (weight)
+        return fluid ? heavy(t) : land(t);
     return fluid ? spring(t) : 1 - Math.pow(1 - t, 4);
 }
 
@@ -41,9 +66,10 @@ function pose() {
 // split-flap eases each half on its own). `sense` ±1 is the change's way
 // (+1: next track, a rising figure), `axis` "x" or "y", `size` the slot's extent along it in px.
 // Window [from, to] is the part of the slot a layer shows, in fractions along the axis (a cut's seam); `tilt` leans it.
-function replace(direction, fluid, role, t, sense, axis, size) {
+function replace(direction, fluid, role, t, sense, axis, size, weight) {
     var p = pose(), incoming = role === "in", s = sense < 0 ? -1 : 1, along = axis === "x" ? "dx" : "dy";
-    var e = ease(fluid, false, t);
+    var heavyCarry = !!weight && direction === "carry";
+    var e = ease(fluid, false, t, heavyCarry && incoming);
     if (direction === "cut") {
         // The seam enters on the side the change comes from and crosses to the far side.
         var seam = s > 0 ? 1 - e : e;
@@ -69,6 +95,8 @@ function replace(direction, fluid, role, t, sense, axis, size) {
         // Angular travels on the house angle when it moves up or down.
         if (!fluid && axis !== "x") p.dx = -p.dy * SLANT;
         if (fluid) p.opacity = incoming ? Math.min(1, 0.35 + e) : 1 - 0.5 * clamp(e);
+        // Weight: the old recedes into the slot and dims as it goes.
+        if (heavyCarry && !incoming) { p.scale = 1 - 0.08 * clamp(e); p.opacity = 1 - 0.7 * clamp(e); }
     } else {
         // Today: a swap.
         p.opacity = incoming ? (e > 0 ? 1 : 0) : (e > 0 ? 0 : 1);
@@ -78,7 +106,7 @@ function replace(direction, fluid, role, t, sense, axis, size) {
 
 // Arrive (e 0 → 1) and leave (e 1 → 0, on the departing curve): `fromX`, `fromY` point to the source's side (−1..1,
 // e.g. 0, −1 for something that comes down from the island), `distance` px it travels from there.
-function arrive(direction, fluid, e, fromX, fromY, distance) {
+function arrive(direction, fluid, e, fromX, fromY, distance, weight) {
     var p = pose(), away = 1 - e;
     if (direction === "cut") {
         // Revealed from the source's edge: the window grows away from it.
@@ -99,7 +127,7 @@ function arrive(direction, fluid, e, fromX, fromY, distance) {
         p.dy = fromY * away * distance;
         if (!fluid && fromY !== 0) p.dx -= p.dy * SLANT;
         p.opacity = clamp(e * 2.5);
-        if (fluid) p.scale = 0.94 + 0.06 * e;
+        if (fluid || weight) p.scale = 0.94 + 0.06 * e;
     } else {
         // Today: Appear's fade (Fluid also rises its 6 px).
         p.opacity = clamp(e);

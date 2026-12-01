@@ -48,7 +48,7 @@ def covers(base: Path) -> list[str]:
     return paths
 
 
-def record(direction, form, palette, reduced, out: Path, slow: float):
+def record(direction, form, palette, reduced, out: Path, slow: float, traits: str = ""):
     with tempfile.TemporaryDirectory(prefix="motion-language-") as tmp:
         base = Path(tmp)
         env, _, _ = prepare(base, (HERE / "Study.qml").read_text())
@@ -60,7 +60,7 @@ def record(direction, form, palette, reduced, out: Path, slow: float):
             env.pop(key, None)
         env.update(WAYLAND_DISPLAY=os.environ.get("WAYLAND_DISPLAY", ""), XDG_RUNTIME_DIR=os.environ.get("XDG_RUNTIME_DIR", ""),
                    ML_DIRECTION="" if direction == "today" else direction, ML_FORM=form, ML_PALETTE=json.dumps(palette),
-                   ML_REDUCED="1" if reduced else "0", ML_SLOW=str(1 if reduced else slow), ML_FPS=str(FPS),
+                   ML_REDUCED="1" if reduced else "0", ML_TRAITS=traits, ML_SLOW=str(1 if reduced else slow), ML_FPS=str(FPS),
                    ML_OUT=str(frames), ML_COVERS=json.dumps(covers(base)))
         run = subprocess.run(["qs", "-n", "--no-color", "-p", env["FART_VIEW_ENTRY"]], env=env, capture_output=True,
                              text=True, timeout=600)
@@ -72,7 +72,7 @@ def record(direction, form, palette, reduced, out: Path, slow: float):
         if run.returncode or not shots:
             raise RuntimeError(log[-3000:])
         desks = [Image.open(p).convert("RGB") for p in shots]
-        name = f"{direction}-{form}-{palette_name(palette)}-{'reduced' if reduced else 'normal'}"
+        name = f"{direction}{''.join('+' + t for t in traits.split(',') if t)}-{form}-{palette_name(palette)}-{'reduced' if reduced else 'normal'}"
         for surface, (box, scale) in SURFACES.items():
             size = (round((box[2] - box[0]) * scale), round((box[3] - box[1]) * scale))
             clips = [d.crop(box).resize(size, Image.LANCZOS) for d in desks]
@@ -113,6 +113,7 @@ def main():
     parser.add_argument("--policies", default="normal,reduced")
     parser.add_argument("--out", type=Path, default=HERE / "clips")
     parser.add_argument("--slow", type=float, default=6)
+    parser.add_argument("--traits", default="", help="carry's traits, sets separated by ';': follow;edge;weight;follow,edge,weight")
     args = parser.parse_args()
     entries = catalogue()
     for key in args.palettes.split(","):
@@ -122,8 +123,9 @@ def main():
         for direction in args.directions.split(","):
             for form in args.forms.split(","):
                 for key in args.palettes.split(","):
-                    name, count, errors = record(direction, form, PALETTES[key], policy == "reduced", args.out, args.slow)
-                    print(name, count, "frames", *(["errors:"] + errors[:3] if errors else []), flush=True)
+                    for traits in args.traits.split(";"):
+                        name, count, errors = record(direction, form, PALETTES[key], policy == "reduced", args.out, args.slow, traits)
+                        print(name, count, "frames", *(["errors:"] + errors[:3] if errors else []), flush=True)
     write_index(args.out)
 
 

@@ -44,6 +44,12 @@ ShellRoot {
         Motion.language = Quickshell.env("ML_DIRECTION") || "";
         Motion.reduced = Quickshell.env("ML_REDUCED") === "1";
         Motion.timeScale = root.slow;
+        const traits = (Quickshell.env("ML_TRAITS") || "").split(",");
+        Motion.follow = traits.includes("follow");
+        Motion.edge = traits.includes("edge");
+        Motion.weight = traits.includes("weight");
+        Motion.impact = traits.includes("impact");
+        Motion.edgeColor = Design.accent;
         root.play();
     }
     function play(): void {
@@ -79,35 +85,43 @@ ShellRoot {
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: 10
             }
-            DesktopClock {
-                x: 40; y: 170; width: 780; height: 209
-                scale: 0.82; transformOrigin: Item.TopLeft
-                now: root.now; face: ({ hours: 24 }); fluid: Design.fluid
-            }
-            MusicFace {
-                x: 40; y: 390
-                scale: 0.82; transformOrigin: Item.TopLeft
-                title: root.tracks[root.track].title; artist: root.tracks[root.track].artist
-                lines: ["Past the harbour lights", "Low moon on the water", "Leave a light on the shore"]
-                cuePosition: 1; elapsed: 72; duration: 198
-                spectrum: Array.from({ length: 72 }, (_, i) => 0.25 + 0.6 * Math.abs(Math.sin(i * 0.37)))
-                playing: root.playing; available: true; hasCover: true; artUrl: root.covers[root.track]
-            }
-            Rectangle {
-                x: 800; y: 180; width: 760; height: 560
-                radius: Design.fluid ? 28 : 0
-                color: Design.islandFill
-                FText {
-                    x: 32; y: 24
-                    technical: true
-                    text: "> " + root.typed + "▍"
-                    font.pixelSize: Design.readout
+            Felt {
+                x: 40; y: 170; width: 640; height: 171; fluid: Design.fluid; name: "desk.clock"
+                DesktopClock {
+                    width: 780; height: 209
+                    scale: 0.82; transformOrigin: Item.TopLeft
+                    now: root.now; face: ({ hours: 24 }); fluid: Design.fluid
                 }
-                LauncherOrbit {
-                    y: 70
-                    width: 760; height: 470
-                    results: root.results
-                    turn: 0
+            }
+            Felt {
+                x: 40; y: 390; width: 560; height: 230; fluid: Design.fluid; name: "desk.music"
+                MusicFace {
+                    scale: 0.82; transformOrigin: Item.TopLeft
+                    title: root.tracks[root.track].title; artist: root.tracks[root.track].artist
+                    lines: ["Past the harbour lights", "Low moon on the water", "Leave a light on the shore"]
+                    cuePosition: 1; elapsed: 72; duration: 198
+                    spectrum: Array.from({ length: 72 }, (_, i) => 0.25 + 0.6 * Math.abs(Math.sin(i * 0.37)))
+                    playing: root.playing; available: true; hasCover: true; artUrl: root.covers[root.track]
+                }
+            }
+            Felt {
+                x: 800; y: 180; width: 760; height: 560; fluid: Design.fluid; name: "desk.launcher"
+                Rectangle {
+                    anchors.fill: parent
+                    radius: Design.fluid ? 28 : 0
+                    color: Design.islandFill
+                    FText {
+                        x: 32; y: 24
+                        technical: true
+                        text: "> " + root.typed + "▍"
+                        font.pixelSize: Design.readout
+                    }
+                    LauncherOrbit {
+                        y: 70
+                        width: 760; height: 470
+                        results: root.results
+                        turn: 0
+                    }
                 }
             }
         }

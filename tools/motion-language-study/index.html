@@ -93,21 +93,25 @@ code { font: 400 0.88em var(--mono); }
 </style>
 
 <div class="wrap">
-  <h1>Pick one motion direction</h1>
-  <p class="lead">The same seven seconds of use, recorded from the real shell on a hidden desktop: a notification
-    arrives, the track changes, the clock's minute turns, three keystrokes refine the launcher, the music pauses.
-    Today's shell sits beside the three directions of one grammar. <strong>I'd pick carry.</strong>
-    Every number in it stays open for Astra to retune.</p>
+  <h1>Carry, with weight</h1>
+  <p class="lead">You picked carry and said it lacked weight. You wanted things to feel physically there, with an
+    effect on the rest of the desktop. Each trait below is one answer to that, on the same seven seconds: a
+    notification arrives, the track changes, the clock's minute turns, three keystrokes refine the launcher, and the
+    music pauses. <strong>Weight and impact</strong> are the direct answer. Pick the traits you want; "all of it" is
+    my pick. The three original directions are one click away under Compare.</p>
 
   <div class="transport" role="group" aria-label="Playback and view">
     <div class="choices">
+      <div class="group"><span id="l-view">Compare</span><div class="seg" role="group" aria-labelledby="l-view" data-key="view">
+        <button type="button" id="view-carry" data-value="carry" aria-pressed="true">Carry, tuned</button>
+        <button type="button" id="view-directions" data-value="directions" aria-pressed="false">The three directions</button></div></div>
       <div class="group"><span id="l-form">Form</span><div class="seg" role="group" aria-labelledby="l-form" data-key="form">
         <button type="button" id="form-angular" data-value="angular" aria-pressed="true">Angular</button>
         <button type="button" id="form-fluid" data-value="fluid" aria-pressed="false">Fluid</button></div></div>
       <div class="group"><span id="l-pal">Palette</span><div class="seg" role="group" aria-labelledby="l-pal" data-key="palette">
         <button type="button" id="pal-crimson" data-value="crimson" aria-pressed="true">Crimson</button>
         <button type="button" id="pal-ice" data-value="ice" aria-pressed="false">Ice</button></div></div>
-      <div class="group"><span id="l-pol">Motion</span><div class="seg" role="group" aria-labelledby="l-pol" data-key="policy">
+      <div class="group" id="policy-group"><span id="l-pol">Motion</span><div class="seg" role="group" aria-labelledby="l-pol" data-key="policy">
         <button type="button" id="pol-normal" data-value="normal" aria-pressed="true">Normal</button>
         <button type="button" id="pol-reduced" data-value="reduced" aria-pressed="false">Reduced</button></div></div>
       <div class="group"><span id="l-sur">Show</span><div class="seg" role="group" aria-labelledby="l-sur" data-key="surface">
@@ -128,7 +132,7 @@ code { font: 400 0.88em var(--mono); }
         <button type="button" id="speed-1" data-value="1" aria-pressed="true">1×</button>
         <button type="button" id="speed-4" data-value="0.25" aria-pressed="false">¼×</button></div>
     </div>
-    <p class="hint" id="hint">Space plays and pauses; the arrow keys step one frame (40 ms). All four desks share this clock.</p>
+    <p class="hint" id="hint">Space plays and pauses; the arrow keys step one frame (40 ms). Every desk shares this clock.</p>
   </div>
 
   <div class="desks" id="desks"></div>
@@ -144,6 +148,8 @@ code { font: 400 0.88em var(--mono); }
         <li><strong>Turn</strong> suits figures, but a split-flap is heavy on long titles and on lists.</li>
         <li><strong>Reduced motion</strong> lands every direction at once, so all four desks should match there.</li>
         <li>Durations come from distance: a title takes about 240 ms in Angular, and a launcher body crossing the orbit takes up to 460 ms.</li>
+        <li><strong>Weight</strong> lands about 4% past rest and settles, in both forms. The pushed-out content shrinks 8% and dims to 30%.</li>
+        <li><strong>Impact</strong> comes from size. A notification card jolts its own spot about 9 px, and the jolt spreads at 2400 px/s, falling to a third every 700 px. Angular feels it as one knock; Fluid as a wobble that settles. Nothing moves under reduced motion or at rest.</li>
       </ul>
       <p>To choose, tell me the direction by name. "Carry, but turn for the clock" also works.</p>
     </section>
@@ -167,6 +173,16 @@ code { font: 400 0.88em var(--mono); }
 </div>
 
 <script>
+// You picked carry and said it lacked weight: "I want them to feel as if they are physically there, and have effects
+// on the rest of the desktop". Each trait is one answer, shown on its own and together.
+const TUNED = [
+  { key: "carry", name: "Carry, as picked", text: "The direction you picked, unchanged." },
+  { key: "carry+weight", name: "+ Weight", text: "The old content recedes and dims as it is pushed out. The new one lands a little past its rest and settles." },
+  { key: "carry+weight+impact", name: "+ Weight and impact", text: "What lands or is pushed jolts the desk. The nearest surface feels it first and hardest, so a wave crosses the desk." },
+  { key: "carry+follow", name: "+ Follow-through", text: "A card's parts move in reading order, 40 ms apart: cover, then title, then artist. The clock rolls like an odometer." },
+  { key: "carry+edge", name: "+ Edge", text: "A hairline in the accent rides the push's leading edge, leaning on the house angle in Angular." },
+  { key: "carry+follow+edge+weight+impact", name: "All of it", text: "Weight, impact, follow-through and the edge together.", pick: true },
+];
 const DIRECTIONS = [
   { key: "today", name: "Today", text: "Titles, covers and digits swap in one frame; arrivals fade." },
   { key: "cut", name: "Cut", text: "A seam crosses the slot from the side of the change, leaning 12° in Angular. The new content is behind it." },
@@ -175,13 +191,16 @@ const DIRECTIONS = [
 ];
 const EVENTS = [[0.5, "Notice"], [2.0, "Clears"], [2.6, "Next track"], [3.5, "Minute"], [4.2, "f"], [4.6, "fi"], [5.0, "fil"], [5.8, "Pause"]];
 const LEFT = ["island", "clock", "music"], RIGHT = ["launcher"];
-const state = { form: "angular", palette: "crimson", policy: "normal", surface: "all", speed: 1 };
+const state = { view: "carry", form: "angular", palette: "crimson", policy: "normal", surface: "all", speed: 1 };
 let manifest = {}, total = 6.92, t = 0, playing = true, last = performance.now();
 const canDecode = "ImageDecoder" in window;
 const cache = new Map();   // clip path -> { decoder, starts, shown, busy, blob }
 const views = [];          // { canvas or img, path }
 
-function clipPath(surface, dir) { return `clips/${surface}/${dir}-${state.form}-${state.palette}-${state.policy}.webp`; }
+function clipPath(surface, dir) {
+  const policy = state.view === "carry" ? "normal" : state.policy;
+  return `clips/${surface}/${dir}-${state.form}-${state.palette}-${policy}.webp`;
+}
 
 async function loadClip(path) {
   if (cache.has(path)) return cache.get(path);
@@ -231,10 +250,11 @@ function build() {
   const desks = document.getElementById("desks");
   desks.textContent = "";
   views.length = 0;
-  for (const d of DIRECTIONS) {
+  document.getElementById("policy-group").hidden = state.view === "carry";
+  for (const d of state.view === "carry" ? TUNED : DIRECTIONS) {
     const desk = document.createElement("article");
     desk.className = "desk";
-    desk.innerHTML = `<header><h2>${d.name}</h2>${d.key === "carry" ? '<span class="pick">My pick</span>' : ""}<p>${d.text}</p></header>`;
+    desk.innerHTML = `<header><h2>${d.name}</h2>${(state.view === "carry" ? d.pick : d.key === "carry") ? '<span class="pick">My pick</span>' : ""}<p>${d.text}</p></header>`;
     const box = document.createElement("div");
     box.className = "surfaces";
     const only = state.surface !== "all";

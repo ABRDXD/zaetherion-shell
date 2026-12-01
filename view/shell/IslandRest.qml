@@ -266,7 +266,7 @@ Item {
         Replace {
             x: restTitle.x; y: restTitle.y; width: restTitle.width; height: restTitle.height
             value: restTitle.text
-            axis: "x"; fluid: Design.fluid; name: "island.title"; scope: root
+            axis: "x"; fluid: Design.fluid; name: "island.title"; order: 1; scope: root
             delegate: FText { property var value; width: parent?.width ?? 0; technical: true; text: value ?? "" }
         }
         Loader {
@@ -336,7 +336,7 @@ Item {
             Replace {
                 width: parent.width; height: parent.height
                 value: mediaTitle.text
-                axis: "x"; fluid: Design.fluid; name: "island.title"; scope: root
+                axis: "x"; fluid: Design.fluid; name: "island.title"; order: 1; scope: root
                 delegate: FText { property var value; width: parent?.width ?? 0; font.capitalization: Font.MixedCase; text: value ?? "" }
             }
         }
