@@ -112,6 +112,8 @@ ShellRoot {
         function power(): void { island.openSession(); }
         function clips(): void { island.toggleClips(); }
         function launcher(): void { island.toggleLauncher(); }
+        // As a click on the Fluid (Impasto) island at rest.
+        function controls(): void { island.companionWindow?.impastoIsland?.toggleControls(); }
         // As a click on a button of the notification the Impasto island draws (Fluid).
         function impastoAct(action: string): void {
             const shown = island.companionWindow?.impastoEvent;

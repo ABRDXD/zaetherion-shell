@@ -122,7 +122,7 @@ Scope {
                 return event?.kind === "osd" || (event?.kind === "notification" || event?.kind === "critical") && !event.data?.reply;
             }
             readonly property var impastoEvent: impastoDraws(frame.expansion) ? frame.expansion : null
-            readonly property bool impastoShown: impasto.active && (!frame.expansion || frame.launcherOpen || impastoEvent !== null)
+            readonly property bool impastoShown: impasto.active && (!frame.expansion || frame.launcherOpen || frame.controlsOpen || impastoEvent !== null)
             Loader {
                 id: impasto
                 active: Design.fluid && !root.bottomEdge
@@ -147,6 +147,10 @@ Scope {
                         if (panel.impastoEvent) frame.dismissCovered(panel.impastoEvent.id);
                     }
                     function onDismissNotice() { frame.dismissNotice(); }
+                    function onControlsOpenChanged() {
+                        if (impasto.item.controlsOpen === frame.controlsOpen) return;
+                        if (impasto.item.controlsOpen) frame.openControls(); else frame.closeControls();
+                    }
                     function onOpenedChanged() {
                         if (impasto.item.opened === frame.launcherOpen) return;
                         if (impasto.item.opened) frame.openLauncher(); else frame.closeLauncher();
@@ -155,6 +159,7 @@ Scope {
                 Connections {
                     target: frame
                     function onLauncherOpenChanged() { if (impasto.item) impasto.item.opened = frame.launcherOpen; }
+                    function onControlsOpenChanged() { if (impasto.item) impasto.item.controlsOpen = frame.controlsOpen; }
                 }
             }
 
@@ -218,6 +223,7 @@ Scope {
                     panel.trayItem = "";
                     frame.closeSession();
                     frame.closeLauncher();
+                    frame.closeControls();
                 }
             }
         }

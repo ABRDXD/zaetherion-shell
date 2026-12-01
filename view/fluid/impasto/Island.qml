@@ -9,6 +9,7 @@
 // Adapted for ZÆTHERION, 2026-11-30: carry the attached band and launcher morph into a fixture-safe FocusScope.
 // Adapted for ZÆTHERION, 2026-12-01: the host toggles it (LauncherRoutes live, the fixture's own key here), and
 // hands it the queue's event to draw: a notification or an OSD (DynamicIsland's notification and osd layers).
+// A click opens the controls panel, as DynamicIsland's capsule does; the apps key opens the launcher.
 
 pragma ComponentBehavior: Bound
 import QtQuick
@@ -24,19 +25,22 @@ FocusScope {
     required property HostAdapter host
     required property CoreClient core
     property date now: Clock.date
-    property bool opened: false
+    property bool opened: false  // the launcher
+    property bool controlsOpen: false
+    readonly property bool expanded: opened || controlsOpen
     property bool glance: false
     property bool held: false
     property bool landing: false
     // The event to draw over the rest band, from the host's queue: {id, kind, data}; kind "notification",
     // "critical" or "osd". The host keeps its timing; a click comes back through act / dismissNotice.
     property var event: null
-    readonly property string shows: !event || opened ? "" : event.kind === "osd" ? "osd" : "notification"
+    readonly property string shows: !event || expanded ? "" : event.kind === "osd" ? "osd" : "notification"
     signal act(string id, string action)
     signal dismissNotice()
     readonly property bool noticeHovered: noticeLayer.item?.hovered ?? false
     readonly property var player: host.media.active
     readonly property alias panel: loader.item
+    readonly property alias controlsPanel: controls.item
     readonly property alias body: ground
     readonly property bool settled: ground.width === ground.goalWidth && ground.height === ground.goalHeight
     readonly property int brim: FluidTokens.fillet
@@ -44,19 +48,22 @@ FocusScope {
     readonly property int toastPadding: 12 // scale: NotificationService.toastPadding
     readonly property int osdPadding: 10 // scale: DynamicIsland layerSizes.osd padding
     // How deep the island's window must be: the open launcher and its four-step shadow.
-    readonly property int deepest: openHeight + 4
+    readonly property int controlsWidth: 940 // scale: ControlsPanel's board 900 + panelPadding 2 × 20
+    readonly property int controlsHeight: 686 // scale: ControlsPanel's 638 + panelPadding 2 × 20 + the lip 8
+    readonly property int deepest: Math.max(openHeight, controlsHeight) + 4
     implicitHeight: ground.height
-    function toggle() { opened = !opened }
-    onOpenedChanged: {
-        glance = false; landing = !opened
+    function toggle() { opened = !opened; if (opened) controlsOpen = false }
+    function toggleControls() { controlsOpen = !controlsOpen; if (controlsOpen) opened = false }
+    onExpandedChanged: {
+        glance = false; landing = !expanded
         dwell.stop(); grace.stop()
-        if (!opened) {
+        if (!expanded) {
             key.forceActiveFocus()
             Qt.callLater(checkLanded)
         }
     }
     function checkLanded() {
-        if (!landing || !settled || opened) return
+        if (!landing || !settled || expanded) return
         landing = false
         if (pointer.hovered && !held) dwell.restart()
     }
@@ -65,14 +72,14 @@ FocusScope {
         target: Motion
         function onReducedChanged() {
             if (Motion.reduced) {
-                widthRun.complete(); heightRun.complete(); radiusRun.complete(); restRun.complete(); fieldRun.complete()
+                widthRun.complete(); heightRun.complete(); radiusRun.complete(); restRun.complete(); fieldRun.complete(); controlsRun.complete()
                 island.checkLanded()
             }
         }
     }
     Activity { name: "island.morph"; running: widthRun.running || heightRun.running || radiusRun.running }
-    Activity { name: "island.fade"; running: restRun.running || fieldRun.running }
-    Timer { id: dwell; interval: 80; onTriggered: if (!island.held && !island.opened && !island.landing && island.shows === "" && pointer.hovered) island.glance = true }
+    Activity { name: "island.fade"; running: restRun.running || fieldRun.running || controlsRun.running }
+    Timer { id: dwell; interval: 80; onTriggered: if (!island.held && !island.expanded && !island.landing && island.shows === "" && pointer.hovered) island.glance = true }
     Timer { id: grace; interval: 260; onTriggered: if (!pointer.hovered) island.glance = false }
 
     // Soft, small shadow cast straight down from the attached black band.
@@ -92,9 +99,11 @@ FocusScope {
         id: ground
         // DynamicIsland layerSizes: panel, notification (400 wide), osd (260 × capsule), the glance, then rest.
         readonly property real goalWidth: Math.min(island.width - 2 * island.brim, island.opened ? 560
+            : island.controlsOpen ? island.controlsWidth
             : island.shows === "notification" ? 400 : island.shows === "osd" ? 260
             : island.glance ? (island.player ? 620 : 420) : 632) // scale: upstream layer widths
         readonly property real goalHeight: island.opened ? island.openHeight
+            : island.controlsOpen ? island.controlsHeight
             : island.shows === "notification" ? 2 * island.toastPadding + (noticeLayer.item?.contentHeight ?? 54)
             : island.shows === "osd" ? FluidTokens.barHeight
             : island.glance ? 158 : FluidTokens.barHeight
@@ -104,7 +113,7 @@ FocusScope {
         width: Motion.reduced ? Math.max(0, goalWidth) : animatedWidth
         height: Motion.reduced ? goalHeight : animatedHeight
         color: Design.islandFill
-        radius: island.opened ? FluidTokens.imageRadius : Math.min(height / 2, FluidTokens.cardRadius)
+        radius: island.expanded ? FluidTokens.imageRadius : Math.min(height / 2, FluidTokens.cardRadius)
         topLeftRadius: 0; topRightRadius: 0
         Tween on animatedWidth { NumberAnimation { id: widthRun; duration: Motion.impastoMorph; easing.type: Motion.impastoEasing } }
         Tween on animatedHeight { NumberAnimation { id: heightRun; duration: Motion.impastoMorph; easing.type: Motion.impastoEasing } }
@@ -128,13 +137,13 @@ FocusScope {
         AbstractButton {
             id: key
             objectName: "fluidRestKey"
-            anchors.fill: parent; enabled: !island.opened
+            anchors.fill: parent; enabled: !island.expanded
             focusPolicy: Qt.StrongFocus
-            Accessible.name: qsTr("Open launcher")
+            Accessible.name: qsTr("Open controls")
             background: Item {}
-            onClicked: island.toggle()
+            onClicked: island.toggleControls()
             TapHandler {
-                onTapped: { island.held = true; island.toggle() }
+                onTapped: { island.held = true; island.toggleControls() }
                 gesturePolicy: TapHandler.ReleaseWithinBounds
                 cursorShape: Qt.PointingHandCursor
             }
@@ -143,14 +152,14 @@ FocusScope {
             Keys.onEscapePressed: island.glance = false
         }
         // Consume panel margins behind the field and results before the outside-dismiss area.
-        MouseArea { anchors.fill: parent; enabled: island.opened; acceptedButtons: Qt.AllButtons }
+        MouseArea { anchors.fill: parent; enabled: island.expanded; acceptedButtons: Qt.AllButtons }
         Item {
             id: contents
             anchors.fill: parent; clip: true
             Item {
                 anchors.centerIn: parent
                 width: Math.min(parent.width, 632); height: FluidTokens.barHeight
-                opacity: island.opened || island.glance || island.shows !== "" ? 0 : 1
+                opacity: island.expanded || island.glance || island.shows !== "" ? 0 : 1
                 visible: opacity > 0
                 Tween on opacity { NumberAnimation { id: restRun; duration: Motion.impastoRestFade; easing.type: Motion.impastoEasing } }
                 RestBand { anchors.fill: parent; host: island.host; now: island.now }
@@ -174,8 +183,16 @@ FocusScope {
             }
             Loader {
                 anchors.fill: parent
-                active: island.glance && !island.opened && island.shows === ""
+                active: island.glance && !island.expanded && island.shows === ""
                 sourceComponent: Glance { media: island.host.media; now: island.now }
+            }
+            Loader {
+                id: controls
+                active: island.controlsOpen
+                x: 20; y: 28; width: Math.max(0, parent.width - 40); height: Math.max(0, parent.height - 48) // scale: panelPadding and the lip, as the launcher
+                opacity: island.controlsOpen ? 1 : 0
+                Tween on opacity { NumberAnimation { id: controlsRun; duration: Motion.impastoMedium; easing.type: Motion.impastoEasing } }
+                sourceComponent: ControlsPanel { host: island.host; now: island.now; onClosed: island.controlsOpen = false }
             }
             Loader {
                 id: loader

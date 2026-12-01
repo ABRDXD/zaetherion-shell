@@ -64,7 +64,14 @@ ShellRoot {
         network.connected: true; network.kind: "wifi"; network.name: "Wireless"
         workspaces.workspaces: [1,2,3,4,5].map(i => ({id:i, active:i===5}))
         tray.items: [{glyph:"󰌾"}, {glyph:"󰓓"}]
-        audio.output: ({volume:0.30})
+        audio.output: ({id:"1", volume:0.30, muted:false})
+        audio.recordCalls: true
+        power.brightness: ({available:true, level:0.62})
+        power.recordCalls: true
+        notifications.recordCalls: true
+        notifications.items: [
+            {id:"n1", appName:"Mail", summary:"Lunch tomorrow?", body:"Noon at the usual place", urgency:"normal"},
+            {id:"n2", appName:"Disk", summary:"Almost full", body:"12 GB left", urgency:"critical"}]
         lyrics.status: "ok"; lyrics.trackKey: "fixture"; lyrics.currentKey: "fixture"
         lyrics.lines: [{time:0,text:"Through the quiet"}, {time:8,text:"Across the water"}, {time:16,text:"Turn toward the light"}, {time:24,text:"Over the horizon"}]
         apps.recordCalls: true

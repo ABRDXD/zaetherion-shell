@@ -30,6 +30,7 @@ Item {
         id: startDelay; interval: 550
         onTriggered: {
             if (demo.mode === "launcher") { host.keybinds.appsPressed(); settle.start(); return }
+            if (demo.mode === "controls" && !demo.reference) { edge.toggleControls(); settle.start(); return }
             // Ours only: upstream.py has no notification or OSD service to drive.
             if (demo.mode === "notification" && !demo.reference) {
                 edge.event = { id: "notification:1", kind: "notification", data: { id: 1, appName: "Mail", summary: "Lunch tomorrow?",
@@ -102,8 +103,10 @@ Item {
     function exercise() {
         steps = [
             [0, () => input.mouseClick(edge.body, edge.body.width/2, 16, Qt.LeftButton, Qt.NoModifier, 0)],
-            [80, () => { check(edge.opened && edge.panel.inputField.activeFocus, "click takes search focus"); input.keyClick(Qt.Key_Escape, Qt.NoModifier, 0) }],
-            [20, () => { check(!edge.opened && !edge.panel, "Escape unmounts search"); input.keyClick(Qt.Key_Space, Qt.NoModifier, 0) }],
+            [80, () => { check(edge.controlsOpen && !!edge.controlsPanel && !edge.opened, "click opens controls (DynamicIsland capsule)"); input.keyClick(Qt.Key_Escape, Qt.NoModifier, 0) }],
+            [20, () => { check(!edge.controlsOpen && !edge.controlsPanel, "Escape closes controls"); host.keybinds.appsPressed() }],
+            [80, () => { check(edge.opened && edge.panel.inputField.activeFocus, "apps key takes search focus"); input.keyClick(Qt.Key_Escape, Qt.NoModifier, 0) }],
+            [20, () => { check(!edge.opened && !edge.panel, "Escape unmounts search"); host.keybinds.appsPressed() }],
             [420, () => { check(edge.opened && edge.settled && edge.panel.text === "", "reversal lands on fresh field"); input.keyClick(Qt.Key_Down, Qt.NoModifier, 0); input.keyClick(Qt.Key_Return, Qt.NoModifier, 0) }],
             [70, () => { check(!edge.opened && host.apps.calls.some(c => c.method === "launch" && c.args[0] === "calendar"), "selected row dispatch"); host.keybinds.appsPressed() }],
             [420, () => {
@@ -166,7 +169,36 @@ Item {
                 check(edge.settled && edge.body.width === 260 && edge.body.height === 40, "OSD takes Impasto's capsule")
                 edge.event = null
             }],
-            [420, () => { check(edge.settled && edge.body.width === 632 && edge.body.height === 40, "back to rest"); host.keybinds.appsPressed() }],
+            [420, () => {
+                check(edge.settled && edge.body.width === 632 && edge.body.height === 40, "back to rest")
+                input.mouseClick(edge.body, edge.body.width / 2, 16, Qt.LeftButton, Qt.NoModifier, 0)
+            }],
+            [450, () => {
+                check(edge.settled && edge.body.width === 940 && edge.body.height === 686, "controls take Impasto's panel shape")
+                check(find(edge.controlsPanel, "mediaCardTitle")?.text === "AIYOU", "media block shows the track")
+                check(find(edge.controlsPanel, "notificationCount")?.text === "2", "notification block counts the history")
+                const volume = find(find(edge.controlsPanel, "controlsBlock-volume"), "sliderRowInput")
+                input.mouseClick(volume, volume.width * 0.8, volume.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
+                const set = host.audio.calls.find(c => c.method === "setVolume")
+                check(set && set.args[0] === "1" && set.args[1] > 0.6 && set.args[1] < 0.95, "volume slider sets the level")
+                const out = find(edge.controlsPanel, "topButton-logout")
+                input.mouseClick(out, out.width / 2, out.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
+                check(!host.power.calls.some(c => c.method === "logout"), "log out arms first")
+            }],
+            [200, () => {
+                const out = find(edge.controlsPanel, "topButton-logout")
+                input.mouseClick(out, out.width / 2, out.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
+                check(host.power.calls.some(c => c.method === "logout") && !edge.controlsOpen, "second click logs out and closes")
+                input.mouseClick(edge.body, edge.body.width / 2, 16, Qt.LeftButton, Qt.NoModifier, 0)
+            }],
+            [450, () => {
+                const clear = find(edge.controlsPanel, "notificationClear")
+                input.mouseClick(clear, clear.width / 2, clear.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
+                check(host.notifications.calls.filter(c => c.method === "dismiss").length === 2, "Clear dismisses every notification")
+                input.keyClick(Qt.Key_Escape, Qt.NoModifier, 0)
+                check(!edge.controlsOpen, "Escape closes controls from the panel")
+            }],
+            [450, () => { check(edge.settled && edge.body.height === 40, "controls return to rest"); host.keybinds.appsPressed() }],
             [100, () => {
                 beforeTurn = edge.body.height
                 check(beforeTurn > 40 && beforeTurn < 528, "sample inside opening morph")
