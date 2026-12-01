@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.view.ui
 import qs.view.fluid
+import qs.view.cues
 
 // The desktop music widget's face (Astra, approved by form 28 Nov; Z245), drawn on a 684 × 285 slot. Angular:
 // the cover disc with its radial spectrum, the lyric through the clipped accent band. Fluid: artwork and a curved
@@ -43,9 +44,15 @@ Item {
         font.family: face.fluid ? FluidTokens.sans : Design.sans
         font.pixelSize: Design.body
     }
-    component Spectrum: Item {
+    // The spectrum comes up from its baseline when playing starts and goes back down to it on pause (Z247).
+    component Spectrum: Arrive {
         id: strip
-        visible: face.available && face.playing
+        shown: face.available && face.playing
+        fromY: 1
+        distance: height
+        fluid: face.fluid
+        name: "music.spectrum"
+        scope: face
         Repeater {
             model: 58
             Rectangle {
@@ -97,13 +104,18 @@ Item {
     Component {
         id: angularBody
         Item {
-            CoverDisc {
-                id: disc
+            Replace {
                 x:12;y:30;width:194;height:width
-                offsetFrame: true; orbiting: false; spinning: false
-                bars: 72; progress: face.progress
-                reactive: face.available && face.playing; spectrum: face.spectrum
-                source: face.available ? face.artUrl : ""
+                value: face.available ? face.artUrl : ""
+                axis: "x"; fluid: false; name: "music.cover"; scope: face
+                delegate: CoverDisc {
+                    property var value
+                    width: 194; height: width
+                    offsetFrame: true; orbiting: false; spinning: false
+                    bars: 72; progress: face.progress
+                    reactive: face.available && face.playing; spectrum: face.spectrum
+                    source: value ?? ""
+                }
             }
             Legend {
                 x:23; y:250; width:164; horizontalAlignment: Text.AlignHCenter
@@ -113,13 +125,23 @@ Item {
             Item {
                 x:251;y:20;width:parent.width-x-24;height:33
                 Plane { width: artistTag.width+30;height:28;slant:3;role:"ink" }
-                Legend { id:artistTag;x:14;y:6;width:Math.min(implicitWidth,parent.width*0.6-30);elide:Text.ElideRight;text:face.available ? face.artist : "No player";color:Design.background }
-                Legend { anchors.right:parent.right;y:6;text:face.status }
+                Legend { id:artistTag;x:14;y:6;width:Math.min(implicitWidth,parent.width*0.6-30);elide:Text.ElideRight;text:face.available ? face.artist : "No player";color:Design.background;opacity:0 }
+                Replace { x:14;y:0;width:artistTag.width;height:28;value:artistTag.text;axis:"x";fluid:false;name:"music.artist";scope:face
+                    delegate: Legend { property var value; y:6;width:parent?.width ?? 0;elide:Text.ElideRight;text:value ?? "";color:Design.background } }
+                Replace { anchors.right:parent.right;y:0;width:statusTag.implicitWidth;height:28;value:face.status;fluid:false;name:"music.status";scope:face
+                    delegate: Legend { property var value; y:6;text:value ?? "" } }
+                Legend { id:statusTag;visible:false;text:face.status }
             }
-            Type {
-                x:244;y:52;width:parent.width-x-18
-                text:face.available ? face.title.toUpperCase() : "No track"
-                font.pixelSize:Design.display; font.weight:Font.Black; font.letterSpacing:-2
+            Replace {
+                x:244;y:52;width:parent.width-x-18;height:86
+                value: face.available ? face.title.toUpperCase() : "No track"
+                axis: "x"; fluid: false; name: "music.title"; scope: face
+                delegate: Type {
+                    property var value
+                    width: parent?.width ?? 0
+                    text: value ?? ""
+                    font.pixelSize:Design.display; font.weight:Font.Black; font.letterSpacing:-2
+                }
             }
             FRule {x:243;y:141;width:parent.width-x-23}
             Item {
@@ -155,20 +177,31 @@ Item {
     Component {
         id: fluidBody
         Item {
-            Image {
-                id: art
+            Replace {
                 x:28;y:27;width:156;height:width
-                source: face.available ? face.artUrl : ""
-                sourceSize: Qt.size(width * 2, height * 2)
-                fillMode: Image.PreserveAspectCrop
-                asynchronous: true
-                visible: face.hasCover && face.available && status === Image.Ready
+                value: face.available && face.hasCover ? face.artUrl : ""
+                axis: "x"; fluid: true; name: "music.cover"; scope: face
+                delegate: Item {
+                    property var value
+                    Image {
+                        id: art
+                        anchors.fill: parent
+                        source: parent.value ?? ""
+                        sourceSize: Qt.size(width * 2, height * 2)
+                        fillMode: Image.PreserveAspectCrop
+                        asynchronous: true
+                        visible: String(parent.value ?? "") !== "" && status === Image.Ready
+                    }
+                    Type { anchors.fill: parent;verticalAlignment:Text.AlignVCenter;horizontalAlignment:Text.AlignHCenter
+                        visible:!art.visible;text:"♪";font.pixelSize:Design.figure;color:Design.muted }
+                }
             }
-            Type { x:28;y:27;width:156;height:156;verticalAlignment:Text.AlignVCenter;horizontalAlignment:Text.AlignHCenter
-                visible:!art.visible;text:"♪";font.pixelSize:Design.figure;color:Design.muted }
-            Type { x:28;y:192;width:207;text:face.available?face.title:"No track";font.pixelSize:Design.readout;font.weight:Font.DemiBold }
-            Legend { x:29;y:232;width:198;elide:Text.ElideRight;text:face.available?face.artist:"" }
-            Legend { x:306;y:30;text:face.status; color:Design.accent }
+            Replace { x:28;y:192;width:207;height:38;value:face.available?face.title:"No track";axis:"x";fluid:true;name:"music.title";scope:face
+                delegate: Type { property var value; width:parent?.width ?? 0;text:value ?? "";font.pixelSize:Design.readout;font.weight:Font.DemiBold } }
+            Replace { x:29;y:232;width:198;height:22;value:face.available?face.artist:"";axis:"x";fluid:true;name:"music.artist";scope:face
+                delegate: Legend { property var value; width:parent?.width ?? 0;elide:Text.ElideRight;text:value ?? "" } }
+            Replace { x:306;y:30;width:120;height:22;value:face.status;fluid:true;name:"music.status";scope:face
+                delegate: Legend { property var value; text:value ?? ""; color:Design.accent } }
             Legend { anchors.right:parent.right;anchors.rightMargin:24;y:30;text:face.available?face.stamp(face.elapsed)+" / "+face.stamp(face.duration):"—" } // scale: Astra's approved music face (28 Nov)
             Item {
                 id: column

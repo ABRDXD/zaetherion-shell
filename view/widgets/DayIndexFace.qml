@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import qs.view.ui
+import qs.view.cues
 import "ClockWords.js" as Words
 
 // The Angular desktop clock: Astra's Day index (tools/widget-study/DayIndex.qml, owner's pick 23 Nov), drawn on a
@@ -122,12 +123,19 @@ Item {
             Plate { fill: clock.ink; points: [43,16, 222,16, 216,44, 275,44, 253,147, 15,147] }
             Day { x: 34; y: 51; text: "DAY"; color: clock.paper }
             Text {
+                id: timeLabel
                 objectName: "timeLabel"
                 x: 61; y: 17
                 text: Words.timeLabel(clock.now, clock.face.hours === 12 ? 12 : 24)
                 font.family: clock.detailFamily
                 font.pixelSize: clock.timeSize
                 color: clock.paper
+                opacity: 0   // measured and read here; drawn by its figures, which replace each minute (Z247)
+            }
+            Figures {
+                anchors.right: timeLabel.right; y: timeLabel.y
+                text: timeLabel.text; fluid: false; name: "clock.minute"
+                delegate: Text { property var value; text: value ?? ""; font: timeLabel.font; color: clock.paper }
             }
         }
         // The Æ stamp on the shoulder, where the login's wedge settles (tools/login-clock-study, 59c34af).

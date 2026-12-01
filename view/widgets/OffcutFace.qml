@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import qs.view.ui
+import qs.view.cues
 import "ClockWords.js" as Words
 import "Tone.js" as Tone
 
@@ -64,6 +65,12 @@ Item {
                 font.family: face.detailFamily
                 font.pixelSize: face.detailSize
                 color: day.color
+                opacity: 0   // measured and read here; drawn by its figures, which replace each minute (Z247)
+            }
+            Figures {
+                anchors.right: parent.right
+                text: time.text; fluid: true; name: "clock.minute"
+                delegate: Text { property var value; text: value ?? ""; font: time.font; color: day.color }
             }
         }
     }
