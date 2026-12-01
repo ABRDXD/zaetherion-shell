@@ -382,6 +382,10 @@ FocusScope {
     readonly property bool selfArriving: ["notification", "critical"].includes(shownEvent?.kind)
     readonly property real eventIn: carrying ? Motion.ease(Design.fluid, false, eventFade.value, Motion.weight) : eventFade.value
     readonly property real eventOut: carrying ? Motion.ease(Design.fluid, true, eventFade.value, false) : eventFade.value
+    // The plate has no clip to push through, so the old is gone in the first 45 % and the new comes from 35 %: a push
+    // and a follow, never two faces on top of each other.
+    readonly property real leavingOpacity: carrying ? Math.max(0, 1 - eventFade.value / 0.45) : 1 - eventFade.value  // scale: hand-over
+    readonly property real arrivingOpacity: carrying ? Math.min(1, Math.max(0, (eventFade.value - 0.35) / 0.65)) : eventFade.value  // scale: hand-over
     Cue {
         id: eventFade
         on: true
@@ -484,7 +488,7 @@ FocusScope {
         width: Math.min(parent.width, root.centreWidth)
         height: root.restHeight
         active: !root.shownEvent || root.restVisible
-        opacity: (root.shownEvent ? 1 - eventFade.value : root.outgoingEvent ? eventFade.value : 1) * undocked.value
+        opacity: (root.shownEvent ? root.leavingOpacity : root.outgoingEvent ? root.arrivingOpacity : 1) * undocked.value
         // Pushed on by an event, back down from the edge when one leaves, and into the edge when the panel docks.
         transform: Translate {
             y: !root.carrying ? 0
@@ -520,7 +524,7 @@ FocusScope {
         width: Math.min(parent.width, item?.implicitWidth ?? 0)
         height: item?.implicitHeight ?? 0
         active: !!root.outgoingEvent
-        opacity: 1 - eventFade.value
+        opacity: root.leavingOpacity
         scale: root.carrying && Motion.weight ? 1 - 0.08 * root.eventOut : 1
         transform: Translate { y: root.carrying ? -root.edgeSign * root.eventOut * root.eventTravel : 0 }
         enabled: false
@@ -547,7 +551,7 @@ FocusScope {
         width: Math.min(parent.width, item?.implicitWidth ?? 0)
         height: item?.implicitHeight ?? 0
         active: !!root.shownEvent
-        opacity: eventFade.value
+        opacity: root.selfArriving ? eventFade.value : root.arrivingOpacity
         transform: Translate { y: root.carrying && !root.selfArriving ? root.edgeSign * (1 - root.eventIn) * root.eventTravel : 0 }
         sourceComponent: IslandExpansion {
             event: root.shownEvent
