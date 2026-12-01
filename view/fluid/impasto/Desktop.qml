@@ -144,22 +144,10 @@ Item {
     }
     Tile {
         x: desk.rightX + 2 * desk.stride; y: desk.topY + 2 * desk.stride
-        ListView {
-            anchors.fill: parent; anchors.margins: FluidTokens.street
-            clip: true; interactive: false
-            spacing: FluidTokens.unit * 2
-            model: desk.lines; currentIndex: desk.lineIndex
-            preferredHighlightBegin: height * 0.38; preferredHighlightEnd: height * 0.62
-            highlightRangeMode: ListView.ApplyRange
-            highlightMoveDuration: Motion.impastoMorph
-            delegate: Text {
-                required property var modelData
-                required property int index
-                width: ListView.view.width; wrapMode: Text.Wrap
-                text: modelData.text; font.family: FluidTokens.sans
-                font.pixelSize: FluidTokens.widgetMinimum; font.bold: true
-                color: index === desk.lineIndex ? FluidTokens.widgetText : FluidTokens.widgetMuted
-            }
+        LyricsFace {
+            anchors.fill: parent
+            lines: desk.lines; current: desk.lineIndex
+            reason: desk.host.lyrics.status === "none" ? qsTr("No lyrics") : desk.host.lyrics.status === "loading" ? qsTr("Looking for lyrics") : ""
         }
     }
     Tile {

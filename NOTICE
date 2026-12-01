@@ -138,6 +138,30 @@ Bristow-Johnson; formulas, not code). The five presets are ZÆTHERION's own valu
 
 S8 palette catalogue: adapters/common/palette_sources.py reads installed Serpantinum and DMS JSON at runtime; no theme files or upstream implementation are bundled. The Amoled Black fallback repeats the DMS colour values already used by view/ui/Design.qml (DMS MIT notice above). The ten AMOLED studies and palette picker implementation are original ZÆTHERION work.
 
+impasto (GPL-3.0, Copyright (C) 2026 Andreu Massanet)
+------------------------------------------------------
+Fluid / Confluence is based on impasto, https://github.com/andreumassanet/impasto
+(DECISIONS Z246). Thanks to Andreu Massanet for the shell this port follows.
+The licence text is licenses/impasto-GPL-3.0.txt. Source revision for every
+file below: 311b808afaef4f5eb729fbbd4df8ed7e1db77bdb, home/.config/quickshell/.
+Each adapted file keeps impasto's header and carries an "Adapted for
+ZÆTHERION, <date>: <what changed>" line (GPL-3.0 section 5a).
+- view/fluid/impasto/: Island (bar/widgets/DynamicIsland.qml), RestBand
+  (bar/island/IslandRest.qml with the bar's side modules), Glance
+  (bar/island/IslandSummary.qml), LauncherList (bar/island/LauncherPanel.qml),
+  Desktop (desktop/Desktop.qml), WidgetFace, Instrument, MusicCard, Record,
+  LyricsFace (desktop/faces/), Bands (desktop/SpectrumBars.qml and
+  spectrum.frag), Waveform (components/Spectrum.qml), Spectrum.js
+  (services/CavaService.qml arithmetic), RingIndicator, UsageBar,
+  NotchFillet, ScreenCorner, TransportKey (components/IconButton.qml), Mark.
+- view/cues/Motion.qml impasto* timings and view/fluid/FluidTokens.qml sizes:
+  values from theme/Theme.qml.
+- tools/fluid-impasto/upstream.py renders the unmodified upstream files from a
+  local checkout for comparison; it copies nothing into this repository.
+No impasto paintings, video wallpapers, fonts, icons or palettes are bundled.
+tools/fluid-impasto/label.png is synthetic fixture cover art added with the
+slice (no match in impasto or this repository; Astra to confirm its origin).
+
 Sounds
 ------
 assets/sounds: alert, notify-critical, osd-tick, hold-charge, power-plug, power-unplug, battery-low, net-up, net-down,

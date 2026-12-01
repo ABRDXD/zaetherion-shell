@@ -49,6 +49,8 @@ FocusScope {
             }
         }
     }
+    Activity { name: "island.morph"; running: widthRun.running || heightRun.running }
+    Activity { name: "island.fade"; running: restRun.running || fieldRun.running }
     Timer { id: dwell; interval: 80; onTriggered: if (!island.held && !island.opened && !island.landing && pointer.hovered) island.glance = true }
     Timer { id: grace; interval: 260; onTriggered: if (!pointer.hovered) island.glance = false }
 
@@ -77,8 +79,8 @@ FocusScope {
         color: Design.islandFill
         radius: island.opened ? 18 : 20
         topLeftRadius: 0; topRightRadius: 0
-        Behavior on animatedWidth { NumberAnimation { id: widthRun; duration: Motion.impastoMorph; easing.type: Motion.impastoEasing } }
-        Behavior on animatedHeight { NumberAnimation { id: heightRun; duration: Motion.impastoMorph; easing.type: Motion.impastoEasing } }
+        Tween on animatedWidth { NumberAnimation { id: widthRun; duration: Motion.impastoMorph; easing.type: Motion.impastoEasing } }
+        Tween on animatedHeight { NumberAnimation { id: heightRun; duration: Motion.impastoMorph; easing.type: Motion.impastoEasing } }
         HoverHandler {
             id: pointer
             onHoveredChanged: {
@@ -115,7 +117,7 @@ FocusScope {
                 width: Math.min(parent.width, 632); height: FluidTokens.barHeight
                 opacity: island.opened || island.glance ? 0 : 1
                 visible: opacity > 0
-                Behavior on opacity { NumberAnimation { id: restRun; duration: Motion.impastoRestFade; easing.type: Motion.impastoEasing } }
+                Tween on opacity { NumberAnimation { id: restRun; duration: Motion.impastoRestFade; easing.type: Motion.impastoEasing } }
                 RestBand { anchors.fill: parent; host: island.host; now: island.now }
             }
             Loader {
@@ -128,7 +130,7 @@ FocusScope {
                 active: island.opened
                 x: 20; y: 28; width: Math.max(0, parent.width - 40); height: Math.max(0, parent.height - 48)
                 opacity: island.opened ? 1 : 0
-                Behavior on opacity { NumberAnimation { id: fieldRun; duration: Motion.impastoMedium; easing.type: Motion.impastoEasing } }
+                Tween on opacity { NumberAnimation { id: fieldRun; duration: Motion.impastoMedium; easing.type: Motion.impastoEasing } }
                 sourceComponent: LauncherList {
                     core: island.core; apps: island.host.apps
                     clipboard: island.host.clipboard; engine: island.host.launcher

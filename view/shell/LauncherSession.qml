@@ -56,10 +56,13 @@ FocusScope {
             return;
         }
         const seq = ++asked;
+        // Held by reference: a late answer can arrive after the launcher closed and this session went, and
+        // a bare name would then no longer resolve (it threw ReferenceError once the session became its own file).
+        const session = root;
         core.request("launcher.query", { text: inputField.text, limit: rows }, (ok, reply) => {
-            if (seq !== asked) return;
-            coreRows = ok ? reply.rows : [];
-            merge();
+            if (!session || seq !== session.asked) return;
+            session.coreRows = ok ? reply.rows : [];
+            session.merge();
         });
         if (engine?.available && inputField.text.trim() !== "")
             engine.search(inputField.text);

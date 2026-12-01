@@ -6,6 +6,7 @@ Glance 1.0 Glance.qml
 Instrument 1.0 Instrument.qml
 Island 1.0 Island.qml
 LauncherList 1.0 LauncherList.qml
+LyricsFace 1.0 LyricsFace.qml
 Mark 1.0 Mark.qml
 MusicCard 1.0 MusicCard.qml
 NotchFillet 1.0 NotchFillet.qml
@@ -15,4 +16,5 @@ RingIndicator 1.0 RingIndicator.qml
 ScreenCorner 1.0 ScreenCorner.qml
 TransportKey 1.0 TransportKey.qml
 UsageBar 1.0 UsageBar.qml
+Waveform 1.0 Waveform.qml
 WidgetFace 1.0 WidgetFace.qml

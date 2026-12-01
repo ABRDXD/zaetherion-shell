@@ -15,9 +15,13 @@ Singleton {
     readonly property int barHeight: 40
     readonly property int cardRadius: 22
     readonly property int street: 18
-    readonly property string iconFamily: "JetBrainsMono Nerd Font"
+    // Impasto's default fontMono: the Mono cut keeps each glyph to one cell, which sets the icons' size.
+    readonly property string iconFamily: "JetBrainsMono Nerd Font Mono"
     readonly property color widgetText: Design.readable(Design.ink, Design.islandFill)
     readonly property color widgetMuted: Design.readable(Design.muted, Design.islandFill)
+    // Impasto's island indicators, white and dim on the always-black island (Theme.indicator, indicatorDim #4d4d4d).
+    readonly property color indicator: widgetText
+    readonly property color indicatorDim: Qt.tint(Design.islandFill, Qt.alpha(widgetText, 0.3))
     readonly property var widgetInk: ({
         text: widgetText,
         muted: widgetMuted,

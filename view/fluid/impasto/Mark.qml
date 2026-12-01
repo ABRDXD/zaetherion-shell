@@ -1,3 +1,5 @@
+// Glyph mark for the Impasto faces: every icon is set in Theme.fontMono (impasto, github.com/andreumassanet/impasto).
+// Adapted for ZÆTHERION, 2026-12-01: one Text in the Fluid glyph family, centred in its slot.
 import QtQuick
 import qs.view.fluid
 

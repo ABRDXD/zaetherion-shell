@@ -146,7 +146,9 @@ def reference_island(bundle, ref, original, singleton, directory):
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(dynamic)
     (ref/"bar/island/IslandState.qml").write_bytes(original("bar/island/IslandState.qml"))
+    # An import of a folder needs one type in it; the island names none of its modules.
     (ref/"bar/modules").mkdir(exist_ok=True)
+    (ref/"bar/modules/Unused.qml").write_text("import QtQuick\nItem {}\n")
 
     # QML validates every inline Component at compile time, even the never-opened
     # ones. Supply only their outer interfaces, without invoking any host helpers.

@@ -76,7 +76,7 @@ Item {
                 startAngle: -90
                 sweepAngle: root.clamped <= 0 ? 0 : Math.max(2, 360 * root.clamped)
 
-                Behavior on sweepAngle {
+                Tween on sweepAngle {
                     NumberAnimation {
                         duration: root.sweepDuration
                         easing.type: Motion.impastoEasing

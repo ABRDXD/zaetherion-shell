@@ -94,14 +94,13 @@ Item {
             color: Design.islandFill
         }
 
-        // 33⅓ rpm. A RotationAnimator runs on the render thread, and only while
-        // the widget is visible.
-        RotationAnimator on rotation {
-            running: root.playing && root.visible && Motion.driving
-            from: 0
-            to: 360
-            duration: 1800 // scale: one revolution at 33⅓ rpm
-            loops: Animation.Infinite
+        // 33⅓ rpm, only while it plays in Overdrive (Silent is still, Z146; upstream
+        // gates it on Theme.lively). It stops where it is and winds down with the engine.
+        rotation: spin.phase * 360
+        IdleLoop {
+            id: spin
+            scope: root; name: "impasto.record"; enabled: root.playing
+            period: 1800 // scale: one revolution at 33⅓ rpm
         }
     }
 
@@ -113,7 +112,7 @@ Item {
         transformOrigin: Item.TopLeft
         rotation: root.playing ? 32 : 10
 
-        Behavior on rotation { NumberAnimation { duration: Motion.impastoMedium * 2 } }
+        Tween on rotation { NumberAnimation { duration: Motion.impastoMedium * 2 } }
 
         Rectangle {
             x: -2

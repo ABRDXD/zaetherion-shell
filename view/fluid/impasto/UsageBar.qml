@@ -39,9 +39,9 @@ Rectangle {
         radius: height / 2
         color: root.fillColor
 
-        Behavior on width {
+        Tween on width {
             NumberAnimation { duration: Motion.impastoMedium; easing.type: Motion.impastoEasing }
         }
-        Behavior on color { ColorAnimation { duration: Motion.impastoMedium } }
+        Tween on color { ColorAnimation { duration: Motion.impastoMedium } }
     }
 }
