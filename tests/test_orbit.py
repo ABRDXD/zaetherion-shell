@@ -55,6 +55,19 @@ class OrbitTests(unittest.TestCase):
         self.assertGreater(math.hypot(front["x"], front["y"]), 1.3 * math.hypot(back["x"], back["y"]))
         self.assertAlmostEqual(back["opacity"], 0.6)
 
+    def test_retilt_carries_a_resting_ring_onto_any_tilt(self):
+        # The rings are drawn once at the resting tilt and moved to the flight's tilt by one matrix (row-major 4×4,
+        # projective): every resting outline point must land on the same point of the outline at the new tilt.
+        worst = self.run_js("""(() => { let worst = 0;
+            for (const e of [31, 38, 45, 60]) { const rest = view(45, 420), v = view(e, 420), m = retilt(rest, v);
+              for (const r of [120, 260, 420]) { const a = outline(r, 0, 0, rest, 24), b = outline(r, 0, 0, v, 24);
+                for (const half of ['back', 'front']) a[half].forEach((p, i) => {
+                  const w = m[12] * p.x + m[13] * p.y + m[15];
+                  const x = (m[0] * p.x + m[1] * p.y + m[3]) / w, y = (m[4] * p.x + m[5] * p.y + m[7]) / w;
+                  worst = Math.max(worst, Math.hypot(x - b[half][i].x, y - b[half][i].y)); }); } }
+            return worst; })()""")
+        self.assertLess(worst, 1e-6)
+
     def test_a_raised_tile_stands_on_a_stalk_above_its_foot(self):
         centred, aside = self.run_js("[project(200, Math.PI / 2, 0, 0, view(45, 300), 40), project(200, 0.3, 0, 0, view(45, 300), 40)]")
         lean = lambda p: math.degrees(math.atan2(p["x"] - p["gx"], p["gy"] - p["y"]))
@@ -133,7 +146,7 @@ class FlightKeepsTheOrbitQuiet(unittest.TestCase):
         output = cuetest.run("FlightQuietTest.qml", timeout=120)
         self.assertIn("CUE_DONE", output, output[-2000:])
         self.assertEqual([line for line in output.splitlines() if "CUE_FAIL" in line], [])
-        for name in ("flight.dives", "flight.enter.quiet", "flight.rings.geometry"):
+        for name in ("flight.dives", "flight.enter.quiet", "flight.rings.still"):
             self.assertIn(f"CUE_PASS {name}", output)
 
 

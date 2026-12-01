@@ -57,6 +57,17 @@ function outline(r, cx, cy, v, steps) {
     return { back: back, front: front };
 }
 
+// The plane drawn at view `from`, redrawn at view `to` (same distance): a projective map, as a row-major 4×4 for a
+// QML Matrix4x4. On the plane (h = 0) a point is (x − SHEAR·sin·z, sin·z) / (1 − cos·z/d), so `to` after the inverse of
+// `from` is this. Lets the rings be drawn once and only re-tilted in flight (identity when to = from).
+function retilt(from, to) {
+    var q = to.sin / from.sin;
+    return [1, SHEAR * (1 - q), 0, 0,
+            0, q, 0, 0,
+            0, 0, 1, 0,
+            0, (from.cos - to.cos) / (to.d * from.sin), 0, 1];
+}
+
 // The unit system's extent (outer radius 1) at an elevation: under perspective it is not centred. `near`
 // and `far` are the perspective scales at the front and at the back.
 function bounds(elevation) {

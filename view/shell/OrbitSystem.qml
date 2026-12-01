@@ -909,20 +909,20 @@ FocusScope {
     // The orbits on the plane, through the camera: the far half faint and dashed, the near half stronger.
     // The current room's orbit is in the signal colour, the highlighted one's in ink. Each fades in with
     // its tile's rise.
-    // Drawn round (0, 0) and moved to the centre. The tilt swings in flight, so the outlines are rebuilt every frame
-    // there: at half the steps (5° a segment, under a pixel off a true ellipse at these radii), and full again at rest.
+    // Drawn round (0, 0) and moved to the centre, once, at the resting tilt. While a flight swings the tilt they are
+    // re-tilted by one projective matrix (Orbit.retilt, exact on the plane) instead of handed new outlines every frame,
+    // which was most of a flight's remaining GUI work (tools/measure/flight_frames.py). Only the strokes' width
+    // follows the tilt for that moment; at rest the matrix is the identity.
     Shape {
         id: orbits
         x: root.cx
         y: root.cy
         z: 0
-        // At rest the curve renderer (smooth, antialiased). While the tilt swings the 18 dashed halves are rebuilt every
-        // frame, and the curve renderer's processing of them was most of a flight's GUI work, so in flight they take the
-        // plain geometry renderer (tools/measure/flight_frames.py: median 8.2 → 4.0 ms a frame).
-        readonly property bool swinging: root.elevation !== Orbit.ELEVATION
-        preferredRendererType: swinging ? Shape.GeometryRenderer : Shape.CurveRenderer
-        readonly property int steps: swinging ? 36 : 72
-        readonly property var outlines: root.radii.map(r => Orbit.outline(r, 0, 0, root.camView, steps))
+        preferredRendererType: Shape.CurveRenderer
+        readonly property var outlines: root.radii.map(r => Orbit.outline(r, 0, 0, root.restView, 72))
+        transform: Matrix4x4 {
+            matrix: Qt.matrix4x4(Orbit.retilt(root.restView, root.camView))
+        }
         Instantiator {
             model: root.rooms.length
             delegate: ShapePath {
