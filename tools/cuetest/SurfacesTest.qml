@@ -48,6 +48,20 @@ ShellRoot {
     }
     Item { id: replaySpot; width: 10; height: 10; parent: tray }
     Appear { id: again; shown: true; scope: replaySpot; name: "test.replay"; fromX: 1; fromY: 0; distance: 40 }
+    FloatingWindow {
+        implicitWidth: 200; implicitHeight: 200; visible: true
+        KeyedModel { id: keyed; source: root.rows }
+        ListView {
+            id: rowList
+            anchors.fill: parent
+            model: keyed
+            add: ListArrive {}
+            remove: ListLeave {}
+            displaced: ListShift {}
+            delegate: Rectangle { required property var modelData; objectName: "row-" + modelData.id; width: 200; height: 30 }
+        }
+    }
+    property var rows: [{ id: "a" }, { id: "b" }]
     property string track: "First Light"
     readonly property Item trayRows: tray.children.find(c => c.hasOwnProperty("currentIndex")) ?? null
 
@@ -149,6 +163,24 @@ ShellRoot {
                     Motion.reduced = false;
                     done();
                 }));
+            });
+            // A list row rises into place with weight (past rest, then exactly at rest); the rows below make room.
+            steps.push(done => {
+                root.rows = [{ id: "c" }, { id: "a" }, { id: "b" }];
+                after(20, () => {
+                    const row = root.find(rowList.contentItem, "row-c"), below = root.find(rowList.contentItem, "row-b");
+                    if (!row || !below) { check("list.arrives.found", false, rowList.contentItem.children.map(c => c.objectName)); done(); return; }
+                    let highest = Infinity;
+                    const watch = () => { highest = Math.min(highest, row.y); };
+                    row.yChanged.connect(watch);
+                    check("list.arrives.below", row.y > 0, row.y);
+                    after(600, () => {
+                        row.yChanged.disconnect(watch);
+                        check("list.arrives.weight", highest < 0, highest);
+                        check("list.arrives.lands", row.y === 0 && row.opacity === 1 && below.y === 60, [row.y, row.opacity, below.y]);
+                        done();
+                    });
+                });
             });
             // The track card rises in when it first shows, and a new title is carried in.
             steps.push(done => {
