@@ -43,6 +43,13 @@ Item {
             font.pixelSize: face.daySize
             font.letterSpacing: 15 + face.trackingOffset
             color: face.typeInk
+            opacity: 0   // measured and read here; drawn by its Replace, so a new day carries in at midnight (Z247)
+        }
+        Replace {
+            anchors.centerIn: day
+            width: sheet.width; height: day.height
+            value: day.text; axis: "y"; sense: 1; fluid: true; name: "clock.day"
+            delegate: Text { property var value; text: value ?? ""; horizontalAlignment: Text.AlignHCenter; font: day.font; color: day.color }
         }
         Item {
             anchors.horizontalCenter: parent.horizontalCenter
@@ -56,6 +63,12 @@ Item {
                 font.family: face.detailFamily
                 font.pixelSize: face.detailSize
                 color: day.color
+                opacity: 0   // drawn by its Replace (Z247)
+            }
+            Replace {
+                x: date.x; y: date.y; width: date.implicitWidth + 40; height: date.height
+                value: date.text; axis: "y"; sense: 1; fluid: true; name: "clock.date"; order: 1
+                delegate: Text { property var value; text: value ?? ""; font: date.font; color: day.color }
             }
             Text {
                 id: time
