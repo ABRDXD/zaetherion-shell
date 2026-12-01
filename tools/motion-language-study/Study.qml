@@ -49,6 +49,11 @@ ShellRoot {
         Motion.edge = traits.includes("edge");
         Motion.weight = traits.includes("weight");
         Motion.impact = traits.includes("impact");
+        Motion.wind = traits.includes("wind");
+        Motion.squash = traits.includes("squash");
+        Motion.depth = traits.includes("depth");
+        Motion.snap = traits.includes("snap");
+        Motion.sound = traits.includes("sound");
         Motion.edgeColor = Design.accent;
         root.play();
     }
@@ -69,6 +74,11 @@ ShellRoot {
         [5.8, () => { root.playing = false; root.play(); }],
         [6.9, () => Qt.quit()]]
     property int next: 0
+    // Sounds the shell would play, on the clip's clock (render.py hands them to the page).
+    Connections {
+        target: Motion
+        function onSounded(kind, strength) { if (kind === "tick" || strength >= 3) console.log("ML_SOUND", root.frame / root.fps, kind, strength); }
+    }
 
     FloatingWindow {
         implicitWidth: 1600

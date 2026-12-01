@@ -73,6 +73,11 @@ def record(direction, form, palette, reduced, out: Path, slow: float, traits: st
             raise RuntimeError(log[-3000:])
         desks = [Image.open(p).convert("RGB") for p in shots]
         name = f"{direction}{''.join('+' + t for t in traits.split(',') if t)}-{form}-{palette_name(palette)}-{'reduced' if reduced else 'normal'}"
+        # When the shell would sound (Motion.sound): the page plays them on its clock.
+        sounds = [[float(t), kind, float(k)] for line in log.splitlines() if "ML_SOUND" in line
+                  for t, kind, k in [line.split("ML_SOUND", 1)[1].split()]]
+        (out / "sounds").mkdir(exist_ok=True)
+        (out / "sounds" / f"{name}.json").write_text(json.dumps(sounds))
         for surface, (box, scale) in SURFACES.items():
             size = (round((box[2] - box[0]) * scale), round((box[3] - box[1]) * scale))
             clips = [d.crop(box).resize(size, Image.LANCZOS) for d in desks]
@@ -98,6 +103,7 @@ def write_index(out: Path):
                 durations.append(im.info.get("duration") or 1000 // FPS)
         index[f"{clip.parent.name}/{clip.name}"] = durations
     index["__total"] = max((sum(d) for d in index.values()), default=0) / 1000
+    index["__sounds"] = {f.stem: json.loads(f.read_text()) for f in sorted(out.glob("sounds/*.json"))}
     (out / "index.json").write_text(json.dumps(index))
 
 

@@ -551,7 +551,8 @@ FocusScope {
         width: Math.min(parent.width, item?.implicitWidth ?? 0)
         height: item?.implicitHeight ?? 0
         active: !!root.shownEvent
-        opacity: root.selfArriving ? eventFade.value : root.arrivingOpacity
+        // A notice arrives itself (Arrive), but still waits for the rest face to clear: never both at once.
+        opacity: root.arrivingOpacity
         transform: Translate { y: root.carrying && !root.selfArriving ? root.edgeSign * (1 - root.eventIn) * root.eventTravel : 0 }
         sourceComponent: IslandExpansion {
             event: root.shownEvent
