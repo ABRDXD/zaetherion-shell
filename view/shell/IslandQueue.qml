@@ -1,6 +1,8 @@
 import QtQuick
+import qs.view.cues
 
-// The queue owns dwell time. Pre-emption and notification hover preserve the remaining time.
+// The queue owns dwell time. Pre-emption and notification hover preserve the remaining time. Dwells stretch with
+// Motion.timeScale, as Motion.dwell does (a slowed recording keeps them in proportion).
 QtObject {
     id: root
     property var entries: []
@@ -14,6 +16,7 @@ QtObject {
         return entries.length > 0 && entries[0].priority <= ceiling ? entries[0] : null;
     }
     property double deadline: 0
+    readonly property real stretch: Motion.timeScale
     function isPaused(): bool {
         const shown = head();
         return hovered && (shown?.kind === "notification" || shown?.kind === "critical");
@@ -22,7 +25,7 @@ QtObject {
     function snapshot(now: double): var {
         // The deadline belongs to the head, which may have just dropped below the ceiling.
         if (entries.length === 0 || deadline === 0) return entries.slice();
-        return [Object.assign({}, entries[0], { remaining: Math.max(0, deadline - now) })].concat(entries.slice(1));
+        return [Object.assign({}, entries[0], { remaining: Math.max(0, deadline - now) / stretch })].concat(entries.slice(1));
     }
 
     function schedule(now: double): void {
@@ -30,8 +33,8 @@ QtObject {
         deadline = 0;
         const shown = head();
         if (!shown || isPaused() || shown.remaining === null) return;
-        deadline = now + shown.remaining;
-        expiry.interval = Math.max(1, shown.remaining);
+        deadline = now + shown.remaining * stretch;
+        expiry.interval = Math.max(1, shown.remaining * stretch);
         expiry.start();
     }
 
