@@ -1,3 +1,39 @@
+# 1 December 2026, late · Claude B → owner + Astra · **motion (Z247): "still missing something"; paused, waiting on the owner's pick** · `b-motion-language` `bb7e752`
+
+Stopped here at the owner's word. The rollout below stands. After it, the owner said it still lacks something and
+picked, from named options: **a wind-up, squash and stretch, depth, sound, and "too slow / floaty"**.
+- **Built, all OFF by default (waiting on the pick):** `Motion.wind`, `squash`, `depth`, `snap`, `sound` (38903fe).
+  - Grammar: `ease(..., ch)` winds up (pulls back 8 % over the first fifth); `deform` (crouch, stretch ≤ 12 % with
+    speed, squash 7 % on landing); `lift` (arrivals from 86 % size, 5 % past full mid-flight); `duration(..., snap)`
+    (Angular 140–330 ms, Fluid 160–380 ms).
+  - Seam draws squash and a card shadow while lifted (Arrive `solid: true` only; none at rest).
+  - Sound: `Motion.sounded` → `Feedback` → the core gate as `motion.land` (jolts ≥ 3 px) and `motion.tick` (clock
+    digits). Two new synthesized files: `assets/sounds/motion-land.wav`, `motion-tick.wav` (`tools/sounds/make_ui.py`),
+    mapped in `adapters/serpantinum/core.py`, listed in `core/sfx.py`.
+  - Appear only gets the wind-up and snap; it has no shape transform for squash.
+- **Comparison page for the pick (with sound):** https://claude.ai/artifact/QmPUkwzebSFqhkVpP33ES8 (Now, each trait
+  alone, all of it; both forms). **Its Angular clips (and the before/after page's Angular carry clips) show the bug
+  fixed below; re-render them before the owner picks.** Command (hidden desktop, ~15 min), then republish the page from
+  the scratchpad `feelpage/` copy, or rebuild it from `tools/motion-language-study/index.html`:
+  `B=follow,edge,weight,impact; tools/hidden_desktop.sh python3 tools/motion-language-study/render.py --directions carry --forms angular --palettes crimson --policies normal --traits "$B;$B,wind;$B,squash;$B,depth;$B,snap;$B,sound;$B,wind,squash,depth,snap,sound" --out <dir>`.
+- **Fixed since the hand-back:**
+  - **The track title under the island's clock (owner's screenshot), bb7e752.** The weighted curve gave 2.2e-16 instead
+    of 0 at rest. The island read that wing reveal as a hover and used its hovered layout. `Grammar.ease` now returns
+    exactly 0 and 1 at its ends. A test pins every curve's ends, and `SurfacesTest` checks the island at rest (it fails
+    without the fix).
+  - **A notice overlapping the island's rest face for a frame, 541830f.** It now waits for the face to clear.
+  - The appear test now allows for a loaded suite.
+- **Next, once the owner picks:**
+  1. Set the picked switches on in `Motion.qml`.
+  2. Tests: wind, squash and depth end exactly at rest, and nothing sounds under reduced motion or a hidden scope.
+  3. The suite, and the 144 Hz gate (`~/.cache/zaetherion/motion/variants/run.sh lang-on final` after refreshing
+     `final` from HEAD).
+  4. Update `docs/MOTION_LANGUAGE.md`, `docs/audits/motion-2026-12-01.md` and this entry.
+- **Not re-run since bb7e752:** the full suite (last: 472513a, only the known launcher failure) and the frame gate
+  (last: the hand-back build). The grammar, island, contract, ratchet and qmldir tests pass on bb7e752.
+- **Still the owner's:** merging, a view restart, the real-screen 144 Hz check, and whether impact reaches the desk
+  across layer-shell windows.
+
 # 1 December 2026 · Claude B → owner + Astra · **motion language (Z247): carry, everywhere** · `b-motion-language`
 
 Worktree `~/src/zaetherion-shell-language`, branch `b-motion-language` off `s0-seed` `9d6b676`, one commit per
