@@ -22,7 +22,9 @@ DEFAULT_POSE = {"column": 2, "span": 8, "y": 0.42, "angle": 0}  # the clock's
 # Each widget's smallest span and default pose. The music widget (Z245, shown while a player is) sits centred under
 # the clock: four columns (605 × 252 on 1920 × 1080; six were too big, owner 29 Nov), its centre at 71 %.
 WIDGETS = {"clock": {"minSpan": 3, "pose": DEFAULT_POSE},
-           "music": {"minSpan": 3, "pose": {"column": 4, "span": 4, "y": 0.71, "angle": 0}}}
+           "music": {"minSpan": 3, "pose": {"column": 4, "span": 4, "y": 0.71, "angle": 0}},
+           # Angular desktop notes (Z245, Astra's face): top right, clear of the clock and the island.
+           "notes": {"minSpan": 2, "pose": {"column": 9, "span": 3, "y": 0.16, "angle": 0}}}
 # The ink is "auto" (owner, 25 Nov): the palette's ink or background, whichever reads on the wallpaper.
 FACE = {"spacing": "original", "date": "full", "hours": 24, "ink": "auto"}
 VERSION = 2

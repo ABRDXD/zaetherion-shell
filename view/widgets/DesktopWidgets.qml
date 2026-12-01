@@ -20,6 +20,9 @@ Scope {
     // The host's media and lyrics domains, for the music widget (Z245); without them it never shows.
     property var hostMedia: null
     property var hostLyrics: null
+    // Desktop notes' entries for the Angular face. shortcut: nothing feeds it live yet (null hides the widget);
+    // S1's vault (Claude B, unmerged) hooks in here.
+    property var notes: null
     // The whole host, for Fluid's Impasto widget board (Z246), which reads power, system and network too.
     property var host: null
     signal musicShown()
@@ -206,6 +209,7 @@ Scope {
                     item.stage.media = Qt.binding(() => root.hostMedia);
                     item.stage.lyrics = Qt.binding(() => root.hostLyrics);
                     item.stage.host = Qt.binding(() => root.host);
+                    item.stage.notes = Qt.binding(() => root.notes);
                     item.stage.musicShown.connect(root.musicShown);
                     item.stage.clockHidden = Qt.binding(() => slot.arriving || !root.arrivalChecked);
                 }
@@ -227,6 +231,7 @@ Scope {
                         media: root.hostMedia
                         lyrics: root.hostLyrics
                         host: root.host
+                        notes: root.notes
                         monitor: slot.monitor
                         clockHidden: slot.arriving
                         presence: deskIn.value

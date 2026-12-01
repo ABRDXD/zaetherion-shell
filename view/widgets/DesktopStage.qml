@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.view.ui
 import qs.view.widgets.music
+import qs.view.widgets.notes
 import qs.view.fluid.impasto as Impasto
 import "DesktopGrid.js" as Grid
 
@@ -39,6 +40,22 @@ Item {
     // Fluid draws Impasto's widget board in place of the clock and music card (Z246) when the host is given.
     property var host: null
     readonly property bool impasto: Design.fluid && host !== null
+    // Angular desktop notes (Z245): the host's entries [{id, title, body}], or null while it has none to give
+    // (no widget). An empty list is the empty collection. A click turns to the next entry.
+    property var notes: null
+    property int noteIndex: 0
+    readonly property var note: {
+        const count = root.notes?.length ?? 0;
+        if (!count) return null;
+        const i = ((root.noteIndex % count) + count) % count;
+        return Object.assign({}, root.notes[i], { ordinal: i + 1, count: count });
+    }
+    readonly property var notesPose: widgets?.monitors?.[monitor]?.notes ?? widgets?.defaults?.notes
+        ?? ({ column: 9, span: 3, y: 0.16, angle: 0 })
+    readonly property rect notesRect: {
+        const r = Grid.rect(notesPose, width, height, Grid.NOTES_RATIO);
+        return Qt.rect(r.x, r.y, r.width, r.height);
+    }
     // The lyrics are among the host's deferred domains: the music widget asks for them when it appears.
     signal musicShown()
     // While the login lands into it (Z55) the clock is drawn by the login, then shown here.
@@ -124,5 +141,22 @@ Item {
         // Its music and lyrics faces read the deferred domains, as the music card does.
         onLoaded: Qt.callLater(root.musicShown)
         sourceComponent: Impasto.Desktop { host: root.host }
+    }
+
+    Loader {
+        id: notesLoader
+        objectName: "desktopNotes"
+        active: !Design.fluid && root.notes !== null
+        x: root.notesRect.x
+        y: root.notesRect.y
+        width: root.notesRect.width
+        height: root.notesRect.height
+        rotation: root.notesPose.angle
+        visible: widgetsIn.present
+        opacity: widgetsIn.value * root.presence
+        sourceComponent: AngularNotes {
+            note: root.note
+            TapHandler { onTapped: root.noteIndex++ }
+        }
     }
 }

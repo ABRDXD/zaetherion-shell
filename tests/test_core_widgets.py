@@ -22,6 +22,7 @@ class WidgetsTests(unittest.TestCase):
         self.assertEqual(snap["defaults"]["clock"], DEFAULT_POSE)
         # Z245: the music widget has its own place, under the clock.
         self.assertEqual(snap["defaults"]["music"], {"column": 4, "span": 4, "y": 0.71, "angle": 0})
+        self.assertEqual(snap["defaults"]["notes"], {"column": 9, "span": 3, "y": 0.16, "angle": 0})
         self.assertEqual(snap["minSpan"]["music"], 3)
         self.assertEqual(snap["face"], FACE)
         self.assertFalse((self.dir / "widgets.json").exists())
@@ -55,7 +56,7 @@ class WidgetsTests(unittest.TestCase):
             with self.assertRaises(OpError, msg=monitor):
                 w.place(monitor, "clock", 0, 4, 0.5, 0)
         with self.assertRaises(OpError):
-            w.place("DP-1", "notes", 0, 4, 0.5, 0)
+            w.place("DP-1", "weather", 0, 4, 0.5, 0)
 
     def test_a_new_layout_starts_as_a_copy_and_switching_keeps_each(self):
         w = Widgets(self.dir)
