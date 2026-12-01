@@ -12,12 +12,13 @@ Item {
     property string detail: ""
     property bool inverted: false
     property bool flash: false
-    // Track-change text fades in with the swap role.
+    // A track card (Z247): it arrives in the language when it first shows, and a new title is carried in.
     property bool fade: false
     signal activated()
     implicitWidth: Math.max(140, row.implicitWidth + 24, detailText.visible ? detailText.implicitWidth + 24 : 0)
     implicitHeight: column.implicitHeight + 16
     opacity: fade ? entrance.value : 1
+    transform: fade ? [entrance.shift] : []
 
     FFrame {
         anchors.fill: parent
@@ -52,7 +53,22 @@ Item {
                 text: root.value
                 font.pixelSize: Design.readout
                 font.capitalization: Font.MixedCase
-                color: root.inverted ? Design.background : Design.ink
+                // Kept for the row's layout and baseline; with `fade` the Replace inside shows the words.
+                color: root.fade ? "transparent" : root.inverted ? Design.background : Design.ink
+                Replace {
+                    visible: root.fade
+                    width: valueText.width
+                    height: valueText.height
+                    value: root.value
+                    axis: "y"; fluid: Design.fluid; name: "satellite.value"; scope: root
+                    delegate: FText {
+                        property var value
+                        text: value ?? ""
+                        font.pixelSize: Design.readout
+                        font.capitalization: Font.MixedCase
+                        color: root.inverted ? Design.background : Design.ink
+                    }
+                }
             }
         }
         FText {
@@ -82,24 +98,18 @@ Item {
         attack: Motion.feedback
         release: Motion.swap
     }
-    Cue {
-        id: entrance
-        scope: root
-        on: true
-        name: "satellite.fade"
-        enter: Motion.swap
-        easing: Motion.roles.swap.easing
-    }
+    Appear { id: entrance; shown: !root.fade || root.entering; scope: root; name: "satellite.fade" }
     // The arrival plays once, when the card first becomes live (its surface may map a frame later).
     property bool arrived: false
+    property bool entering: false
     function arrive() {
         if (arrived || !pulse.live)
             return;
         arrived = true;
         if (flash)
             pulse.trigger();
-        if (fade)
-            entrance.replay();
+        // A tick later, once the parts are ready, so the entrance moves instead of starting at its target.
+        Qt.callLater(() => root.entering = true);
     }
     Connections {
         target: pulse

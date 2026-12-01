@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import qs.adapters.fixture
+import qs.view.satellites
 import qs.view.cues
 import qs.view.shell
 import qs.view.ui
@@ -27,6 +28,11 @@ ShellRoot {
             entries: [{ id: "a", label: "Open" }, { id: "more", label: "More", children: [{ id: "b", label: "Inner" }] }]
         }
     }
+    FloatingWindow {
+        implicitWidth: 300; implicitHeight: 120; visible: true
+        Loader { id: cardLoader; active: false; sourceComponent: SatelliteCard { fade: true; value: root.track } }
+    }
+    property string track: "First Light"
     readonly property Item trayRows: tray.children.find(c => c.hasOwnProperty("currentIndex")) ?? null
 
     // A submenu comes in from the side it opens to (right); going back, the parent comes from the left.
@@ -85,6 +91,22 @@ ShellRoot {
                 check("palette.reduced", Qt.colorEqual(Design.background, "#102030") && Motion.active === 0, Motion.activeNames);
                 Motion.reduced = false;
                 done();
+            });
+            // The track card rises in when it first shows, and a new title is carried in.
+            steps.push(done => {
+                const seen = new Set();
+                const watch = () => Motion.activeNames.forEach(n => seen.add(n));
+                Motion.activeNamesChanged.connect(watch);
+                cardLoader.active = true;
+                after(30, () => untilIdle(() => {
+                    Motion.activeNamesChanged.disconnect(watch);
+                    check("satellite.arrives.reports", seen.has("satellite.fade"), [...seen]);
+                    const card = cardLoader.item;
+                    check("satellite.arrives.lands", card.opacity === 1 && card.transform[0].y === 0, [card.opacity, card.transform[0].y]);
+                    root.track = "Second Light";
+                    check("satellite.title.reports", Motion.activeNames.includes("satellite.value"), Motion.activeNames);
+                    after(30, () => untilIdle(done));
+                }));
             });
             steps.push(done => {
                 Motion.reduced = true;
