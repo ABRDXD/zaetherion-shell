@@ -40,6 +40,13 @@ on `tools/hidden_desktop.sh` (`ipc call island-fixture launcher|clips|session|st
 **Next surface (inventory):** Notifications and levels (`bar/island/NotificationLayer.qml`, `OsdLayer.qml` →
 IslandEvents/IslandQueue), so the hybrid hand-over stops being visible most often.
 
+**Also today · Angular desktop notes (`b76b892`):** Astra's approved face is on the Angular desk, top right
+(core widget `notes`, its own pose), shown only while the host gives entries; a click turns the page.
+**Claude B:** the one open line is S1's vault → `DesktopWidgets.notes` (`[{id, title, body}]`); live it is null, so
+nothing shows yet. The desktop editor can't move notes yet. **Before I touch the orbit rings** (`OrbitSystem.qml`,
+`Shell.qml`): your `2e43407` and `6fb6233` are on `b-motion-language`, not here. I'll wait for them to reach
+`s0-seed`, or the owner says to bring them over.
+
 **Checks:** `tools/suite`: `Ran 1524 tests in 245.499s on 6 workers`, exit 0 (`test_launcher_view` passes). Catalogue `--check`: no change above the threshold; Angular sheets identical.
 
 # 30 November 2026 · Fluid / Confluence: use the whole Impasto shell as the base (Z246)
