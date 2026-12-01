@@ -46,6 +46,26 @@ ShellRoot {
             }));
         };
     }
+    // A new palette blends in from the one showing: mid-way the background is neither, then it lands exactly.
+    function paletteStep(label, to) {
+        return done => {
+            const was = String(Design.background);  // a copy: a read colour follows its property
+            let between = false;
+            const watch = () => {
+                const b = Design.background;
+                if (!Qt.colorEqual(b, was) && !Qt.colorEqual(b, to)) between = true;
+            };
+            Design.backgroundChanged.connect(watch);
+            Design.selection = Object.assign({}, Design.palette, { background: to });
+            check("palette." + label + ".reports", Motion.activeNames.includes("design.palette"), Motion.activeNames);
+            after(30, () => untilIdle(() => {
+                Design.backgroundChanged.disconnect(watch);
+                check("palette." + label + ".between", between, null);
+                check("palette." + label + ".lands", Qt.colorEqual(Design.background, to), String(Design.background));
+                done();
+            }));
+        };
+    }
     Component.onCompleted: {
         Design.source = fixture.palette;
         after(300, () => {
@@ -55,6 +75,17 @@ ShellRoot {
                 steps.push(trayStep(form + ".in", () => tray.showSubMenu(tray.entries[1]), 1));
                 steps.push(trayStep(form + ".back", () => tray.goBack(), -1));
             }
+            steps.push(done => { Design.form = "angular"; done(); });
+            steps.push(paletteStep("angular", "#203040"));
+            steps.push(done => { Design.form = "fluid"; done(); });
+            steps.push(paletteStep("fluid", "#402010"));
+            steps.push(done => {
+                Motion.reduced = true;
+                Design.selection = Object.assign({}, Design.palette, { background: "#102030" });
+                check("palette.reduced", Qt.colorEqual(Design.background, "#102030") && Motion.active === 0, Motion.activeNames);
+                Motion.reduced = false;
+                done();
+            });
             steps.push(done => {
                 Motion.reduced = true;
                 tray.showSubMenu(tray.entries[1]);
