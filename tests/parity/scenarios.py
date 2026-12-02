@@ -516,7 +516,7 @@ def _reply(peer, op, **args):
     return reply
 
 
-@scenario("1b", ops=("widgets.place", "widgets.layout", "widgets.reset", "widgets.show"), topics=("widgets",))
+@scenario("1b", ops=("widgets.place", "widgets.layout", "widgets.reset", "widgets.show", "widgets.board"), topics=("widgets",))
 def widgets_ops(core, rec):
     peer = core.client()
     rec.see("fresh", peer.subscribe("widgets")["snapshots"]["widgets"])
@@ -563,6 +563,14 @@ def widgets_ops(core, rec):
     rec.see("hidden", peer.request("widgets.show", on=False))
     rec.see("shown", peer.request("widgets.show", on=True))
     rec.see("reset an untouched face", peer.request("widgets.reset"))
+    block = {"key": "volume", "id": "volume", "col": 2, "row": 0, "size": "2x1"}
+    for label, blocks in (("board not a list", "x"), ("a key twice", [block, block]), ("col 8", [{**block, "col": 8}]),
+                          ("row bool", [{**block, "row": True}]), ("size 9x9", [{**block, "size": "9x9"}]),
+                          ("key with a space", [{**block, "key": "a b"}]), ("49 blocks", [{**block, "key": f"k{i}"} for i in range(49)])):
+        rec.see(label, _reply(peer, "widgets.board", blocks=blocks))
+    rec.see("a board arranged", peer.request("widgets.board", blocks=[block]))
+    rec.see("an empty board", peer.request("widgets.board", blocks=[]))
+    rec.see("the default again", peer.request("widgets.board"))
     peer.close()
     rec.file("widgets.json", core.state_bytes("widgets.json"))
 

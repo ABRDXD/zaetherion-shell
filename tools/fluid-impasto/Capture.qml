@@ -31,6 +31,16 @@ Item {
         onTriggered: {
             if (demo.mode === "launcher") { host.keybinds.appsPressed(); settle.start(); return }
             if (demo.mode === "controls" && !demo.reference) { edge.toggleControls(); settle.start(); return }
+            // Arranging, with one block hovered so its badge and handle show.
+            if (demo.mode === "arrange" && !demo.reference) {
+                edge.toggleControls()
+                Qt.callLater(() => {
+                    edge.controlsPanel.edit(true)
+                    const media = find(edge.controlsPanel, "controlsBlock-media")
+                    input.mouseMove(media, media.width / 2, media.height / 2, 0, Qt.NoButton, Qt.NoModifier)
+                })
+                settle.start(); return
+            }
             if (["sound", "power", "wifi", "bluetooth"].includes(demo.mode) && !demo.reference) { edge.toggleControls(); edge.page = demo.mode; settle.start(); return }
             // Ours only: upstream.py has no notification or OSD service to drive.
             if (demo.mode === "notification" && !demo.reference) {
@@ -304,6 +314,43 @@ Item {
                 input.mouseClick(neighbour, neighbour.width / 2, neighbour.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
                 check(settings[settings.length - 1] === "wifi" && !edge.controlsOpen, "a new secured network opens Wi-Fi settings")
                 check(!host.network.calls.some(c => c.method === "connect" && c.args[0] === "neighbour"), "and doesn't join without a password")
+                input.mouseClick(edge.body, edge.body.width / 2, 16, Qt.LeftButton, Qt.NoModifier, 0)
+            }],
+            // Arranging (Impasto's right click on the board).
+            [450, () => {
+                const grid = find(edge.controlsPanel, "controlsGrid")
+                input.mouseClick(grid, 3, 3, Qt.RightButton, Qt.NoModifier, 0)
+                check(edge.controlsPanel.editing && edge.controlsOpen, "a right click on the board starts arranging")
+                const media = find(edge.controlsPanel, "controlsBlock-media")
+                input.mouseMove(media, media.width / 2, media.height / 2, 0, Qt.NoButton, Qt.NoModifier)
+            }],
+            [250, () => {
+                const media = find(edge.controlsPanel, "controlsBlock-media")
+                const badge = find(media, "blockRemove")
+                check(badge.visible, "hovering a block shows its remove badge")
+                input.mouseClick(badge, badge.width / 2, badge.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
+                check(!edge.controlsPanel.blocks.some(b => b.id === "media"), "the badge removes the block")
+                const volume = find(edge.controlsPanel, "controlsBlock-volume")
+                input.mousePress(volume, 20, 20, Qt.LeftButton, Qt.NoModifier, 0)
+                for (let step = 1; step <= 8; step++) input.mouseMove(volume, 20 + step * 38, 20 - step * 28.5, 10, Qt.LeftButton, Qt.NoModifier)
+            }],
+            [100, () => {
+                const landing = find(edge.controlsPanel, "controlsLanding")
+                check(landing.visible && edge.controlsPanel.landing?.col === 2 && edge.controlsPanel.landing?.row === 0, "a held block lights where it lands")
+                const volume = find(edge.controlsPanel, "controlsBlock-volume")
+                input.mouseRelease(volume, 20, 20, Qt.LeftButton, Qt.NoModifier, 0)
+                const row = edge.controlsPanel.rowOf("volume")
+                check(row.col === 2 && row.row === 0, "a drop moves the block to that cell")
+                const weather = find(edge.controlsPanel, "controlsBlock-weather")
+                input.mouseWheel(weather, weather.width / 2, weather.height / 2, Qt.NoButton, Qt.NoModifier, 0, -120, 0)
+                check(edge.controlsPanel.rowOf("weather").size === "2x3", "the wheel steps to the next size")
+                check(find(edge.controlsPanel, "tile-wifi").enabled === false, "faces can't be pressed while arranging")
+                input.keyClick(Qt.Key_Escape, Qt.NoModifier, 0)
+                check(!edge.controlsPanel.editing && edge.controlsOpen, "Escape leaves arranging first")
+                edge.controlsPanel.restore()
+                check(edge.controlsPanel.blocks.length === 8 && edge.controlsPanel.rowOf("volume").col === 0, "restore brings the default back")
+                input.keyClick(Qt.Key_Escape, Qt.NoModifier, 0)
+                check(!edge.controlsOpen, "then Escape closes")
             }],
             [450, () => host.keybinds.appsPressed()],
             [100, () => {

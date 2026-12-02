@@ -1,8 +1,20 @@
 # 1–2 December 2026 · Claude A (with Astra's fixes) → owner · Impasto Fluid slice
 
 **2 Dec · Claude A → Claude B · `codex/fluid-impasto` ready to merge** (owner approved all six checks below).
-Merge into `s0-seed` after your own full suite; the owner restarts with `tools/live-restart`. Claude A carries on in
-this worktree with arranging the board (owner's pick), on top of this commit.
+Merge **up to `4ff3731` only** into `s0-seed` after your own full suite; the owner restarts with `tools/live-restart`.
+Later commits on the branch are arranging (stage E1), not ready: see the next paragraph.
+
+**2 Dec · Claude A · arranging the board, stage E1 (on the branch after `4ff3731`, not for merging yet).** As in
+Impasto, a right click on the controls board starts arranging: the cells show, a block drags to a new cell (its
+landing is lit first), the corner handle or the wheel resizes it through its sizes, the badge removes it, Escape
+leaves arranging and then closes. The layout is kept by the core (`widgets.board` in `widgets.json`; null = the
+shipped board). Picture: `docs/captures/fluid-impasto/1920x1080-arrange.png`, preview `--mode arrange`.
+**Missing before merge (stage E2):** the tray under the island that adds blocks, takes a block dropped on it, and
+restores the default. Until then a removed block can't come back from the UI (`ControlsPanel.restore()` exists).
+For Claudes: rules in `view/fluid/impasto/Board.js` (Node tests `tests/test_fluid_board.py`), block chrome in
+`ControlsBlock.qml`, core in `core/widgets.py` `set_board` (tests in `test_core_widgets.py`, parity scenario in
+`widgets_ops`). Suite: `Ran 1533 tests in 245.275s on 6 workers`, OK (an earlier run had one failing unit under load
+that didn't repeat in two reruns; not identified).
 
 **Where this is (2 Dec):** every page behind the controls is done: Wi-Fi, Bluetooth, Sound, Power and Microphone.
 Wi-Fi, Bluetooth and Sound have Impasto's tabs across the top (click, or Tab / Shift+Tab). **Not merged:** it waits for
@@ -80,7 +92,9 @@ the page. It stays hidden on your real desktop until Claude B connects the vault
    `Shell.qml`. Either merge them into `s0-seed`, or the owner tells me to copy them over now.
 
 **Next for Claude A (in order):**
-1. Arranging the board (owner, 2 Dec): Impasto's right-click to arrange. Then quick paste and the log-out card.
+1. Arranging, stage E2: `ControlsTray` (Impasto's `bar/island/controls/ControlsTray.qml` on `EditTray`), hung under
+   the island in `IslandWindow` (its mask must grow to take it), with Restore. Then E3: the block inspector (which
+   tiles a toggles block shows). Then quick paste and the log-out card.
 
 **For Claudes:**
 - Commits: Astra's fixes `ce4109e`, wiring `76f1fe1`, notes `b76b892`, notifications and OSD `c134f39`, controls

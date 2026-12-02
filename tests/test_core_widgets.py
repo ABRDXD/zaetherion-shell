@@ -122,3 +122,35 @@ class WidgetsTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class BoardTests(unittest.TestCase):
+    """Fluid's control centre layout (Impasto's arranged blocks), kept beside the desktop widgets."""
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.dir = Path(temp.name)
+
+    def test_default_until_arranged_then_kept_across_a_restart_and_restorable(self):
+        w = Widgets(self.dir)
+        self.assertIsNone(w.snapshot()["board"])
+        published = []
+        w.on_change = lambda: published.append(1)
+        rows = [{"key": "volume", "id": "volume", "col": 2, "row": 0, "size": "2x1"}]
+        w.set_board(rows)
+        w.set_board(rows)  # unchanged: no write, no event
+        self.assertEqual(len(published), 1)
+        self.assertEqual(Widgets(self.dir).snapshot()["board"], rows)
+        self.assertEqual(w.set_board([])["board"], [])  # everything taken off stays empty
+        self.assertIsNone(w.set_board(None)["board"])
+
+    def test_bad_boards_are_refused_and_a_bad_file_falls_back(self):
+        w = Widgets(self.dir)
+        good = {"key": "a", "id": "toggles", "col": 0, "row": 0, "size": "2x3"}
+        for bad in ("x", [good, good], [{**good, "col": 8}], [{**good, "row": True}], [{**good, "size": "9x9"}],
+                    [{**good, "key": "Bad Key"}], [good | {"key": f"k{i}"} for i in range(49)]):
+            with self.assertRaises(OpError):
+                w.set_board(bad)
+        (self.dir / "widgets.json").write_text(json.dumps({"board": [{"key": 1}]}))
+        with self.assertLogs("fart.widgets", "WARNING"):
+            self.assertIsNone(Widgets(self.dir).snapshot()["board"])

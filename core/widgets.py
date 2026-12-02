@@ -5,6 +5,9 @@ the span in columns, the centre's height as a share of the screen's height, and 
 named presets ("Default" first); each holds a pose per monitor (by connector name) and widget. A monitor with no
 saved pose shows the widget at its default pose. `shown` turns them all off and on, keeping every pose. Face settings are kept beside the layouts and are never changed
 by placing a widget (resetting the face keeps the pose).
+
+`board` is Fluid's control centre (Impasto's arranged blocks): a list of {key, id, col, row, size}, or None for the
+shipped default. The core checks only the shape; the view drops blocks it has no face for and settles overlaps.
 """
 from __future__ import annotations
 
@@ -33,6 +36,9 @@ MAX_LAYOUTS = 12
 MAX_MONITORS = 16
 NAME = re.compile(r"[^\x00-\x1f]{1,32}")
 MONITOR = re.compile(r"[A-Za-z0-9_.:-]{1,64}")
+BLOCK_NAME = re.compile(r"[a-z0-9-]{1,32}")
+BLOCK_SIZE = re.compile(r"[1-8]x[1-8]")
+MAX_BLOCKS = 48  # a 6 × 8 board of 1 × 1 blocks
 
 
 def clean_pose(widget: str, pose) -> dict | None:
@@ -49,6 +55,25 @@ def clean_pose(widget: str, pose) -> dict | None:
     if not (0.0 <= y <= 1.0 and -180 <= angle <= 180):
         return None
     return {"column": column, "span": span, "y": round(float(y), 4), "angle": angle}
+
+
+def clean_board(rows) -> list | None:
+    """A saved or sent control-centre board, checked; None when it isn't one."""
+    if not isinstance(rows, list) or len(rows) > MAX_BLOCKS:
+        return None
+    kept, keys = [], set()
+    for row in rows:
+        if not isinstance(row, dict):
+            return None
+        key, block, col, line, size = (row.get(k) for k in ("key", "id", "col", "row", "size"))
+        if not all(isinstance(v, str) for v in (key, block, size)) or not BLOCK_NAME.fullmatch(key) \
+                or not BLOCK_NAME.fullmatch(block) or not BLOCK_SIZE.fullmatch(size) or key in keys:
+            return None
+        if any(isinstance(v, bool) or not isinstance(v, int) or not 0 <= v < 8 for v in (col, line)):
+            return None
+        keys.add(key)
+        kept.append({"key": key, "id": block, "col": col, "row": line, "size": size})
+    return kept
 
 
 class Widgets:
@@ -84,12 +109,16 @@ class Widgets:
         if saved.get("version", 1) == 1 and face.get("ink") == "original":
             face = {**face, "ink": "auto"}
         shown = saved.get("shown")
+        board = clean_board(saved.get("board"))
+        if saved.get("board") is not None and board is None:
+            log.warning("widgets.json: the control centre's board isn't valid; using the default")
         self.state = {
             "version": VERSION,
             "shown": shown if isinstance(shown, bool) else True,
             "layout": layout if isinstance(layout, str) and layout in layouts else DEFAULT_LAYOUT,
             "layouts": layouts,
             "face": {k: face[k] if face.get(k) in self._face_choices(k) else v for k, v in FACE.items()},
+            "board": board,
         }
 
     @staticmethod
@@ -102,7 +131,8 @@ class Widgets:
         return {"shown": self.state["shown"], "layout": self.state["layout"], "layouts": list(self.state["layouts"]),
                 "monitors": {m: dict(p) for m, p in layout.items()}, "defaults": {w: dict(spec["pose"]) for w, spec in WIDGETS.items()},
                 "columns": COLUMNS, "minSpan": {w: spec["minSpan"] for w, spec in WIDGETS.items()},
-                "face": dict(self.state["face"])}
+                "face": dict(self.state["face"]),
+                "board": [dict(row) for row in self.state["board"]] if self.state["board"] is not None else None}
 
     def pose(self, monitor: str, widget: str = "clock") -> dict:
         return dict(self.state["layouts"][self.state["layout"]].get(monitor, {}).get(widget, WIDGETS.get(widget, {}).get("pose", DEFAULT_POSE)))
@@ -158,5 +188,16 @@ class Widgets:
         """The face's defaults; every pose stays as it is."""
         if self.state["face"] != FACE:
             self.state["face"] = dict(FACE)
+            self._commit()
+        return self.snapshot()
+
+    def set_board(self, blocks) -> dict:
+        """Fluid's control centre as arranged; None goes back to the shipped default."""
+        board = None if blocks is None else clean_board(blocks)
+        if blocks is not None and board is None:
+            raise bad_args(f"a board is at most {MAX_BLOCKS} blocks of {{key, id, col 0-7, row 0-7, size like \"2x3\"}}, "
+                           "each key once")
+        if board != self.state["board"]:
+            self.state["board"] = board
             self._commit()
         return self.snapshot()

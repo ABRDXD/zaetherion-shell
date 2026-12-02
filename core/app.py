@@ -308,6 +308,7 @@ class Core:
         op("widgets.layout", lambda peer, name: dw.use_layout(name))
         op("widgets.reset", lambda peer: dw.reset_face())
         op("widgets.show", lambda peer, on: dw.show(on))
+        op("widgets.board", lambda peer, blocks=None: dw.set_board(blocks))
         op("lock.engage", lambda peer, reason="command": self.lock.engage(reason))
         op("lock.release", lambda peer: self.lock.release(peer.kind))
         op("exhibit.prepare", lambda peer, reduced=True, metadata=None: self.exhibit.prepare(reduced, metadata))

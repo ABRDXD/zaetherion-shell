@@ -6,8 +6,9 @@
 // │   github.com/andreumassanet/impasto                                      │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
-// Adapted for ZÆTHERION, 2026-12-01: ControlsService's default board, fixed (arranging comes later); blocks read
-// the host's domains and the core; appearance asks for ZÆTHERION's wallpaper settings.
+// Adapted for ZÆTHERION, 2026-12-01: ControlsService's board; blocks read the host's domains and the core; appearance
+// asks for ZÆTHERION's wallpaper settings. 2026-12-02: arranged as upstream (right-click the board: drag to move,
+// the corner or the wheel to resize, the badge to remove), kept by the core (widgets.board); rules in Board.js.
 
 pragma ComponentBehavior: Bound
 import QtQuick
@@ -16,8 +17,12 @@ import qs.view.contract
 import qs.core.client
 import qs.view.ui
 import qs.view.fluid
+import qs.view.cues
+import "Board.js" as Board
 
 // The control centre: a row of small buttons over a grid of blocks.
+// shortcut: no tray yet, so a removed block can't be added back except by restoring the default; the tray (stage E2)
+// adds blocks, restores, and takes a block dropped on it.
 ColumnLayout {
     id: root
     required property HostAdapter host
@@ -38,24 +43,58 @@ ColumnLayout {
     readonly property int boardWidth: columns * cellWidth + (columns - 1) * gutter
     readonly property int boardHeight: rows * cellHeight + (rows - 1) * gutter
     readonly property int panelHeight: boardHeight + rowHeight + rowGap
-    // ControlsService.defaultBlocks: toggles, sliders and appearance on the left; media, weather and calendar in
-    // the middle; notifications on the right.
-    readonly property var blocks: [
-        { id: "toggles", col: 0, row: 0, cols: 2, rows: 3 },
-        { id: "volume", col: 0, row: 3, cols: 2, rows: 1 },
-        { id: "brightness", col: 0, row: 4, cols: 2, rows: 1 },
-        { id: "appearance", col: 0, row: 5, cols: 2, rows: 3 },
-        { id: "media", col: 2, row: 0, cols: 2, rows: 2 },
-        { id: "weather", col: 2, row: 2, cols: 2, rows: 2 },
-        { id: "calendar", col: 2, row: 4, cols: 2, rows: 4 },
-        { id: "notifications", col: 4, row: 0, cols: 2, rows: 8 }
-    ]
+    readonly property int strideX: cellWidth + gutter
+    readonly property int strideY: cellHeight + gutter
+    readonly property var gridSize: ({ columns: columns, rows: rows })
+
+    // ── LAYOUT ── the core's rows (null: the default); a drag shows its own until it's dropped.
+    readonly property var saved: core?.widgetsData?.board
+    property var blocks: Board.normalise(saved)
+    onSavedChanged: if (dragging === "") blocks = Board.normalise(saved)
+    // Keys, reassigned only when the set changes, so a move doesn't rebuild every block.
+    property var keys: []
+    onBlocksChanged: {
+        const next = blocks.map(block => block.key);
+        if (next.length !== keys.length || next.some((key, index) => key !== keys[index])) keys = next;
+    }
+    function write(next): void {
+        if (next === blocks) return;
+        blocks = next;
+        core?.request("widgets.board", { blocks: next }, (ok, result) => { if (!ok) console.warn("widgets.board: " + (result?.message ?? "failed")); });
+    }
+    function rowOf(key: string): var { return Board.find(blocks, key); }
+    function geometry(block): var {
+        const shape = Board.parse(Board.sizeOf(block));
+        return { x: Math.max(0, Math.min(columns - shape.cols, block.col)) * strideX,
+                 y: Math.max(0, Math.min(rows - shape.rows, block.row)) * strideY,
+                 width: shape.cols * strideX - gutter, height: shape.rows * strideY - gutter };
+    }
+    function cellX(position: real): int { return Math.round(position / strideX); }
+    function cellY(position: real): int { return Math.round(position / strideY); }
+    function nearestFree(col: int, row: int, size: string, key: string): var { return Board.nearestFree(blocks, col, row, size, key, gridSize); }
+    function place(key: string, col: int, row: int): void { write(Board.place(blocks, key, col, row, gridSize)); }
+    function remove(key: string): void { write(Board.remove(blocks, key)); }
+    function setSize(key: string, size: string): void { write(Board.setSize(blocks, key, size, gridSize)); }
+    function cycleSize(key: string, delta: int): void { write(Board.cycleSize(blocks, key, delta, gridSize)); }
+    // Back to the shipped board.
+    function restore(): void {
+        blocks = Board.normalise(null);
+        core?.request("widgets.board", { blocks: null }, () => {});
+    }
+
+    // ── ARRANGING ── not kept: closing the panel ends it.
+    property bool editing: false
+    property string dragging: ""
+    // The cell and size a held block would land on, or null.
+    property var landing: null
+    function edit(on: bool): void { editing = on; if (!on) { dragging = ""; landing = null; } }
     readonly property var output: host.audio.output
     readonly property int volume: Math.round((output?.volume ?? 0) * 100)
     readonly property var battery: host.power.battery
     readonly property int brightness: Math.round((host.power.brightness?.level ?? 0) * 100)
     spacing: rowGap
-    Keys.onEscapePressed: root.closed()
+    // Escape leaves arranging first, then the panel.
+    Keys.onEscapePressed: editing ? edit(false) : root.closed()
     // The panel takes the keyboard on mount so Escape reaches it.
     Component.onCompleted: root.forceActiveFocus()
 
@@ -100,24 +139,63 @@ ColumnLayout {
 
     // ── GRID ──
     Item {
+        id: grid
+        objectName: "controlsGrid"
         Layout.preferredWidth: root.boardWidth
         Layout.preferredHeight: root.boardHeight
+        // A right click on the board toggles arranging: blocks take the left button, so the right one falls through.
+        TapHandler {
+            acceptedButtons: Qt.RightButton
+            gesturePolicy: TapHandler.ReleaseWithinBounds
+            onTapped: root.edit(!root.editing)
+        }
+        // The cells, only while arranging.
         Repeater {
-            model: root.blocks
-            Loader {
-                id: block
-                required property var modelData
-                objectName: "controlsBlock-" + modelData.id
-                x: modelData.col * (root.cellWidth + root.gutter)
-                y: modelData.row * (root.cellHeight + root.gutter)
-                width: modelData.cols * root.cellWidth + (modelData.cols - 1) * root.gutter
-                height: modelData.rows * root.cellHeight + (modelData.rows - 1) * root.gutter
-                sourceComponent: ({ toggles: togglesBlock, volume: volumeBlock, brightness: brightnessBlock,
-                                    appearance: appearanceBlock, media: mediaBlock, weather: weatherBlock,
-                                    calendar: calendarBlock, notifications: notificationsBlock })[modelData.id]
+            model: root.editing ? root.columns * root.rows : 0
+            Rectangle {
+                required property int index
+                x: (index % root.columns) * root.strideX; y: Math.floor(index / root.columns) * root.strideY
+                width: root.cellWidth; height: root.cellHeight
+                radius: 8 // scale: upstream radiusSmall
+                color: "transparent"
+                border.color: Design.line; border.width: 1
+            }
+        }
+        // Where a held block lands, lit before the drop; it appears in place and then moves from cell to cell.
+        Rectangle {
+            id: landingMark
+            objectName: "controlsLanding"
+            readonly property var spot: root.landing
+            property bool showing: false
+            visible: root.editing && showing
+            radius: 12 // scale: upstream radiusMedium
+            color: Qt.alpha(Design.accent, 0.14) // scale: upstream landing tint
+            border.color: Design.accent; border.width: 2
+            onSpotChanged: {
+                if (!spot) { showing = false; return; }
+                const shape = Board.parse(spot.size);
+                slide.enabled = showing && Motion.live(landingMark);
+                x = spot.col * root.strideX; y = spot.row * root.strideY;
+                width = shape.cols * root.strideX - root.gutter; height = shape.rows * root.strideY - root.gutter;
+                slide.enabled = Motion.live(landingMark);
+                showing = true;
+            }
+            Tween on x { id: slide; scope: landingMark; NumberAnimation { duration: Motion.impastoFast; easing.type: Motion.impastoEasing } }
+            Tween on y { scope: landingMark; enabled: slide.enabled; NumberAnimation { duration: Motion.impastoFast; easing.type: Motion.impastoEasing } }
+            Tween on width { scope: landingMark; enabled: slide.enabled; NumberAnimation { duration: Motion.impastoFast; easing.type: Motion.impastoEasing } }
+            Tween on height { scope: landingMark; enabled: slide.enabled; NumberAnimation { duration: Motion.impastoFast; easing.type: Motion.impastoEasing } }
+        }
+        Repeater {
+            model: root.keys
+            ControlsBlock {
+                board: root
+                face: ({ toggles: togglesBlock, volume: volumeBlock, brightness: brightnessBlock,
+                         appearance: appearanceBlock, media: mediaBlock, weather: weatherBlock,
+                         calendar: calendarBlock, notifications: notificationsBlock })[block?.id ?? ""] ?? null
             }
         }
     }
+    readonly property alias grid: grid
     Component {
         id: volumeBlock
         Item {
@@ -150,7 +228,7 @@ ColumnLayout {
             }
         }
     }
-    Component { id: togglesBlock; TogglesBlock { host: root.host; cols: 2; rows: 3; onPageRequested: page => root.pageRequested(page) } }
+    Component { id: togglesBlock; TogglesBlock { host: root.host; onPageRequested: page => root.pageRequested(page) } }
     Component { id: mediaBlock; MediaCard { media: root.host.media } }
     Component { id: notificationsBlock; NotificationList { notifications: root.host.notifications } }
     Component {
