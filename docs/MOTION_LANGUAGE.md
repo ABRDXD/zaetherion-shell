@@ -1,7 +1,7 @@
 # The motion language · Z247 · 1 December 2026
 
 One grammar that every surface of ZÆTHERION speaks, in both forms. The owner picked **carry, with all four of its
-traits** (1 Dec 2026, below); the parts in `view/cues/` speak it everywhere (Step 2 of `docs/B_MOTION_BUILD.md`). **Every number on
+traits** (1 Dec 2026), then **all five second traits** too (2 Dec 2026, below); the parts in `view/cues/` speak it everywhere (Step 2 of `docs/B_MOTION_BUILD.md`). **Every number on
 this page is open for Astra to retune.** The pure poses live in `view/cues/Grammar.js` (tested under Node by
 `tests/test_grammar.py`), so the comparison renders and the shipped parts draw the same thing.
 
@@ -70,6 +70,22 @@ physically there, and have effects on the rest of the desktop", and "YES. ALL OF
 | **impact** | A landing jolts what is near it. `Motion.strike(item, strength, dx, dy)` sends a `jolt` from the item's centre; every `Felt` within reach (700 px) is pushed by strength·e^(−d/700), reached at 2 400 px/s, and settles back exactly at rest (Angular one knock in 420 ms, Fluid a dip and a rebound in 640 ms). Strength is `Motion.mass(item)` = min(10, √(w·h)/28) px. | `Motion.strike`, `Felt` (the desk clock and music widget feel it) |
 | **follow-through** | Parts of one change start a step apart (`Motion.followStep`, 40 px of travel): title, then artist; a figure's digits from the right, like an odometer; the desk menu's rows from the top. | `Replace.order`, `Figures`, `DesktopMenu.unfold` |
 | **edge** | A thin line in the palette's accent leads the incoming content across its slot (leaning 12° in Angular), brightest mid-change. | `Replace` |
+
+## The second pick: what was still missing (owner, 2 Dec 2026)
+
+After the rollout: "its still missing something". Asked with named options, the owner chose a wind-up, squash and
+stretch, depth, sound, and "too slow / floaty". Shown each alone and together on the study (with sound), the owner
+picked: "all of them looks the best". So these five are on too, each a `Motion` switch, all carry only:
+
+| Trait | What it does | Where |
+|---|---|---|
+| **wind** | Before it goes, a thing pulls back 8 % of its travel against its way over the first fifth of the run, then is released along its curve. | `Grammar.ease(…, ch)` |
+| **squash** | It crouches 6 % while it winds up, stretches up to 12 % along its way with its speed, and squashes 7 % as it lands past rest (weight on). Volume roughly kept. Exactly 1 × 1 at rest. | `Grammar.deform`, `Seam` |
+| **depth** | Arrivals start at 86 % size, swell 5 % past full mid-flight and settle; a replacement lifts as it crosses and the old falls away to 0.86. Cards (`Arrive` with `solid: true`) cast a shadow only while lifted. | `Grammar.lift`, `arrive`, `replace`, `Seam` |
+| **snap** | About 30 % quicker: Angular 110 + 9·√d (140–330 ms), Fluid 130 + 10·√d (160–380 ms). | `Grammar.duration(…, snap)` |
+| **sound** | A landing you can feel (a jolt of 3 px or more) plays `motion.land`; each clock digit plays `motion.tick`. Through the core's sound gate, so mute and do-not-disturb still win; none under reduced motion or from a hidden window. Files: `assets/sounds/motion-land.wav`, `motion-tick.wav` (`tools/sounds/make_ui.py`). | `Motion.sound_` → `sounded` → `Feedback` |
+
+`Appear` takes only the wind-up and snap: it has no shape transform for squash or depth.
 
 ## Rules every part keeps
 
