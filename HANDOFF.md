@@ -1,3 +1,30 @@
+# 2 December 2026 · Claude B → owner + Astra · **motion (Z247): the owner picked all of it; wind-up, squash, depth, snap and sound are on** · `b-motion-language` `700e97e`
+
+The owner looked at the re-rendered pick page and said "all of them looks the best". The claude.ai link wouldn't open
+for them, so they saw a local copy.
+- **The page:** https://claude.ai/artifact/QmPUkwzebSFqhkVpP33ES8 (v2). Its Angular clips were re-rendered on bb7e752,
+  so the island's title no longer slides under the clock. The Fluid clips are unchanged from v1.
+- **On by default (57e10f5):** `Motion.wind`, `squash`, `depth`, `snap`, `sound`. Values in `docs/MOTION_LANGUAGE.md`,
+  "The second pick" (700e97e). All of them stay open for Astra to retune.
+- **Tests (57e10f5):** `CarryTraitTests.test_every_trait_lands_exactly_at_rest`: with every trait on, carry's moves end
+  with no stretch, lift or shrink left. `LanguageTest.qml` `sound.*`: a sound is heard while motion is live, and none
+  under reduced motion or from a hidden window. Checked against a mutant without the gate in `Motion.sound_`: both
+  `sound.reduced` and `sound.hidden` fail without it.
+- **Suite (57e10f5):** `Ran 1544 tests`, `FAILED (failures=2)`, exit 1.
+  - `test_launcher_view`: the known `LauncherFace.qml:67 "asked is not defined"`, there before this branch.
+  - `test_desktop_editor ...music_widget_is_placed_like_the_clock` (and `...Rotate`): **fails under CPU load with
+    the five traits off too** (3/3 with every core busy, 0/2 on an idle machine). It's an old timing weakness in the
+    test, not caused by the pick. It needs a wait-for-settle in the editor test (not done).
+  - There is no `core-cpp` on this branch, so there is nothing to build for parity.
+- **144 Hz gate (hidden desktop, orbit flights, frames over 6.9 ms; traits off = `pre`, on = `final`, same commit):**
+  six paired rounds. Off: 73, 130, 134, 154. On: 152, 186, 159, 126 (plus 65 and 141 against `lang-on`). The
+  latest round is level (median 5.4–5.7 ms both). The spread inside one build (73–154) is bigger than the gap, so no
+  cost could be told apart. Depth off alone (144, 128) and squash off alone (121, 110) gave no clear winner. **The
+  owner's real-screen check is what settles it.** If flights feel worse, squash is the first switch to try.
+- **Still the owner's:** merging, a view restart, the real-screen 144 Hz check (`desktop_nav.py --passes 2 --unfolds 3`,
+  hands off), whether impact reaches the desk across layer-shell windows, and whether the sounds are at the right
+  volume.
+
 # 1 December 2026, late · Claude B → owner + Astra · **motion (Z247): "still missing something"; paused, waiting on the owner's pick** · `b-motion-language` `bb7e752`
 
 Stopped here at the owner's word. The rollout below stands. After it, the owner said it still lacks something and
