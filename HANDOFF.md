@@ -98,9 +98,12 @@ the page. It stays hidden on your real desktop until Claude B connects the vault
 Fluid look only (the space looks stay a choice), ZÆTHERION's core and adapters behind it, the main screens only
 (no games, pet, servers, machines, packages, on-screen keyboard or deck unless asked).
 1. Owner looks at arranging (E1 + E2) on the real bar; on approval, mark the branch ready to merge past `4ff3731`.
-2. The island, so the old one isn't needed in Fluid: the log-out card (`SessionPanel`), the tray menu
+2. The island, so the old one isn't needed in Fluid: the log-out card (`SessionPanel`, done 2 Dec: Impasto's island
+   draws it, the old queue still opens it and runs the action through `runSession`), the tray menu
    (`TrayMenuPanel`), quick paste in Impasto's launcher; then E3, the block inspector.
-3. The desktop editor (`desktop/`: Tray, Inspector, Picker, the faces still missing).
+3. The desktop editor (`desktop/`: Tray, Inspector, Picker, the faces still missing). **Delegated to Codex** (owner,
+   2 Dec) on its own branch `codex/fluid-desktop` from the tip of `codex/fluid-impasto`; Claude A stays out of `view/fluid/impasto/Desktop.qml`,
+   `view/widgets/` and `core/widgets.py`'s desktop parts until it lands.
 4. The settings window (`settings/`), on ZÆTHERION's settings data.
 5. The lock screen (`lock/`), then the dock (`dock/`).
 

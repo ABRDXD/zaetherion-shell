@@ -112,7 +112,7 @@ ShellRoot {
                 anchors.fill: parent; enabled: edge.expanded
                 // A press its handlers let through (the tray's Restore) is still inside, as the grab sees it.
                 function inside(item, mouse) { const at = item ? item.mapFromItem(this, mouse.x, mouse.y) : null; return !!at && item.contains(at) }
-                onClicked: mouse => { if (inside(edge.body, mouse) || inside(edge.tray, mouse)) return; edge.opened = false; edge.controlsOpen = false }
+                onClicked: mouse => { if (inside(edge.body, mouse) || inside(edge.tray, mouse)) return; edge.opened = false; edge.controlsOpen = false; edge.sessionClosed() }
             }
             Impasto.Island { id: edge; width: parent.width; height: implicitHeight; core: fixtureCore; host: fixture; now: desktop.now }
             // Upstream's wrapper (upstream.py) toggles its own island from the same key.

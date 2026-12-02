@@ -41,6 +41,7 @@ Item {
                 })
                 settle.start(); return
             }
+            if (demo.mode === "session" && !demo.reference) { edge.sessionOpen = true; settle.start(); return }
             if (["sound", "power", "wifi", "bluetooth"].includes(demo.mode) && !demo.reference) { edge.toggleControls(); edge.page = demo.mode; settle.start(); return }
             // Ours only: upstream.py has no notification or OSD service to drive.
             if (demo.mode === "notification" && !demo.reference) {
@@ -98,12 +99,16 @@ Item {
     property var acts: []
     property int dismissals: 0
     property var settings: []
+    property var sessions: []
     Connections {
         target: harness.edge
         ignoreUnknownSignals: true
         function onAct(id, action) { harness.acts = harness.acts.concat([[id, action]]) }
         function onDismissNotice() { harness.dismissals++ }
         function onSettingsRequested(section) { harness.settings = harness.settings.concat([section]) }
+        // As the old island's queue does: the action closes the card, and so does Escape.
+        function onSessionChosen(action) { harness.sessions = harness.sessions.concat([action]); edge.sessionOpen = false }
+        function onSessionClosed() { edge.sessionOpen = false }
     }
     function find(item, name) {
         if (!item) return null
@@ -390,6 +395,30 @@ Item {
                 check(!edge.controlsPanel.rowOf("media-1") && !!edge.controlsPanel.rowOf("media"), "Restore default on the tray")
                 input.mouseClick(scene, 5, scene.height - 5, Qt.LeftButton, Qt.NoModifier, 0)
                 check(!edge.controlsOpen && !edge.tray, "a click outside closes the panel, tray and all")
+            }],
+            // The log-out card (Impasto's SessionPanel).
+            [450, () => { edge.sessionOpen = true }],
+            [450, () => {
+                check(edge.settled && edge.body.width === 720 && edge.body.height === 180, "the log-out card takes Impasto's size")
+                // By number: the pointer, left over the card, picks the selection too.
+                input.keyClick(Qt.Key_3, Qt.NoModifier, 0)
+                check(sessions.length === 0 && find(find(edge.body, "session-logout"), "sessionLabel").text === "Confirm", "a destructive action asks first")
+                input.keyClick(Qt.Key_Right, Qt.NoModifier, 0)
+                check(find(find(edge.body, "session-logout"), "sessionLabel").text === "Log out", "moving away disarms it")
+                const lock = find(edge.body, "session-lock")
+                input.mouseClick(lock, lock.width / 2, lock.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
+                check(sessions.join() === "lock" && !edge.sessionOpen, "a click on Lock runs it at once")
+            }],
+            [450, () => { edge.sessionOpen = true }],
+            [450, () => {
+                input.keyClick(Qt.Key_5, Qt.NoModifier, 0)
+                input.keyClick(Qt.Key_5, Qt.NoModifier, 0)
+                check(sessions.join() === "lock,powerOff", "5 twice shuts down")
+                edge.sessionOpen = true
+            }],
+            [450, () => {
+                input.keyClick(Qt.Key_Escape, Qt.NoModifier, 0)
+                check(!edge.sessionOpen && sessions.length === 2, "Escape closes the card")
             }],
             [450, () => host.keybinds.appsPressed()],
             [100, () => {

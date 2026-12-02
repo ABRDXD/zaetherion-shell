@@ -116,14 +116,16 @@ Scope {
 
             // Z246 hybrid (owner, 1 Dec): in Fluid at the top edge the Impasto island draws rest, glance and
             // launcher; the old island stays underneath and owns the queue, keyboard and grab. Anything else it
-            // shows hands the window back to it until ported: quick paste, tray, session, the other events, and a
-            // notification with a reply field (Impasto has none). Notifications and OSDs are Impasto's (1 Dec).
+            // shows hands the window back to it until ported: quick paste, tray, the other events, and a
+            // notification with a reply field (Impasto has none). Notifications and OSDs are Impasto's (1 Dec),
+            // and the log-out card (2 Dec).
             readonly property var impastoIsland: impasto.item
             function impastoDraws(event: var): bool {
                 return event?.kind === "osd" || (event?.kind === "notification" || event?.kind === "critical") && !event.data?.reply;
             }
             readonly property var impastoEvent: impastoDraws(frame.expansion) ? frame.expansion : null
-            readonly property bool impastoShown: impasto.active && (!frame.expansion || frame.launcherOpen || frame.controlsOpen || impastoEvent !== null)
+            readonly property bool sessionOpen: frame.expansion?.kind === "session"
+            readonly property bool impastoShown: impasto.active && (!frame.expansion || frame.launcherOpen || frame.controlsOpen || sessionOpen || impastoEvent !== null)
             Loader {
                 id: impasto
                 active: Design.fluid && !root.bottomEdge
@@ -133,6 +135,7 @@ Scope {
                 sourceComponent: Impasto.Island { host: root.host; core: root.core }
                 // From here, not inside the component: `panel` doesn't resolve in the loaded island's context.
                 Binding { target: impasto.item; property: "event"; value: panel.impastoEvent; when: impasto.item !== null }
+                Binding { target: impasto.item; property: "sessionOpen"; value: panel.sessionOpen; when: impasto.item !== null }
                 // A notification's countdown pauses while the pointer is on it (Z175).
                 Binding {
                     target: frame; property: "noticeHovered"
@@ -149,6 +152,8 @@ Scope {
                     }
                     function onDismissNotice() { frame.dismissNotice(); }
                     function onSettingsRequested(section) { root.openSettings(section); }
+                    function onSessionChosen(action) { frame.runSession(action); }
+                    function onSessionClosed() { frame.closeSession(); }
                     function onControlsOpenChanged() {
                         if (impasto.item.controlsOpen === frame.controlsOpen) return;
                         if (impasto.item.controlsOpen) frame.openControls(); else frame.closeControls();

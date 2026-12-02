@@ -15,6 +15,7 @@ import qs.view.contract
 import qs.view.ui
 import qs.view.cues
 import qs.view.fluid
+import "Session.js" as Session
 
 RowLayout {
     id: root
@@ -22,23 +23,15 @@ RowLayout {
     property string armed: ""
     signal ran()
     spacing: 4 // scale: upstream TopButtons gap
-    // SessionService.actions.
-    readonly property var entries: [
-        { id: "lock", icon: "󰌾", label: qsTr("Lock"), destructive: false, run: () => root.power.lock() },
-        { id: "suspend", icon: "󰤄", label: qsTr("Suspend"), destructive: false, run: () => root.power.suspend() },
-        { id: "logout", icon: "󰗽", label: qsTr("Log out"), destructive: true, run: () => root.power.logout() },
-        { id: "reboot", icon: "󰜉", label: qsTr("Restart"), destructive: true, run: () => root.power.reboot() },
-        { id: "shutdown", icon: "󰐥", label: qsTr("Shut down"), destructive: true, run: () => root.power.powerOff() }
-    ]
-    Timer { id: disarm; interval: 3000; onTriggered: root.armed = "" } // scale: upstream arm window, ms
+    Timer { id: disarm; interval: Session.ARM_MS; onTriggered: root.armed = "" }
     function press(entry: var): void {
         if (entry.destructive && root.armed !== entry.id) { root.armed = entry.id; disarm.restart(); return; }
         root.armed = ""; disarm.stop();
-        entry.run();
+        root.power[entry.id]();
         root.ran();
     }
     Repeater {
-        model: root.entries
+        model: Session.ACTIONS
         Rectangle {
             id: button
             required property var modelData
@@ -52,7 +45,7 @@ RowLayout {
             border.width: 1
             Tween on Layout.preferredWidth { scope: button; NumberAnimation { duration: Motion.impastoFast; easing.type: Motion.impastoEasing } }
             Accessible.role: Accessible.Button
-            Accessible.name: modelData.label
+            Accessible.name: qsTr(modelData.label)
             RowLayout {
                 anchors.centerIn: parent
                 spacing: 6 // scale: upstream armed label gap
@@ -65,7 +58,7 @@ RowLayout {
                 Text {
                     id: label
                     visible: button.isArmed
-                    text: button.modelData.label
+                    text: qsTr(button.modelData.label)
                     font.family: FluidTokens.sans; font.pixelSize: FluidTokens.widgetCaption; font.weight: Font.DemiBold
                     color: Design.inkOn(Design.danger)
                 }

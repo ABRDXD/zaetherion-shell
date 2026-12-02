@@ -36,6 +36,7 @@ Record 1.0 Record.qml
 RestBand 1.0 RestBand.qml
 RingIndicator 1.0 RingIndicator.qml
 ScreenCorner 1.0 ScreenCorner.qml
+SessionPanel 1.0 SessionPanel.qml
 SliderRow 1.0 SliderRow.qml
 SoundDetail 1.0 SoundDetail.qml
 TogglesBlock 1.0 TogglesBlock.qml

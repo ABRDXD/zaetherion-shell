@@ -22,7 +22,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 STILLS = ("clock", "playing", "paused", "launcher")
 MOTIONS = ("motion", "reduced")
-OURS_ONLY = ("notification", "osd", "controls", "arrange", "sound", "power", "wifi", "bluetooth")  # upstream.py can't drive these services
+OURS_ONLY = ("notification", "osd", "controls", "arrange", "session", "sound", "power", "wifi", "bluetooth")  # upstream.py can't drive these services
 # Close views of the owner's screenshot: the island, both widget columns and the floor spectrum.
 CLOSE = {"island": (640, 0, 1280, 46), "left": (30, 320, 460, 1050), "right": (1460, 70, 1890, 720),
          "bands": (1020, 930, 1900, 1060)}

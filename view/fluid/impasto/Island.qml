@@ -28,7 +28,11 @@ FocusScope {
     property date now: Clock.date
     property bool opened: false  // the launcher
     property bool controlsOpen: false
-    readonly property bool expanded: opened || controlsOpen
+    // The log-out card (SessionPanel): opened and closed by the old island's queue, which also runs the action.
+    property bool sessionOpen: false
+    signal sessionChosen(string action)
+    signal sessionClosed()
+    readonly property bool expanded: opened || controlsOpen || sessionOpen
     // A page opened from the controls (power, sound, microphone, wifi, bluetooth) in the panel's place; "" is the board.
     property string page: ""
     onControlsOpenChanged: if (!controlsOpen) page = ""
@@ -67,6 +71,8 @@ FocusScope {
     readonly property int toastPadding: 12 // scale: NotificationService.toastPadding
     readonly property int osdPadding: 10 // scale: DynamicIsland layerSizes.osd padding
     // How deep the island's window must be: the open launcher and its four-step shadow.
+    readonly property int sessionWidth: 720 // scale: DynamicIsland layerSizes.session
+    readonly property int sessionHeight: 180 // scale: DynamicIsland layerSizes.session
     readonly property int controlsWidth: 940 // scale: ControlsPanel's board 900 + panelPadding 2 × 20
     readonly property int controlsHeight: 686 // scale: ControlsPanel's 638 + panelPadding 2 × 20 + the lip 8
     // While the board is arranged its tray hangs under the island, and the window grows to take it.
@@ -96,13 +102,13 @@ FocusScope {
         target: Motion
         function onReducedChanged() {
             if (Motion.reduced) {
-                widthRun.complete(); heightRun.complete(); radiusRun.complete(); restRun.complete(); fieldRun.complete(); controlsRun.complete()
+                widthRun.complete(); heightRun.complete(); radiusRun.complete(); restRun.complete(); fieldRun.complete(); controlsRun.complete(); sessionRun.complete()
                 island.checkLanded()
             }
         }
     }
     Activity { name: "island.morph"; running: widthRun.running || heightRun.running || radiusRun.running }
-    Activity { name: "island.fade"; running: restRun.running || fieldRun.running || controlsRun.running }
+    Activity { name: "island.fade"; running: restRun.running || fieldRun.running || controlsRun.running || sessionRun.running }
     Timer { id: dwell; interval: 80; onTriggered: if (!island.held && !island.expanded && !island.landing && island.shows === "" && pointer.hovered) island.glance = true }
     Timer { id: grace; interval: 260; onTriggered: if (!pointer.hovered) island.glance = false }
 
@@ -131,10 +137,12 @@ FocusScope {
         id: ground
         // DynamicIsland layerSizes: panel, notification (400 wide), osd (260 × capsule), the glance, then rest.
         readonly property real goalWidth: Math.min(island.width - 2 * island.brim, island.opened ? 560
+            : island.sessionOpen ? island.sessionWidth
             : island.controlsOpen ? (island.page !== "" ? island.pageWidth : island.controlsWidth)
             : island.shows === "notification" ? 400 : island.shows === "osd" ? 260
             : island.glance ? (island.player ? 620 : 420) : 632) // scale: upstream layer widths
         readonly property real goalHeight: island.opened ? island.openHeight
+            : island.sessionOpen ? island.sessionHeight
             : island.controlsOpen ? (island.page !== "" ? island.pageHeight + 8 : island.controlsHeight) // scale: the lip
             : island.shows === "notification" ? 2 * island.toastPadding + (noticeLayer.item?.contentHeight ?? 54)
             : island.shows === "osd" ? FluidTokens.barHeight
@@ -254,6 +262,14 @@ FocusScope {
                     onSettingsRequested: section => { island.controlsOpen = false; island.settingsRequested(section) }
                     onPageRequested: page => island.page = page
                 }
+            }
+            Loader {
+                id: session
+                active: island.sessionOpen
+                x: 20; y: 28; width: Math.max(0, parent.width - 40); height: Math.max(0, parent.height - 48) // scale: panelPadding and the lip, as the launcher
+                opacity: island.sessionOpen ? 1 : 0
+                Tween on opacity { NumberAnimation { id: sessionRun; duration: Motion.impastoMedium; easing.type: Motion.impastoEasing } }
+                sourceComponent: SessionPanel { onClosed: island.sessionClosed(); onChosen: action => island.sessionChosen(action) }
             }
             Loader {
                 id: loader
