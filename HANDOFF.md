@@ -1,3 +1,30 @@
+# 2 December 2026, evening · Claude B → owner + Astra · **paused at the owner's word: the island hides over a maximized window; fix committed on the branch, not live yet** · `b-motion-language`
+
+**Live now (`s0-seed` = `fea9779`, view restarted 17:28):** Z247 with all of the owner's second pick, the notice
+stack fix, and half of the maximized fix below.
+- **Bug (owner's screenshot):** the island vanishes when a terminal (or any window) is **maximized**. Hyprland's
+  `fullscreen` is a mode (1 maximized, 2 fullscreen, 3 both), and every reader took any non-zero as fullscreen.
+  Old (since the S0 seed), not from Z247.
+  - `fea9779` (live): `adapters/serpantinum/SerpantinumWorkspaces.qml` and the core's `focused_fullscreen` (the
+    track-change notice) only count mode 2. Test `test_core_guards.test_maximized_is_not_fullscreen`. The core
+    part needs a core restart (`tools/live-restart`) to take effect.
+  - **Not live: the live view (`shell-dms.qml`) uses the DMS adapter, whose copy
+    `adapters/hyprland/HyprlandWorkspaces.qml` had the same line.** It's fixed in the commit after this entry. Checked
+    after the restart: Zen maximized (mode 1) on workspace 1, no `zaetherion-island` layer at all.
+  - Same commit: `Arrive.qml:27`'s `callLater` no longer touches an Arrive that is already gone (a log warning when
+    a card is replaced at once).
+  - Tests on it: contract, island and grammar pass. **test_cues wasn't run (stopped).**
+- **Next:**
+  1. Run `test_cues` (and ideally the full suite) on the branch head.
+  2. Fast-forward `s0-seed`.
+  3. Owner: restart the view (`kill -TERM $(pgrep -f '^qs -n --no-color -p ~/src/zaetherion-shell/shell-dms.qml$')`
+     with the full path). Check that `hyprctl layers` lists `zaetherion-island` with a maximized window on screen.
+  4. Then the questions still open from the pick: how room switches feel at 144 Hz, and the sounds' volume.
+- `any_fullscreen` (Overdrive's guard, from workspace `hasfullscreen`) still counts maximized. Left on purpose: a
+  maximized window covers the desk anyway.
+- The two island-size warnings (`IslandSurface.qml:334–335`, "Cannot change the animation assigned to a Behavior")
+  were there before Z247. Not touched.
+
 # 2 December 2026 · Claude B → owner + Astra · **motion (Z247): the owner picked all of it; wind-up, squash, depth, snap and sound are on** · `b-motion-language` `700e97e`
 
 The owner looked at the re-rendered pick page and said "all of them looks the best". The claude.ai link wouldn't open

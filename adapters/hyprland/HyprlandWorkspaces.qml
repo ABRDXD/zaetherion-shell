@@ -16,13 +16,14 @@ WorkspacesDomain {
     activeId: Hyprland.focusedMonitor?.activeWorkspace ? String(Hyprland.focusedMonitor.activeWorkspace.id) : ""
     workspaces: Hyprland.workspaces.values.filter(w => w.id > 0).map(w => ({ id: String(w.id), name: w.name, monitor: w.monitor?.name ?? "",
         active: w.active, windowCount: w.toplevels.values.length }))
+    // `fullscreen` is Hyprland's mode: 1 maximized, 2 fullscreen, 3 both. Maximized doesn't hide the island.
     windows: Hyprland.toplevels.values.map(t => {
         const ipc = t.lastIpcObject ?? {};
         // appId: the Wayland toplevel always carries it; Hyprland's IPC cache (lastIpcObject) may still be empty.
         return { id: t.address, title: t.title, appId: t.wayland?.appId || ipc.class || "", workspaceId: t.workspace ? String(t.workspace.id) : "",
             monitor: t.monitor?.name ?? monitorNames[ipc.monitor] ?? "",
             x: ipc.at?.[0] ?? 0, y: ipc.at?.[1] ?? 0, width: ipc.size?.[0] ?? 0, height: ipc.size?.[1] ?? 0,
-            floating: ipc.floating === true, fullscreen: !!ipc.fullscreen, focused: t === Hyprland.activeToplevel };
+            floating: ipc.floating === true, fullscreen: ipc.fullscreen === true || (ipc.fullscreen & 2) !== 0, focused: t === Hyprland.activeToplevel };
     })
     monitors: Hyprland.monitors.values.map(m => ({ name: m.name, x: m.x, y: m.y, width: m.width, height: m.height, scale: m.scale || 1,
         reservedTop: m.lastIpcObject?.reserved?.[1] ?? 0, reservedBottom: m.lastIpcObject?.reserved?.[3] ?? 0 }))

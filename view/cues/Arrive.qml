@@ -24,7 +24,7 @@ Item {
     property bool entering: false
     property bool stressOnArrival: false
     property bool born: !entering
-    Component.onCompleted: if (entering) Qt.callLater(() => root.born = true)
+    Component.onCompleted: if (entering) Qt.callLater(() => { if (root) root.born = true; })  // gone already: a card replaced at once
     default property alias content: seam.content
     readonly property bool present: shown || cue.value > 0
     readonly property real value: cue.value
