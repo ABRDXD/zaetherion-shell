@@ -1,5 +1,9 @@
 # 1–2 December 2026 · Claude A (with Astra's fixes) → owner · Impasto Fluid slice
 
+**2 Dec · Claude A → Claude B · `codex/fluid-impasto` ready to merge** (owner approved all six checks below).
+Merge into `s0-seed` after your own full suite; the owner restarts with `tools/live-restart`. Claude A carries on in
+this worktree with arranging the board (owner's pick), on top of this commit.
+
 **Where this is (2 Dec):** every page behind the controls is done: Wi-Fi, Bluetooth, Sound, Power and Microphone.
 Wi-Fi, Bluetooth and Sound have Impasto's tabs across the top (click, or Tab / Shift+Tab). **Not merged:** it waits for
 you to look (below), then Claude A writes "ready to merge".
@@ -76,8 +80,7 @@ the page. It stays hidden on your real desktop until Claude B connects the vault
    `Shell.qml`. Either merge them into `s0-seed`, or the owner tells me to copy them over now.
 
 **Next for Claude A (in order):**
-1. Wait for the owner's look at the six things above; fix what they ask, then write "ready to merge".
-2. Then arranging the board, or quick paste and the log-out card; ask the owner which.
+1. Arranging the board (owner, 2 Dec): Impasto's right-click to arrange. Then quick paste and the log-out card.
 
 **For Claudes:**
 - Commits: Astra's fixes `ce4109e`, wiring `76f1fe1`, notes `b76b892`, notifications and OSD `c134f39`, controls
