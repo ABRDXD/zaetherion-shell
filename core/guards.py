@@ -128,7 +128,13 @@ def focused_fullscreen(directory: Path | None = None) -> bool:
     except (OSError, ValueError) as error:
         log.warning("fullscreen query failed: %s", error)
         return False
-    return isinstance(window, dict) and bool(window.get("fullscreen"))
+    return isinstance(window, dict) and truly_fullscreen(window.get("fullscreen"))
+
+
+def truly_fullscreen(mode) -> bool:
+    """Hyprland's `fullscreen` is a mode: 1 maximized, 2 fullscreen, 3 both (older releases sent a bool). A
+    maximized window is an ordinary window that fills its space, so only 2 counts."""
+    return mode is True or (type(mode) is int and bool(mode & 2))
 
 
 class FullscreenGuard(Guard):

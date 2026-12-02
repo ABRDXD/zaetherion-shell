@@ -10,7 +10,7 @@ import unittest
 
 from core_fakes import ROOT  # noqa: F401  (puts the repo on sys.path)
 import core.guards as guards
-from core.guards import DgpuGuard, Guard, Guards, any_fullscreen
+from core.guards import DgpuGuard, Guard, Guards, any_fullscreen, truly_fullscreen
 
 
 class Toggle(Guard):
@@ -51,6 +51,11 @@ class GuardsTests(unittest.IsolatedAsyncioTestCase):
 
 
 class HyprlandTests(unittest.TestCase):
+    def test_maximized_is_not_fullscreen(self):
+        # Hyprland's mode: 1 maximized (a terminal filling its space), 2 fullscreen, 3 both; old releases sent a bool.
+        self.assertEqual([truly_fullscreen(m) for m in (0, 1, 2, 3, True, False, None)],
+                         [False, False, True, True, True, False, False])
+
     def test_fullscreen_only_counts_visible_workspaces(self):
         replies = {b"j/monitors": [{"activeWorkspace": {"id": 1, "name": "1"}, "specialWorkspace": {"id": 0, "name": ""}}],
                    b"j/workspaces": [{"id": 1, "hasfullscreen": False}, {"id": 2, "hasfullscreen": True}]}
