@@ -32,7 +32,14 @@ FocusScope {
     property bool sessionOpen: false
     signal sessionChosen(string action)
     signal sessionClosed()
-    readonly property bool expanded: opened || controlsOpen || sessionOpen
+    // A tray item's menu (TrayMenu), for the item the old island's queue holds open; "" when none.
+    property string menuItem: ""
+    readonly property bool menuOpen: menuItem !== ""
+    readonly property var menuEntries: host.tray.menuEntries
+    signal trayMenuRequested(string id)
+    signal menuChosen(string entryId)
+    signal menuClosed()
+    readonly property bool expanded: opened || controlsOpen || sessionOpen || menuOpen
     // A page opened from the controls (power, sound, microphone, wifi, bluetooth) in the panel's place; "" is the board.
     property string page: ""
     onControlsOpenChanged: if (!controlsOpen) page = ""
@@ -102,13 +109,13 @@ FocusScope {
         target: Motion
         function onReducedChanged() {
             if (Motion.reduced) {
-                widthRun.complete(); heightRun.complete(); radiusRun.complete(); restRun.complete(); fieldRun.complete(); controlsRun.complete(); sessionRun.complete()
+                widthRun.complete(); heightRun.complete(); radiusRun.complete(); restRun.complete(); fieldRun.complete(); controlsRun.complete(); sessionRun.complete(); menuRun.complete()
                 island.checkLanded()
             }
         }
     }
     Activity { name: "island.morph"; running: widthRun.running || heightRun.running || radiusRun.running }
-    Activity { name: "island.fade"; running: restRun.running || fieldRun.running || controlsRun.running || sessionRun.running }
+    Activity { name: "island.fade"; running: restRun.running || fieldRun.running || controlsRun.running || sessionRun.running || menuRun.running }
     Timer { id: dwell; interval: 80; onTriggered: if (!island.held && !island.expanded && !island.landing && island.shows === "" && pointer.hovered) island.glance = true }
     Timer { id: grace; interval: 260; onTriggered: if (!pointer.hovered) island.glance = false }
 
@@ -138,11 +145,13 @@ FocusScope {
         // DynamicIsland layerSizes: panel, notification (400 wide), osd (260 × capsule), the glance, then rest.
         readonly property real goalWidth: Math.min(island.width - 2 * island.brim, island.opened ? 560
             : island.sessionOpen ? island.sessionWidth
+            : island.menuOpen ? Detail.menuWidth
             : island.controlsOpen ? (island.page !== "" ? island.pageWidth : island.controlsWidth)
             : island.shows === "notification" ? 400 : island.shows === "osd" ? 260
             : island.glance ? (island.player ? 620 : 420) : 632) // scale: upstream layer widths
         readonly property real goalHeight: island.opened ? island.openHeight
             : island.sessionOpen ? island.sessionHeight
+            : island.menuOpen ? Detail.menu(island.menuEntries.length) + 8 // scale: the lip
             : island.controlsOpen ? (island.page !== "" ? island.pageHeight + 8 : island.controlsHeight) // scale: the lip
             : island.shows === "notification" ? 2 * island.toastPadding + (noticeLayer.item?.contentHeight ?? 54)
             : island.shows === "osd" ? FluidTokens.barHeight
@@ -202,7 +211,7 @@ FocusScope {
                 opacity: island.expanded || island.glance || island.shows !== "" ? 0 : 1
                 visible: opacity > 0
                 Tween on opacity { NumberAnimation { id: restRun; duration: Motion.impastoRestFade; easing.type: Motion.impastoEasing } }
-                RestBand { anchors.fill: parent; host: island.host; now: island.now }
+                RestBand { anchors.fill: parent; host: island.host; now: island.now; onTrayMenu: id => island.trayMenuRequested(id) }
             }
             Loader {
                 id: noticeLayer
@@ -261,6 +270,19 @@ FocusScope {
                     onClosed: island.controlsOpen = false
                     onSettingsRequested: section => { island.controlsOpen = false; island.settingsRequested(section) }
                     onPageRequested: page => island.page = page
+                }
+            }
+            Loader {
+                id: trayMenu
+                active: island.menuOpen
+                x: 20; y: 28; width: Math.max(0, parent.width - 40); height: Math.max(0, parent.height - 48) // scale: panelPadding and the lip, as the launcher
+                opacity: island.menuOpen ? 1 : 0
+                Tween on opacity { NumberAnimation { id: menuRun; duration: Motion.impastoMedium; easing.type: Motion.impastoEasing } }
+                sourceComponent: TrayMenu {
+                    entries: island.menuEntries
+                    title: { const item = island.host.tray.items.find(i => i.id === island.menuItem); return item?.title || island.menuItem }
+                    onClosed: island.menuClosed()
+                    onChosen: entryId => island.menuChosen(entryId)
                 }
             }
             Loader {

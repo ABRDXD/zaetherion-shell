@@ -36,3 +36,12 @@ function page(sections) {
     return 2 * padding + header + sections.filter(function (n) { return n > 0; })
         .reduce(function (sum, n) { return sum + section(n); }, 0);
 }
+// TrayService's menu: a header, its rule and the gaps either side, then a row per entry, capped at maxHeight.
+var menuWidth = 300;
+var menuRow = 34;
+var menuRowGap = 2;
+var menuHeader = 34;
+var menuMax = 560;
+function menu(count) {
+    return Math.min(menuMax, 2 * padding + menuHeader + 1 + 2 * menuRowGap + Math.max(0, count * (menuRow + menuRowGap) - menuRowGap));
+}

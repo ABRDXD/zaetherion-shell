@@ -74,7 +74,12 @@ ShellRoot {
         notifications.available: true
         weather.available: true; weather.current: ({icon:"cloud", tempC:24})
         workspaces.workspaces: [1,2,3,4,5].map(i => ({id:i, active:i===5}))
-        tray.items: [{glyph:"󰌾"}, {glyph:"󰓓"}]
+        tray.items: [{id:"vpn", title:"VPN", glyph:"󰌾", hasMenu:true}, {id:"steam", title:"Steam", glyph:"󰓓", hasMenu:true}]
+        tray.recordCalls: true
+        // TrayDomain.menuEntries under the menus lease (the island window holds it live).
+        tray.menuEntries: tray.holds("menus") ? [{id:"0", label:"Connected", enabled:true, checked:true},
+            {id:"1", label:"Servers", enabled:true, children:[{id:"1.0", label:"Zurich", enabled:true}, {id:"1.1", label:"Oslo", enabled:true}]},
+            {id:"2", label:"Quit", enabled:true}] : []
         audio.output: ({id:"1", name:"Speakers", volume:0.30, muted:false})
         audio.input: ({id:"3", name:"Built-in microphone", volume:0.55, muted:true})
         audio.outputs: [{id:"1", name:"Speakers", isDefault:true}, {id:"2", name:"Headphones", isDefault:false}]
@@ -112,7 +117,7 @@ ShellRoot {
                 anchors.fill: parent; enabled: edge.expanded
                 // A press its handlers let through (the tray's Restore) is still inside, as the grab sees it.
                 function inside(item, mouse) { const at = item ? item.mapFromItem(this, mouse.x, mouse.y) : null; return !!at && item.contains(at) }
-                onClicked: mouse => { if (inside(edge.body, mouse) || inside(edge.tray, mouse)) return; edge.opened = false; edge.controlsOpen = false; edge.sessionClosed() }
+                onClicked: mouse => { if (inside(edge.body, mouse) || inside(edge.tray, mouse)) return; edge.opened = false; edge.controlsOpen = false; edge.sessionClosed(); edge.menuClosed() }
             }
             Impasto.Island { id: edge; width: parent.width; height: implicitHeight; core: fixtureCore; host: fixture; now: desktop.now }
             // Upstream's wrapper (upstream.py) toggles its own island from the same key.

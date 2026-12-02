@@ -43,6 +43,7 @@ TogglesBlock 1.0 TogglesBlock.qml
 ToggleSwitch 1.0 ToggleSwitch.qml
 TopButtons 1.0 TopButtons.qml
 TransportKey 1.0 TransportKey.qml
+TrayMenu 1.0 TrayMenu.qml
 UsageBar 1.0 UsageBar.qml
 Waveform 1.0 Waveform.qml
 WeatherCard 1.0 WeatherCard.qml

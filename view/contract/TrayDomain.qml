@@ -1,7 +1,8 @@
 // Items: { id, title, icon, status, hasMenu }. The adapter owns menu handles.
 HostDomain {
     property var items: []
-    // Plain menu snapshot for the item requested with menu(id), held under the menus lease.
+    // Plain menu snapshot for the item requested with menu(id), held under the menus lease:
+    // [{ id, label, enabled, checked, children? }].
     property var menuEntries: []
     function triggerMenuItem(id: string, entryId: string): void { record("triggerMenuItem", [id, entryId]); }
     function activate(id: string): void { record("activate", [id]); }

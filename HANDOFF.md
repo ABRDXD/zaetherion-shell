@@ -100,7 +100,8 @@ Fluid look only (the space looks stay a choice), ZÆTHERION's core and adapters 
 1. Owner looks at arranging (E1 + E2) on the real bar; on approval, mark the branch ready to merge past `4ff3731`.
 2. The island, so the old one isn't needed in Fluid: the log-out card (`SessionPanel`, done 2 Dec: Impasto's island
    draws it, the old queue still opens it and runs the action through `runSession`), the tray menu
-   (`TrayMenuPanel`), quick paste in Impasto's launcher; then E3, the block inspector.
+   (`TrayMenuPanel`, done 2 Dec: the rest band's tray icons take clicks, left activates, middle is the secondary,
+   right opens the menu; submenus step in and out; a check shows from the snapshot's new `checked`), quick paste in Impasto's launcher; then E3, the block inspector.
 3. The desktop editor (`desktop/`: Tray, Inspector, Picker, the faces still missing). **Delegated to Codex** (owner,
    2 Dec) on its own branch `codex/fluid-desktop` from the tip of `codex/fluid-impasto`; Claude A stays out of `view/fluid/impasto/Desktop.qml`,
    `view/widgets/` and `core/widgets.py`'s desktop parts until it lands.

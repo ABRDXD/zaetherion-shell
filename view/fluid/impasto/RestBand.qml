@@ -23,6 +23,8 @@ Item {
     id: rest
     required property HostAdapter host
     required property date now
+    // A tray item's right click asks for its menu (TrayService.open); the island shows it.
+    signal trayMenu(string id)
     readonly property var player: host.media.active
     readonly property bool playing: !!player?.playing
     // CavaService.values and .level, from the leased spectrum; flat while paused or reduced.
@@ -75,9 +77,24 @@ Item {
         Repeater {
             model: rest.host.tray.items
             Item {
+                id: slot
                 required property var modelData
                 width: 22; height: 28 // scale: TrayWidget slot
+                objectName: "trayItem-" + modelData.id
                 Mark { text: modelData.glyph || "󰀻"; font.pixelSize: rest.chipGlyph }
+                Accessible.role: Accessible.Button
+                Accessible.name: modelData.title || modelData.id
+                // TrayWidget: left activates, middle is the secondary action, right opens the menu.
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: event => {
+                        if (event.button === Qt.RightButton) { if (slot.modelData.hasMenu) rest.trayMenu(slot.modelData.id) }
+                        else if (event.button === Qt.MiddleButton) rest.host.tray.secondary(slot.modelData.id)
+                        else rest.host.tray.activate(slot.modelData.id)
+                    }
+                }
             }
         }
         Item { width: 22; height: 28; Mark { text: "󰂚"; font.pixelSize: rest.chipGlyph } } // scale: ChipFace slot

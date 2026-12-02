@@ -1,6 +1,7 @@
 import QtQuick
 import QtTest
 import qs.view.cues
+import qs.view.ui
 
 Item {
     id: harness
@@ -41,6 +42,7 @@ Item {
                 })
                 settle.start(); return
             }
+            if (demo.mode === "traymenu" && !demo.reference) { edge.menuItem = "vpn"; host.tray.menu("vpn"); settle.start(); return }
             if (demo.mode === "session" && !demo.reference) { edge.sessionOpen = true; settle.start(); return }
             if (["sound", "power", "wifi", "bluetooth"].includes(demo.mode) && !demo.reference) { edge.toggleControls(); edge.page = demo.mode; settle.start(); return }
             // Ours only: upstream.py has no notification or OSD service to drive.
@@ -109,7 +111,12 @@ Item {
         // As the old island's queue does: the action closes the card, and so does Escape.
         function onSessionChosen(action) { harness.sessions = harness.sessions.concat([action]); edge.sessionOpen = false }
         function onSessionClosed() { edge.sessionOpen = false }
+        // As the island window: a right click opens the item's menu, an entry runs and closes it.
+        function onTrayMenuRequested(id) { edge.menuItem = id; host.tray.menu(id) }
+        function onMenuChosen(entryId) { host.tray.triggerMenuItem(edge.menuItem, entryId); edge.menuItem = "" }
+        function onMenuClosed() { edge.menuItem = "" }
     }
+    HostLease { domain: harness.host?.tray ?? null; feature: "menus"; active: !!harness.edge?.menuOpen }
     function find(item, name) {
         if (!item) return null
         if (item.objectName === name) return item
@@ -395,6 +402,38 @@ Item {
                 check(!edge.controlsPanel.rowOf("media-1") && !!edge.controlsPanel.rowOf("media"), "Restore default on the tray")
                 input.mouseClick(scene, 5, scene.height - 5, Qt.LeftButton, Qt.NoModifier, 0)
                 check(!edge.controlsOpen && !edge.tray, "a click outside closes the panel, tray and all")
+            }],
+            // A tray item's menu (Impasto's TrayMenuPanel).
+            [450, () => {
+                const vpn = find(edge.body, "trayItem-vpn")
+                input.mouseClick(vpn, vpn.width / 2, vpn.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
+                check(host.tray.calls.some(c => c.method === "activate" && c.args[0] === "vpn") && !edge.menuOpen, "a left click activates a tray item")
+                input.mouseClick(vpn, vpn.width / 2, vpn.height / 2, Qt.RightButton, Qt.NoModifier, 0)
+                check(edge.menuOpen && edge.menuItem === "vpn", "a right click opens its menu")
+            }],
+            [450, () => {
+                check(edge.settled && edge.body.width === 300 && edge.body.height === 40 + 34 + 1 + 4 + 3 * 36 - 2 + 8, "the menu takes Impasto's size") // scale: padding, header, rule, gaps, three rows, the lip
+                check(find(edge.body, "trayMenuTitle").text === "VPN", "the menu is titled with the item")
+                input.keyClick(Qt.Key_Down, Qt.NoModifier, 0)
+                input.keyClick(Qt.Key_Down, Qt.NoModifier, 0)
+                input.keyClick(Qt.Key_Return, Qt.NoModifier, 0)
+                check(find(edge.body, "trayMenuTitle").text === "Servers" && !!find(edge.body, "trayEntry-1.1"), "Enter on a submenu steps into it")
+                input.keyClick(Qt.Key_Left, Qt.NoModifier, 0)
+                check(find(edge.body, "trayMenuTitle").text === "VPN", "Left steps back out")
+                input.keyClick(Qt.Key_Down, Qt.NoModifier, 0)
+                input.keyClick(Qt.Key_Down, Qt.NoModifier, 0)
+                input.keyClick(Qt.Key_Right, Qt.NoModifier, 0)
+                const oslo = find(edge.body, "trayEntry-1.1")
+                input.mouseClick(oslo, oslo.width / 2, oslo.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
+                check(host.tray.calls.some(c => c.method === "triggerMenuItem" && c.args[0] === "vpn" && c.args[1] === "1.1") && !edge.menuOpen, "a click runs the entry and closes the menu")
+            }],
+            [450, () => {
+                const vpn = find(edge.body, "trayItem-vpn")
+                input.mouseClick(vpn, vpn.width / 2, vpn.height / 2, Qt.RightButton, Qt.NoModifier, 0)
+            }],
+            [450, () => {
+                input.keyClick(Qt.Key_Escape, Qt.NoModifier, 0)
+                check(!edge.menuOpen, "Escape closes the menu")
             }],
             // The log-out card (Impasto's SessionPanel).
             [450, () => { edge.sessionOpen = true }],
