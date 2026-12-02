@@ -4,6 +4,12 @@
 committed as WIP (last commit on the branch). Power, Sound and Microphone pages work in the test window; Wi-Fi and
 Bluetooth pages aren't started. **Not ready to merge** until the next Claude A finishes the checks below.
 
+**2 Dec, Claude A: steps 1 and 2 below are done.** No regression: a notification sent while the controls are open
+shows as they close (+0.3 s), the same on `5920b6b` and on the WIP. It's gone by +0.8 s because the fixture's island
+time is short and a sender's "0" gets the usual time (Z200); the old run just sampled too late. The fixture comment
+said "0 = stays"; corrected. `tools/suite`: `Ran 1527 tests in 245.792s on 6 workers`, OK. `tools/catalogue.py --check`:
+no change. Next is step 3 (Wi-Fi and Bluetooth pages).
+
 **Owner: nothing changes on your real desktop until this is merged.** When you've looked, tell Claude A "looks fine"
 or what to change. A then writes "ready to merge" here, and Claude B merges it into `s0-seed`.
 

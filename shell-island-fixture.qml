@@ -161,7 +161,7 @@ ShellRoot {
             ]);
             fixture.notifications.unread += 1;
         }
-        // An S4 item as our own server gives it: a picture, two actions, and its own showing time (0 = stays).
+        // An S4 item as our own server gives it: a picture, two actions, and its own showing time (0 = the island's usual time, Z200; the Inbox keeps it).
         function pictureNotification(timeoutMs: int): void {
             const id = "sample-" + (++root.sampleId);
             fixture.notifications.items = fixture.notifications.items.concat([
