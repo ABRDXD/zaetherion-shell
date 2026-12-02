@@ -112,7 +112,7 @@ Rectangle {
         Accessible.name: text
         Accessible.onPressAction: root.board.restore()
         HoverHandler { id: restoreHover; cursorShape: Qt.PointingHandCursor }
-        TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: root.board.restore() }
+        MouseArea { anchors.fill: parent; anchors.margins: -6; onClicked: root.board.restore() } // scale: a finger's slack around the words
     }
 
     // ── GHOST ── the pulled block at its landing size, its landing cell lit on the board; hidden over the card.

@@ -388,9 +388,8 @@ Item {
                 const restore = find(edge.tray, "trayRestore")
                 input.mouseClick(restore, restore.width / 2, restore.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
                 check(!edge.controlsPanel.rowOf("media-1") && !!edge.controlsPanel.rowOf("media"), "Restore default on the tray")
-                input.keyClick(Qt.Key_Escape, Qt.NoModifier, 0)
-                input.keyClick(Qt.Key_Escape, Qt.NoModifier, 0)
-                check(!edge.controlsOpen, "then Escape closes")
+                input.mouseClick(scene, 5, scene.height - 5, Qt.LeftButton, Qt.NoModifier, 0)
+                check(!edge.controlsOpen && !edge.tray, "a click outside closes the panel, tray and all")
             }],
             [450, () => host.keybinds.appsPressed()],
             [100, () => {
