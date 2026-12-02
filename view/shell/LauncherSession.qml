@@ -29,6 +29,8 @@ FocusScope {
     // A verb's page (after cmdk): its choices as moons; typing filters them, Esc or Backspace on an empty line goes
     // back. null at the root.
     property var page: null
+    // A face showing rows of its own (Fluid's clipboard mode): answers for the search are dropped while it holds.
+    property bool hold: false
     function pageRows(): var {
         const needle = inputField.text.trim().toLowerCase();
         return page.options.filter(o => !needle || o.label.toLowerCase().includes(needle)).slice(0, rows)
@@ -70,7 +72,7 @@ FocusScope {
     // The two sources answer at different times; the selection goes back to the top only when what shows changes,
     // so a late answer that changes nothing never undoes a step already taken.
     function merge(): void {
-        if (page) return;   // a page shows its own choices; late answers for the root wait for it to close
+        if (page || hold) return;   // a page shows its own choices; late answers for the root wait for it to close
         const next = Merge.rows(inputField.text, coreRows, engine, rows);
         if (Merge.key(next) !== Merge.key(results)) {
             turn = 0;

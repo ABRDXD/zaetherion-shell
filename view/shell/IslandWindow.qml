@@ -87,7 +87,8 @@ Scope {
             function openSession(): void { frame.openSession(); }
             function toggleSession(): void { frame.toggleSession(); }
             function toggleLauncher(): void { frame.toggleLauncher(); }
-            function toggleClips(): void { frame.toggleClips(); }
+            // Fluid's quick paste is Impasto's launcher in its clipboard mode.
+            function toggleClips(): void { if (impasto.active) impasto.item.toggleClipboard(); else frame.toggleClips(); }
             function openTray(itemId: string): void {
                 trayItem = itemId;
                 root.host.tray.menu(itemId);

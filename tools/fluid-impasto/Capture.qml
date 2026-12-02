@@ -42,6 +42,7 @@ Item {
                 })
                 settle.start(); return
             }
+            if (demo.mode === "clipboard" && !demo.reference) { edge.toggleClipboard(); settle.start(); return }
             if (demo.mode === "traymenu" && !demo.reference) { edge.menuItem = "vpn"; host.tray.menu("vpn"); settle.start(); return }
             if (demo.mode === "session" && !demo.reference) { edge.sessionOpen = true; settle.start(); return }
             if (["sound", "power", "wifi", "bluetooth"].includes(demo.mode) && !demo.reference) { edge.toggleControls(); edge.page = demo.mode; settle.start(); return }
@@ -402,6 +403,25 @@ Item {
                 check(!edge.controlsPanel.rowOf("media-1") && !!edge.controlsPanel.rowOf("media"), "Restore default on the tray")
                 input.mouseClick(scene, 5, scene.height - 5, Qt.LeftButton, Qt.NoModifier, 0)
                 check(!edge.controlsOpen && !edge.tray, "a click outside closes the panel, tray and all")
+            }],
+            // Quick paste: the launcher in its clipboard mode (Super+V).
+            [450, () => edge.toggleClipboard()],
+            [450, () => {
+                check(edge.opened && edge.panel.inputField.text === "'" && edge.panel.results.length === 3 && edge.panel.results[0].kind === "clip", "Super+V opens the launcher on the clipboard")
+                input.keyClick(Qt.Key_N, Qt.NoModifier, 0)
+                input.keyClick(Qt.Key_O, Qt.NoModifier, 0)
+                input.keyClick(Qt.Key_O, Qt.NoModifier, 0)
+                check(edge.panel.results.length === 1 && edge.panel.results[0].id === "2", "typing filters the history")
+                edge.panel.inputField.text = "Fi"
+                check(edge.panel.results.length > 0 && edge.panel.results.every(r => r.kind !== "clip"), "without the sigil it searches apps again")
+                edge.panel.inputField.text = "'noo"
+                input.keyClick(Qt.Key_Return, Qt.NoModifier, 0)
+                check(!edge.opened && host.clipboard.calls.some(c => c.method === "paste" && c.args[0] === "2"), "Enter pastes the pick and closes")
+            }],
+            [450, () => edge.toggleClipboard()],
+            [450, () => {
+                edge.toggleClipboard()
+                check(!edge.opened, "Super+V again closes it")
             }],
             // A tray item's menu (Impasto's TrayMenuPanel).
             [450, () => {

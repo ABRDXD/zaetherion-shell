@@ -90,6 +90,15 @@ FocusScope {
         + (tray ? trayGap + tray.height : 0)
     implicitHeight: ground.height
     function toggle() { opened = !opened; if (opened) controlsOpen = false }
+    // Quick paste (Super+V): the launcher in its clipboard mode, or closed again if that is what shows.
+    property string launcherStart: ""
+    onOpenedChanged: if (!opened) launcherStart = ""
+    function toggleClipboard() {
+        if (opened && panel?.clipMode) { opened = false; return }
+        launcherStart = "'"
+        if (opened && panel) panel.inputField.text = launcherStart
+        else { opened = true; controlsOpen = false }
+    }
     function toggleControls() { controlsOpen = !controlsOpen; if (controlsOpen) opened = false }
     onExpandedChanged: {
         glance = false; landing = !expanded
@@ -302,6 +311,7 @@ FocusScope {
                 sourceComponent: LauncherList {
                     core: island.core; apps: island.host.apps
                     clipboard: island.host.clipboard; engine: island.host.launcher
+                    startText: island.launcherStart
                     onClose: island.opened = false
                 }
             }

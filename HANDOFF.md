@@ -101,7 +101,9 @@ Fluid look only (the space looks stay a choice), ZÆTHERION's core and adapters 
 2. The island, so the old one isn't needed in Fluid: the log-out card (`SessionPanel`, done 2 Dec: Impasto's island
    draws it, the old queue still opens it and runs the action through `runSession`), the tray menu
    (`TrayMenuPanel`, done 2 Dec: the rest band's tray icons take clicks, left activates, middle is the secondary,
-   right opens the menu; submenus step in and out; a check shows from the snapshot's new `checked`), quick paste in Impasto's launcher; then E3, the block inspector.
+   right opens the menu; submenus step in and out; a check shows from the snapshot's new `checked`), quick paste in Impasto's launcher (done 2 Dec: Super+V opens it on
+   the sigil `'`, the host's history filtered by the rest, Enter pastes as the old quick paste did; no thumbnails yet);
+   then E3, the block inspector.
 3. The desktop editor (`desktop/`: Tray, Inspector, Picker, the faces still missing). **Delegated to Codex** (owner,
    2 Dec) on its own branch `codex/fluid-desktop` from the tip of `codex/fluid-impasto`; Claude A stays out of `view/fluid/impasto/Desktop.qml`,
    `view/widgets/` and `core/widgets.py`'s desktop parts until it lands.

@@ -76,6 +76,9 @@ ShellRoot {
         workspaces.workspaces: [1,2,3,4,5].map(i => ({id:i, active:i===5}))
         tray.items: [{id:"vpn", title:"VPN", glyph:"󰌾", hasMenu:true}, {id:"steam", title:"Steam", glyph:"󰓓", hasMenu:true}]
         tray.recordCalls: true
+        clipboard.available: true; clipboard.recordCalls: true; clipboard.loaded: true
+        clipboard.entries: [{id:"2", text:"Noon at the usual place", isImage:false, pinned:true},
+                            {id:"1", text:"https://example.org/fluid", isImage:false}, {id:"0", text:"", isImage:true}]
         // TrayDomain.menuEntries under the menus lease (the island window holds it live).
         tray.menuEntries: tray.holds("menus") ? [{id:"0", label:"Connected", enabled:true, checked:true},
             {id:"1", label:"Servers", enabled:true, children:[{id:"1.0", label:"Zurich", enabled:true}, {id:"1.1", label:"Oslo", enabled:true}]},
