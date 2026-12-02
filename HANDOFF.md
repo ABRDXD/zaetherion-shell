@@ -21,6 +21,9 @@ for them, so they saw a local copy.
   latest round is level (median 5.4–5.7 ms both). The spread inside one build (73–154) is bigger than the gap, so no
   cost could be told apart. Depth off alone (144, 128) and squash off alone (121, 110) gave no clear winner. **The
   owner's real-screen check is what settles it.** If flights feel worse, squash is the first switch to try.
+- **After the merge (live view log):** the waiting notices' card edges anchored to the card's content, which Z247 had
+  moved into an `Arrive`. Qt ignored the anchor and drew them at the card's top. Now they're placed by height, and
+  `StackTest` checks it (0e4a34f). `Cue.settle` no longer reads a destroyed animation during teardown.
 - **Still the owner's:** merging, a view restart, the real-screen 144 Hz check (`desktop_nav.py --passes 2 --unfolds 3`,
   hands off), whether impact reaches the desk across layer-shell windows, and whether the sounds are at the right
   volume.
