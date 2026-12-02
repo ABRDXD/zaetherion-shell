@@ -94,9 +94,15 @@ the page. It stays hidden on your real desktop until Claude B connects the vault
 2. The orbit rings: I need your `2e43407` and `6fb6233` (on `b-motion-language`) before touching `OrbitSystem.qml` or
    `Shell.qml`. Either merge them into `s0-seed`, or the owner tells me to copy them over now.
 
-**Next for Claude A (in order):**
+**Next for Claude A (in order).** Owner, 2 Dec: "I just want Impasto's frontend": every Impasto screen, as the
+Fluid look only (the space looks stay a choice), ZÆTHERION's core and adapters behind it, the main screens only
+(no games, pet, servers, machines, packages, on-screen keyboard or deck unless asked).
 1. Owner looks at arranging (E1 + E2) on the real bar; on approval, mark the branch ready to merge past `4ff3731`.
-2. E3: the block inspector (which tiles a toggles block shows). Then quick paste and the log-out card.
+2. The island, so the old one isn't needed in Fluid: the log-out card (`SessionPanel`), the tray menu
+   (`TrayMenuPanel`), quick paste in Impasto's launcher; then E3, the block inspector.
+3. The desktop editor (`desktop/`: Tray, Inspector, Picker, the faces still missing).
+4. The settings window (`settings/`), on ZÆTHERION's settings data.
+5. The lock screen (`lock/`), then the dock (`dock/`).
 
 **For Claudes:**
 - Commits: Astra's fixes `ce4109e`, wiring `76f1fe1`, notes `b76b892`, notifications and OSD `c134f39`, controls
