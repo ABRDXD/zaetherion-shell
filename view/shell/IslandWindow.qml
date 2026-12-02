@@ -111,7 +111,8 @@ Scope {
             WlrLayershell.layer: WlrLayer.Top
             WlrLayershell.keyboardFocus: frame.keyboardRequest === "exclusive" ? WlrKeyboardFocus.Exclusive
                 : frame.keyboardRequest === "ondemand" ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
-            mask: Region { item: panel.drawn }
+            // The arranging tray hangs under Impasto's island and takes the pointer too.
+            mask: Region { item: panel.drawn; Region { item: panel.impastoShown ? impasto.item.tray : null } }
 
             // Z246 hybrid (owner, 1 Dec): in Fluid at the top edge the Impasto island draws rest, glance and
             // launcher; the old island stays underneath and owns the queue, keyboard and grab. Anything else it

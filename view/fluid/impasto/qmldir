@@ -8,6 +8,7 @@ Card 1.0 Card.qml
 ConnectivityTabs 1.0 ConnectivityTabs.qml
 ControlsBlock 1.0 ControlsBlock.qml
 ControlsPanel 1.0 ControlsPanel.qml
+ControlsTray 1.0 ControlsTray.qml
 Desktop 1.0 Desktop.qml
 DetailChoice 1.0 DetailChoice.qml
 DetailHeading 1.0 DetailHeading.qml

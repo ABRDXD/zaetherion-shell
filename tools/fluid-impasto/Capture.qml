@@ -347,8 +347,48 @@ Item {
                 check(find(edge.controlsPanel, "tile-wifi").enabled === false, "faces can't be pressed while arranging")
                 input.keyClick(Qt.Key_Escape, Qt.NoModifier, 0)
                 check(!edge.controlsPanel.editing && edge.controlsOpen, "Escape leaves arranging first")
+                check(!edge.tray, "the tray goes with arranging")
                 edge.controlsPanel.restore()
                 check(edge.controlsPanel.blocks.length === 8 && edge.controlsPanel.rowOf("volume").col === 0, "restore brings the default back")
+                edge.controlsPanel.edit(true)
+            }],
+            // The tray under the island: drop a block on it to take it off, click or drag a tile to add one.
+            [100, () => {
+                check(!!edge.tray && edge.tray.visible && edge.deepest >= edge.controlsHeight + edge.tray.height, "arranging hangs the tray under the island")
+                const volume = find(edge.controlsPanel, "controlsBlock-volume")
+                input.mousePress(volume, 20, 20, Qt.LeftButton, Qt.NoModifier, 0)
+                // In the tray's coordinates: the block moves under the pointer.
+                const from = volume.mapToItem(edge.tray, 20, 20)
+                for (let step = 1; step <= 8; step++) input.mouseMove(edge.tray, from.x + (40 - from.x) * step / 8, from.y + (edge.tray.height / 2 - from.y) * step / 8, 10, Qt.LeftButton, Qt.NoModifier)
+            }],
+            [100, () => {
+                check(edge.tray.receiving, "the tray lights as a block is carried over it")
+                input.mouseRelease(edge.tray, 40, edge.tray.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
+            }],
+            [50, () => {
+                check(!edge.controlsPanel.blocks.some(b => b.id === "volume"), "a block let go on the tray is taken off")
+                const tile = find(edge.tray, "trayTile-volume")
+                input.mouseClick(tile, tile.width / 2, tile.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
+                const added = edge.controlsPanel.rowOf("volume-1")
+                check(added && added.col === 0 && added.row === 3 && added.size === "2x1", "clicking a tile adds it at the first free cell")
+                edge.controlsPanel.remove("media")
+                const media = find(edge.tray, "trayTile-media")
+                input.mousePress(media, 10, 10, Qt.LeftButton, Qt.NoModifier, 0)
+                const grid = find(edge.controlsPanel, "controlsGrid")
+                const goal = grid.mapToItem(media, 450, 70) // scale: media's 292 × 140 ghost centred on cell (2, 0)
+                for (let step = 1; step <= 8; step++) input.mouseMove(media, 10 + (goal.x - 10) * step / 8, 10 + (goal.y - 10) * step / 8, 10, Qt.LeftButton, Qt.NoModifier)
+            }],
+            [100, () => {
+                check(edge.controlsPanel.landing?.col === 2 && edge.controlsPanel.landing?.row === 0, "a tile carried onto the board lights where it lands")
+                const media = find(edge.tray, "trayTile-media")
+                const goal = find(edge.controlsPanel, "controlsGrid").mapToItem(media, 450, 70)
+                input.mouseRelease(media, goal.x, goal.y, Qt.LeftButton, Qt.NoModifier, 0)
+                const row = edge.controlsPanel.rowOf("media-1")
+                check(row && row.col === 2 && row.row === 0, "and lands there")
+                const restore = find(edge.tray, "trayRestore")
+                input.mouseClick(restore, restore.width / 2, restore.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
+                check(!edge.controlsPanel.rowOf("media-1") && !!edge.controlsPanel.rowOf("media"), "Restore default on the tray")
+                input.keyClick(Qt.Key_Escape, Qt.NoModifier, 0)
                 input.keyClick(Qt.Key_Escape, Qt.NoModifier, 0)
                 check(!edge.controlsOpen, "then Escape closes")
             }],

@@ -69,7 +69,12 @@ FocusScope {
     // How deep the island's window must be: the open launcher and its four-step shadow.
     readonly property int controlsWidth: 940 // scale: ControlsPanel's board 900 + panelPadding 2 × 20
     readonly property int controlsHeight: 686 // scale: ControlsPanel's 638 + panelPadding 2 × 20 + the lip 8
+    // While the board is arranged its tray hangs under the island, and the window grows to take it.
+    readonly property bool arranging: controlsPanel?.editing ?? false
+    readonly property int trayGap: 12 // scale: upstream desktopGutter
+    readonly property Item tray: trayLoader.item
     readonly property int deepest: Math.max(openHeight, controlsHeight, pageHeight + 8) + 4 // scale: the lip
+        + (tray ? trayGap + tray.height : 0)
     implicitHeight: ground.height
     function toggle() { opened = !opened; if (opened) controlsOpen = false }
     function toggleControls() { controlsOpen = !controlsOpen; if (controlsOpen) opened = false }
@@ -113,6 +118,14 @@ FocusScope {
             topLeftRadius: 0; topRightRadius: 0
             color: Qt.alpha(Design.islandFill, 0.085) // scale: four nested falloff steps at the bezel
         }
+    }
+    Loader {
+        id: trayLoader
+        active: island.arranging
+        anchors.horizontalCenter: ground.horizontalCenter
+        y: ground.height + island.trayGap
+        sourceComponent: ControlsTray { board: island.controlsPanel; host: island; maxWidth: island.controlsWidth }
+        onItemChanged: if (island.controlsPanel) island.controlsPanel.tray = item
     }
     Rectangle {
         id: ground

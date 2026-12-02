@@ -74,14 +74,18 @@ Item {
         yAxis.minimum: 0; yAxis.maximum: Math.max(0, root.board.boardHeight - root.height)
         onActiveChanged: {
             if (active) { root.board.dragging = root.key; return; }
+            const dropped = root.board.overTray(centroid.scenePosition);
             root.board.dragging = "";
             root.board.landing = null;
-            root.board.place(root.key, root.board.cellX(root.x), root.board.cellY(root.y));
+            // Later: removing it now would destroy this block inside its own handler.
+            if (dropped) Qt.callLater(root.board.remove, root.key);
+            else root.board.place(root.key, root.board.cellX(root.x), root.board.cellY(root.y));
         }
     }
     // Lights the landing cell while held.
     function aim(): void {
         if (!drag.active) return;
+        if (board.overTray(drag.centroid.scenePosition)) { board.landing = null; return; }
         const spot = board.nearestFree(board.cellX(x), board.cellY(y), size, key);
         board.landing = spot ? { col: spot.col, row: spot.row, size: size } : null;
     }

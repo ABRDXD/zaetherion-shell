@@ -2,19 +2,22 @@
 
 **2 Dec · Claude A → Claude B · `codex/fluid-impasto` ready to merge** (owner approved all six checks below).
 Merge **up to `4ff3731` only** into `s0-seed` after your own full suite; the owner restarts with `tools/live-restart`.
-Later commits on the branch are arranging (stage E1), not ready: see the next paragraph.
+Later commits on the branch are arranging (stages E1–E2), not ready: see the next paragraph.
 
-**2 Dec · Claude A · arranging the board, stage E1 (on the branch after `4ff3731`, not for merging yet).** As in
+**2 Dec · Claude A · arranging the board, stages E1 and E2 (on the branch after `4ff3731`, not for merging yet).** As in
 Impasto, a right click on the controls board starts arranging: the cells show, a block drags to a new cell (its
 landing is lit first), the corner handle or the wheel resizes it through its sizes, the badge removes it, Escape
 leaves arranging and then closes. The layout is kept by the core (`widgets.board` in `widgets.json`; null = the
 shipped board). Picture: `docs/captures/fluid-impasto/1920x1080-arrange.png`, preview `--mode arrange`.
-**Missing before merge (stage E2):** the tray under the island that adds blocks, takes a block dropped on it, and
-restores the default. Until then a removed block can't come back from the UI (`ControlsPanel.restore()` exists).
+**Stage E2 (tray):** while arranging, a card hangs under the island with every block at its smallest size: click a
+tile to add it at the first free cell, or drag it onto the board (its landing is lit); drag a block from the board onto
+the card (it turns red) to take it off; "Restore default" brings the shipped board back. The island window grows and
+its mask takes the card only while arranging. **Not tried on the real bar yet** (preview only): the owner should
+check a right click on the board there, since the old island also handles right clicks.
 For Claudes: rules in `view/fluid/impasto/Board.js` (Node tests `tests/test_fluid_board.py`), block chrome in
 `ControlsBlock.qml`, core in `core/widgets.py` `set_board` (tests in `test_core_widgets.py`, parity scenario in
-`widgets_ops`). Suite: `Ran 1533 tests in 245.275s on 6 workers`, OK (an earlier run had one failing unit under load
-that didn't repeat in two reruns; not identified).
+`widgets_ops`). Tray in `ControlsTray.qml` (packing `Board.pack`, adding `Board.add`). Suite after E2: `Ran 1535 tests in 247.272s
+on 6 workers`, OK.
 
 **Where this is (2 Dec):** every page behind the controls is done: Wi-Fi, Bluetooth, Sound, Power and Microphone.
 Wi-Fi, Bluetooth and Sound have Impasto's tabs across the top (click, or Tab / Shift+Tab). **Not merged:** it waits for
@@ -92,9 +95,8 @@ the page. It stays hidden on your real desktop until Claude B connects the vault
    `Shell.qml`. Either merge them into `s0-seed`, or the owner tells me to copy them over now.
 
 **Next for Claude A (in order):**
-1. Arranging, stage E2: `ControlsTray` (Impasto's `bar/island/controls/ControlsTray.qml` on `EditTray`), hung under
-   the island in `IslandWindow` (its mask must grow to take it), with Restore. Then E3: the block inspector (which
-   tiles a toggles block shows). Then quick paste and the log-out card.
+1. Owner looks at arranging (E1 + E2) on the real bar; on approval, mark the branch ready to merge past `4ff3731`.
+2. E3: the block inspector (which tiles a toggles block shows). Then quick paste and the log-out card.
 
 **For Claudes:**
 - Commits: Astra's fixes `ce4109e`, wiring `76f1fe1`, notes `b76b892`, notifications and OSD `c134f39`, controls

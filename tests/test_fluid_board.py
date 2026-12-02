@@ -48,3 +48,21 @@ class Board(unittest.TestCase):
         self.assertEqual(run('sizeNearest("weather", 2.1, 1.2)'), "2x1")
         self.assertEqual(run('sizeNearest("weather", 4, 2)'), "4x2")
         self.assertEqual(run('sizeNearest("volume", 1, 1)'), "2x1")
+
+    def test_adding_from_the_tray(self):
+        full = run('add(D, "media", -1, -1, G).length')
+        self.assertEqual(full, 8)  # the default board is full: nothing added
+        added = run('add(remove(D, "media"), "media", 3, 1, G)')
+        self.assertEqual(at(added, "media-1")["size"], "2x2")
+        self.assertEqual((at(added, "media-1")["col"], at(added, "media-1")["row"]), (2, 0))
+        twice = run('add(add([], "weather", -1, -1, G), "weather", -1, -1, G)')
+        self.assertEqual([(b["key"], b["col"], b["row"]) for b in twice], [("weather-1", 0, 0), ("weather-2", 2, 0)])
+
+    def test_the_tray_packs_every_block_without_overlap(self):
+        pieces = run("pack(11)")
+        self.assertEqual(len(pieces), 8)
+        cells = [(p["col"] + x, p["row"] + y) for p in pieces for x in range(p["cols"]) for y in range(p["rows"])]
+        self.assertEqual(len(cells), len(set(cells)))
+        self.assertTrue(all(p["col"] + p["cols"] <= 11 for p in pieces))
+        self.assertEqual(pieces[0]["id"], "calendar")  # tallest first
+        self.assertEqual(run("pack(NaN)"), [])  # before the tray has its size: nothing, rather than a search that never ends

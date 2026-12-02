@@ -103,6 +103,44 @@ function update(blocks, key, changes) {
 function remove(blocks, key) {
     return blocks.filter(function (block) { return block.key !== key; });
 }
+function firstFree(blocks, size, grid) {
+    for (var r = 0; r < grid.rows; r++)
+        for (var c = 0; c < grid.columns; c++)
+            if (free(blocks, c, r, size, "", grid)) return { col: c, row: r };
+    return null;
+}
+// A key not on the board yet: "media-1", "media-2", …
+function newKey(blocks, id) {
+    for (var n = 1; ; n++) if (!find(blocks, id + "-" + n)) return id + "-" + n;
+}
+// A block from the tray, at its smallest size, at or near the cell given (else the first free one); unchanged when
+// it fits nowhere.
+function add(blocks, id, col, row, grid) {
+    if (!entry(id)) return blocks;
+    var size = sizesFor(id)[0];
+    var spot = col >= 0 ? nearestFree(blocks, col, row, size, "", grid) : firstFree(blocks, size, grid);
+    return spot ? blocks.concat([{ key: newKey(blocks, id), id: id, col: spot.col, row: spot.row, size: size }]) : blocks;
+}
+// The tray's mosaic (EditTray's packing): every block at its smallest size, tallest first, then widest, then by
+// name, each at the first free place from the top in `columns`. Returns [{ id, col, row, cols, rows }].
+function pack(columns) {
+    if (!(columns >= 3)) return []; // narrower than the widest block, nothing packs (and the search below never ends)
+    var order = CATALOGUE.map(function (item) { var shape = parse(item.sizes[0]); return { id: item.id, name: item.name, cols: Math.min(shape.cols, columns), rows: shape.rows }; });
+    order.sort(function (a, b) { return b.rows - a.rows || b.cols - a.cols || a.name.localeCompare(b.name); });
+    var taken = [];
+    return order.map(function (piece) {
+        for (var r = 0; ; r++) {
+            for (var c = 0; c + piece.cols <= columns; c++) {
+                var open = true;
+                for (var y = r; y < r + piece.rows && open; y++)
+                    for (var x = c; x < c + piece.cols && open; x++) open = !(taken[y] && taken[y][x]);
+                if (!open) continue;
+                for (y = r; y < r + piece.rows; y++) { taken[y] = taken[y] || []; for (x = c; x < c + piece.cols; x++) taken[y][x] = true; }
+                return { id: piece.id, col: c, row: r, cols: piece.cols, rows: piece.rows };
+            }
+        }
+    });
+}
 // A drop: the target cell or the nearest free fit; otherwise unchanged.
 function place(blocks, key, col, row, grid) {
     var block = find(blocks, key);

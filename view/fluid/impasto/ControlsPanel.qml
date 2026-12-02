@@ -21,8 +21,6 @@ import qs.view.cues
 import "Board.js" as Board
 
 // The control centre: a row of small buttons over a grid of blocks.
-// shortcut: no tray yet, so a removed block can't be added back except by restoring the default; the tray (stage E2)
-// adds blocks, restores, and takes a block dropped on it.
 ColumnLayout {
     id: root
     required property HostAdapter host
@@ -76,6 +74,19 @@ ColumnLayout {
     function remove(key: string): void { write(Board.remove(blocks, key)); }
     function setSize(key: string, size: string): void { write(Board.setSize(blocks, key, size, gridSize)); }
     function cycleSize(key: string, delta: int): void { write(Board.cycleSize(blocks, key, delta, gridSize)); }
+    // From the tray: at or near the cell, or (col -1) the first free one.
+    function add(id: string, col: int, row: int): void { write(Board.add(blocks, id, col, row, gridSize)); }
+    // The tray under the island while arranging (Island sets it); a block let go over it is taken off.
+    property Item tray: null
+    function overTray(scene: point): bool {
+        if (!tray) return false;
+        const at = tray.mapFromItem(null, scene.x, scene.y);
+        return at.x >= 0 && at.y >= 0 && at.x <= tray.width && at.y <= tray.height;
+    }
+    function faceFor(id: string): Component {
+        return ({ toggles: togglesBlock, volume: volumeBlock, brightness: brightnessBlock, appearance: appearanceBlock,
+                  media: mediaBlock, weather: weatherBlock, calendar: calendarBlock, notifications: notificationsBlock })[id] ?? null;
+    }
     // Back to the shipped board.
     function restore(): void {
         blocks = Board.normalise(null);
@@ -189,9 +200,7 @@ ColumnLayout {
             model: root.keys
             ControlsBlock {
                 board: root
-                face: ({ toggles: togglesBlock, volume: volumeBlock, brightness: brightnessBlock,
-                         appearance: appearanceBlock, media: mediaBlock, weather: weatherBlock,
-                         calendar: calendarBlock, notifications: notificationsBlock })[block?.id ?? ""] ?? null
+                face: root.faceFor(block?.id ?? "")
             }
         }
     }
