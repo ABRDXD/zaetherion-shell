@@ -548,8 +548,8 @@ Item {
             Column {
                 id: stack
                 objectName: "noticeStack"
-                anchors.top: column.bottom
-                anchors.topMargin: root.waiting.length ? Design.baseline : 0
+                // Placed by height: `column` sits inside the card's Arrive (Z247), which an anchor can't reach.
+                y: column.height + (root.waiting.length ? Design.baseline : 0)
                 width: parent.width
                 height: root.waiting.length ? implicitHeight + Design.baseline : 0
                 spacing: Design.baseline / 2

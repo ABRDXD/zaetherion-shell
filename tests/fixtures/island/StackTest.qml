@@ -63,6 +63,10 @@ ShellRoot {
                            "two wait behind the shown notice");
                 const waiting = root.find("noticeWaiting").find(t => t.visible);
                 root.check(!!waiting && waiting.text.indexOf("+2") === 0, "card edges say +2 waiting");
+                // Under the card's content, not over it (the content moved into an Arrive at Z247, and an anchor to
+                // it silently failed: the edges sat at the card's top).
+                const stack = root.find("noticeStack").find(c => c.visible);
+                root.check(!!stack && stack.y > 0, "the edges sit under the card");
                 root.card.fan = true;
                 break;
             }

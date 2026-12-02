@@ -52,8 +52,9 @@ QtObject {
     }
     // Jump to the target now.
     function settle() {
-        const moved = animation.running || value !== target;
-        animation.stop();
+        // `animation` is already gone when a scope hides during teardown.
+        const moved = (animation?.running ?? false) || value !== target;
+        animation?.stop();
         value = target;
         if (moved) settled();
     }
