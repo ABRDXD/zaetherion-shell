@@ -31,7 +31,7 @@ Item {
         onTriggered: {
             if (demo.mode === "launcher") { host.keybinds.appsPressed(); settle.start(); return }
             if (demo.mode === "controls" && !demo.reference) { edge.toggleControls(); settle.start(); return }
-            if ((demo.mode === "sound" || demo.mode === "power") && !demo.reference) { edge.toggleControls(); edge.page = demo.mode; settle.start(); return }
+            if (["sound", "power", "wifi", "bluetooth"].includes(demo.mode) && !demo.reference) { edge.toggleControls(); edge.page = demo.mode; settle.start(); return }
             // Ours only: upstream.py has no notification or OSD service to drive.
             if (demo.mode === "notification" && !demo.reference) {
                 edge.event = { id: "notification:1", kind: "notification", data: { id: 1, appName: "Mail", summary: "Lunch tomorrow?",
@@ -182,8 +182,9 @@ Item {
                 check(find(edge.controlsPanel, "notificationCount")?.text === "2", "notification block counts the history")
                 const wifi = find(edge.controlsPanel, "tile-wifi")
                 check(find(wifi, "tileDetail")?.text === "Wireless" && wifi.active, "Wi-Fi tile shows the network")
-                input.mouseClick(wifi, wifi.width / 2, wifi.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
-                check(host.network.calls.some(c => c.method === "setWifiEnabled" && c.args[0] === false), "Wi-Fi tile turns Wi-Fi off")
+                const wifiDisc = find(wifi, "tileDisc")
+                input.mouseClick(wifiDisc, wifiDisc.width / 2, wifiDisc.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
+                check(host.network.calls.some(c => c.method === "setWifiEnabled" && c.args[0] === false), "Wi-Fi tile's disc turns Wi-Fi off")
                 const plane = find(edge.controlsPanel, "tile-airplane")
                 check(!plane.active, "airplane off while radios are on")
                 check(find(edge.controlsPanel, "weatherTemperature")?.text === "24°", "weather block shows the reading")
@@ -251,6 +252,58 @@ Item {
                 check(host.audio.calls.some(c => c.method === "setDefault" && c.args[0] === "output" && c.args[1] === "2"), "an output is chosen")
                 input.keyClick(Qt.Key_Escape, Qt.NoModifier, 0)
                 check(!edge.controlsOpen && edge.page === "", "Escape leaves from a page")
+                input.mouseClick(edge.body, edge.body.width / 2, 16, Qt.LeftButton, Qt.NoModifier, 0)
+            }],
+            [450, () => {
+                const wifi = find(edge.controlsPanel, "tile-wifi")
+                input.mouseClick(wifi, wifi.width / 2, wifi.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
+                check(edge.page === "wifi", "the Wi-Fi tile's label opens its page")
+            }],
+            [450, () => {
+                check(edge.settled && edge.body.width === 420 && edge.body.height === 500 + 28 + 14 + 8, "Wi-Fi page takes Impasto's size with the tabs")
+                check(host.network.holds("scan"), "the Wi-Fi page holds the scan")
+                const cafe = find(edge.body, "network-cafe")
+                check(find(cafe, "entryDetail")?.text === "55% · saved", "an open saved network reads its strength")
+                input.mouseClick(cafe, cafe.width / 2, cafe.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
+                check(host.network.calls.some(c => c.method === "connect" && c.args[0] === "cafe"), "a saved network joins on click")
+                const here = find(edge.body, "network-wireless")
+                input.mouseClick(here, here.width / 2, here.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
+                check(host.network.calls.some(c => c.method === "disconnect"), "the joined network leaves on click")
+                const toggle = find(edge.body, "wifiSwitch")
+                input.mouseClick(toggle, toggle.width / 2, toggle.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
+                check(host.network.calls.some(c => c.method === "setWifiEnabled" && c.args[0] === false), "the switch turns Wi-Fi off")
+                input.keyClick(Qt.Key_Backtab, Qt.NoModifier, 0)
+                check(edge.page === "bluetooth", "Shift+Tab steps to the Bluetooth tab")
+            }],
+            [450, () => {
+                check(edge.settled && edge.body.width === 420, "Bluetooth page takes the same size")
+                check(host.bluetooth.holds("scan"), "the Bluetooth page looks for devices")
+                check(!host.network.holds("scan"), "leaving Wi-Fi releases its scan")
+                const speaker = find(edge.body, "device-AA:03")
+                input.mouseClick(speaker, speaker.width / 2, speaker.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
+                check(host.bluetooth.calls.some(c => c.method === "pair" && c.args[0] === "AA:03"), "a nearby device pairs on click")
+                const keyboard = find(edge.body, "device-AA:02")
+                input.mouseClick(keyboard, keyboard.width / 2, keyboard.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
+                check(host.bluetooth.calls.some(c => c.method === "connect" && c.args[0] === "AA:02"), "a paired device connects on click")
+                input.mouseClick(keyboard, keyboard.width / 2, keyboard.height / 2, Qt.RightButton, Qt.NoModifier, 0)
+                check(host.bluetooth.calls.some(c => c.method === "forget" && c.args[0] === "AA:02"), "a right click forgets a paired device")
+                check(find(find(edge.body, "device-AA:01"), "entryDetail")?.text === "Connected · 70%", "a device shows its battery")
+                const sound = find(edge.body, "tab-sound")
+                input.mouseClick(sound, sound.width / 2, sound.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
+                check(edge.page === "sound", "the Sound tab opens sound")
+            }],
+            [450, () => {
+                check(edge.settled && edge.body.width === 440 && !!find(edge.body, "tab-wifi"), "sound carries the tabs")
+                input.keyClick(Qt.Key_Tab, Qt.NoModifier, 0)
+                check(edge.page === "bluetooth", "Tab wraps from Sound to Bluetooth")
+                const wifi = find(edge.body, "tab-wifi")
+                input.mouseClick(wifi, wifi.width / 2, wifi.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
+            }],
+            [450, () => {
+                const neighbour = find(edge.body, "network-neighbour")
+                input.mouseClick(neighbour, neighbour.width / 2, neighbour.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
+                check(settings[settings.length - 1] === "wifi" && !edge.controlsOpen, "a new secured network opens Wi-Fi settings")
+                check(!host.network.calls.some(c => c.method === "connect" && c.args[0] === "neighbour"), "and doesn't join without a password")
             }],
             [450, () => host.keybinds.appsPressed()],
             [100, () => {

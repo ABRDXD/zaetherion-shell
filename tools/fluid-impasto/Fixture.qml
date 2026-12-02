@@ -64,6 +64,12 @@ ShellRoot {
         network.connected: true; network.kind: "wifi"; network.name: "Wireless"
         network.available: true; network.wifiEnabled: true; network.recordCalls: true
         bluetooth.available: true; bluetooth.enabled: true; bluetooth.recordCalls: true
+        network.networks: [{id:"wireless", ssid:"Wireless", strength:0.82, secured:true, known:true, connected:true},
+                           {id:"cafe", ssid:"Corner Café", strength:0.55, secured:false, known:true, connected:false},
+                           {id:"neighbour", ssid:"Neighbour 5G", strength:0.3, secured:true, known:false, connected:false}]
+        bluetooth.devices: [{id:"AA:01", name:"Headphones", kind:"headphones", connected:true, paired:true, battery:0.7},
+                            {id:"AA:02", name:"Keyboard", kind:"keyboard", connected:false, paired:true, battery:-1}]
+        bluetooth.nearby: [{id:"AA:03", name:"Speaker", kind:"speaker", connected:false, paired:false, battery:-1}]
         power.profiles: ["power-saver", "balanced", "performance"]; power.profile: "balanced"
         notifications.available: true
         weather.available: true; weather.current: ({icon:"cloud", tempC:24})

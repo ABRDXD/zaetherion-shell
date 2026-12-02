@@ -1,19 +1,17 @@
-# 1 December 2026 · Claude A (with Astra's fixes) → owner · Impasto Fluid slice
+# 1–2 December 2026 · Claude A (with Astra's fixes) → owner · Impasto Fluid slice
 
-**Where this stopped (1 Dec, late; owner said "stop for now"):** the controls panel's pages are half done and
-committed as WIP (last commit on the branch). Power, Sound and Microphone pages work in the test window; Wi-Fi and
-Bluetooth pages aren't started. **Not ready to merge** until the next Claude A finishes the checks below.
+**Where this is (2 Dec):** every page behind the controls is done: Wi-Fi, Bluetooth, Sound, Power and Microphone.
+Wi-Fi, Bluetooth and Sound have Impasto's tabs across the top (click, or Tab / Shift+Tab). **Not merged:** it waits for
+you to look (below), then Claude A writes "ready to merge".
 
-**2 Dec, Claude A: steps 1 and 2 below are done.** No regression: a notification sent while the controls are open
-shows as they close (+0.3 s), the same on `5920b6b` and on the WIP. It's gone by +0.8 s because the fixture's island
-time is short and a sender's "0" gets the usual time (Z200); the old run just sampled too late. The fixture comment
-said "0 = stays"; corrected. `tools/suite`: `Ran 1527 tests in 245.792s on 6 workers`, OK. `tools/catalogue.py --check`:
-no change. Next is step 3 (Wi-Fi and Bluetooth pages).
+**2 Dec, Claude A:** the possible regression from 1 Dec isn't one. A notification sent while the controls are open
+shows as they close (+0.3 s), the same before the pages work; the old run just looked too late (the test window's
+showing time is short, and a sender's "0" gets the usual time, Z200).
 
 **Owner: nothing changes on your real desktop until this is merged.** When you've looked, tell Claude A "looks fine"
 or what to change. A then writes "ready to merge" here, and Claude B merges it into `s0-seed`.
 
-**Please check these five things:**
+**Please check these six things:**
 1. **The launcher opening and closing**: `docs/captures/fluid-impasto/1920x1080-motion.gif` (ours on the left,
    Impasto's on the right). They should feel the same.
 2. **The small screen**: `docs/captures/fluid-impasto/1366x768-playing.png`. I laid out the widget board at that
@@ -25,7 +23,14 @@ or what to change. A then writes "ready to merge" here, and Claude B merges it i
 4. **The controls panel** (new, later on 1 Dec): `docs/captures/fluid-impasto/1920x1080-controls.png`. As in Impasto,
    a **click on the bar now opens the controls**, and the launcher key opens the launcher. Ours only, matched
    against Impasto's code. Preview: `--mode controls`.
-5. **Try it yourself**: open a terminal and paste
+5. **The Wi-Fi and Bluetooth pages** (new, 2 Dec): `docs/captures/fluid-impasto/1920x1080-wifi.png`,
+   `1920x1080-bluetooth.png` and `1920x1080-sound.png`. Click a tile's name or arrow to open its page; the round
+   button still switches it on or off. On Wi-Fi a click joins a saved or open network or leaves the joined one; a new
+   network with a password opens ZÆTHERION's Wi-Fi settings, which ask for the password (Impasto types it in the row).
+   On Bluetooth a click pairs a new device or connects/disconnects a paired one; a right click or the bin forgets it;
+   a pairing code shows on the bar as it does today. Preview: `--mode wifi` or `--mode bluetooth`.
+   The highlighted row and tab use your palette's accent (Impasto's is blue), like the tiles on the board.
+6. **Try it yourself**: open a terminal and paste
    `cd ~/src/zaetherion-fluid-impasto && tools/fluid-impasto/preview`
    A test window opens with made-up data; your real desktop isn't touched. Ctrl+Space opens the launcher, Ctrl+P
    plays or pauses, Ctrl+R switches reduced motion, Ctrl+D Overdrive. Close the window to stop. Add
@@ -51,12 +56,11 @@ longer closes it. After closing the launcher with the keyboard, hovering shows t
 smoothly. Clicking a result still opens it, and the highlight on the selected row fades in the way Impasto's does.
 
 **Still different from Impasto:**
-- The controls panel can't be rearranged yet (Impasto: right-click to arrange), the tiles' arrows into the Wi-Fi,
-  Bluetooth, power and microphone lists aren't there, and clicking a calendar day doesn't open its agenda.
+- The controls panel can't be rearranged yet (Impasto: right-click to arrange), and clicking a calendar day doesn't
+  open its agenda.
 - Weather shows "No reading" on your real desktop: nothing in ZÆTHERION supplies weather yet.
-- New and unfinished: the Power and Microphone tiles and the volume slider now have Impasto's arrows; they open the
-  Power, Sound and Microphone pages (back arrow returns to the board, Escape closes). Wi-Fi and Bluetooth have no
-  arrows yet, and the Bluetooth / Wi-Fi / Sound tabs at the top of those pages come with them.
+- Wi-Fi: no Rescan link (ZÆTHERION scans for as long as the page is open) and no password box in the row (see 5).
+- Bluetooth: no "unnamed devices" fold; ZÆTHERION already leaves unnamed devices out of the nearby list.
 - On your real desktop the board's usage history, battery estimate and energy show blank or "—": ZÆTHERION has no
   data for them yet. The pictures show sample text, so the real board will look emptier.
 - Widgets you've placed with the desktop editor don't move Impasto's board; it has its own fixed layout.
@@ -72,16 +76,8 @@ the page. It stays hidden on your real desktop until Claude B connects the vault
    `Shell.qml`. Either merge them into `s0-seed`, or the owner tells me to copy them over now.
 
 **Next for Claude A (in order):**
-1. **Check a possible regression first.** In the stopped run, a notification sent while the controls were open did
-   not show after they closed (`hybrid.sh` step "controls closed": island 538 x 55 mid-morph, no event). The same step
-   passed before the pages were added (`fbcf9d3`, `5920b6b`). Rerun the window drive (For Claudes below); if it fails
-   again, the likely suspect is the page work in Island.qml (`pageHeight` / `deepest`, or the leases moving to the
-   island).
-2. Run the full suite (not run on the WIP commit) and `tools/catalogue.py OUT --check`.
-3. Wi-Fi and Bluetooth pages (`bar/island/NetworkDetail.qml`, `BluetoothDetail.qml`, `ConnectivityTabs.qml`):
-   lists, connect/disconnect; passwords and pairing go to ZÆTHERION's settings ("wifi") rather than a new field.
-   Then the tabs on Sound, chevrons on the two tiles, and re-record captures (`--mode sound|power` already exist).
-4. Then arranging the board, or quick paste and the log-out card; ask the owner which.
+1. Wait for the owner's look at the six things above; fix what they ask, then write "ready to merge".
+2. Then arranging the board, or quick paste and the log-out card; ask the owner which.
 
 **For Claudes:**
 - Commits: Astra's fixes `ce4109e`, wiring `76f1fe1`, notes `b76b892`, notifications and OSD `c134f39`, controls
@@ -100,7 +96,14 @@ the page. It stays hidden on your real desktop until Claude B connects the vault
 - Hand-over check (hidden screen, nothing visible): run `ZAETHERION_FIXTURE_FORM=fluid qs -p shell-island-fixture.qml`
   under `tools/hidden_desktop.sh`, then `qs ipc -p shell-island-fixture.qml call island-fixture launcher|clips|session|state`
   (also `volume 0.4`, `pictureNotification 0`, `impastoAct later`).
-- Checks on the pages WIP: fixture check passes (power tile label opens its page at the declared 440 x 238,
+- Wi-Fi / Bluetooth pages (2 Dec): `NetworkDetail`, `BluetoothDetail`, `ConnectivityTabs` (SegmentedControl folded
+  in), `ToggleSwitch`, shared `ModuleHeading` / `ListEntry` / `Connectivity.js` (glyphs, also used by TogglesBlock).
+  Each page holds its own `scan` lease. Sizes: 420 × 500 + tabs (28 + 14), Sound + tabs (DynamicIsland.panelSizes).
+  `Capture.qml` check drives both pages, the tabs both ways and the leases; the old "Wi-Fi tile turns off" step now
+  clicks the disc. The check takes ~15 s, so `test_fluid_impasto`'s limit went 20 → 40 s.
+  Checks: `tools/suite` `Ran 1527 tests in 249.027s on 6 workers`, OK. Captures for wifi/bluetooth/sound/controls
+  re-rendered (ours only); 1 Dec's queued-notification drive rerun, passes.
+- Checks on the pages WIP (1 Dec): fixture check passes (power tile label opens its page at the declared 440 x 238,
   a profile is chosen, back, the disc still toggles, volume chevron opens Sound, an output is chosen, Escape
   leaves); suite **not run**; window drive stopped mid-way with the possible regression above.
 - Checks (after controls stage B): `tools/suite` `Ran 1527 tests in 247.196s on 6 workers`, exit 0.

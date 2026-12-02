@@ -11,9 +11,9 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import qs.view.contract
+import "Connectivity.js" as Connectivity
 
-// shortcut: one page, the six defaults; Wi-Fi and Bluetooth get their chevrons with their pages (stage D), paging
-// with arranging.
+// shortcut: one page, the six defaults; paging comes with arranging.
 Item {
     id: root
     required property HostAdapter host
@@ -25,20 +25,22 @@ Item {
     readonly property var bluetooth: host.bluetooth
     readonly property var power: host.power
     readonly property var input: host.audio.input
-    readonly property var connected: bluetooth.devices.filter(device => device.connected)
+    readonly property var connected: Connectivity.connected(bluetooth)
     readonly property bool airborne: !network.wifiEnabled && !bluetooth.enabled
     readonly property bool powerShifted: power.profile !== "" && power.profile !== "balanced"
     readonly property var tiles: [
         { key: "wifi", label: qsTr("Wi-Fi"), active: network.wifiEnabled, available: network.available,
-          icon: network.wired?.connected ? "󰈁" : !network.wifiEnabled ? "󰤮" : network.connected ? "󰤨" : "󰤯",
+          icon: Connectivity.wifiGlyph(network),
           detail: network.wired?.connected ? qsTr("Wired") : !network.wifiEnabled ? qsTr("Off")
                 : network.connected ? network.name : qsTr("Not connected"),
+          page: network.available ? "wifi" : "",
           run: () => network.setWifiEnabled(!network.wifiEnabled) },
         { key: "bluetooth", label: qsTr("Bluetooth"), active: bluetooth.enabled, available: bluetooth.available,
-          icon: !bluetooth.enabled ? "󰂲" : connected.length > 0 ? "󰂱" : "󰂯",
+          icon: Connectivity.bluetoothGlyph(bluetooth),
           detail: !bluetooth.available ? qsTr("Unavailable") : !bluetooth.enabled ? qsTr("Off")
                 : connected.length === 0 ? qsTr("No devices") : connected.length === 1 ? connected[0].name
                 : qsTr("%1 devices").arg(connected.length),
+          page: bluetooth.available ? "bluetooth" : "",
           run: () => bluetooth.setEnabled(!bluetooth.enabled) },
         { key: "power", label: qsTr("Power"), active: powerShifted, available: power.profiles.length > 0,
           icon: power.profile === "power-saver" ? "󰌪" : power.profile === "performance" ? "󰓅" : "󰗑",

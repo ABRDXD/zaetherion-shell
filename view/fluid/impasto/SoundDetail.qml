@@ -6,7 +6,7 @@
 // │   github.com/andreumassanet/impasto                                      │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
-// Adapted for ZÆTHERION, 2026-12-01: AudioDomain endpoints, streams and devices; no tabs or EasyEffects yet (bar/island/SoundDetail.qml).
+// Adapted for ZÆTHERION, 2026-12-01: AudioDomain endpoints, streams and devices; no EasyEffects yet (bar/island/SoundDetail.qml).
 
 pragma ComponentBehavior: Bound
 import QtQuick
@@ -18,15 +18,17 @@ ColumnLayout {
     id: root
     required property AudioDomain audio
     signal back()
+    signal pageRequested(string page)
     readonly property var output: audio.output
     readonly property int volume: Math.round((output?.volume ?? 0) * 100)
-    // Digits 1-9 choose an output (SoundDetail.activate).
-    Keys.onPressed: event => {
-        const output = root.audio.outputs[event.key - Qt.Key_1];
-        if (event.key >= Qt.Key_1 && event.key <= Qt.Key_9 && output) { root.audio.setDefault("output", output.id); event.accepted = true; }
-    }
+    // Digits 1-9 choose an output (SoundDetail.activate); Tab steps to the next tab.
+    Keys.onPressed: event => event.accepted = tabs.handle(event, index => {
+        const output = root.audio.outputs[index];
+        if (output) root.audio.setDefault("output", output.id);
+    })
     Component.onCompleted: root.forceActiveFocus()
     spacing: Detail.gap
+    ConnectivityTabs { id: tabs; page: "sound"; onPageRequested: page => root.pageRequested(page) }
     DetailHeading { title: qsTr("Sound"); detail: root.output?.name ?? ""; onBack: root.back() }
     DetailSection {
         title: qsTr("Volume")

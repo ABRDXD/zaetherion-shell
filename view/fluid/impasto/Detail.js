@@ -19,6 +19,13 @@ var gap = 14;
 var label = 128;
 var width = 440;  // AudioService / SystemService panelWidth
 var padding = 20; // Theme.panelPadding
+// DynamicIsland.panelSizes wifi / bluetooth: a fixed list page, plus the tabs strip.
+var listWidth = 420;
+var listHeight = 500;
+var segment = 28; // Theme.segmentHeight
+var tabs = segment + gap; // DynamicIsland.connectivityTabsHeight
+var mark = 44; // Theme.cardMark
+var entry = 48; // a network or device row
 
 // The height of a titled section of `rows` rows, with its gap above.
 function section(rows) {

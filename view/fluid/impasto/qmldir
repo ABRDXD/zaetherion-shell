@@ -2,8 +2,10 @@
 module qs.view.fluid.impasto
 AppearanceCard 1.0 AppearanceCard.qml
 Bands 1.0 Bands.qml
+BluetoothDetail 1.0 BluetoothDetail.qml
 CalendarCard 1.0 CalendarCard.qml
 Card 1.0 Card.qml
+ConnectivityTabs 1.0 ConnectivityTabs.qml
 ControlsPanel 1.0 ControlsPanel.qml
 Desktop 1.0 Desktop.qml
 DetailChoice 1.0 DetailChoice.qml
@@ -14,11 +16,14 @@ Instrument 1.0 Instrument.qml
 Island 1.0 Island.qml
 LauncherList 1.0 LauncherList.qml
 LevelRow 1.0 LevelRow.qml
+ListEntry 1.0 ListEntry.qml
 LyricsFace 1.0 LyricsFace.qml
 Mark 1.0 Mark.qml
 MediaCard 1.0 MediaCard.qml
 MicrophoneDetail 1.0 MicrophoneDetail.qml
+ModuleHeading 1.0 ModuleHeading.qml
 MusicCard 1.0 MusicCard.qml
+NetworkDetail 1.0 NetworkDetail.qml
 NotchFillet 1.0 NotchFillet.qml
 NotificationLayer 1.0 NotificationLayer.qml
 NotificationList 1.0 NotificationList.qml
@@ -32,6 +37,7 @@ ScreenCorner 1.0 ScreenCorner.qml
 SliderRow 1.0 SliderRow.qml
 SoundDetail 1.0 SoundDetail.qml
 TogglesBlock 1.0 TogglesBlock.qml
+ToggleSwitch 1.0 ToggleSwitch.qml
 TopButtons 1.0 TopButtons.qml
 TransportKey 1.0 TransportKey.qml
 UsageBar 1.0 UsageBar.qml

@@ -29,7 +29,7 @@ FocusScope {
     property bool opened: false  // the launcher
     property bool controlsOpen: false
     readonly property bool expanded: opened || controlsOpen
-    // A page opened from the controls (power, sound, microphone) in the panel's place; "" is the board.
+    // A page opened from the controls (power, sound, microphone, wifi, bluetooth) in the panel's place; "" is the board.
     property string page: ""
     onControlsOpenChanged: if (!controlsOpen) page = ""
     // The board's sliders and the pages read leased data (as Devices does), held for as long as the controls are.
@@ -39,10 +39,12 @@ FocusScope {
     readonly property int pageHeight: {
         const audio = host.audio;
         if (page === "power") return Detail.page([host.power.profiles.length]);
-        if (page === "sound") return Detail.page([1, audio.streams.length, audio.outputs.length, audio.inputs.length]);
+        if (page === "sound") return Detail.tabs + Detail.page([1, audio.streams.length, audio.outputs.length, audio.inputs.length]);
         if (page === "microphone") return Detail.page([1, Math.max(1, audio.inputs.length)]);
+        if (page === "wifi" || page === "bluetooth") return Detail.listHeight + Detail.tabs;
         return 0;
     }
+    readonly property int pageWidth: page === "wifi" || page === "bluetooth" ? Detail.listWidth : Detail.width
     property bool glance: false
     property bool held: false
     property bool landing: false
@@ -116,7 +118,7 @@ FocusScope {
         id: ground
         // DynamicIsland layerSizes: panel, notification (400 wide), osd (260 × capsule), the glance, then rest.
         readonly property real goalWidth: Math.min(island.width - 2 * island.brim, island.opened ? 560
-            : island.controlsOpen ? (island.page !== "" ? Detail.width : island.controlsWidth)
+            : island.controlsOpen ? (island.page !== "" ? island.pageWidth : island.controlsWidth)
             : island.shows === "notification" ? 400 : island.shows === "osd" ? 260
             : island.glance ? (island.player ? 620 : 420) : 632) // scale: upstream layer widths
         readonly property real goalHeight: island.opened ? island.openHeight
@@ -210,14 +212,23 @@ FocusScope {
                 x: Detail.padding; y: Detail.padding + 8 // scale: the lip
                 width: Math.max(0, parent.width - 2 * Detail.padding); height: Math.max(0, parent.height - 2 * Detail.padding - 8)
                 sourceComponent: island.page === "power" ? powerPage : island.page === "sound" ? soundPage
-                    : island.page === "microphone" ? microphonePage : null
+                    : island.page === "microphone" ? microphonePage : island.page === "wifi" ? wifiPage
+                    : island.page === "bluetooth" ? bluetoothPage : null
                 // Escape leaves the island from a page too, as upstream (the back arrow returns to the board).
                 Keys.onEscapePressed: island.controlsOpen = false
                 onLoaded: item.forceActiveFocus()
             }
             Component { id: powerPage; PowerDetail { power: island.host.power; onBack: island.page = "" } }
-            Component { id: soundPage; SoundDetail { audio: island.host.audio; onBack: island.page = "" } }
+            Component { id: soundPage; SoundDetail { audio: island.host.audio; onBack: island.page = ""; onPageRequested: page => island.page = page } }
             Component { id: microphonePage; MicrophoneDetail { audio: island.host.audio; onBack: island.page = "" } }
+            Component {
+                id: wifiPage
+                NetworkDetail {
+                    network: island.host.network; onBack: island.page = ""; onPageRequested: page => island.page = page
+                    onSettingsRequested: section => { island.controlsOpen = false; island.settingsRequested(section) }
+                }
+            }
+            Component { id: bluetoothPage; BluetoothDetail { bluetooth: island.host.bluetooth; onBack: island.page = ""; onPageRequested: page => island.page = page } }
             Loader {
                 id: controls
                 active: island.controlsOpen && island.page === ""

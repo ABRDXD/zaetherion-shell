@@ -14,7 +14,7 @@ class FluidIsland(unittest.TestCase):
         with tempfile.TemporaryDirectory() as output:
             result = subprocess.run(
                 [ROOT/"tools/fluid-impasto/preview", "--mode", "check", "--output", output],
-                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=20)
+                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=40)
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertIn("FLUID_DONE", result.stdout)
         for error in ("FLUID_FAIL", "TypeError", "ReferenceError", "Binding loop", "Unable to assign"):
