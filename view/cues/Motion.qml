@@ -188,11 +188,12 @@ Singleton {
     // it lands. depth: arrivals come from behind and lift toward the person, casting a shadow while they move; what is
     // pushed out falls away. snap: about 30 % quicker. sound: landings thud and the clock ticks (`sounded`, played by
     // the view through the core's sound gate, so the host's mute and do-not-disturb still apply).
-    property bool wind: false
-    property bool squash: false
-    property bool depth: false
-    property bool snap: false
-    property bool sound: false
+    // On by the owner's pick (2 Dec 2026, from the study: "all of them looks the best").
+    property bool wind: true
+    property bool squash: true
+    property bool depth: true
+    property bool snap: true
+    property bool sound: true
     readonly property var character: ({ wind: root.wind, squash: root.squash, depth: root.depth, snap: root.snap })
     // A moment the view may play: "land" (strength in px, as a jolt's) or "tick".
     signal sounded(string kind, real strength)

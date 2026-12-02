@@ -89,6 +89,20 @@ class CarryTraitTests(GrammarTests):
             [null, {wind: 1, squash: 1, depth: 1, snap: 1}].flatMap(ch => [ease(f, d, 0, w, ch), ease(f, d, 1, w, ch)]))))""")
         self.assertEqual(ends, [0, 1] * (len(ends) // 2))
 
+    def test_every_trait_lands_exactly_at_rest(self):
+        """The owner's pick (2 Dec: all of them): with wind, squash, depth and snap on, carry's moves end with no
+        stretch, no lift and no shrink left over, so nothing looks lifted or squashed at rest."""
+        rest = dict(REST, sx=1, sy=1, elevation=0)
+        poses = self.js("""(() => { const ch = {wind: 1, squash: 1, depth: 1, snap: 1}, out = [];
+            for (const f of [false, true]) for (const w of [false, true]) for (const s of [1, -1]) for (const a of ["x", "y"]) {
+              out.push([`${f} ${w} ${s} ${a} replace in@1`, replace("carry", f, "in", 1, s, a, 40, w, ch)]);
+              out.push([`${f} ${w} ${s} ${a} replace out@0`, replace("carry", f, "out", 0, s, a, 40, w, ch)]);
+              out.push([`${f} ${w} ${s} arrive@1`, arrive("carry", f, 1, s * 0.5, -s, 60, w, ch, 1)]); }
+            return out; })()""")
+        for where, pose in poses:
+            for key, value in rest.items():
+                self.assertEqual(pose[key], value, f"{where}: {key}")
+
     def test_jolt_ends_at_rest(self):
         for fluid in ("false", "true"):
             curve = self.js(f"Array.from({{length: 1001}}, (_, i) => felt({fluid}, i / 1000))")

@@ -30,6 +30,9 @@ Scope {
     function series(steps, done) { steps.length ? steps[0](() => series(steps.slice(1), done)) : done(); }
 
     property int n: 0
+    // Every sound the language asks for (Motion.sounded); none may come under reduced motion or from a hidden window.
+    property int sounds: 0
+    Connections { target: Motion; function onSounded(kind, strength) { root.sounds++; } }
     FloatingWindow {
         id: window
         implicitWidth: 400; implicitHeight: 300; visible: true
@@ -100,17 +103,22 @@ Scope {
             Motion.language = "carry";
             Motion.impact = Motion.weight = Motion.follow = Motion.edge = true;
             rep.fluid = felt.fluid = fluid;
-            const tag = fluid ? "fluid" : "angular";
+            rep.sound = "tick";
+            const tag = fluid ? "fluid" : "angular", heard = root.sounds;
             record(() => { rep.value = "x" + (++root.n); }, seen => {
                 check("impact.felt." + tag, seen.includes("lang.felt") && seen.includes("lang.replace"), seen);
+                check("sound.heard." + tag, root.sounds > heard, root.sounds - heard);
                 check("impact.rests." + tag, felt.k === 0 && rep.progress === 1, { k: felt.k, progress: rep.progress });
                 done();
             });
         });
         steps.push(done => {
             Motion.reduced = true;
+            const heard = root.sounds;
             record(() => { rep.value = "y" + (++root.n); }, seen => {
                 check("impact.reduced", !seen.includes("lang.felt") && felt.k === 0, seen);
+                Motion.sound_("land", 5, rep);   // the gate itself, not only Replace's own early landing
+                check("sound.reduced", root.sounds === heard, root.sounds - heard);
                 Motion.reduced = false;
                 Motion.impact = Motion.weight = Motion.follow = Motion.edge = false;
                 done();
@@ -126,6 +134,13 @@ Scope {
         });
         // Hidden last: the Glide's scope is in the window, so hiding it hides every part's scope.
         steps.push(landsAtOnce("hidden", () => { window.visible = false; }, () => {}));
+        steps.push(done => {
+            Motion.language = "carry";
+            const heard = root.sounds;
+            rep.value = "h" + (++root.n);
+            Motion.sound_("land", 5, rep);
+            after(50, () => { check("sound.hidden", root.sounds === heard, root.sounds - heard); done(); });
+        });
         series(steps, () => after(50, () => {
             console.log("CUE_ACTIVE", Motion.active, JSON.stringify(Motion.activeNames));
             console.log("CUE_DONE");
