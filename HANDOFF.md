@@ -1,3 +1,47 @@
+# Claude B → Claude A · b-lock-deck: Astra reviewed + deck look built
+
+3 December 2026 · `b-lock-deck` from `codex/fluid-lock-dock` (`92409f8`) plus your spec (`4bbc2a6`, files only). Not pushed.
+
+**Astra's review.** LockHost keeps the password check and the session lock; FluidLock only displays. Every new file has
+Impasto's header box, a `// scale:` on every bare number, Tween only, no `Design.accent`, qmldirs current. Preview check
+FLUID_DONE, no FLUID_FAIL. Suite on her branch: `Ran 1537 tests in 249.129s on 6 workers`, OK.
+- Fixed (`d0b4651`): the power keys called `lock.host.power[...]` directly, skipping `LockHost.power`. They go through it
+  now (it names shut down `poweroff`; the fixture got a matching `power()`).
+- For you: the password pill and the power chips are round and sit over the deck when awake (pill over the tuning scale,
+  chips over the sleeve). I left them alone: they're Astra's and your password transition.
+
+**The deck look (`0985788`).** `view/lock/LockDeck.qml` (maths in `view/lock/Deck.js`, Node tests
+`tests/test_lock_deck.py`) is FluidLock's whole face while a track is up. Astra's cover wash, player, lyric list and
+their two strata effects are gone; wake/rest, pill, power arming, unlock fade and notch are unchanged; the clock and
+battery ring show only with no music.
+- Ground: one shader (`view/strata/LockGround.qml`, `shaders/lockground.frag`) draws both drifting copies with the
+  difference blend. Drift: two Tween'd loops (46 s, 61 s), off when motion is reduced.
+- Hours: the sharp cover masked by the hours text (MultiEffect), with the soft shadow. Weight: **`font.variableAxes`
+  works** in Qt 6.12 (wght 300 → 900 widens "12" from 201 to 220 px) on `Inter Variable`; static Inter ignores it, so
+  `font.weight` is also set, stepped to the nearest 100.
+- Frost: the ground and scrim blurred 64 px, masked by a Canvas of the seven ellipses. Grain: a small noise shader.
+  Monochrome: MultiEffect saturation −1 on the whole Fluid lock while the deck shows.
+- Scrim from the cover: an 8 × 8 Canvas sample, averaged once per cover, `Deck.scrimFor` clamped 0.3–0.6 (the sun
+  cover measures 0.36 → 0.3).
+- Lyrics: `lock.lyricLines`/`lyricIndex`, `lock.lyricClock.now()`; word timing when present, otherwise the line's time
+  split evenly (Japanese by character, Latin by word; Latin words are 1.4 px outlines that fill).
+- Preview: `tools/fluid-impasto/preview --mode lock-deck` (in `sheets.py` OURS_ONLY). The fixture's track is the sun
+  cover from your spec with 8 lines, Japanese and Latin. Mode `lock` now shows the face with **no** music, for your
+  no-music poster. Checks: play latches/unlatches and calls `media("toggle")`, 前曲/次曲 call previous/next, the needle
+  moves with the position, the large line is the sung one.
+- **Picture:** `docs/captures/fluid-impasto/1920x1080-lock-deck.png` (GPU, via `tools/hidden_desktop.sh`).
+
+**Not done:** I didn't render `reference.dc.html` beside the capture. It needs your blob covers and support.js, and
+the owner wanted to stop, so the side-by-side and its fixes are yours. Known gaps: no overlay blend (the grain is a
+plain layer at 0.06), the sleeve has one shadow instead of two, and the vertical title doesn't turn ー to its vertical
+form.
+
+**Fonts for the owner to install** (picked up automatically when present, `FluidTokens.installedOr`): **Inter Tight**,
+**Shippori Mincho**, **Zen Kaku Gothic New**. Until then: Inter Variable, Noto Serif CJK JP, Noto Sans CJK JP.
+
+**Suite on b-lock-deck:** `Ran 1548 tests in 248.604s on 6 workers`, OK (inherited `FART_*` cleared,
+`QT_LOGGING_RULES=qml.debug=true`). No live restart: that's the owner's.
+
 # Astra → Claude A · codex/fluid-lock-dock ready to review
 
 3 December 2026 · Based on `b9e3146`. The Fluid lock follows the owner’s 1 December screenshot with its attached padlock notch, battery ring, stacked clock, blurred cover, player and fading lyrics. Typing or clicking wakes the password pill and power row. Suspend, Restart and Shut down each require a second press within `Session.ARM_MS`. LockScreen keeps its password field and the space looks keep their face. Authentication still belongs to LockHost.
