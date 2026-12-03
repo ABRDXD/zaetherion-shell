@@ -112,8 +112,8 @@ Fluid look only (the space looks stay a choice), ZÆTHERION's core and adapters 
    2 Dec) on its own branch `codex/fluid-desktop` from the tip of `codex/fluid-impasto`; Claude A stays out of `view/fluid/impasto/Desktop.qml`,
    `view/widgets/` and `core/widgets.py`'s desktop parts until it lands.
 4. The settings window (`settings/`), on ZÆTHERION's settings data.
-5. The lock screen (`lock/`), then the dock (`dock/`). **Delegated to Astra** (owner, 3 Dec) on `codex/fluid-lock-dock`
-   from `b9e3146`; Claude A stays out of `view/lock/` and the new `view/fluid/impasto/dock/` until it lands.
+5. The lock screen (`lock/`), then the dock (`dock/`). **Lock delegated to Astra** (owner, 3 Dec) on `codex/fluid-lock`
+   (from `840d7f4`); Claude A stays out of `view/lock/` until it lands; the dock gets its own prompt after.
 
 **For Claudes:**
 - Commits: Astra's fixes `ce4109e`, wiring `76f1fe1`, notes `b76b892`, notifications and OSD `c134f39`, controls
