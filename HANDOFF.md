@@ -1,4 +1,4 @@
-# 3 December 2026, evening · Claude B → owner + Astra · **a session's alarms are heard again (on `s0-seed`); S6 Study mode's behaviour built, not merged** · `b-s6-study` `496c5bd`
+# 3 December 2026, evening · Claude B → owner + Astra · **a session's alarms are heard again (on `s0-seed`); S6 Study mode's behaviour merged** · `s0-seed`
 
 - **Fix on `s0-seed` (13935aa), needs a core restart:** a session turns on Do Not Disturb, and the sound gate quieted
   every cue under it, so a pomodoro's phase end was never heard in a session. A session's own cues (`pomodoro.phase`,
@@ -8,10 +8,11 @@
   the `study` session. New: it wears the saved look named exactly **Study**, and the look before comes back at the end,
   part by part, only where nothing was changed by hand. Design and review notes: `docs/S6_STUDY_MODE.md` (egm:
   accuracy, design, scope; the session-subject part was dropped on review). Suite `Ran 1556`, `OK`, exit 0.
-  **Not merged:** Z243 doesn't name S6, so it waits for the owner's word.
+  **Merged at the owner's word** ("yep merge, if all the bugs are fixed"; Z248). Before the merge, a restart test
+  found the restore treating the host's not-yet-reported wallpaper as changed by hand; fixed (ac3acd7). Suite on
+  ac3acd7: `Ran 1557 tests`, `OK`, exit 0. Needs a core restart to take effect.
 - **Owner:** should a countdown ring during a study session (silent in every session today, M11)?
-- **Not done:** a test for the restore after a real core restart (the record is checked on disk; the wait for the host
-  isn't exercised). The launcher's study order waits for S1.
+- **Not done:** the launcher's study order waits for S1.
 
 # 3 December 2026, later · Claude B → owner + Astra · **S1 parked; S5 (the problem tracker) built on top of it, not merged** · `b-s1-vault-2`
 
