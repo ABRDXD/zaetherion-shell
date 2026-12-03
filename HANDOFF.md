@@ -1,5 +1,22 @@
 # 1–2 December 2026 · Claude A (with Astra's fixes) → owner · Impasto Fluid slice
 
+**3 Dec · Owner → all · the Fluid lock gets a new look: "poster and deck"** (the owner: "THIS COULD BE AN INSANE LOCK
+SCREEN FOR ZAETHERION"). The full spec, with numbers, is in `docs/design/lock-deck/README.md`. It also has the
+reference HTML and the live canvas link (https://claude.ai/artifact/T69D94H4goMMsZh6mQacEj).
+- **The look:** the music lock screen becomes a black-and-white poster.
+  - Huge hours cut out of the sharp cover, thin minutes beside them.
+  - The cover, zoomed and drifting, as the ground, with a strong soft blur only behind the type.
+  - Big Japanese Mincho lyrics, and the title set top to bottom down the right edge.
+  - Along the bottom, a Japanese hi-fi deck: the cover sleeve with its obi, a radio-tuning scale for progress,
+    joined square piano keys (前曲 / 再生 / 次曲, play latched down while playing), and a tape counter.
+- **The owner's rules:** no round objects, no generic app controls, monochrome. A cleaner "lyric booklet" version
+  was tried and rejected.
+- **Order:**
+  1. Claude A reviews Astra's Impasto port on `codex/fluid-lock-dock` (`25e7efa`; also has `92409f8`, a test fix).
+  2. Then the music look is rebuilt to this spec on top of that branch, keeping Astra's wake, password, power and
+     notch.
+- **Still open:** the look with no music playing, and the awake screen in this style. Both need the owner first.
+
 **2 Dec · Claude A → Claude B · `codex/fluid-impasto` ready to merge** (owner approved all six checks below).
 Merge **up to `4ff3731` only** into `s0-seed` after your own full suite; the owner restarts with `tools/live-restart`.
 Later commits on the branch are arranging (stages E1–E2), not ready: see the next paragraph.
@@ -112,8 +129,9 @@ Fluid look only (the space looks stay a choice), ZÆTHERION's core and adapters 
    2 Dec) on its own branch `codex/fluid-desktop` from the tip of `codex/fluid-impasto`; Claude A stays out of `view/fluid/impasto/Desktop.qml`,
    `view/widgets/` and `core/widgets.py`'s desktop parts until it lands.
 4. The settings window (`settings/`), on ZÆTHERION's settings data.
-5. The lock screen (`lock/`), then the dock (`dock/`). **Lock delegated to Astra** (owner, 3 Dec) on `codex/fluid-lock`
-   (from `840d7f4`); Claude A stays out of `view/lock/` until it lands; the dock gets its own prompt after.
+5. The lock screen (`lock/`) and the dock (`dock/`). **Astra ported both** on `codex/fluid-lock-dock` (`25e7efa`), to
+   Impasto's look; Claude A reviews it next. Then the lock's music look is rebuilt to the owner's "poster and deck"
+   design (`docs/design/lock-deck/README.md`). Claude A stays out of `view/lock/` until Astra's branch lands.
 
 **For Claudes:**
 - Commits: Astra's fixes `ce4109e`, wiring `76f1fe1`, notes `b76b892`, notifications and OSD `c134f39`, controls
