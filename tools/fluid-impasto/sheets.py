@@ -22,7 +22,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 STILLS = ("clock", "playing", "paused", "launcher")
 MOTIONS = ("motion", "reduced")
-OURS_ONLY = ("notification", "osd", "controls", "arrange", "inspect", "session", "traymenu", "clipboard", "sound", "power", "wifi", "bluetooth")  # upstream.py can't drive these services
+OURS_ONLY = ("lock", "dock", "notification", "osd", "controls", "arrange", "inspect", "session", "traymenu", "clipboard", "sound", "power", "wifi", "bluetooth")  # upstream.py can't drive these services
 # Close views of the owner's screenshot: the island, both widget columns and the floor spectrum.
 CLOSE = {"island": (640, 0, 1280, 46), "left": (30, 320, 460, 1050), "right": (1460, 70, 1890, 720),
          "bands": (1020, 930, 1900, 1060)}
@@ -130,6 +130,9 @@ def main():
             for mode in OURS_ONLY:
                 render(size, mode, work / size / mode, None)
                 ours = Image.open(work / size / mode / f"{mode}.png").convert("RGB")
+                if mode in ("lock", "dock"):
+                    ours.save(args.output / f"{size}-{mode}.png", optimize=True)
+                    continue
                 centre = ours.size[0] // 2
                 box = ((centre - 500, 0, centre + 500, 720) if mode in ("controls", "arrange", "inspect")
                        else (centre - 260, 0, centre + 260, 520) if mode in ("sound", "power")

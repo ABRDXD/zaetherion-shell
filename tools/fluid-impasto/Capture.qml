@@ -42,6 +42,16 @@ Item {
                 })
                 settle.start(); return
             }
+            if (demo.mode === "lock") {
+                const face = find(scene, "fluidLock")
+                face.now = new Date(2026, 11, 1, 18, 55)
+                settle.start(); return
+            }
+            if (demo.mode === "dock") {
+                const browser = find(scene, "dock-firefox")
+                input.mouseClick(browser, browser.width / 2, browser.height / 2, Qt.RightButton, Qt.NoModifier, 0)
+                settle.start(); return
+            }
             // The inspector open on the toggles block.
             if (demo.mode === "inspect" && !demo.reference) {
                 edge.toggleControls()
@@ -525,6 +535,32 @@ Item {
                 host.keybinds.appsPressed()
                 check(edge.settled && !edge.panel, "reduced returns at once")
                 check(!host.media.holds("spectrum"), "reduced releases spectrum")
+                demo.surface = "lock"
+            }],
+            [50, () => {
+                input.keyClick(Qt.Key_A, Qt.NoModifier, 0)
+                check(find(scene, "fluidLockDots")?.text === "●", "the original field drives the Fluid password dots")
+                input.keyClick(Qt.Key_Return, Qt.NoModifier, 0)
+                check(!demo.lockState.maskLength && find(scene, "fluidLockNotice")?.text === "Incorrect password", "rejection clears dots and shows the notice")
+                const reboot = find(scene, "fluidLock-reboot")
+                click(reboot)
+                check(reboot.marked && !host.power.calls.some(c => c.method === "reboot"), "the first press only arms restart")
+            }],
+            [100, () => {
+                const reboot = find(scene, "fluidLock-reboot")
+                click(reboot)
+                check(!reboot.marked && host.power.calls.filter(c => c.method === "reboot").length === 1, "the second press dispatches once to fixture power")
+                demo.surface = "dock"
+            }],
+            [50, () => {
+                click(find(scene, "dock-kitty"))
+                check(host.apps.calls.some(c => c.method === "launch" && c.args[0] === "kitty.desktop" && c.args[1] === ""), "clicking a closed pinned app launches its entry")
+                const browser = find(scene, "dock-firefox")
+                input.mouseClick(browser, browser.width / 2, browser.height / 2, Qt.RightButton, Qt.NoModifier, 0)
+            }],
+            [50, () => {
+                click(find(scene, "dockWindow-library"))
+                check(host.workspaces.calls.some(c => c.method === "switchTo" && c.args[0] === "4") && !find(scene, "dockWindow-library"), "selecting a dock window switches to its workspace and closes the menu")
                 console.log("FLUID_DONE"); Qt.quit()
             }]
         ]

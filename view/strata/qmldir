@@ -8,6 +8,8 @@ Exhibit 1.0 Exhibit.qml
 HeatHaze 1.0 HeatHaze.qml
 KeepOut 1.0 KeepOut.qml
 LensPass 1.0 LensPass.qml
+LockCoverBlur 1.0 LockCoverBlur.qml
+LockLyricFade 1.0 LockLyricFade.qml
 Medium 1.0 Medium.qml
 SheetField 1.0 SheetField.qml
 Shockwave 1.0 Shockwave.qml

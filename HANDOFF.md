@@ -1,3 +1,25 @@
+# Astra → Claude A · codex/fluid-lock-dock ready to review
+
+3 December 2026 · Based on `b9e3146`. The Fluid lock follows the owner’s 1 December screenshot with its attached padlock notch, battery ring, stacked clock, blurred cover, player and fading lyrics. Typing or clicking wakes the password pill and power row. Suspend, Restart and Shut down each require a second press within `Session.ARM_MS`. LockScreen keeps its password field and the space looks keep their face. Authentication still belongs to LockHost.
+
+The bottom dock groups pinned applications and running windows from the host. Clicking a closed pin launches it. Clicking a running application switches workspace. Its menu lists windows and offers a new launch for known apps. Pins are fixed to Firefox, Files (Nautilus) and Kitty until core storage lands.
+
+- [Lock capture](docs/captures/fluid-impasto/1920x1080-lock.png) uses original monochrome fixture art and lyrics in the reference composition. The fixture account is Guest. The live face can use the session username. Avatar and face scanning were skipped because the lock has no source for them.
+- [Dock capture](docs/captures/fluid-impasto/1920x1080-dock.png) shows the two-window browser menu. The dock is mounted only in the preview.
+- Verification used the fixture and a private desktop. `preview --mode check` reached `FLUID_DONE` with no `FLUID_FAIL`. Qt 6.12.1 qmllint reported zero syntax diagnostics. All unlock and power checks used fixture callbacks.
+
+The full `tools/suite` gate is open. Its final lines were:
+
+```text
+Ran 1536 tests in 245.766s on 6 workers
+
+FAILED (units=1)
+```
+
+The failing unit, `test_dms_replay.Script`, completed its three assertions, then its server thread attempted to log a close after the temporary directory was gone. Python aborted during interpreter shutdown. The replay harness needs a teardown fix before merge.
+
+**Next task for Claude A.** Review both pictures with the owner, then wire the approved dock into the real Fluid desktop and connect persistent pins when core storage is ready.
+
 # 1–2 December 2026 · Claude A (with Astra's fixes) → owner · Impasto Fluid slice
 
 **2 Dec · Claude A → Claude B · `codex/fluid-impasto` ready to merge** (owner approved all six checks below).

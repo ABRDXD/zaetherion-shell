@@ -1,3 +1,4 @@
+//@ pragma IconTheme Papirus
 pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
@@ -5,12 +6,17 @@ import qs.view.contract
 import qs.core.client
 import qs.view.cues
 import qs.view.ui
+import qs.view.lock as Lock
+import qs.view.fluid.impasto.dock as Shelf
 import qs.view.fluid.impasto as Impasto
 
 ShellRoot {
     id: demo
     readonly property string output: Quickshell.env("FLUID_OUTPUT") || ""
     readonly property string mode: Quickshell.env("FLUID_MODE") || "playing"
+    property bool configured: false
+    property string surface: mode === "lock" || mode === "dock" ? mode : ""
+    readonly property alias lockState: lockFixture
     property bool playing: mode !== "paused"
     readonly property bool reference: Quickshell.env("FLUID_UPSTREAM") === "1"
     readonly property var rows: [
@@ -27,6 +33,7 @@ ShellRoot {
     Component.onCompleted: {
         Design.selection = palette; Design.form = "fluid"
         Motion.reduced = mode === "reduced"; Motion.overdrive = mode === "overdrive"
+        configured = true
     }
     CoreClient {
         id: fixtureCore
@@ -97,7 +104,45 @@ ShellRoot {
             {id:"n2", appName:"Disk", summary:"Almost full", body:"12 GB left", urgency:"critical"}]
         lyrics.status: "ok"; lyrics.trackKey: "fixture"; lyrics.currentKey: "fixture"
         lyrics.lines: [{time:0,text:"Through the quiet"}, {time:8,text:"Across the water"}, {time:16,text:"Turn toward the light"}, {time:24,text:"Over the horizon"}]
+        apps.entries: [
+            {id:"firefox.desktop", name:"Browser", icon:"web-browser"},
+            {id:"org.gnome.Nautilus.desktop", name:"Files", icon:"system-file-manager"},
+            {id:"kitty.desktop", name:"Terminal", icon:"utilities-terminal"},
+            {id:"music.desktop", name:"Music", icon:"multimedia-player"}
+        ]
+        workspaces.windows: [
+            {id:"manual", title:"Reference manual", appId:"firefox", workspaceId:2, focused:true},
+            {id:"library", title:"Library", appId:"firefox", workspaceId:4, focused:false},
+            {id:"album", title:"Album queue", appId:"music", workspaceId:3, focused:false}
+        ]
+        workspaces.recordCalls: true
         apps.recordCalls: true
+    }
+    // Only shared display state and inert actions. There is no session lock or PAM in this fixture.
+    QtObject {
+        id: lockFixture
+        readonly property string userName: "Guest"
+        readonly property var host: fixture
+        readonly property bool locked: true
+        readonly property bool leaving: false
+        property int maskLength: 0
+        property int attempts: 0
+        property real rejectionMs: -1
+        property string notice: ""
+        readonly property string wallpaper: decodeURIComponent((Quickshell.env("FLUID_WALLPAPER") || "").replace(/^file:\/\//, ""))
+        readonly property real batteryFraction: fixture.power.battery.level
+        readonly property var track: ({title:"Quiet Hours", artist:"Paper Garden", length:186, playing:demo.playing,
+            canToggle:true, canPrevious:true, canNext:true, artUrl:Qt.resolvedUrl("lock-cover.png").toString()})
+        readonly property var lyricLines: [
+            {text:"The evening settles over the garden"}, {text:"Window lights across the water"},
+            {text:"We listen from the shore"}, {text:"Beyond the road a train is turning slowly through the fields"},
+            {text:"Its last light follows the bend"}, {text:"And all the rooms are quiet again"}
+        ]
+        readonly property int lyricIndex: 2
+        readonly property string lyric: lyricLines[lyricIndex].text
+        function typing(length) { maskLength = length; if (length) rejectionMs = -1 }
+        function submit(secret) { if (secret) { attempts++; rejectionMs = 0 } }
+        function media(action) { if (action === "toggle") fixture.media.togglePlaying() }
     }
     Window {
         id: win
@@ -123,6 +168,19 @@ ShellRoot {
                 onClicked: mouse => { if (inside(edge.body, mouse) || inside(edge.tray, mouse)) return; edge.opened = false; edge.controlsOpen = false; edge.sessionClosed(); edge.menuClosed() }
             }
             Impasto.Island { id: edge; width: parent.width; height: implicitHeight; core: fixtureCore; host: fixture; now: desktop.now }
+            Loader {
+                id: dockPreview
+                active: demo.surface === "dock"
+                anchors.fill: parent
+                sourceComponent: Shelf.Dock { host: fixture }
+            }
+            Loader {
+                active: demo.configured && demo.surface === "lock"
+                anchors.fill: parent
+                focus: active
+                sourceComponent: Lock.LockScreen { lock: lockFixture }
+                onLoaded: item.field.forceActiveFocus()
+            }
             // Upstream's wrapper (upstream.py) toggles its own island from the same key.
             Connections { target: fixture.keybinds; enabled: !demo.reference; function onAppsPressed() { edge.toggle() } }
             Shortcut { sequence: "Ctrl+Space"; onActivated: fixture.keybinds.appsPressed() }
