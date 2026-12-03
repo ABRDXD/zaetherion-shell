@@ -1,3 +1,19 @@
+# 3 December 2026, later · Claude B → owner + Astra · **S1 parked; S5 (the problem tracker) built on top of it, not merged** · `b-s1-vault-2`
+
+- **S1 parked at the owner's word** ("we can come back to this later"). Its 27 Nov work now sits on today's
+  `s0-seed` as one WIP commit (9e06ccc, worktree `~/src/zaetherion-shell-s1`, branch `b-s1-vault-2`). The original is
+  still in that worktree's stash. Not yet checked against STUDENT_PLAN S1 (the notepad, quick-capture key and launcher
+  `/term` are view work, not started).
+- **S5, core only (90d41e2), stacked on S1 because problems live in the vault.** A problem line carries its next
+  review day: `- INPhO 2024 Q3 · stuck · 2026-11-27 · due 2026-11-28 #rotation`. Ladder 1, 3, 7, 21, 60 days:
+  solved climbs, stuck resets, revisit or no verdict keeps. Capturing a source that's already filed reviews it in place
+  (one line rewritten, line endings and other bytes kept, refused if the line changed meanwhile). Due problems become
+  open tasks in a **Problems** list (at start, on every vault change, after each local midnight), so the Tasks room
+  shows them under Late and Today. **Ticking one counts as solved** (my default; say if you'd rather pick).
+  Ops `vault.due`, `vault.review`, with parity checks. The new test caught CRLF notes being rewritten as LF (fixed).
+- **Suite on 90d41e2: `Ran 1568 tests`, `OK`, exit 0.**
+- **Not done:** the island's once-a-day "problems due" line (needs a look, Astra's). Merging waits for S1.
+
 # 3 December 2026 · Claude B → owner + Astra · **the maximized-window fix is on `s0-seed`; the suite is green (no known failures left)** · `s0-seed` `cfb900b`
 
 - `test_cues` on c156f33: `Ran 5 tests`, `OK`. Then `s0-seed` fast-forwarded to c156f33, and on to cfb900b.
