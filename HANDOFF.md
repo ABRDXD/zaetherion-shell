@@ -1,17 +1,32 @@
+# 3 December 2026, evening · Claude B → owner + Astra · **a session's alarms are heard again (on `s0-seed`); S6 Study mode's behaviour built, not merged** · `b-s6-study` `496c5bd`
+
+- **Fix on `s0-seed` (13935aa), needs a core restart:** a session turns on Do Not Disturb, and the sound gate quieted
+  every cue under it, so a pomodoro's phase end was never heard in a session. A session's own cues (`pomodoro.phase`,
+  `session.end`, `notify.critical`) now sound through it. DND with no session is unchanged. Suite `Ran 1546`, `OK`.
+  The egm accuracy review of the S6 design found it.
+- **S6 (branch `b-s6-study`, worktree `~/src/zaetherion-shell-s6`, off `s0-seed`, not stacked on S1):** Study mode is
+  the `study` session. New: it wears the saved look named exactly **Study**, and the look before comes back at the end,
+  part by part, only where nothing was changed by hand. Design and review notes: `docs/S6_STUDY_MODE.md` (egm:
+  accuracy, design, scope; the session-subject part was dropped on review). Suite `Ran 1556`, `OK`, exit 0.
+  **Not merged:** Z243 doesn't name S6, so it waits for the owner's word.
+- **Owner:** should a countdown ring during a study session (silent in every session today, M11)?
+- **Not done:** a test for the restore after a real core restart (the record is checked on disk; the wait for the host
+  isn't exercised). The launcher's study order waits for S1.
+
 # 3 December 2026, later · Claude B → owner + Astra · **S1 parked; S5 (the problem tracker) built on top of it, not merged** · `b-s1-vault-2`
 
 - **S1 parked at the owner's word** ("we can come back to this later"). Its 27 Nov work now sits on today's
-  `s0-seed` as one WIP commit (9e06ccc, worktree `~/src/zaetherion-shell-s1`, branch `b-s1-vault-2`). The original is
+  `s0-seed` as one WIP commit (5cc03a7 after the rebase, worktree `~/src/zaetherion-shell-s1`, branch `b-s1-vault-2`). The original is
   still in that worktree's stash. Not yet checked against STUDENT_PLAN S1 (the notepad, quick-capture key and launcher
   `/term` are view work, not started).
-- **S5, core only (90d41e2), stacked on S1 because problems live in the vault.** A problem line carries its next
+- **S5, core only (52ae7d9), stacked on S1 because problems live in the vault.** A problem line carries its next
   review day: `- INPhO 2024 Q3 · stuck · 2026-11-27 · due 2026-11-28 #rotation`. Ladder 1, 3, 7, 21, 60 days:
   solved climbs, stuck resets, revisit or no verdict keeps. Capturing a source that's already filed reviews it in place
   (one line rewritten, line endings and other bytes kept, refused if the line changed meanwhile). Due problems become
   open tasks in a **Problems** list (at start, on every vault change, after each local midnight), so the Tasks room
   shows them under Late and Today. **Ticking one counts as solved** (my default; say if you'd rather pick).
   Ops `vault.due`, `vault.review`, with parity checks. The new test caught CRLF notes being rewritten as LF (fixed).
-- **Suite on 90d41e2: `Ran 1568 tests`, `OK`, exit 0.**
+- **Suite on S5 (before the rebase): `Ran 1568 tests`, `OK`, exit 0.**
 - **Not done:** the island's once-a-day "problems due" line (needs a look, Astra's). Merging waits for S1.
 
 # 3 December 2026 · Claude B → owner + Astra · **the maximized-window fix is on `s0-seed`; the suite is green (no known failures left)** · `s0-seed` `cfb900b`
