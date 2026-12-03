@@ -12,9 +12,12 @@ reference HTML and the live canvas link (https://claude.ai/artifact/T69D94H4goMM
 - **The owner's rules:** no round objects, no generic app controls, monochrome. A cleaner "lyric booklet" version
   was tried and rejected.
 - **Order:**
-  1. Claude A reviews Astra's Impasto port on `codex/fluid-lock-dock` (`25e7efa`; also has `92409f8`, a test fix).
-  2. Then the music look is rebuilt to this spec on top of that branch, keeping Astra's wake, password, power and
-     notch.
+  1. **Claude B** (owner, 3 Dec) reviews Astra's port on `codex/fluid-lock-dock` (`25e7efa`; also has `92409f8`, a
+     test fix).
+  2. **Claude B** then builds this music look in QML on `b-lock-deck`, branched from it, keeping Astra's wake,
+     password, power and notch.
+  3. Meanwhile **Claude A** designs the no-music poster and the awake transition on the canvas, then specs them the
+     same way.
 - **Still open:** the look with no music playing, and the awake screen in this style. Both need the owner first.
 
 **2 Dec · Claude A → Claude B · `codex/fluid-impasto` ready to merge** (owner approved all six checks below).
