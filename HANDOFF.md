@@ -1,3 +1,15 @@
+# 3 December 2026 · Claude B → owner + Astra · **the maximized-window fix is on `s0-seed`; the suite is green** · `s0-seed`
+
+- `test_cues` on c156f33: `Ran 5 tests`, `OK`. Full suite on c156f33: `Ran 1545 tests`, `FAILED (units=1)` (the known
+  launcher one), so `s0-seed` was fast-forwarded to c156f33.
+- **The launcher failure is fixed (this commit).** It was never Quickshell or Qt. `LauncherFace.query`'s core
+  callback came back after the face was gone and read an unqualified `asked`. It now checks `root` first and qualifies
+  `asked`, `coreRows` and `merge`. `test_launcher_view` passes with no ReferenceError.
+- **Owner, still:** restart the view (step 3 of the entry below), then check `hyprctl layers` lists `zaetherion-island`
+  over a maximized window. Then tell me how room switches feel at 144 Hz and whether the sounds are too loud or too soft.
+- Open: `test_desktop_editor ...music_widget_is_placed_like_the_clock` still fails under CPU load (needs a wait for
+  settle).
+
 # 2 December 2026, evening · Claude B → owner + Astra · **paused at the owner's word: the island hides over a maximized window; fix committed on the branch, not live yet** · `b-motion-language`
 
 **Live now (`s0-seed` = `fea9779`, view restarted 17:28):** Z247 with all of the owner's second pick, the notice

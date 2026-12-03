@@ -64,9 +64,9 @@ FocusScope {
         }
         const seq = ++asked;
         core.request("launcher.query", { text: input.text, limit: rows }, (ok, reply) => {
-            if (seq !== asked) return;
-            coreRows = ok ? reply.rows : [];
-            merge();
+            if (!root || seq !== root.asked) return;  // gone already: the launcher closed before the core answered
+            root.coreRows = ok ? reply.rows : [];
+            root.merge();
         });
         if (engine?.available && input.text.trim() !== "")
             engine.search(input.text);
