@@ -187,6 +187,28 @@ class StudyLookTests(PresetCoreTests):
         self.assertEqual(self.core.island.state["form"], "angular")  # untouched parts come back
         self.assertEqual(self.calls, [("wallpaper", "set", [str(self.base / "old.jpg")])])
 
+    async def test_a_restart_puts_it_back_once_the_host_is_there(self):
+        await self.study()
+        clock, scheduler, _, host = core_fakes.fakes()  # a new core on the same state, as after a restart
+
+        async def no_spawn():
+            raise OSError("no view in this test")
+        with patch("core.palette.catalogue", return_value=catalogue(self.base / "x", self.base / "y")):
+            again = Core(clock, scheduler, host, self.base / "state", spawn=no_spawn, guard_types=[SessionGuard])
+        calls = []
+
+        async def fake_call(domain, method, args=(), **options):
+            calls.append((domain, method, list(args)))
+        again.hostcalls.call = fake_call
+        self.assertEqual(again.palette.name, "amoled:ice")  # still Study's
+        clock.advance(3 * 3600)  # the session runs out before the view has reported the host
+        await self.settle()
+        self.assertEqual((again.palette.name, calls), ("amoled:ice", []))  # waits for the host to report
+        again.wallpaper.report(True, str(self.wall))  # the view is up: Study's wallpaper is still on
+        await asyncio.sleep(1.2)
+        self.assertEqual((again.palette.name, again.island.state["form"]), (DEFAULT, "angular"))
+        self.assertEqual(calls, [("wallpaper", "set", [str(self.base / "old.jpg")])])
+
     async def test_only_the_exact_name_and_only_study_sessions(self):
         self.core.presets.save("Physics study", {"palette": "amoled:ice"})
         self.core.sessions.start("study")  # no look named exactly Study

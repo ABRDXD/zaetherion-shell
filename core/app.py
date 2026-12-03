@@ -702,20 +702,23 @@ class Core:
             record = {"before": self._look_now(), "applied": {k: study[k] for k in PRESET_FIELDS if study[k]}}
             self._later(self._apply_look(dict(study)), "study look")
             return record
-        # The end: a part comes back only while it is still what the session put there (a change by hand wins).
-        now = self._look_now()
-        back = {k: value["before"].get(k, "") if now[k] == v else "" for k, v in value["applied"].items()}
-        if any(back.values()):
-            self._later(self._restore_look({k: back.get(k, "") for k in PRESET_FIELDS}), "look before the session")
+        self._later(self._restore_look(value), "look before the session")
 
-    async def _restore_look(self, look: dict):
-        # A session that ran out while the core was down ends at start-up, before the view reports the host.
-        # shortcut: waits a minute for it; a second restart inside that minute loses the restore (logged below if skipped).
+    async def _restore_look(self, record: dict):
+        """A part comes back only while it is still what the session put there (a change by hand wins)."""
+        wanted = record["applied"]
+        # A session that ran out while the core was down ends at start-up, before the view reports the host's wallpaper
+        # and theme, so they can't be compared yet.
+        # shortcut: waits a minute for the host; a second restart inside that minute loses the restore.
         for _ in range(60):
-            if (not look["wallpaper"] or self.wallpaper.host["available"]) and (not look["hostTheme"] or self.host_theme["available"]):
+            if ("wallpaper" not in wanted or self.wallpaper.host["available"]) and ("hostTheme" not in wanted or self.host_theme["available"]):
                 break
             await asyncio.sleep(1)
-        applied, skipped = await self._apply_look(look)
+        now = self._look_now()
+        back = {k: record["before"].get(k, "") if now[k] == v else "" for k, v in wanted.items()}
+        if not any(back.values()):
+            return
+        applied, skipped = await self._apply_look({k: back.get(k, "") for k in PRESET_FIELDS})
         if skipped:
             log.warning("the look before the session: %s not put back (the host can't take it)", ", ".join(skipped))
         self.server.publish("presets")

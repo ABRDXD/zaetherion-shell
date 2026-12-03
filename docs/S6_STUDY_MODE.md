@@ -29,8 +29,9 @@ A countdown (`timer.done`) is still quiet during any session (M11's rule, tested
 - When the session ends, on its own, by `session end`, or after a restart, each part comes back **only if it's still
   what Study put there**. A palette or wallpaper you changed by hand mid-session stays. A part Study left empty is never
   touched.
-- After a restart the core waits up to a minute for the host before putting the wallpaper or theme back, and logs
-  anything it couldn't put back.
+- After a restart the core doesn't know the host's wallpaper and theme until the view reports them. So it waits up
+  to a minute for the host, then compares and puts parts back. It logs anything it couldn't put back. (The restart
+  test found the first version treating the unknown wallpaper as "changed by hand".)
 - A look never stops a session starting or ending (both hooks catch and log).
 - With no look named Study, nothing changes. You make it like any other look: Wallpaper settings → save look, named Study.
 
