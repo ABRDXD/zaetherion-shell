@@ -2,6 +2,7 @@
 module qs.view.fluid.impasto
 AppearanceCard 1.0 AppearanceCard.qml
 Bands 1.0 Bands.qml
+BlockInspector 1.0 BlockInspector.qml
 BluetoothDetail 1.0 BluetoothDetail.qml
 CalendarCard 1.0 CalendarCard.qml
 Card 1.0 Card.qml

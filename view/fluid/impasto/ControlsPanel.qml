@@ -76,6 +76,9 @@ ColumnLayout {
     function cycleSize(key: string, delta: int): void { write(Board.cycleSize(blocks, key, delta, gridSize)); }
     // From the tray: at or near the cell, or (col -1) the first free one.
     function add(id: string, col: int, row: int): void { write(Board.add(blocks, id, col, row, gridSize)); }
+    // The inspector's tile list (a toggles block).
+    function toggleTile(key: string, tile: string): void { write(Board.toggleTile(blocks, key, tile)); }
+    function moveTile(key: string, tile: string, delta: int): void { write(Board.moveTile(blocks, key, tile, delta)); }
     // The tray under the island while arranging (Island sets it); a block let go over it is taken off.
     property Item tray: null
     function overTray(scene: point): bool {
@@ -98,7 +101,9 @@ ColumnLayout {
     property string dragging: ""
     // The cell and size a held block would land on, or null.
     property var landing: null
-    function edit(on: bool): void { editing = on; if (!on) { dragging = ""; landing = null; } }
+    // The block the inspector is open on, or "".
+    property string selected: ""
+    function edit(on: bool): void { editing = on; if (!on) { dragging = ""; landing = null; selected = ""; } }
     readonly property var output: host.audio.output
     readonly property int volume: Math.round((output?.volume ?? 0) * 100)
     readonly property var battery: host.power.battery
@@ -160,6 +165,12 @@ ColumnLayout {
             gesturePolicy: TapHandler.ReleaseWithinBounds
             onTapped: root.edit(!root.editing)
         }
+        // A left click on the ground closes the inspector.
+        TapHandler {
+            enabled: root.selected !== ""
+            gesturePolicy: TapHandler.ReleaseWithinBounds
+            onTapped: root.selected = ""
+        }
         // The cells, only while arranging.
         Repeater {
             model: root.editing ? root.columns * root.rows : 0
@@ -203,6 +214,7 @@ ColumnLayout {
                 face: root.faceFor(block?.id ?? "")
             }
         }
+        BlockInspector { anchors.fill: parent; z: 3; board: root }
     }
     readonly property alias grid: grid
     Component {

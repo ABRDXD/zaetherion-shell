@@ -6,8 +6,8 @@ named presets ("Default" first); each holds a pose per monitor (by connector nam
 saved pose shows the widget at its default pose. `shown` turns them all off and on, keeping every pose. Face settings are kept beside the layouts and are never changed
 by placing a widget (resetting the face keeps the pose).
 
-`board` is Fluid's control centre (Impasto's arranged blocks): a list of {key, id, col, row, size}, or None for the
-shipped default. The core checks only the shape; the view drops blocks it has no face for and settles overlaps.
+`board` is Fluid's control centre (Impasto's arranged blocks): a list of {key, id, col, row, size}, plus `tiles` (the
+toggles chosen for a toggles block, in order) where set, or None for the shipped default. The core checks only the shape; the view drops blocks it has no face for and settles overlaps.
 """
 from __future__ import annotations
 
@@ -39,6 +39,7 @@ MONITOR = re.compile(r"[A-Za-z0-9_.:-]{1,64}")
 BLOCK_NAME = re.compile(r"[a-z0-9-]{1,32}")
 BLOCK_SIZE = re.compile(r"[1-8]x[1-8]")
 MAX_BLOCKS = 48  # a 6 × 8 board of 1 × 1 blocks
+MAX_TILES = 32  # far more toggles than any block shows
 
 
 def clean_pose(widget: str, pose) -> dict | None:
@@ -71,8 +72,13 @@ def clean_board(rows) -> list | None:
             return None
         if any(isinstance(v, bool) or not isinstance(v, int) or not 0 <= v < 8 for v in (col, line)):
             return None
+        tiles = row.get("tiles")
+        if tiles is not None and (not isinstance(tiles, list) or len(tiles) > MAX_TILES
+                                  or not all(isinstance(t, str) and BLOCK_NAME.fullmatch(t) for t in tiles)
+                                  or len(set(tiles)) < len(tiles)):
+            return None
         keys.add(key)
-        kept.append({"key": key, "id": block, "col": col, "row": line, "size": size})
+        kept.append({"key": key, "id": block, "col": col, "row": line, "size": size} | ({"tiles": list(tiles)} if tiles is not None else {}))
     return kept
 
 
@@ -195,7 +201,7 @@ class Widgets:
         """Fluid's control centre as arranged; None goes back to the shipped default."""
         board = None if blocks is None else clean_board(blocks)
         if blocks is not None and board is None:
-            raise bad_args(f"a board is at most {MAX_BLOCKS} blocks of {{key, id, col 0-7, row 0-7, size like \"2x3\"}}, "
+            raise bad_args(f"a board is at most {MAX_BLOCKS} blocks of {{key, id, col 0-7, row 0-7, size like \"2x3\", tiles?}}, "
                            "each key once")
         if board != self.state["board"]:
             self.state["board"] = board

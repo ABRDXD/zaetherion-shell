@@ -103,7 +103,11 @@ Fluid look only (the space looks stay a choice), ZÆTHERION's core and adapters 
    (`TrayMenuPanel`, done 2 Dec: the rest band's tray icons take clicks, left activates, middle is the secondary,
    right opens the menu; submenus step in and out; a check shows from the snapshot's new `checked`), quick paste in Impasto's launcher (done 2 Dec: Super+V opens it on
    the sigil `'`, the host's history filtered by the rest, Enter pastes as the old quick paste did; no thumbnails yet);
-   then E3, the block inspector.
+   then E3, the block inspector (done 3 Dec: a click on a block while arranging opens a card beside it with Remove,
+   its sizes, and for the toggles block which toggles it carries and their order; kept in the board row's new
+   `tiles`, which the core now accepts; picture `1920x1080-inspect.png`).
+   **Claude B is back (3 Dec).** Claude A has the Impasto island and controls (`view/fluid/impasto/`), the settings
+   window, lock screen and dock next; please check with the owner before taking any of these.
 3. The desktop editor (`desktop/`: Tray, Inspector, Picker, the faces still missing). **Delegated to Codex** (owner,
    2 Dec) on its own branch `codex/fluid-desktop` from the tip of `codex/fluid-impasto`; Claude A stays out of `view/fluid/impasto/Desktop.qml`,
    `view/widgets/` and `core/widgets.py`'s desktop parts until it lands.

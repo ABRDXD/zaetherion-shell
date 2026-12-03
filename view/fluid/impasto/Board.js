@@ -34,6 +34,16 @@ var DEFAULT = [
     { key: "calendar", id: "calendar", col: 2, row: 4, size: "2x4" },
     { key: "notifications", id: "notifications", col: 4, row: 0, size: "2x8" }
 ];
+// The toggles a toggles block can carry (TogglesBlock draws them), in the shipped order; a block shows its chosen
+// ones in order, as many as its cells hold.
+var TILES = [
+    { key: "wifi",       name: "Wi-Fi",      icon: "󰖩" },
+    { key: "bluetooth",  name: "Bluetooth",  icon: "󰂯" },
+    { key: "power",      name: "Power",      icon: "󰗑" },
+    { key: "focus",      name: "Focus",      icon: "󰂛" },
+    { key: "microphone", name: "Microphone", icon: "󰍬" },
+    { key: "airplane",   name: "Airplane",   icon: "󰀝" }
+];
 // A drag handle's pointer is pulled back this far into the cell before choosing a size (DesktopService's rule).
 var HANDLE_INSET = 0.35;
 
@@ -62,7 +72,9 @@ function normalise(list) {
     for (var i = 0; i < (list.length || 0); i++) {
         var kept = list[i];
         if (!kept || entry(kept.id) === null) continue;
-        rows.push({ key: kept.key || kept.id, id: kept.id, col: kept.col || 0, row: kept.row || 0, size: sizeOf(kept) });
+        var row = { key: kept.key || kept.id, id: kept.id, col: kept.col || 0, row: kept.row || 0, size: sizeOf(kept) };
+        if (Array.isArray(kept.tiles)) row.tiles = kept.tiles.slice();
+        rows.push(row);
     }
     return rows;
 }
@@ -140,6 +152,30 @@ function pack(columns) {
             }
         }
     });
+}
+// ── TILES ── a toggles block's chosen toggles: its own list (unknown keys dropped), else all of them.
+function tile(key) {
+    for (var i = 0; i < TILES.length; i++) if (TILES[i].key === key) return TILES[i];
+    return null;
+}
+function tilesOf(block) {
+    if (!block || !Array.isArray(block.tiles)) return TILES.map(function (item) { return item.key; });
+    return block.tiles.filter(function (key, at) { return tile(key) !== null && block.tiles.indexOf(key) === at; });
+}
+// Ticked off if carried, else added at the end.
+function toggleTile(blocks, key, tileKey) {
+    var block = find(blocks, key);
+    if (!block || !tile(tileKey)) return blocks;
+    var chosen = tilesOf(block), at = chosen.indexOf(tileKey);
+    return update(blocks, key, { tiles: at >= 0 ? chosen.filter(function (k) { return k !== tileKey; }) : chosen.concat([tileKey]) });
+}
+// One place earlier (-1) or later (1); unchanged at either end.
+function moveTile(blocks, key, tileKey, delta) {
+    var block = find(blocks, key);
+    var chosen = tilesOf(block), at = chosen.indexOf(tileKey), to = at + delta;
+    if (!block || at < 0 || to < 0 || to >= chosen.length) return blocks;
+    chosen[at] = chosen[to]; chosen[to] = tileKey;
+    return update(blocks, key, { tiles: chosen });
 }
 // A drop: the target cell or the nearest free fit; otherwise unchanged.
 function place(blocks, key, col, row, grid) {

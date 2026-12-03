@@ -11,7 +11,7 @@ GRID = json.dumps({"columns": 6, "rows": 8})
 
 def run(expression):
     body = "\n".join(l for l in (ROOT / "view/fluid/impasto/Board.js").read_text().splitlines() if not l.startswith(".pragma"))
-    out = subprocess.run(["node", "-e", body + f"\nconst G = {GRID}, D = normalise(null);\nprocess.stdout.write(JSON.stringify({expression}));"],
+    out = subprocess.run(["node", "-e", body + f"\nconst G = {GRID}, D = normalise(null), at = (b, k) => find(b, k);\nprocess.stdout.write(JSON.stringify({expression}));"],
                          capture_output=True, text=True, check=True)
     return json.loads(out.stdout)
 
@@ -66,3 +66,15 @@ class Board(unittest.TestCase):
         self.assertTrue(all(p["col"] + p["cols"] <= 11 for p in pieces))
         self.assertEqual(pieces[0]["id"], "calendar")  # tallest first
         self.assertEqual(run("pack(NaN)"), [])  # before the tray has its size: nothing, rather than a search that never ends
+
+    def test_a_toggles_block_chooses_and_orders_its_tiles(self):
+        every = ["wifi", "bluetooth", "power", "focus", "microphone", "airplane"]
+        self.assertEqual(run('tilesOf(at(D, "toggles"))'), every)  # never chosen: all of them, shipped order
+        self.assertEqual(run('tilesOf({ tiles: ["focus", "nope", "focus", "wifi"] })'), ["focus", "wifi"])
+        off = run('tilesOf(at(toggleTile(D, "toggles", "power"), "toggles"))')
+        self.assertEqual(off, [k for k in every if k != "power"])
+        self.assertEqual(run('tilesOf(at(toggleTile(toggleTile(D, "toggles", "power"), "toggles", "power"), "toggles"))')[-1], "power")
+        self.assertEqual(run('tilesOf(at(moveTile(D, "toggles", "power", -1), "toggles"))')[:3], ["wifi", "power", "bluetooth"])
+        self.assertEqual(run('moveTile(D, "toggles", "wifi", -1) === D'), True)  # first already
+        self.assertEqual(run('toggleTile(D, "toggles", "nope") === D'), True)
+        self.assertEqual(run('normalise([{ id: "toggles", tiles: ["focus"] }])[0].tiles'), ["focus"])  # kept across a restart

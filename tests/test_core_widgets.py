@@ -136,7 +136,8 @@ class BoardTests(unittest.TestCase):
         self.assertIsNone(w.snapshot()["board"])
         published = []
         w.on_change = lambda: published.append(1)
-        rows = [{"key": "volume", "id": "volume", "col": 2, "row": 0, "size": "2x1"}]
+        rows = [{"key": "volume", "id": "volume", "col": 2, "row": 0, "size": "2x1"},
+                {"key": "toggles", "id": "toggles", "col": 0, "row": 0, "size": "2x3", "tiles": ["focus", "wifi"]}]
         w.set_board(rows)
         w.set_board(rows)  # unchanged: no write, no event
         self.assertEqual(len(published), 1)
@@ -148,7 +149,8 @@ class BoardTests(unittest.TestCase):
         w = Widgets(self.dir)
         good = {"key": "a", "id": "toggles", "col": 0, "row": 0, "size": "2x3"}
         for bad in ("x", [good, good], [{**good, "col": 8}], [{**good, "row": True}], [{**good, "size": "9x9"}],
-                    [{**good, "key": "Bad Key"}], [good | {"key": f"k{i}"} for i in range(49)]):
+                    [{**good, "key": "Bad Key"}], [good | {"key": f"k{i}"} for i in range(49)],
+                    [{**good, "tiles": "wifi"}], [{**good, "tiles": ["wifi", "wifi"]}], [{**good, "tiles": ["Wi Fi"]}]):
             with self.assertRaises(OpError):
                 w.set_board(bad)
         (self.dir / "widgets.json").write_text(json.dumps({"board": [{"key": 1}]}))

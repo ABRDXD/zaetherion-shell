@@ -56,6 +56,8 @@ Item {
     readonly property var shape: Board.parse(size)
     Binding { when: faceLoader.item?.hasOwnProperty("cols") ?? false; target: faceLoader.item; property: "cols"; value: root.shape.cols }
     Binding { when: faceLoader.item?.hasOwnProperty("rows") ?? false; target: faceLoader.item; property: "rows"; value: root.shape.rows }
+    // A toggles block carries the tiles chosen for it.
+    Binding { when: faceLoader.item?.hasOwnProperty("chosen") ?? false; target: faceLoader.item; property: "chosen"; value: Board.tilesOf(root.block) }
 
     // ── ARRANGING ── nothing below is live outside it.
     Rectangle {
@@ -63,8 +65,16 @@ Item {
         visible: root.editing
         radius: 15 // scale: upstream radiusMedium + 3
         color: "transparent"
-        border.color: root.held ? Design.accent : Design.line
-        border.width: root.held ? 2 : 1
+        border.color: root.held || root.inspected ? Design.accent : Design.line
+        border.width: root.held || root.inspected ? 2 : 1
+    }
+    // A click opens the inspector beside it (a second click closes it); exclusive from the press, so the ground's
+    // tap underneath doesn't close it again, while a drag still takes over.
+    readonly property bool inspected: board.selected === key
+    TapHandler {
+        enabled: root.editing
+        gesturePolicy: TapHandler.ReleaseWithinBounds
+        onTapped: root.board.selected = root.inspected ? "" : root.key
     }
     DragHandler {
         id: drag

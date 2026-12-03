@@ -6,19 +6,23 @@
 // │   github.com/andreumassanet/impasto                                      │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
-// Adapted for ZÆTHERION, 2026-12-01: the six default tiles (ControlsService.defaultToggles) on the host's domains; one page (bar/island/controls/TogglesBlock.qml).
+// Adapted for ZÆTHERION, 2026-12-01: the six tiles on the host's domains; one page (bar/island/controls/TogglesBlock.qml).
+// The block's chosen tiles (Board.tilesOf, picked in BlockInspector) in order, as many as its cells hold.
 
 pragma ComponentBehavior: Bound
 import QtQuick
 import qs.view.contract
 import "Connectivity.js" as Connectivity
+import "Board.js" as Board
 
-// shortcut: one page, the six defaults; paging comes with arranging.
+// shortcut: one page, so chosen tiles past the block's cells don't show; add paging if more toggles arrive.
 Item {
     id: root
     required property HostAdapter host
     property int cols: 2
     property int rows: 3
+    // Keys, in order (the board binds the block's own).
+    property var chosen: Board.TILES.map(item => item.key)
     signal pageRequested(string page)
     readonly property int gutter: 12 // scale: upstream centreGutter
     readonly property var network: host.network
@@ -29,35 +33,35 @@ Item {
     readonly property bool airborne: !network.wifiEnabled && !bluetooth.enabled
     readonly property bool powerShifted: power.profile !== "" && power.profile !== "balanced"
     readonly property var tiles: [
-        { key: "wifi", label: qsTr("Wi-Fi"), active: network.wifiEnabled, available: network.available,
+        { key: "wifi", active: network.wifiEnabled, available: network.available,
           icon: Connectivity.wifiGlyph(network),
           detail: network.wired?.connected ? qsTr("Wired") : !network.wifiEnabled ? qsTr("Off")
                 : network.connected ? network.name : qsTr("Not connected"),
           page: network.available ? "wifi" : "",
           run: () => network.setWifiEnabled(!network.wifiEnabled) },
-        { key: "bluetooth", label: qsTr("Bluetooth"), active: bluetooth.enabled, available: bluetooth.available,
+        { key: "bluetooth", active: bluetooth.enabled, available: bluetooth.available,
           icon: Connectivity.bluetoothGlyph(bluetooth),
           detail: !bluetooth.available ? qsTr("Unavailable") : !bluetooth.enabled ? qsTr("Off")
                 : connected.length === 0 ? qsTr("No devices") : connected.length === 1 ? connected[0].name
                 : qsTr("%1 devices").arg(connected.length),
           page: bluetooth.available ? "bluetooth" : "",
           run: () => bluetooth.setEnabled(!bluetooth.enabled) },
-        { key: "power", label: qsTr("Power"), active: powerShifted, available: power.profiles.length > 0,
+        { key: "power", active: powerShifted, available: power.profiles.length > 0,
           icon: power.profile === "power-saver" ? "󰌪" : power.profile === "performance" ? "󰓅" : "󰗑",
           detail: power.profile === "power-saver" ? qsTr("Saver") : power.profile === "performance" ? qsTr("Performance")
                 : power.profile === "balanced" ? qsTr("Balanced") : qsTr("Unknown"),
           // SystemService.togglePower: shifted goes back to balanced, else to saver.
           page: power.profiles.length > 0 ? "power" : "",
           run: () => power.setProfile(powerShifted ? "balanced" : "power-saver") },
-        { key: "focus", label: qsTr("Focus"), active: host.notifications.dnd, available: true,
+        { key: "focus", active: host.notifications.dnd, available: true,
           icon: host.notifications.dnd ? "󰂛" : "󰂚",
           detail: host.notifications.dnd ? qsTr("Silenced") : qsTr("Notifying"),
           run: () => host.notifications.setDnd(!host.notifications.dnd) },
-        { key: "microphone", label: qsTr("Microphone"), active: !!input && !input.muted, available: !!input,
+        { key: "microphone", active: !!input && !input.muted, available: !!input,
           icon: input?.muted ?? true ? "󰍭" : "󰍬",
           detail: input?.muted ?? true ? qsTr("Muted") : qsTr("Live"), page: input ? "microphone" : "",
           run: () => host.audio.setMuted(input.id, !input.muted) },
-        { key: "airplane", label: qsTr("Airplane"), active: airborne, available: true,
+        { key: "airplane", active: airborne, available: true,
           icon: airborne ? "󰀝" : "󰀞",
           detail: airborne ? qsTr("Radios off") : qsTr("Radios on"),
           run: () => { const on = airborne; network.setWifiEnabled(on); if (bluetooth.available && bluetooth.enabled !== on) bluetooth.setEnabled(on); } }
@@ -65,7 +69,7 @@ Item {
     readonly property real tileWidth: (width - (cols - 1) * gutter) / cols
     readonly property real tileHeight: (height - (rows - 1) * gutter) / rows
     Repeater {
-        model: root.tiles.slice(0, root.cols * root.rows)
+        model: root.chosen.map(key => root.tiles.find(item => item.key === key)).filter(item => !!item).slice(0, root.cols * root.rows)
         QuickTile {
             required property var modelData
             required property int index
@@ -73,7 +77,7 @@ Item {
             x: (index % root.cols) * (root.tileWidth + root.gutter)
             y: Math.floor(index / root.cols) * (root.tileHeight + root.gutter)
             width: root.tileWidth; height: root.tileHeight
-            icon: modelData.icon; label: modelData.label; detail: modelData.detail
+            icon: modelData.icon; label: qsTr(Board.tile(modelData.key).name); detail: modelData.detail
             active: modelData.active; available: modelData.available
             expandable: (modelData.page ?? "") !== ""
             onToggled: modelData.run()

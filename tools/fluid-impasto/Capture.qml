@@ -42,6 +42,12 @@ Item {
                 })
                 settle.start(); return
             }
+            // The inspector open on the toggles block.
+            if (demo.mode === "inspect" && !demo.reference) {
+                edge.toggleControls()
+                Qt.callLater(() => { edge.controlsPanel.edit(true); edge.controlsPanel.selected = "toggles" })
+                settle.start(); return
+            }
             if (demo.mode === "clipboard" && !demo.reference) { edge.toggleClipboard(); settle.start(); return }
             if (demo.mode === "traymenu" && !demo.reference) { edge.menuItem = "vpn"; host.tray.menu("vpn"); settle.start(); return }
             if (demo.mode === "session" && !demo.reference) { edge.sessionOpen = true; settle.start(); return }
@@ -398,6 +404,30 @@ Item {
                 input.mouseRelease(media, goal.x, goal.y, Qt.LeftButton, Qt.NoModifier, 0)
                 const row = edge.controlsPanel.rowOf("media-1")
                 check(row && row.col === 2 && row.row === 0, "and lands there")
+                // The inspector: a click on a block, its sizes, and the toggles it carries (each click a step, so the card lays out).
+                click(find(edge.controlsPanel, "controlsBlock-toggles"))
+            }],
+            [50, () => {
+                check(edge.controlsPanel.selected === "toggles" && find(edge.controlsPanel, "blockInspector").visible, "clicking a block opens its inspector")
+                click(find(edge.controlsPanel, "inspectorTile-power"))
+            }],
+            [50, () => {
+                check(!edge.controlsPanel.rowOf("toggles").tiles.includes("power") && !find(edge.controlsPanel, "tile-power"), "unticking a toggle takes it off the block")
+                click(find(edge.controlsPanel, "inspectorTile-power"))
+            }],
+            [50, () => {
+                check(edge.controlsPanel.rowOf("toggles").tiles[5] === "power", "ticking it again puts it last")
+                click(find(edge.controlsPanel, "inspectorMove-power-earlier"))
+            }],
+            [50, () => {
+                check(edge.controlsPanel.rowOf("toggles").tiles[4] === "power" && find(edge.controlsPanel, "blockInspector").visible, "the arrow moves it earlier, and the card stays open")
+                click(find(edge.controlsPanel, "inspectorSize-2x2"))
+            }],
+            [400, () => {
+                const board = edge.controlsPanel
+                check(board.rowOf("toggles").size === "2x2", "a size in the card resizes the block")
+                input.mouseClick(find(board, "controlsGrid"), board.strideX / 2, board.strideY * 2.5, Qt.LeftButton, Qt.NoModifier, 0)
+                check(board.selected === "" && board.editing, "a click on the ground closes the inspector")
                 const restore = find(edge.tray, "trayRestore")
                 input.mouseClick(restore, restore.width / 2, restore.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
                 check(!edge.controlsPanel.rowOf("media-1") && !!edge.controlsPanel.rowOf("media"), "Restore default on the tray")
@@ -500,6 +530,7 @@ Item {
         ]
         next()
     }
+    function click(item) { input.mouseClick(item, item.width / 2, item.height / 2, Qt.LeftButton, Qt.NoModifier, 0) }
     function next() { if (steps.length) { tick.interval = steps[0][0]; tick.start() } }
     Timer { id: tick; onTriggered: { steps.shift()[1](); next() } }
 }
