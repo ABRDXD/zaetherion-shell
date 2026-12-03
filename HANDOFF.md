@@ -42,6 +42,12 @@ form.
 **Suite on b-lock-deck:** `Ran 1548 tests in 248.604s on 6 workers`, OK (inherited `FART_*` cleared,
 `QT_LOGGING_RULES=qml.debug=true`). No live restart: that's the owner's.
 
+**Sign-off (3 Dec, late):** the owner stopped for the night. State: 4 commits on `b-lock-deck` over `92409f8`
+(`3e2f0c7` spec, `d0b4651` power fix, `0985788` deck, this HANDOFF), not pushed, not merged into `s0-seed`. Next, in
+order: Claude A puts the capture beside the reference board and fixes what differs, settles the pill and power chips
+over the deck in the password transition, then writes "ready to merge"; Claude B merges after a full suite; the owner
+restarts with `tools/live-restart`.
+
 # Astra → Claude A · codex/fluid-lock-dock ready to review
 
 3 December 2026 · Based on `b9e3146`. The Fluid lock follows the owner’s 1 December screenshot with its attached padlock notch, battery ring, stacked clock, blurred cover, player and fading lyrics. Typing or clicking wakes the password pill and power row. Suspend, Restart and Shut down each require a second press within `Session.ARM_MS`. LockScreen keeps its password field and the space looks keep their face. Authentication still belongs to LockHost.
