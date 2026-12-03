@@ -32,6 +32,7 @@ class StandIn(unittest.TestCase):
         sock.connect(self.path)
         self.addCleanup(sock.close)
         lines = sock.makefile("rb")
+        self.addCleanup(lines.close)
         return sock, lines, json.loads(lines.readline())
 
     def send(self, sock, rid, method, params=None):
@@ -77,6 +78,16 @@ class Subscribe(StandIn):
 
 
 class RequestLog(StandIn):
+    def test_close_finishes_connections_before_the_fixture_is_removed(self):
+        self.start()
+        clients = [self.connect() for _ in range(2)]
+        self.replay.close()
+        self.assertFalse(self.replay.thread.is_alive())
+        for _, lines, _ in clients:
+            self.assertEqual(lines.readline(), b"")
+        entries = [json.loads(line) for line in Path(self.log).read_text().splitlines()]
+        self.assertCountEqual([e["conn"] for e in entries if e["event"] == "close"], [1, 2])
+
     def test_open_request_and_close_are_logged_per_connection(self):
         self.start()
         sock, lines, _ = self.connect()

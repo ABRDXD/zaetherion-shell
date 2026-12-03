@@ -8,15 +8,13 @@ The bottom dock groups pinned applications and running windows from the host. Cl
 - [Dock capture](docs/captures/fluid-impasto/1920x1080-dock.png) shows the two-window browser menu. The dock is mounted only in the preview.
 - Verification used the fixture and a private desktop. `preview --mode check` reached `FLUID_DONE` with no `FLUID_FAIL`. Qt 6.12.1 qmllint reported zero syntax diagnostics. All unlock and power checks used fixture callbacks.
 
-The full `tools/suite` gate is open. Its final lines were:
+The DMS replay fixture now shuts down its listener and client sockets and waits for outstanding handlers to log their closes before cleanup. A regression test holds two clients open through shutdown. All ten replay tests passed. For the full suite, run with the inherited `FART_*` session overrides cleared and `QT_LOGGING_RULES=qml.debug=true` so Qt emits the fixture completion markers.
 
 ```text
-Ran 1536 tests in 245.766s on 6 workers
+Ran 1537 tests in 245.443s on 6 workers
 
-FAILED (units=1)
+OK
 ```
-
-The failing unit, `test_dms_replay.Script`, completed its three assertions, then its server thread attempted to log a close after the temporary directory was gone. Python aborted during interpreter shutdown. The replay harness needs a teardown fix before merge.
 
 **Next task for Claude A.** Review both pictures with the owner, then wire the approved dock into the real Fluid desktop and connect persistent pins when core storage is ready.
 

@@ -20,6 +20,7 @@ ask for that, docs/DMS_ADAPTER.md §2).
      "silent":  ["<method>", …],                                 never answered (for timeouts)
      "after":   {"<method>": [{"service": "…", "data": …}, …]}}  pushed to every subscriber after that method
 """
+from contextlib import suppress
 import json
 import os
 import socket
@@ -34,6 +35,8 @@ class Replay:
         self.log_path = log_path
         self.script = script or {}
         self.lock = threading.Lock()
+        self.send_lock = threading.Lock()
+        self.workers: dict[socket.socket, threading.Thread] = {}
         self.subscribers = []
         self.connections = 0
         self.server = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
@@ -49,7 +52,22 @@ class Replay:
         return self
 
     def close(self):
+        if self.server.fileno() == -1:
+            return
+        # On Linux closing a listener alone need not wake a thread inside accept().
+        self.server.shutdown(socket.SHUT_RDWR)
         self.server.close()
+        if self.thread.ident is not None:
+            self.thread.join()
+        # No new clients can arrive. Wake both blocked readers and blocked senders,
+        # then wait for their final log entries before the caller removes the fixture.
+        with self.lock:
+            workers = list(self.workers.items())
+        for conn, _ in workers:
+            with suppress(OSError):  # the peer may already have closed
+                conn.shutdown(socket.SHUT_RDWR)
+        for _, worker in workers:
+            worker.join()
         if os.path.exists(self.path):
             os.unlink(self.path)
 
@@ -62,7 +80,9 @@ class Replay:
             with self.lock:
                 self.connections += 1
                 number = self.connections
-            threading.Thread(target=self._serve, args=(conn, number), daemon=True).start()
+                worker = threading.Thread(target=self._serve, args=(conn, number), daemon=True)
+                self.workers[conn] = worker
+            worker.start()
 
     def _log(self, number, event, **fields):
         if not self.log_path:
@@ -72,7 +92,7 @@ class Replay:
 
     def _send(self, conn, obj):
         data = (json.dumps(obj) + "\n").encode()
-        with self.lock:
+        with self.send_lock:
             try:
                 conn.sendall(data)
             except OSError:
@@ -96,14 +116,19 @@ class Replay:
                     self._send(conn, {"id": 1, "result": event})
 
     def _serve(self, conn, number):
-        self._log(number, "open")
         try:
-            self._requests(conn, number)
-        except OSError:
-            pass                                    # a peer that vanished (SIGKILL, reset) is an ordinary close
-        with self.lock:
-            self.subscribers = [s for s in self.subscribers if s[0] is not conn]
-        self._log(number, "close")
+            self._log(number, "open")
+            try:
+                self._requests(conn, number)
+            except OSError:
+                pass  # a vanished peer or server shutdown is an ordinary close
+            finally:
+                with self.lock:
+                    self.subscribers = [s for s in self.subscribers if s[0] is not conn]
+                self._log(number, "close")
+        finally:
+            with self.lock:
+                del self.workers[conn]
 
     def _requests(self, conn, number):
         with conn, conn.makefile("rb") as lines:
