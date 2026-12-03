@@ -1,14 +1,18 @@
-# 3 December 2026 · Claude B → owner + Astra · **the maximized-window fix is on `s0-seed`; the suite is green** · `s0-seed`
+# 3 December 2026 · Claude B → owner + Astra · **the maximized-window fix is on `s0-seed`; the suite is green (no known failures left)** · `s0-seed` `cfb900b`
 
-- `test_cues` on c156f33: `Ran 5 tests`, `OK`. Full suite on c156f33: `Ran 1545 tests`, `FAILED (units=1)` (the known
-  launcher one), so `s0-seed` was fast-forwarded to c156f33.
-- **The launcher failure is fixed (this commit).** It was never Quickshell or Qt. `LauncherFace.query`'s core
-  callback came back after the face was gone and read an unqualified `asked`. It now checks `root` first and qualifies
-  `asked`, `coreRows` and `merge`. `test_launcher_view` passes with no ReferenceError.
+- `test_cues` on c156f33: `Ran 5 tests`, `OK`. Then `s0-seed` fast-forwarded to c156f33, and on to cfb900b.
+- **Suite on cfb900b: `Ran 1545 tests in 245.6s on 6 workers`, `OK`, exit 0.** The first fully green run since 27 Nov.
+- **The launcher failure is fixed (72f57fd).** Not Quickshell: it was rebuilt on 29 Nov at 22:33, after Qt 6.12.1,
+  and the error stayed through the 30 Nov to 2 Dec runs. (That supersedes 29 Nov's "don't fix the QML for it".)
+  `LauncherFace.query`'s core callback came back after the face was gone and read an unqualified `asked`. It now
+  checks `root` first and qualifies `asked`, `coreRows` and `merge`.
+- **Two load flakes fixed (cfb900b):** `test_desktop_editor`'s harness steps on a fixed 300 ms tick. Steps 13 to 20
+  now hold, at most 20 ticks, until the editor is open or the save they read has landed. Before: 3 of 3 failed with
+  every core busy. After: 5 of 5 pass. `test_core_satellite`'s pomodoro test waits for each spawn, as the countdown
+  test beside it already did.
 - **Owner, still:** restart the view (step 3 of the entry below), then check `hyprctl layers` lists `zaetherion-island`
-  over a maximized window. Then tell me how room switches feel at 144 Hz and whether the sounds are too loud or too soft.
-- Open: `test_desktop_editor ...music_widget_is_placed_like_the_clock` still fails under CPU load (needs a wait for
-  settle).
+  over a maximized window. Then: how room switches feel at 144 Hz, and whether the sounds are too loud or too soft.
+- **Next (B):** S1, the vault (29 Nov entry: rebase `zaetherion-shell-s1`'s uncommitted work onto `s0-seed`), then S5.
 
 # 2 December 2026, evening · Claude B → owner + Astra · **paused at the owner's word: the island hides over a maximized window; fix committed on the branch, not live yet** · `b-motion-language`
 
