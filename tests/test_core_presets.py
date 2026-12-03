@@ -1,4 +1,5 @@
 """Presets (Z180): storage, preview of every part and its restore, apply order, missing parts, the look verb."""
+import asyncio
 import json
 import tempfile
 import unittest
@@ -149,6 +150,54 @@ class PresetCoreTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.core.palette.name, "amoled:ice")
         self.assertTrue((await self.core.commands.run("look delete later", "cli"))["ok"])
         self.assertFalse((await self.core.commands.run("look absent", "cli"))["ok"])
+
+
+class StudyLookTests(PresetCoreTests):
+    """Study mode (docs/S6_STUDY_MODE.md): a study session wears the look named Study, and the look before comes back."""
+    async def settle(self):
+        for _ in range(5):
+            await asyncio.sleep(0)
+
+    async def study(self):
+        (self.base / "old.jpg").write_bytes(b"x")  # the wallpaper before is a real file
+        self.core.presets.save("Study", {"palette": "amoled:ice", "islandForm": "fluid", "wallpaper": str(self.wall)})
+        self.core.sessions.start("study")
+        await self.settle()
+
+    async def test_worn_while_it_runs_and_the_look_before_comes_back(self):
+        await self.study()
+        self.assertEqual((self.core.palette.name, self.core.island.state["form"]), ("amoled:ice", "fluid"))
+        self.assertEqual(self.calls, [("wallpaper", "set", [str(self.wall)])])  # Study has no host theme: left alone
+        saved = json.loads((self.base / "state/session.json").read_text())["active"]["look"]
+        self.assertEqual(saved["before"]["wallpaper"], str(self.base / "old.jpg"))  # on disk, for a restart
+        self.calls.clear()
+        self.core.sessions.end()
+        await self.settle()
+        self.assertEqual((self.core.palette.name, self.core.island.state["form"]), (DEFAULT, "angular"))
+        self.assertEqual(self.calls, [("wallpaper", "set", [str(self.base / "old.jpg")])])
+
+    async def test_a_change_by_hand_is_kept_at_the_end(self):
+        await self.study()
+        third = next(name for name in self.core.palette.entries if name not in (DEFAULT, "amoled:ice"))
+        self.core.palette.choose(third)  # the owner picks a palette of their own mid-session
+        self.calls.clear()
+        self.core.sessions.end()
+        await self.settle()
+        self.assertEqual(self.core.palette.name, third)  # kept
+        self.assertEqual(self.core.island.state["form"], "angular")  # untouched parts come back
+        self.assertEqual(self.calls, [("wallpaper", "set", [str(self.base / "old.jpg")])])
+
+    async def test_only_the_exact_name_and_only_study_sessions(self):
+        self.core.presets.save("Physics study", {"palette": "amoled:ice"})
+        self.core.sessions.start("study")  # no look named exactly Study
+        await self.settle()
+        self.assertEqual((self.core.palette.name, self.calls), (DEFAULT, []))
+        self.core.sessions.end()
+        self.core.presets.save("Study", {"palette": "amoled:ice"})
+        self.core.sessions.start("focus")
+        await self.settle()
+        self.assertEqual(self.core.palette.name, DEFAULT)
+        self.assertNotIn("look", self.core.sessions.current)
 
 
 if __name__ == "__main__":

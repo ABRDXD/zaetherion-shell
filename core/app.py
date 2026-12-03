@@ -24,7 +24,7 @@ from core.launcher import Launcher
 from core.palette import MADE as MADE_PALETTE, Palette
 from core.wallpaper import Wallpaper, kind_of
 from core.typeset import face_of, layers_for as plate_layers, typeset_targets
-from core.presets import Presets
+from core.presets import FIELDS as PRESET_FIELDS, Presets
 from core.ignite import LOST, Ignite
 from core.notification_mirror import Mirror
 from core.notifications import Inbox
@@ -36,7 +36,7 @@ from core.orrery import Orrery
 from core.quiet import Quiet
 from core.overdrive import Overdrive
 from core.protocol import PROTOCOL, Server
-from core.sessions import Sessions
+from core.sessions import LOOKS as SESSION_LOOKS, Sessions
 from core.skywatch import SkyWatch
 from core.sfx import Sfx
 from core.tasks import Tasks
@@ -125,6 +125,7 @@ class Core:
                          unlocked=lambda: host.run(getattr(host.profile, "unlock_session_command", lambda: None)()))
         self.sessions.tasks_done = self.tasks.done_between
         self.sessions.music = self._session_music
+        self.sessions.look = self._session_look
         self.discovery = Discovery(state_dir, clock)
         self.sky = SkyWatch(clock, scheduler, getattr(host.profile, "location", lambda: None), self.discovery)
         self.inbox = Inbox(clock, scheduler, state_dir)
@@ -652,6 +653,12 @@ class Core:
 
     async def presets_apply(self, name) -> dict:
         look = dict(self.presets.resolve(name))
+        applied, skipped = await self._apply_look(look)
+        self.server.publish("presets")
+        return dict(name=look["name"], applied=applied, skipped=skipped)
+
+    async def _apply_look(self, look: dict) -> tuple[list, list]:
+        """Each part of a look that isn't empty, where the host can take it: (applied, skipped)."""
         applied, skipped = [], []
         self.presets.cancel()
         self.island.cancel()
@@ -677,8 +684,52 @@ class Core:
                 applied.append("hostTheme")
             else:
                 skipped.append("hostTheme")
+        return applied, skipped
+
+    # Study mode (docs/S6_STUDY_MODE.md): a session in sessions.LOOKS wears that saved look while it runs.
+
+    def _look_now(self) -> dict:
+        look = self.current_look()
+        look["wallpaper"] = face_of(look["wallpaper"]) if look["wallpaper"] else ""  # a plate, not its tinted copy
+        return look
+
+    def _session_look(self, phase: str, value):
+        if phase == "start":
+            name = SESSION_LOOKS.get(value)
+            study = self.presets._find_exact(name) if name else None  # exact: "Physics study" is not "Study"
+            if not study:
+                return None
+            record = {"before": self._look_now(), "applied": {k: study[k] for k in PRESET_FIELDS if study[k]}}
+            self._later(self._apply_look(dict(study)), "study look")
+            return record
+        # The end: a part comes back only while it is still what the session put there (a change by hand wins).
+        now = self._look_now()
+        back = {k: value["before"].get(k, "") if now[k] == v else "" for k, v in value["applied"].items()}
+        if any(back.values()):
+            self._later(self._restore_look({k: back.get(k, "") for k in PRESET_FIELDS}), "look before the session")
+
+    async def _restore_look(self, look: dict):
+        # A session that ran out while the core was down ends at start-up, before the view reports the host.
+        # shortcut: waits a minute for it; a second restart inside that minute loses the restore (logged below if skipped).
+        for _ in range(60):
+            if (not look["wallpaper"] or self.wallpaper.host["available"]) and (not look["hostTheme"] or self.host_theme["available"]):
+                break
+            await asyncio.sleep(1)
+        applied, skipped = await self._apply_look(look)
+        if skipped:
+            log.warning("the look before the session: %s not put back (the host can't take it)", ", ".join(skipped))
         self.server.publish("presets")
-        return dict(name=look["name"], applied=applied, skipped=skipped)
+
+    def _later(self, coroutine, what: str):
+        try:
+            task = asyncio.get_running_loop().create_task(coroutine)
+        except RuntimeError:  # no loop (a test building the core): nothing to apply on
+            coroutine.close()
+            return
+        self.tasks_running = getattr(self, "tasks_running", set())
+        self.tasks_running.add(task)
+        task.add_done_callback(self.tasks_running.discard)
+        task.add_done_callback(lambda t: t.cancelled() or not t.exception() or log.warning("%s: %s", what, t.exception()))
 
     async def _wallpaper_palette(self, path: str, peer=None):
         """With colours on: a palette from the image, previewed with it (peer) or saved with it (Z179)."""

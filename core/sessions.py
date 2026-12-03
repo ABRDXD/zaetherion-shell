@@ -24,6 +24,9 @@ PRESETS = {
 # During a session the host's Do Not Disturb is on (put back afterwards if the session turned it on), and the
 # active player is started if it is paused, except for these presets (the user, 10 November).
 NO_MUSIC = {"read"}
+# Study mode (STUDENT_PLAN S6, docs/S6_STUDY_MODE.md): these presets wear a saved look of this exact name while they
+# run, and the look before comes back at the end.
+LOOKS = {"study": "Study"}
 # A day counts toward the streak with at least this much session time in it, finished or not.
 STREAK_SECONDS = 10 * 60
 # The streak strip: this many days, oldest first, today last.
@@ -72,6 +75,9 @@ class Sessions:
         self.tasks_done = lambda start, end: 0
         # Starts the active player if it is paused; the core sets it (it goes through the view's adapter).
         self.music = lambda: None
+        # The session's look (LOOKS); the core sets it. ("start", preset) → a record kept with the session, or None;
+        # ("end", that record) puts the look before back.
+        self.look = lambda phase, value: None
         try:
             saved = read_json(self.path, {}) or {}
         except ValueError:
@@ -137,6 +143,13 @@ class Sessions:
         # Do Not Disturb: turned on only if it was off, and remembered, so the end puts back only what it changed.
         self.current["dnd"] = not self.host.dnd() and self.host.set_dnd(True)
         self.last = None
+        try:
+            record = self.look("start", preset)
+        except Exception:  # a look never stops a session starting
+            log.exception("session look")
+            record = None
+        if record:
+            self.current["look"] = record  # on disk with the session: a restart mid-session still puts it back
         self._schedule()
         self._persist()
         self.on_change()
@@ -181,8 +194,14 @@ class Sessions:
             self.host.set_dnd(False)
         if completed:
             self.host.alert("Session", f"{self.current['preset']} session complete", "session.end")
+        record = self.current.get("look")
         self.current = None
         self.scheduler.cancel("session.end")
         self._persist()
         self.on_change()
         self.on_guard()
+        if record:
+            try:
+                self.look("end", record)
+            except Exception:  # nor stops it ending
+                log.exception("session look")
