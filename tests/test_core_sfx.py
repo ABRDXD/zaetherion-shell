@@ -47,7 +47,7 @@ class GateTests(unittest.TestCase):
                 event = self.sfx.emit(name)
                 quieted = session and not CUES[name].session
                 reason = ("off" if not sound else "session" if quieted else "muted" if muted or volume == 0
-                          else "dnd" if dnd else None)
+                          else "dnd" if dnd and not (session and CUES[name].session) else None)
                 self.assertEqual((event["audible"], event["reason"]), (reason is None, reason))
                 self.assertEqual(self.plays(), [["play", name, "1.000"]] if reason is None else [])
 
@@ -372,6 +372,15 @@ class CoreCueTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.cues(), ["timer.done", "timer.done", "session.end"])
         reasons = [m["data"]["reason"] for m in self.view.sent if m.get("event") == "sfx.cue"]
         self.assertEqual(reasons, [None, "session", None])
+
+    async def test_a_pomodoro_phase_sounds_through_the_session_s_own_dnd(self):
+        self.core.timers.configure(sound=True, pomodoro={"focus": 60, "break": 60, "longBreak": 60, "cycles": 4})
+        self.core.sessions.start("study")
+        self.assertTrue(self.profile.dnd())  # the session turned it on
+        self.profile.calls.clear()
+        self.core.timers.start("pomodoro")
+        self.clock.advance(61)
+        self.assertEqual([c for c in self.profile.calls if c[0] == "play"], [["play", "pomodoro.phase", "1.000"]])
 
     async def test_the_sfx_snapshot_follows_the_timer_sound_setting(self):
         self.view.topics.add("sfx")

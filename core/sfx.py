@@ -135,7 +135,9 @@ class Sfx:
         muted, volume = self.host.profile.sfx()
         if muted or volume <= 0:
             return False, "muted", 0.0
-        if self.host.profile.dnd():
+        # A session turns Do Not Disturb on, so its own cues (cue.session) must get through it, or a pomodoro's phase
+        # end is never heard in a session (3 Dec). Do Not Disturb with no session still quiets every cue.
+        if self.host.profile.dnd() and not (cue.session and self.session_active()):
             return False, "dnd", 0.0
         return True, None, volume
 
