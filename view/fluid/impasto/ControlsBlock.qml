@@ -65,7 +65,7 @@ Item {
         visible: root.editing
         radius: 15 // scale: upstream radiusMedium + 3
         color: "transparent"
-        border.color: root.held || root.inspected ? Design.accent : Design.line
+        border.color: root.held || root.inspected ? Design.readable(Design.selected, Design.islandFill) : Design.line
         border.width: root.held || root.inspected ? 2 : 1
     }
     // A click opens the inspector beside it (a second click closes it); exclusive from the press, so the ground's
