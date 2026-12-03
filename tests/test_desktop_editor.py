@@ -56,6 +56,9 @@ Scope {
     readonly property var sheet: desktop.sheets[0] ?? null
     function places() { return core.calls.filter(c => c[0] === "widgets.place").map(c => c[1]); }
     property int step: 0
+    property int waits: 0
+    // A loaded machine can land a save after the next 300 ms tick: hold this step (a bounded number of ticks) until it has.
+    function holdUntil(ready) { if (ready || waits >= 20) { waits = 0; return false; } waits++; step--; return true; }
     Timer {
         interval: 300; running: true; repeat: true
         onTriggered: {
@@ -105,6 +108,7 @@ Scope {
                 break;
             case 13: {
                 const ed = harness.sheet?.editor;
+                if (harness.holdUntil(!!ed)) break;
                 harness.say("angularEditor", [!!ed, ed?.margin, !!harness.named(ed, "turnHandle"), !!harness.named(ed, "spanHandle"), !!harness.named(ed, "marginPanel")]);
                 harness.say("editorFocus", ed?.activeFocus ?? false);
                 harness.say("context", harness.named(ed, "editorContext")?.text);
@@ -117,10 +121,12 @@ Scope {
                 break;
             }
             case 14:
+                if (harness.holdUntil(harness.places().length >= 3)) break;
                 harness.say("placed", harness.places().map(p => [p.column, p.span, Math.round(p.y * 100), p.angle]));
                 harness.sheet.editor.closed();  // Escape / Preview
                 break;
             case 15:
+                if (harness.holdUntil(desktop.sheets.length === 0 && Math.round(harness.stage.clock.rotation) === harness.stage.pose.angle)) break;
                 harness.say("editorClosed", desktop.sheets.length);
                 harness.say("stagePose", [harness.stage.pose.column, harness.stage.pose.span, harness.stage.pose.angle, Math.round(harness.stage.clock.rotation)]);
                 Design.form = "fluid";
@@ -131,6 +137,7 @@ Scope {
                 break;
             case 17: {
                 const ed = harness.sheet?.editor;
+                if (harness.holdUntil(!!ed)) break;
                 const panel = harness.named(ed, "marginPanel");
                 harness.say("fluidEditor", [!!ed, ed?.margin, !!panel, !!harness.named(ed, "turnHandle")]);
                 harness.say("reopenedPose", [ed.pose.column, ed.pose.span, ed.pose.angle]);
@@ -140,6 +147,7 @@ Scope {
             }
             case 18: {
                 const last = harness.places().slice(-1)[0];
+                if (harness.holdUntil(last.angle !== 90)) break;
                 harness.say("rulerSaved", [last.angle, harness.sheet.editor.tool]);
                 // Z245: the music widget is placed the same way; Tab chooses it.
                 const ed = harness.sheet.editor;
@@ -153,6 +161,7 @@ Scope {
             case 19: {
                 const ed = harness.sheet.editor;
                 const last = harness.places().slice(-1)[0];
+                if (harness.holdUntil(last.widget === "music")) break;
                 harness.say("musicSaved", [last.widget, last.span, last.column]);
                 const c = ed.box, w = ed.screenSize.width;
                 ed.begin("Move", Qt.point(c.x + 10, c.y + 10)); ed.track(Qt.point(c.x + 10 + 2 * (w / 12), c.y + 10)); ed.end();
@@ -160,6 +169,7 @@ Scope {
             }
             case 20: {
                 const last = harness.places().slice(-1)[0];
+                if (harness.holdUntil(last.column !== 4)) break;
                 harness.say("musicMoved", [last.widget, last.column, last.span]);
                 harness.say("clockKept", core.widgetsData.monitors[harness.mon].clock.angle);
                 harness.sheet.editor.closed();

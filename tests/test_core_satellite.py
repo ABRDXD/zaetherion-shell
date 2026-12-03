@@ -30,6 +30,13 @@ class SatelliteSpawn(unittest.IsolatedAsyncioTestCase):
         for _ in range(5):
             await asyncio.sleep(0)
 
+    async def spawned(self, n):
+        # Fixed loop turns weren't enough under a loaded suite (3 Dec): wait for the spawn itself, within a limit.
+        for _ in range(200):
+            if self.spawns >= n:
+                return
+            await asyncio.sleep(0.001)
+
     async def test_a_countdown_done_spawns_the_absent_view_once(self):
         self.core.timers.start("countdown", 60)
         with self.assertLogs("fart.core", "INFO"):
@@ -50,9 +57,9 @@ class SatelliteSpawn(unittest.IsolatedAsyncioTestCase):
         self.core.timers.start("pomodoro")
         with self.assertLogs("fart.core", "INFO"):
             self.clock.advance(61)
-            await self.settle()
+            await self.spawned(1)
             self.clock.advance(60)
-            await self.settle()
+            await self.spawned(2)
         self.assertEqual(self.spawns, 2)
 
     async def test_no_spawn_while_a_view_exists_or_for_a_restored_done(self):
