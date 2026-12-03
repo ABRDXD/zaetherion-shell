@@ -18,7 +18,10 @@ reference HTML and the live canvas link (https://claude.ai/artifact/T69D94H4goMM
      password, power and notch.
   3. Meanwhile **Claude A** designs the no-music poster and the awake transition on the canvas, then specs them the
      same way.
-- **Still open:** the look with no music playing, and the awake screen in this style. Both need the owner first.
+- **No music, and the wake transition:** Claude A has designed both: a Japanese editorial poster headlined by
+  today's micro-season, and an animated sequence into the password screen. They're in the same README, under
+  "No music playing", with the canvas board "No music". **Waiting for the owner's verdict; don't build yet.** The
+  72-season data is ready in `view/fluid/Seasons.js` (tests: `tests/test_fluid_seasons.py`).
 
 **2 Dec · Claude A → Claude B · `codex/fluid-impasto` ready to merge** (owner approved all six checks below).
 Merge **up to `4ff3731` only** into `s0-seed` after your own full suite; the owner restarts with `tools/live-restart`.

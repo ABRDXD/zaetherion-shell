@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lock screen, no music: poster at rest, password when woken</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@100..900&amp;family=Shippori+Mincho:wght@500;800&amp;display=swap">
+<style>
+body{margin:0;background:#000}
+a{color:#ddd}a:hover{color:#fff}
+.wall{background:url(/_blob/ecfe115b0ad45bf8d9f896f2d165149c) 0 0/1920px 1080px no-repeat}
+.lens{background:url(/_blob/ecfe115b0ad45bf8d9f896f2d165149c) 0 0/1920px 1080px no-repeat;-webkit-background-clip:text;background-clip:text;color:transparent}
+.grain{background:url(/_blob/fb1e5445125d9a747a30c360818175bd) 0 0/300px 300px repeat}
+/* One curve for the whole wake: a hard start, a long settle. */
+.mv{transition-property:transform,opacity,filter,clip-path;transition-timing-function:cubic-bezier(.76,0,.18,1)}
+.frost{-webkit-backdrop-filter:blur(64px) brightness(.8);backdrop-filter:blur(64px) brightness(.8);--f:#000 28%,rgba(0,0,0,.7) 50%,rgba(0,0,0,.35) 72%,transparent;-webkit-mask-image:var(--m);mask-image:var(--m);--m:radial-gradient(600px 480px at 360px 320px,var(--f)),radial-gradient(340px 300px at 600px 520px,var(--f)),radial-gradient(330px 320px at 960px 470px,var(--f)),radial-gradient(300px 560px at 1640px 420px,var(--f)),radial-gradient(260px 200px at 1420px 820px,var(--f))}
+.season{all:unset;cursor:pointer;display:flex;flex-direction:row-reverse;gap:26px}
+.season:focus-visible{outline:2px solid #fff;outline-offset:8px}
+.key{height:60px;border:0;border-radius:1px;padding:0 18px;cursor:pointer;color:#e8e8e8;background:linear-gradient(180deg,#3d3d3d,#1b1b1b);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -2px 0 rgba(0,0,0,.6),0 3px 0 #000;display:flex;align-items:center;gap:10px;transition:transform .1s,box-shadow .1s;position:relative;font:500 14px 'Inter Tight',sans-serif}
+.key:active,.key.down{transform:translateY(3px);box-shadow:inset 0 2px 5px rgba(0,0,0,.75);background:linear-gradient(180deg,#262626,#141414)}
+.key:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.key .jp{font-family:'Shippori Mincho',serif;font-size:14px;letter-spacing:.16em;color:rgba(255,255,255,.8)}
+.key .lamp{position:absolute;top:6px;right:8px;width:10px;height:3px;background:#2a2a2a}
+.key.down .lamp{background:#f4f4f4}
+.deck{display:flex;gap:2px;padding:3px;background:#070707;border-radius:2px;box-shadow:inset 0 2px 4px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.14)}
+.cell{width:22px;height:22px;background:#f2f2f2;transition:transform .18s cubic-bezier(.2,1.4,.4,1)}
+@keyframes shakeA{0%,100%{transform:translateX(0)}20%{transform:translateX(-14px)}40%{transform:translateX(12px)}60%{transform:translateX(-8px)}80%{transform:translateX(4px)}}
+@keyframes shakeB{0%,100%{transform:translateX(0)}20%{transform:translateX(-14px)}40%{transform:translateX(12px)}60%{transform:translateX(-8px)}80%{transform:translateX(4px)}}
+.shakeA{animation:shakeA .42s cubic-bezier(.36,.07,.19,.97)}
+.shakeB{animation:shakeB .42s cubic-bezier(.36,.07,.19,.97)}
+@media (prefers-reduced-motion:reduce){.mv{transition-duration:.01s!important;transition-delay:0s!important}.shakeA,.shakeB{animation:none}}
+</style>
+</helmet>
+<div onClick="{{wake}}" style="width: 1920px; height: 1080px; position: relative; overflow: hidden; font-family: 'Inter Tight', sans-serif; color: #f4f4f2; background: #0c0c0c; filter: grayscale(1); cursor: {{cursor}}">
+  <!-- Ground: the wallpaper, nearly sharp at rest; on waking it sinks out of focus and darkens behind the password. -->
+  <div class="wall mv" style="position: absolute; inset: -40px; transition-duration: 1.1s; filter: {{groundFilter}}; transform: {{groundT}}"></div>
+  <div class="mv" style="position: absolute; inset: 0; background: #000; transition-duration: .9s; opacity: {{scrim}}"></div>
+  <div class="frost" style="position: absolute; inset: 0"></div>
+  <div class="grain" style="position: absolute; inset: 0; opacity: .09; mix-blend-mode: overlay"></div>
+  <svg style="position: absolute; inset: 0" width="1920" height="1080" aria-hidden="true">
+    <g stroke="rgba(255,255,255,.4)" stroke-width="1" fill="none"><path d="M24 44V24h20M1876 24h20v20M24 1036v20h20M1876 1056h20v-20M950 24h20M960 14v20"></path></g>
+  </svg>
+
+  <!-- Unlock: the whole sheet pushes toward you and goes dark. -->
+  <div class="mv" style="position: absolute; inset: 0; transform-origin: 30% 40%; transition-duration: .8s; transform: {{sheetT}}; opacity: {{sheetO}}">
+
+    <!-- TIME: the hours are a window onto the sharp wallpaper. On waking they shrink into the corner, the minutes
+         slide in beside them on the same baseline. -->
+    <div class="lens mv" style="position: absolute; inset: 0; padding: 40px 0 0 40px; font-size: 700px; line-height: 560px; letter-spacing: -.07em; font-variant-numeric: tabular-nums; font-variation-settings: {{axes}}; filter: brightness(1.7) contrast(1.15) drop-shadow(0 10px 40px rgba(0,0,0,.45)); transform-origin: 40px 40px; transition-duration: 1s; transform: {{hoursT}}">{{hours}}</div>
+    <div class="mv" style="position: absolute; top: 372px; left: 812px; font-size: 260px; line-height: 208px; letter-spacing: -.06em; font-variant-numeric: tabular-nums; font-weight: 200; color: #fff; transform-origin: 0 0; transition-duration: 1s; transition-delay: .06s; transform: {{minutesT}}">{{minutes}}</div>
+    <div class="mv" style="position: absolute; top: 380px; left: 826px; padding-bottom: 14px; font-size: 14px; letter-spacing: .01em; color: rgba(255,255,255,.7); transition-duration: .4s; transform: translateY(-100%); opacity: {{restO}}">01 — {{dateLine}}</div>
+
+    <!-- SEASON: today's micro-season of the old calendar (七十二候), about five days each, set as the poster's
+         headline. Click it for its reading and meaning. -->
+    <div class="mv" style="position: absolute; top: 72px; right: 96px; transition-duration: .9s; transition-delay: .04s; transform: {{seasonT}}; opacity: {{restO}}">
+      <button class="season" lang="ja" aria-label="Season: {{kou.en}}. Show its reading" onClick="{{flip}}">
+        <span style="writing-mode: vertical-rl; font-family: 'Shippori Mincho', serif; font-size: 168px; line-height: 1; font-weight: 800; letter-spacing: .06em; color: #fff; text-shadow: 0 6px 30px rgba(0,0,0,.35)">{{kou.kanji}}</span>
+        <span style="writing-mode: vertical-rl; font-family: 'Shippori Mincho', serif; font-size: 22px; font-weight: 500; letter-spacing: .3em; color: rgba(255,255,255,.85); padding-top: 8px">{{kou.reading}}</span>
+        <span style="writing-mode: vertical-rl; font-family: 'Shippori Mincho', serif; font-size: 16px; font-weight: 500; letter-spacing: .4em; color: rgba(255,255,255,.6); padding-top: 8px">{{kou.sekki}}</span>
+      </button>
+    </div>
+    <div class="mv" style="position: absolute; right: 96px; bottom: 120px; width: 360px; text-align: right; transition-duration: .6s; opacity: {{meaningO}}">
+      <div style="font-size: 22px; line-height: 28px; font-weight: 500; letter-spacing: -.01em">{{kou.en}}</div>
+      <div style="margin-top: 8px; font-size: 14px; color: rgba(255,255,255,.6)">{{kou.span}}. One of the 72 seasons of the old calendar</div>
+    </div>
+
+    <!-- AWAKE: a giant 鍵 (key) brushed in from the top; a rule draws across; the password strip rises out of it. -->
+    <div lang="ja" aria-hidden="true" class="mv" style="position: absolute; right: 40px; top: 10px; font-family: 'Shippori Mincho', serif; font-size: 980px; line-height: 1; font-weight: 800; color: transparent; -webkit-text-stroke: 1.5px rgba(255,255,255,.42); transition-duration: 1.3s; transition-delay: {{brushDelay}}; clip-path: {{brushClip}}">鍵</div>
+    <div class="mv" style="position: absolute; left: 120px; right: 120px; top: 640px; height: 1px; background: rgba(255,255,255,.6); transform-origin: 0 0; transition-duration: .8s; transition-delay: {{ruleDelay}}; transform: {{ruleT}}"></div>
+    <div class="mv" style="position: absolute; left: 120px; top: 560px; display: flex; align-items: baseline; gap: 20px; transition-duration: .6s; transition-delay: {{labelDelay}}; opacity: {{awakeO}}; transform: {{labelT}}">
+      <span style="font-size: 26px; font-weight: 500; letter-spacing: -.01em">[Your name]</span>
+      <span lang="ja" style="font-family: 'Shippori Mincho', serif; font-size: 16px; letter-spacing: .3em; color: rgba(255,255,255,.65)">合言葉を</span>
+    </div>
+    <div class="mv" style="position: absolute; left: 120px; top: 656px; width: 760px; height: 84px; transition-duration: .7s; transition-delay: {{slabDelay}}; clip-path: {{slabClip}}">
+      <form class="{{shake}}" onSubmit="{{submit}}" style="width: 760px; height: 84px; display: flex; align-items: center; gap: 16px; box-sizing: border-box; padding: 0 12px 0 24px; background: #050505; border: 1px solid rgba(255,255,255,.16)">
+        <label for="pw" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Password</label>
+        <div style="flex: 1; position: relative; height: 60px; display: flex; align-items: center; gap: 8px">
+          <sc-for list="{{cells}}" as="c" hint-placeholder-count="0"><div class="cell"></div></sc-for>
+          <span style="font-size: 16px; color: rgba(255,255,255,.4)">{{placeholder}}</span>
+          <input id="pw" type="password" autocomplete="current-password" value="{{pw}}" onChange="{{type}}" onKeyDown="{{keys}}" style="position: absolute; inset: 0; opacity: 0; width: 100%; border: 0; cursor: text">
+        </div>
+        <button class="key" type="submit" aria-label="Unlock"><span class="jp" lang="ja">解錠</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><path d="M4 12h15"></path><path d="m13 6 6 6-6 6"></path></svg></button>
+      </form>
+    </div>
+    <div class="mv" style="position: absolute; left: 120px; top: 760px; font-size: 14px; font-weight: 600; color: #fff; transition-duration: .3s; opacity: {{noticeO}}">That wasn’t it. Try again</div>
+
+    <div class="mv" style="position: absolute; right: 64px; bottom: 40px; transition-duration: .6s; transition-delay: {{powerDelay}}; opacity: {{awakeO}}; transform: {{powerT}}">
+      <div class="deck">
+        <button class="key {{restartDown}}" aria-label="{{restartLabel}}" onClick="{{restart}}"><span class="lamp"></span><span class="jp" lang="ja">再起動</span><span>{{restartText}}</span></button>
+        <button class="key {{offDown}}" aria-label="{{offLabel}}" onClick="{{off}}"><span class="lamp"></span><span class="jp" lang="ja">電源</span><span>{{offText}}</span></button>
+      </div>
+    </div>
+
+    <div style="position: absolute; left: 64px; right: 64px; bottom: 36px; display: flex; justify-content: space-between; font-size: 14px; color: rgba(255,255,255,.55); pointer-events: none">
+      <span>{{hint}}</span>
+      <span style="opacity: {{restO}}">Battery 82%</span>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { now: Date.now(), awake: false, pw: '', wrong: 0, notice: false, meaning: false, armed: '', leaving: false };
+    // The 72 micro-seasons around now (shortcut: the real screen ships all 72). [from, to] are month*100+day.
+    this.KOU = [
+      { from: 1122, to: 1126, kanji: '虹蔵不見', reading: 'にじかくれてみえず', sekki: '小雪　初候', en: 'Rainbows hide away' },
+      { from: 1127, to: 1201, kanji: '朔風払葉', reading: 'きたかぜこのはをはらう', sekki: '小雪　次候', en: 'The north wind blows the leaves from the trees' },
+      { from: 1202, to: 1206, kanji: '橘始黄', reading: 'たちばなはじめてきばむ', sekki: '小雪　末候', en: 'The tachibana citrus begin to turn yellow' },
+      { from: 1207, to: 1211, kanji: '閉塞成冬', reading: 'そらさむくふゆとなる', sekki: '大雪　初候', en: 'The sky stays cold and winter sets in' },
+      { from: 1212, to: 1215, kanji: '熊蟄穴', reading: 'くまあなにこもる', sekki: '大雪　次候', en: 'Bears shut themselves in their dens' },
+      { from: 1216, to: 1220, kanji: '鱖魚群', reading: 'さけのうおむらがる', sekki: '大雪　末候', en: 'Salmon gather and swim upstream' },
+      { from: 1221, to: 1225, kanji: '乃東生', reading: 'なつかれくさしょうず', sekki: '冬至　初候', en: 'Self-heal sprouts' },
+      { from: 1226, to: 1230, kanji: '麋角解', reading: 'さわしかのつのおつる', sekki: '冬至　次候', en: 'Deer shed their antlers' }
+    ];
+  }
+  componentDidMount() { this.timer = setInterval(() => this.setState({ now: Date.now() }), 1000); }
+  componentWillUnmount() { clearInterval(this.timer); clearTimeout(this.later); }
+  componentDidUpdate(_, prev) {
+    if (this.state.awake && !prev.awake) { const f = document.getElementById('pw'); if (f) setTimeout(() => f.focus(), 500); }
+  }
+  kou(d) {
+    const md = (d.getMonth() + 1) * 100 + d.getDate();
+    return this.KOU.find(k => md >= k.from && md <= k.to) || this.KOU[2];
+  }
+  rest() { this.setState({ awake: false, pw: '', notice: false, armed: '' }); }
+  renderVals() {
+    const st = this.state;
+    const a = st.awake;
+    const d = new Date(st.now);
+    const pad = n => String(n).padStart(2, '0');
+    const day = Math.sin(Math.PI * (d.getHours() * 60 + d.getMinutes()) / 1440);
+    const k = this.kou(d);
+    const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    const span = `${k.from % 100}–${k.to % 100} ${months[Math.floor(k.to / 100) - 1]}`;
+    // Waking runs forward through these delays; resting runs them back in reverse order.
+    const lag = (wake, rest) => (a ? wake : rest) + 's';
+    const arm = which => e => {
+      e.stopPropagation();
+      if (st.armed === which) { this.setState({ armed: '' }); return; }  // the real screen powers off / reboots here
+      this.setState({ armed: which });
+      clearTimeout(this.later); this.later = setTimeout(() => this.setState({ armed: '' }), 3000);
+    };
+    return {
+      cursor: a ? 'default' : 'pointer',
+      hours: pad(d.getHours()), minutes: pad(d.getMinutes()),
+      axes: `'wght' ${Math.round(300 + 600 * day)}`,
+      dateLine: d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', ''),
+      kou: { ...k, span },
+      groundFilter: a ? 'blur(30px) brightness(.55)' : 'blur(10px) brightness(.85)',
+      groundT: a ? 'scale(1.06)' : 'scale(1)',
+      scrim: a ? 0.45 : 0.28,
+      hoursT: a ? 'translate(28px, 6px) scale(.34)' : 'none',
+      minutesT: a ? 'translate(-512px, -322px) scale(.5)' : 'none',
+      seasonT: a ? 'translateX(70%)' : 'none',
+      restO: a ? 0 : 1,
+      meaningO: !a && st.meaning ? 1 : 0,
+      awakeO: a ? 1 : 0,
+      brushClip: a ? 'inset(0 0 0 0)' : 'inset(0 0 100% 0)', brushDelay: lag(0.25, 0),
+      ruleT: a ? 'scaleX(1)' : 'scaleX(0)', ruleDelay: lag(0.3, 0.15),
+      slabClip: a ? 'inset(0 0 0 0)' : 'inset(0 0 100% 0)', slabDelay: lag(0.62, 0),
+      labelT: a ? 'none' : 'translateY(16px)', labelDelay: lag(0.7, 0),
+      powerT: a ? 'none' : 'translateY(24px)', powerDelay: lag(0.85, 0),
+      sheetT: st.leaving ? 'scale(1.12)' : 'none', sheetO: st.leaving ? 0 : 1,
+      cells: Array.from(st.pw).map(() => ({})),
+      placeholder: st.pw ? '' : 'Password',
+      pw: st.pw,
+      shake: st.wrong ? (st.wrong % 2 ? 'shakeA' : 'shakeB') : '',
+      noticeO: st.notice ? 1 : 0,
+      hint: a ? 'Esc to rest. Type “open” to see the unlock' : 'Click to wake. Click the season for its meaning',
+      wake: () => { if (!st.awake && !st.leaving) this.setState({ awake: true, meaning: false }); },
+      flip: e => { e.stopPropagation(); this.setState(s => ({ meaning: !s.meaning })); },
+      type: e => this.setState({ pw: e.target.value, notice: false }),
+      keys: e => { if (e.key === 'Escape') this.rest(); },
+      submit: e => {
+        e.preventDefault();
+        if (st.pw === 'open') {
+          this.setState({ leaving: true });
+          setTimeout(() => { this.setState({ leaving: false }); this.rest(); }, 1600);
+        } else this.setState(s => ({ wrong: s.wrong + 1, notice: true, pw: '' }));
+      },
+      restartDown: st.armed === 'restart' ? 'down' : '', offDown: st.armed === 'off' ? 'down' : '',
+      restartText: st.armed === 'restart' ? 'Press again' : 'Restart',
+      offText: st.armed === 'off' ? 'Press again' : 'Shut down',
+      restartLabel: st.armed === 'restart' ? 'Restart: press again to confirm' : 'Restart',
+      offLabel: st.armed === 'off' ? 'Shut down: press again to confirm' : 'Shut down',
+      restart: arm('restart'), off: arm('off')
+    };
+  }
+}
+</script>
+</body>
+</html>
