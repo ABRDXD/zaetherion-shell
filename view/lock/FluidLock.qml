@@ -45,7 +45,7 @@ Rectangle {
         if (armed === action && disarm.running) {
             armed = ""
             disarm.stop()
-            lock.host.power[action]()
+            lock.power(action === "powerOff" ? "poweroff" : action) // LockHost owns power; it names shut down "poweroff"
             fieldRequested()
         } else {
             armed = action

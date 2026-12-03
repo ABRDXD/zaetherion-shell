@@ -143,6 +143,7 @@ ShellRoot {
         function typing(length) { maskLength = length; if (length) rejectionMs = -1 }
         function submit(secret) { if (secret) { attempts++; rejectionMs = 0 } }
         function media(action) { if (action === "toggle") fixture.media.togglePlaying() }
+        function power(action) { fixture.power[action === "poweroff" ? "powerOff" : action]() }
     }
     Window {
         id: win
