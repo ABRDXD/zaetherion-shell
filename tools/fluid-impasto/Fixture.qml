@@ -15,7 +15,7 @@ ShellRoot {
     readonly property string output: Quickshell.env("FLUID_OUTPUT") || ""
     readonly property string mode: Quickshell.env("FLUID_MODE") || "playing"
     property bool configured: false
-    property string surface: mode === "lock" || mode === "dock" ? mode : ""
+    property string surface: mode === "lock" || mode === "lock-deck" ? "lock" : mode === "dock" ? mode : ""
     readonly property alias lockState: lockFixture
     property bool playing: mode !== "paused"
     readonly property bool reference: Quickshell.env("FLUID_UPSTREAM") === "1"
@@ -131,18 +131,29 @@ ShellRoot {
         property string notice: ""
         readonly property string wallpaper: decodeURIComponent((Quickshell.env("FLUID_WALLPAPER") || "").replace(/^file:\/\//, ""))
         readonly property real batteryFraction: fixture.power.battery.level
-        readonly property var track: ({title:"Quiet Hours", artist:"Paper Garden", length:186, playing:demo.playing,
-            canToggle:true, canPrevious:true, canNext:true, artUrl:Qt.resolvedUrl("lock-cover.png").toString()})
+        // Music, except in mode "lock" (the face with nothing playing). Placeholder song and lines from docs/design/lock-deck.
+        property bool deckPlaying: demo.playing
+        property real position: 52
+        property var mediaCalls: []
+        readonly property var track: demo.mode === "lock" ? null : ({title:"Porch Light", artist:"The Quiet Hours", length:214,
+            playing:deckPlaying, canToggle:true, canPrevious:true, canNext:true, artUrl:Qt.resolvedUrl("deck-cover.png").toString()})
+        readonly property var lyricClock: QtObject { function now() { return lockFixture.position } }
         readonly property var lyricLines: [
-            {text:"The evening settles over the garden"}, {text:"Window lights across the water"},
-            {text:"We listen from the shore"}, {text:"Beyond the road a train is turning slowly through the fields"},
-            {text:"Its last light follows the bend"}, {text:"And all the rooms are quiet again"}
+            {time:38, text:"the moths kept better time than us"},
+            {time:42.2, text:"夜の端で　まだ灯りが揺れている"},
+            {time:46.4, text:"誰もいない交差点に　信号だけが歌う"},
+            {time:50.6, text:"君の名前を　数えるように息をする"},
+            {time:54.8, text:"I count the quiet like a heartbeat", words:[{time:54.8, text:"I"}, {time:55.2, text:"count"},
+                {time:55.8, text:"the"}, {time:56.1, text:"quiet"}, {time:57, text:"like"}, {time:57.5, text:"a"}, {time:57.8, text:"heartbeat"}]},
+            {time:59, text:"and every number lands in place"},
+            {time:63.2, text:"高い窓から　街が小さく瞬いた"},
+            {time:67.4, text:"the minutes holding still for you"}
         ]
-        readonly property int lyricIndex: 2
-        readonly property string lyric: lyricLines[lyricIndex].text
+        readonly property int lyricIndex: lyricLines.reduce((found, line, i) => line.time <= position ? i : found, -1)
+        readonly property string lyric: lyricIndex >= 0 ? lyricLines[lyricIndex].text : ""
         function typing(length) { maskLength = length; if (length) rejectionMs = -1 }
         function submit(secret) { if (secret) { attempts++; rejectionMs = 0 } }
-        function media(action) { if (action === "toggle") fixture.media.togglePlaying() }
+        function media(action) { mediaCalls = mediaCalls.concat([action]); if (action === "toggle") deckPlaying = !deckPlaying }
         function power(action) { fixture.power[action === "poweroff" ? "powerOff" : action]() }
     }
     Window {

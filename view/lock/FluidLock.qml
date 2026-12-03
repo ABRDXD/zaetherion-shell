@@ -14,7 +14,6 @@ import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Shapes
 import Quickshell
-import Quickshell.Widgets
 import qs.view.cues
 import qs.view.fluid
 import qs.view.ui
@@ -35,9 +34,11 @@ Rectangle {
     property bool roused: false
     property string armed: ""
     readonly property var track: lock.track
-    readonly property url cover: track?.artUrl || track?.art || ""
     color: Design.islandFill
     clip: true
+    // The deck is monochrome (owner, 3 Dec): the whole face goes grey while it shows.
+    layer.enabled: !!root.track && GraphicsInfo.api !== GraphicsInfo.Software
+    layer.effect: LockDeckTone {}
 
     function wake() { roused = true }
     function rest() { roused = false; armed = ""; disarm.stop() }
@@ -64,34 +65,22 @@ Rectangle {
         asynchronous: true
         cache: false
     }
-    Item {
-        id: wash
-        readonly property bool software: GraphicsInfo.api === GraphicsInfo.Software
-        width: Math.ceil(root.width / 10); height: Math.ceil(root.height / 10) // scale: blur at a tenth of screen size as upstream
-        scale: 10; transformOrigin: Item.TopLeft // scale: stretch the blurred cover to the full surface
-        visible: !!root.cover.toString()
-        layer.enabled: !software && visible
-        layer.smooth: true
-        opacity: root.lock.leaving ? 0 : 1 // scale: reveal wallpaper as the lock leaves
-        Tween on opacity { scope: wash; NumberAnimation { duration: Motion.impastoMedium; easing.type: Motion.impastoEasing } }
-        Image {
-            id: washCover
-            anchors.fill: parent
-            source: root.cover
-            sourceSize: wash.software ? Qt.size(18, 18) : Qt.size(96, 96) // scale: small sample for the cover wash
-            fillMode: Image.PreserveAspectCrop
-            asynchronous: true
-            visible: wash.software
-        }
-        LockCoverBlur {
-            anchors.fill: parent
-            visible: !wash.software
-            source: washCover
-        }
-    }
     Rectangle {
         anchors.fill: parent
-        color: Qt.alpha(Design.islandFill, root.cover.toString() ? 0.32 : 0.30) // scale: shade the wash under the clock
+        color: Qt.alpha(Design.islandFill, 0.30) // scale: shade the wallpaper under the clock
+    }
+    // With music, the poster and deck (LockDeck) is the whole face behind the pill, power and notch.
+    Loader {
+        id: deck
+        anchors.fill: parent
+        active: !!root.track
+        opacity: root.lock.leaving ? 0 : 1 // scale: reveal wallpaper as the lock leaves
+        Tween on opacity { scope: deck; NumberAnimation { duration: Motion.impastoMedium; easing.type: Motion.impastoEasing } }
+        sourceComponent: LockDeck {
+            lock: root.lock
+            now: root.now
+            onFieldRequested: root.fieldRequested()
+        }
     }
     TapHandler { onTapped: { root.wake(); root.fieldRequested() } }
 
@@ -107,7 +96,6 @@ Rectangle {
         property int glyphSize: FluidTokens.widgetMinimum
         property bool marked: false
         property bool captioned: false
-        property bool solid: true
         focusPolicy: Qt.TabFocus
         Accessible.name: text
         hoverEnabled: true
@@ -116,9 +104,9 @@ Rectangle {
         Tween on width { scope: chip; NumberAnimation { duration: Motion.impastoFast; easing.type: Motion.impastoEasing } }
         background: Rectangle {
             radius: height / 2 // scale: Impasto capsule
-            color: chip.marked ? FluidTokens.mark : chip.hovered ? Design.hover : Qt.alpha(Design.islandFill, chip.solid ? 1 : 0) // scale: transport keys float over the cover wash
+            color: chip.marked ? FluidTokens.mark : chip.hovered ? Design.hover : Design.islandFill
             border.color: Design.focused(chip) ? FluidTokens.mark : Design.line
-            border.width: Design.focused(chip) ? FluidTokens.focusWidth : Number(chip.solid)
+            border.width: Design.focused(chip) ? FluidTokens.focusWidth : 1 // scale: hairline rim
         }
         contentItem: Item {
             Row {
@@ -190,7 +178,7 @@ Rectangle {
             y: FluidTokens.unit * 2 // scale: align with the island
             width: 28; height: width; radius: width / 2 // scale: round battery chip
             color: Design.islandFill
-            visible: root.lock.batteryFraction >= 0 // scale: unknown level has no chip
+            visible: root.lock.batteryFraction >= 0 && !root.track // scale: unknown level has no chip; the deck shows its own
             Shape {
                 anchors.fill: parent
                 ShapePath {
@@ -215,6 +203,7 @@ Rectangle {
         }
         Column {
             id: clockFace
+            visible: !root.track // the deck sets its own hours
             anchors.horizontalCenter: parent.horizontalCenter
             readonly property string displayFont: FluidTokens.sans === "Inter" ? "Inter Display" : FluidTokens.sans
             readonly property bool raised: root.awake || !!root.track
@@ -245,120 +234,6 @@ Rectangle {
                         font.features: { "tnum": 1 } // scale: upstream tabular clock figures
                         font.weight: Font.Bold
                         opacity: modelData === "mm" ? 0.48 : 1 // scale: upstream softer minute line
-                    }
-                }
-            }
-        }
-        Loader {
-            id: music
-            active: !!root.track
-            anchors.horizontalCenter: parent.horizontalCenter
-            readonly property real roomTop: clockFace.y + clockFace.height * clockFace.scale
-            readonly property real room: Math.max(0, account.y - roomTop - 24) // scale: gap on each side of the player
-            y: roomTop + (account.y - roomTop - height) / 2 // scale: centre between clock and account
-            scale: Math.min(1, room / Math.max(1, height)) // scale: short-screen fit
-            sourceComponent: Row {
-                id: playerRow
-                spacing: 56 // scale: upstream gap to lyric sheet
-                Column {
-                    id: player
-                    width: 220 // scale: native cover size
-                    spacing: 12 // scale: player rhythm
-                    component Cover: Image {
-                        source: root.cover
-                        sourceSize: Qt.size(440, 440) // scale: decode at twice the cover size
-                        fillMode: Image.PreserveAspectCrop
-                        asynchronous: true
-                        Label { visible: parent.status !== Image.Ready; anchors.centerIn: parent; text: "♫"; font.pixelSize: FluidTokens.widgetDisplay }
-                    }
-                    Loader {
-                        width: player.width; height: width
-                        sourceComponent: GraphicsInfo.api === GraphicsInfo.Software ? flatCover : roundedCover
-                        Component { id: flatCover; Cover {} }
-                        Component {
-                            id: roundedCover
-                            ClippingRectangle {
-                                radius: 28 // scale: rounded sleeve corners in the owner's reference
-                                color: Design.islandFill
-                                Cover { anchors.fill: parent }
-                            }
-                        }
-                    }
-                    Column {
-                        width: parent.width
-                        Label { width: parent.width; text: root.track?.title ?? ""; elide: Text.ElideRight; font.pixelSize: FluidTokens.widgetMinimum; font.bold: true }
-                        Label { width: parent.width; text: root.track?.artist ?? ""; elide: Text.ElideRight; color: FluidTokens.widgetMuted }
-                    }
-                    Item {
-                        width: parent.width
-                        height: 22 // scale: progress and time labels under the artist
-                        visible: (root.track?.length ?? 0) > 0 // scale: omit progress for streams without a length
-                        readonly property real elapsed: root.lock.host?.media?.position ?? 0 // scale: seconds from LockHost's position lease
-                        Rectangle {
-                            width: parent.width; height: FluidTokens.unit; radius: height / 2 // scale: round progress bar
-                            color: FluidTokens.indicatorDim
-                            Rectangle {
-                                width: parent.width * Math.max(0, Math.min(1, parent.parent.elapsed / (root.track?.length || 1))) // scale: fraction of track played
-                                height: parent.height; radius: parent.radius; color: FluidTokens.mark
-                            }
-                        }
-                        Label { anchors.left: parent.left; anchors.bottom: parent.bottom; text: Clock.formatSeconds(parent.elapsed); font.pixelSize: FluidTokens.widgetCaption }
-                        Label { anchors.right: parent.right; anchors.bottom: parent.bottom; text: Clock.formatSeconds(root.track?.length || 0); font.pixelSize: FluidTokens.widgetCaption } // scale: unknown length has no progress
-                    }
-                    Row {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        spacing: FluidTokens.street
-                        Repeater {
-                            model: root.transports
-                            Chip {
-                                required property var modelData
-                                text: modelData.id === "toggle" && root.track?.playing ? qsTr("Pause") : modelData.label
-                                glyph: modelData.id === "toggle" && root.track?.playing ? "󰏤" : modelData.glyph
-                                glyphSize: modelData.id === "toggle" ? 28 : 20 // scale: larger centre transport
-                                width: 44; height: 44 // scale: upstream transport target
-                                solid: false
-                                enabled: root.track?.[modelData.cap] === true
-                                onClicked: { root.lock.media(modelData.id); root.fieldRequested() }
-                            }
-                        }
-                    }
-                }
-                ListView {
-                    id: verses
-                    width: 500; height: player.height // scale: upstream lyric sheet
-                    visible: !!root.lock.lyric
-                    clip: true; interactive: false
-                    layer.enabled: GraphicsInfo.api !== GraphicsInfo.Software
-                    layer.effect: LockLyricFade { maskSource: feather }
-                    model: visible ? root.lock.lyricLines : []
-                    spacing: 12 // scale: reference verse gap
-                    currentIndex: root.lock.lyricIndex
-                    highlightRangeMode: ListView.StrictlyEnforceRange
-                    preferredHighlightBegin: 93; preferredHighlightEnd: 127 // scale: current verse aligns with the cover's middle
-                    highlightMoveDuration: Motion.impastoMedium
-                    delegate: Label {
-                        required property var modelData
-                        required property int index
-                        readonly property int away: Math.abs(index - verses.currentIndex)
-                        width: verses.width
-                        text: modelData.text
-                        color: ListView.isCurrentItem ? FluidTokens.mark : FluidTokens.widgetText
-                        opacity: ListView.isCurrentItem ? 1 : Math.max(0.18, 0.45 - 0.09 * (away - 1)) // scale: upstream lyric falloff
-                        font.pixelSize: 26 // scale: upstream lyrics
-                        font.bold: true
-                        wrapMode: Text.Wrap
-                    }
-                }
-                Rectangle {
-                    id: feather
-                    visible: false
-                    width: verses.width; height: verses.height
-                    layer.enabled: verses.layer.enabled
-                    gradient: Gradient {
-                        GradientStop { position: 0; color: Qt.alpha(Design.ink, 0) } // scale: invisible at the upper edge
-                        GradientStop { position: 0.2; color: FluidTokens.widgetText } // scale: full opacity inside top fifth
-                        GradientStop { position: 0.8; color: FluidTokens.widgetText } // scale: fade through bottom fifth
-                        GradientStop { position: 1; color: Qt.alpha(Design.ink, 0) } // scale: invisible at lower edge
                     }
                 }
             }
@@ -431,9 +306,4 @@ Rectangle {
             }
         }
     }
-    readonly property var transports: [
-        { id: "previous", glyph: "󰒮", label: qsTr("Previous"), cap: "canPrevious" },
-        { id: "toggle", glyph: "󰐊", label: qsTr("Play"), cap: "canToggle" },
-        { id: "next", glyph: "󰒭", label: qsTr("Next"), cap: "canNext" }
-    ]
 }

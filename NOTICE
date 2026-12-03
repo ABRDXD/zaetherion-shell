@@ -162,9 +162,10 @@ ZÆTHERION, <date>: <what changed>" line (GPL-3.0 section 5a).
   DetailSection, DetailChoice, LevelRow (bar/island/), Detail.js (theme/Theme.qml
   detail metrics).
 - view/lock/FluidLock.qml adapts lock/LockSurface, LockClock, LockAccount,
-  LockIsland, LockMedia and LockPower. view/strata/LockCoverBlur.qml and
-  LockLyricFade.qml carry the LockSurface and LockMedia effects. The cover in the fixture
-  (tools/fluid-impasto/lock-cover.png) is original synthetic ink artwork.
+  LockIsland and LockPower. Its music look is ZÆTHERION's own (view/lock/LockDeck.qml,
+  docs/design/lock-deck), not Impasto's LockMedia. The covers in the fixture
+  (tools/fluid-impasto/lock-cover.png, deck-cover.png from docs/design/lock-deck/sun.svg)
+  are original synthetic artwork.
 - view/fluid/impasto/dock/ adapts dock/Dock, DockItem and DockMenu. The review
   capture resolves its application icons from the installed Papirus theme.
 - view/cues/Motion.qml impasto* timings and view/fluid/FluidTokens.qml sizes:

@@ -1,0 +1,108 @@
+.pragma library
+
+// The lock's "poster and deck" music look (docs/design/lock-deck): its pure maths, so Node can test it
+// (tests/test_lock_deck.py). Times are seconds; positions along the tuning scale are fractions 0–1.
+
+// The tuning scale: a tick every 10 s, 11 px at each 30 s and 18 px at each minute, else 6 px.
+function ticks(length) {
+    const out = [];
+    if (!(length > 0)) return out;
+    for (let i = 0; i * 10 <= length; i++)
+        out.push({ at: i * 10 / length, h: i % 6 === 0 ? 18 : i % 3 === 0 ? 11 : 6 });
+    return out;
+}
+
+// The minute figures under the long ticks.
+function figures(length) {
+    const out = [];
+    if (!(length > 0)) return out;
+    for (let m = 0; m * 60 <= length; m++) out.push({ at: m * 60 / length, label: String(m) });
+    return out;
+}
+
+// The needle's place: the position over the length, held inside the scale.
+function needle(position, length) {
+    return length > 0 ? Math.max(0, Math.min(1, position / length)) : 0;
+}
+
+// The scrim over the ground from the cover's mean luminance (0–1): 0.3 on a dark cover (the design's night cover
+// measures 0.36), 0.45 on a loud one, 0.6 on a very bright one.
+function scrimFor(luma) {
+    const l = Number(luma);
+    if (!isFinite(l)) return 0.45;
+    return Math.max(0.3, Math.min(0.6, 0.3 + (l - 0.35) * 0.75));
+}
+
+// The hours' weight through the day: light at midnight, heaviest at noon. `stepped` is the nearest 100, for fonts
+// without a weight axis.
+function weight(minuteOfDay) {
+    return 300 + 600 * Math.sin(Math.PI * minuteOfDay / 1440);
+}
+function stepped(w) {
+    return Math.max(100, Math.min(900, Math.round(w / 100) * 100));
+}
+
+// The tape counter's four figures, mm ss.
+function counter(seconds) {
+    const s = Math.max(0, Math.floor(seconds || 0));
+    const pad = n => String(n).padStart(2, "0");
+    return (pad(Math.min(99, Math.floor(s / 60))) + pad(s % 60)).split("");
+}
+
+// Han and kana: a line mostly of these is set in Mincho and fills character by character.
+const CJK = /[぀-ヿ㐀-䶿一-鿿豈-﫿ｦ-ﾟ]/;
+function japanese(text) {
+    const chars = Array.from(String(text || "")).filter(c => c.trim());
+    return chars.length > 0 && chars.filter(c => CJK.test(c)).length * 2 >= chars.length;
+}
+
+// The sung line's tokens, each { text, time, sung }. With word timing (LyricLine.words) each word is a token, its
+// characters for Japanese; without it the line is split, Japanese into characters and Latin into words, and the line's
+// time (to `end`, else `next`, else 4 s on) is shared evenly.
+function tokens(line, next, now) {
+    if (!line) return [];
+    const ja = japanese(line.text);
+    const start = Number(line.time) || 0;
+    let out = [];
+    const words = Array.isArray(line.words) ? line.words.filter(w => String(w.text ?? "").trim()) : [];
+    if (words.length) {
+        for (let i = 0; i < words.length; i++) {
+            const w = words[i], text = String(w.text);
+            const t = Number(w.time) || start;
+            const end = Number(w.end) > t ? Number(w.end) : i + 1 < words.length ? Number(words[i + 1].time) || t : t;
+            if (ja) {
+                const chars = Array.from(text.trim());
+                chars.forEach((c, k) => out.push({ text: c, time: t + (end - t) * k / chars.length }));
+            } else {
+                out.push({ text: text.trim() + (i + 1 < words.length ? " " : ""), time: t });
+            }
+        }
+    } else {
+        const parts = ja ? Array.from(String(line.text)) : String(line.text).split(/\s+/).filter(Boolean).map((w, i, a) => i + 1 < a.length ? w + " " : w);
+        const endAt = Number(line.end) > start ? Number(line.end) : Number(next?.time) > start ? Number(next.time) : start + 4;
+        out = parts.map((text, i) => ({ text, time: start + (endAt - start) * i / parts.length }));
+    }
+    return out.map(t => ({ text: t.text, time: t.time, sung: now >= t.time }));
+}
+
+// Kanji numerals up to 31, as a printed Japanese date writes them (十二月三日).
+function kanji(n) {
+    const ones = "一二三四五六七八九";
+    return (n >= 20 ? "一二三"[Math.floor(n / 10) - 1] : "") + (n >= 10 ? "十" : "") + (n % 10 ? ones[n % 10 - 1] : "");
+}
+function tateDate(date) {
+    return kanji(date.getMonth() + 1) + "月" + kanji(date.getDate()) + "日　" + "日月火水木金土"[date.getDay()] + "曜日";
+}
+
+// Vertical setting (the title column, the obi): Han and kana stand upright one under another; Latin runs lie on their
+// side, as vertical-rl sets them. Each run is { text, upright }.
+function runs(text) {
+    const out = [];
+    for (const c of Array.from(String(text || ""))) {
+        const upright = CJK.test(c) || c === "　";
+        const last = out[out.length - 1];
+        if (last && last.upright === upright && !upright) last.text += c;
+        else out.push({ text: c, upright });
+    }
+    return out;
+}

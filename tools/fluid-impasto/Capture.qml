@@ -47,6 +47,10 @@ Item {
                 face.now = new Date(2026, 11, 1, 18, 55)
                 settle.start(); return
             }
+            if (demo.mode === "lock-deck") {
+                find(scene, "fluidLock").now = new Date(2026, 11, 3, 21, 30)
+                settle.interval = 1500; settle.start(); return
+            }
             if (demo.mode === "dock") {
                 const browser = find(scene, "dock-firefox")
                 input.mouseClick(browser, browser.width / 2, browser.height / 2, Qt.RightButton, Qt.NoModifier, 0)
@@ -141,6 +145,7 @@ Item {
         return null
     }
     property var clicked
+    property real needleAt: 0
     property var steps: []
     function exercise() {
         steps = [
@@ -550,6 +555,26 @@ Item {
                 const reboot = find(scene, "fluidLock-reboot")
                 click(reboot)
                 check(!reboot.marked && host.power.calls.filter(c => c.method === "reboot").length === 1, "the second press dispatches once to fixture power")
+                // The deck (music playing): the play key is latched down.
+                const play = find(scene, "deckKey-toggle")
+                check(!!find(scene, "lockDeck") && play.sunk, "with music the deck shows, play latched down")
+                check(find(scene, "deckSung").text === demo.lockState.lyricLines[3].text, "the large line is the one being sung")
+                harness.needleAt = find(scene, "deckNeedle").x
+                click(play)
+                check(demo.lockState.mediaCalls.join() === "toggle" && !play.sunk, "a press on 再生 toggles and releases the latch")
+            }],
+            [50, () => {
+                const play = find(scene, "deckKey-toggle")
+                click(play)
+                check(demo.lockState.mediaCalls.join() === "toggle,toggle" && play.sunk, "a second press latches play again")
+                click(find(scene, "deckKey-previous")); click(find(scene, "deckKey-next"))
+                check(demo.lockState.mediaCalls.slice(2).join() === "previous,next", "前曲 and 次曲 ask for previous and next")
+                demo.lockState.position = 56.5
+            }],
+            [250, () => {
+                const needle = find(scene, "deckNeedle"), scale = find(scene, "deckScale")
+                check(needle.x > harness.needleAt && Math.abs(needle.x + 2 - 56.5 / 214 * scale.width) < 1, "the needle moves with the position")
+                check(find(scene, "deckSung").text === demo.lockState.lyricLines[4].text, "the sung line follows the position")
                 demo.surface = "dock"
             }],
             [50, () => {

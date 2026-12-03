@@ -3,6 +3,7 @@ module qs.view.lock
 FluidLock 1.0 FluidLock.qml
 LockBand 1.0 LockBand.qml
 LockBars 1.0 LockBars.qml
+LockDeck 1.0 LockDeck.qml
 LockGlyph 1.0 LockGlyph.qml
 LockHost 1.0 LockHost.qml
 LockLook 1.0 LockLook.qml
