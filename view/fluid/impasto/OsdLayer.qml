@@ -54,7 +54,7 @@ Item {
                 width: Math.max(parent.height, parent.width * root.progress)
                 height: parent.height
                 radius: height / 2
-                color: Design.accent
+                color: FluidTokens.mark
                 Tween on width { NumberAnimation { duration: Motion.impastoFast; easing.type: Motion.impastoEasing } }
             }
         }

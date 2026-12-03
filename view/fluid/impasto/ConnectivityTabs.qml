@@ -57,7 +57,7 @@ Rectangle {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 radius: 6 // scale: upstream radiusSmall - 2
-                color: active ? Design.accent : pick.containsMouse ? Design.hover : Qt.alpha(Design.hover, 0)
+                color: active ? FluidTokens.mark : pick.containsMouse ? Design.hover : Qt.alpha(Design.hover, 0)
                 Tween on color { scope: segment; ColorAnimation { duration: Motion.impastoFast; easing.type: Motion.impastoTintEasing } }
                 Accessible.role: Accessible.PageTab
                 Accessible.name: modelData.label
@@ -66,7 +66,7 @@ Rectangle {
                 Row {
                     anchors.centerIn: parent
                     spacing: 6 // scale: upstream segment glyph gap
-                    readonly property color ink: segment.active ? Design.onAccent : pick.containsMouse ? FluidTokens.widgetText : FluidTokens.widgetMuted
+                    readonly property color ink: segment.active ? FluidTokens.onMark : pick.containsMouse ? FluidTokens.widgetText : FluidTokens.widgetMuted
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
                         text: segment.modelData.icon

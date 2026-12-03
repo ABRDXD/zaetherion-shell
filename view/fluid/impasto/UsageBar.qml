@@ -22,7 +22,7 @@ Rectangle {
     id: root
 
     property real progress: 0
-    property color fillColor: Design.accent
+    property color fillColor: FluidTokens.mark
     property color trackColor: Design.hover
 
     readonly property real clamped: Math.max(0, Math.min(1, root.progress))

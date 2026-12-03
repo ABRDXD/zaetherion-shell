@@ -143,7 +143,7 @@ FocusScope {
                 visible: !!row.modelData.children?.length || row.modelData.checked === true
                 text: row.modelData.children?.length ? "󰅂" : "󰄬"
                 font.family: FluidTokens.iconFamily; font.pixelSize: 14 // scale: upstream mark
-                color: row.modelData.children?.length ? FluidTokens.widgetMuted : Design.readable(Design.accent, Design.islandFill)
+                color: row.modelData.children?.length ? FluidTokens.widgetMuted : FluidTokens.mark
             }
             Accessible.role: Accessible.MenuItem
             Accessible.name: modelData.label

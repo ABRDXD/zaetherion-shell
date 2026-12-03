@@ -88,7 +88,7 @@ Item {
                 text: root.critical ? "󰀪" : "󰂚"
                 font.family: FluidTokens.iconFamily
                 font.pixelSize: 17 // scale: upstream fallback glyph
-                color: root.critical ? Design.danger : Design.accent
+                color: root.critical ? Design.danger : FluidTokens.mark
             }
         }
         Column {
@@ -154,7 +154,7 @@ Item {
                     objectName: "noticeButton" + index
                     width: label.implicitWidth + 26; height: 42 // scale: upstream buttonPad, buttonHeight
                     radius: height / 2
-                    color: first ? (press.containsMouse ? Qt.lighter(Design.accent, 1.15) : Design.accent)
+                    color: first ? (press.containsMouse ? Qt.lighter(FluidTokens.mark, 1.15) : FluidTokens.mark)
                                  : (press.containsMouse ? Design.line : Design.hover)
                     Tween on color { scope: button; ColorAnimation { duration: Motion.impastoFast; easing.type: Motion.impastoTintEasing } }
                     Accessible.role: Accessible.Button
@@ -166,7 +166,7 @@ Item {
                         font.family: FluidTokens.sans
                         font.pixelSize: 12 // scale: upstream fontSizeSmall + 1
                         font.weight: Font.Medium
-                        color: button.first ? Design.onAccent : FluidTokens.widgetText
+                        color: button.first ? FluidTokens.onMark : FluidTokens.widgetText
                     }
                     MouseArea {
                         id: press
@@ -215,7 +215,7 @@ Item {
                         font.family: FluidTokens.sans
                         font.pixelSize: 12 // scale: upstream fontSizeSmall + 1
                         font.weight: Font.Medium
-                        color: cell.index === 0 ? Design.readable(Design.accent, Design.islandFill)
+                        color: cell.index === 0 ? FluidTokens.mark
                              : cellMouse.containsMouse ? FluidTokens.widgetText : FluidTokens.widgetMuted
                     }
                     MouseArea {

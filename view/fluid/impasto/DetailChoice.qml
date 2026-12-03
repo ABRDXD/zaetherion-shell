@@ -43,7 +43,7 @@ Rectangle {
         visible: root.chosen
         text: "󰄬"
         font.family: FluidTokens.iconFamily; font.pixelSize: FluidTokens.widgetBody
-        color: Design.readable(Design.accent, Design.hover)
+        color: FluidTokens.mark
     }
     MouseArea {
         id: pick

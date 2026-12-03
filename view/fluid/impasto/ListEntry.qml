@@ -29,7 +29,7 @@ Rectangle {
     height: Detail.entry
     radius: 12 // scale: upstream radiusMedium
     color: lit || pick.containsMouse ? Design.line : Design.hover
-    border.color: lit ? Design.accent : Design.line
+    border.color: lit ? FluidTokens.mark : Design.line
     border.width: 1
     Tween on color { scope: root; ColorAnimation { duration: Motion.impastoFast; easing.type: Motion.impastoTintEasing } }
     Accessible.role: Accessible.Button
@@ -50,7 +50,7 @@ Rectangle {
         Text {
             text: root.glyph
             font.family: FluidTokens.iconFamily; font.pixelSize: 15 // scale: upstream entry glyph
-            color: root.lit ? Design.readable(Design.accent, Design.line) : FluidTokens.widgetMuted
+            color: root.lit ? FluidTokens.mark : FluidTokens.widgetMuted
         }
         ColumnLayout {
             Layout.fillWidth: true
@@ -61,7 +61,7 @@ Rectangle {
                 elide: Text.ElideRight
                 font.family: FluidTokens.sans; font.pixelSize: 11 // scale: upstream fontSizeSmall
                 font.weight: root.lit ? Font.DemiBold : Font.Normal
-                color: root.lit ? Design.readable(Design.accent, Design.line) : FluidTokens.widgetText
+                color: root.lit ? FluidTokens.mark : FluidTokens.widgetText
             }
             Text {
                 objectName: "entryDetail"

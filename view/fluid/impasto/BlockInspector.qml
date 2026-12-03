@@ -30,9 +30,6 @@ Item {
     readonly property bool listed: blockId === "toggles"
     readonly property var order: listed ? Board.tilesOf(block) : []
 
-    // What's on or current: the palette's highlight, as Impasto's vivid accent reads on its black island; the palette's
-    // own accent is a dark surface tint here and would sink into the card.
-    readonly property color mark: Design.readable(Design.selected, Design.islandFill)
     readonly property int cardWidth: 268 // scale: upstream inspector width
     readonly property int pad: 14 // scale: upstream inspector pad
     readonly property int gap: 14 // scale: upstream gap to the block
@@ -102,7 +99,7 @@ Item {
                         width: Math.max(48, shape.cols * 11 + 16); height: 58 // scale: upstream size tile
                         radius: 8 // scale: upstream radiusSmall
                         color: current ? Design.hover : "transparent"
-                        border.color: current ? root.mark : Design.line; border.width: 1
+                        border.color: current ? FluidTokens.mark : Design.line; border.width: 1
                         Accessible.role: Accessible.Button
                         Accessible.name: qsTr("Size %1").arg(modelData)
                         Accessible.onPressAction: root.board.setSize(root.board.selected, modelData)
@@ -110,7 +107,7 @@ Item {
                             anchors.horizontalCenter: parent.horizontalCenter
                             anchors.bottom: sizeLabel.top; anchors.bottomMargin: 6 // scale: upstream footprint gap
                             width: sizeTile.shape.cols * 11; height: sizeTile.shape.rows * 4; radius: 2 // scale: upstream footprint cell
-                            color: sizeTile.current ? root.mark : FluidTokens.indicatorDim
+                            color: sizeTile.current ? FluidTokens.mark : FluidTokens.indicatorDim
                         }
                         Text {
                             id: sizeLabel
@@ -160,14 +157,14 @@ Item {
                             Rectangle {
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: 14; height: 14; radius: 4 // scale: upstream tick box
-                                color: tickRow.on ? root.mark : "transparent"
-                                border.color: tickRow.on ? root.mark : FluidTokens.widgetMuted; border.width: 1.5
+                                color: tickRow.on ? FluidTokens.mark : "transparent"
+                                border.color: tickRow.on ? FluidTokens.mark : FluidTokens.widgetMuted; border.width: 1.5
                                 Text {
                                     anchors.centerIn: parent
                                     visible: tickRow.on
                                     text: "󰄬"
                                     font.family: FluidTokens.iconFamily; font.pixelSize: 9 // scale: upstream tick
-                                    color: Design.inkOn(root.mark)
+                                    color: FluidTokens.onMark
                                 }
                             }
                             Text {
@@ -175,7 +172,7 @@ Item {
                                 width: 16; horizontalAlignment: Text.AlignHCenter // scale: upstream glyph column
                                 text: tickRow.modelData.icon
                                 font.family: FluidTokens.iconFamily; font.pixelSize: 12 // scale: upstream glyph
-                                color: tickRow.on ? root.mark : FluidTokens.widgetMuted
+                                color: tickRow.on ? FluidTokens.mark : FluidTokens.widgetMuted
                             }
                             Text {
                                 anchors.verticalCenter: parent.verticalCenter

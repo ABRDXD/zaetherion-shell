@@ -94,7 +94,7 @@ ColumnLayout {
                 visible: entry.modelData.connected
                 text: "󰄬"
                 font.family: FluidTokens.iconFamily; font.pixelSize: 13 // scale: upstream check glyph
-                color: Design.readable(Design.accent, Design.line)
+                color: FluidTokens.mark
             }
         }
     }

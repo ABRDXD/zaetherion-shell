@@ -21,8 +21,8 @@ Rectangle {
     implicitWidth: 40; implicitHeight: 22 // scale: upstream ToggleSwitch
     radius: height / 2
     opacity: enabled ? 1 : 0.45 // scale: upstream unavailable dim
-    color: checked ? Design.accent : Design.hover
-    border.color: checked ? Design.accent : Design.line
+    color: checked ? FluidTokens.mark : Design.hover
+    border.color: checked ? FluidTokens.mark : Design.line
     border.width: 1
     Tween on color { scope: root; ColorAnimation { duration: Motion.impastoFast; easing.type: Motion.impastoTintEasing } }
     Accessible.role: Accessible.CheckBox
@@ -34,7 +34,7 @@ Rectangle {
         x: root.checked ? root.width - width - 3 : 3 // scale: upstream knob inset
         width: root.height - 6; height: width // scale: upstream knob inset
         radius: width / 2
-        color: root.checked ? Design.onAccent : FluidTokens.widgetMuted
+        color: root.checked ? FluidTokens.onMark : FluidTokens.widgetMuted
         Tween on x { scope: root; NumberAnimation { duration: Motion.impastoFast; easing.type: Motion.impastoEasing } }
     }
     MouseArea {

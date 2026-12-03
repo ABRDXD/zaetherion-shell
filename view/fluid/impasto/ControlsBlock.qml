@@ -65,7 +65,7 @@ Item {
         visible: root.editing
         radius: 15 // scale: upstream radiusMedium + 3
         color: "transparent"
-        border.color: root.held || root.inspected ? Design.readable(Design.selected, Design.islandFill) : Design.line
+        border.color: root.held || root.inspected ? FluidTokens.mark : Design.line
         border.width: root.held || root.inspected ? 2 : 1
     }
     // A click opens the inspector beside it (a second click closes it); exclusive from the press, so the ground's
@@ -141,7 +141,7 @@ Item {
         x: parent.width - 13; y: parent.height - 13 // scale: upstream handle offset
         width: 20; height: 20; radius: 10 // scale: upstream handle
         color: Design.islandFill
-        border.color: resize.active ? Design.accent : Design.line
+        border.color: resize.active ? FluidTokens.mark : Design.line
         border.width: resize.active ? 2 : 1
         visible: opacity > 0
         opacity: root.dressed || resize.active ? 1 : 0

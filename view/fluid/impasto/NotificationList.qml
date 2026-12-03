@@ -53,7 +53,7 @@ Card {
                 visible: root.history.length > 0
                 text: qsTr("Clear")
                 font.family: FluidTokens.sans; font.pixelSize: FluidTokens.widgetCaption
-                color: clearMouse.containsMouse ? Design.readable(Design.accent, Design.hover) : FluidTokens.widgetMuted
+                color: clearMouse.containsMouse ? FluidTokens.mark : FluidTokens.widgetMuted
                 Accessible.role: Accessible.Button
                 Accessible.name: text
                 MouseArea {
@@ -110,7 +110,7 @@ Card {
                             visible: !image.visible
                             text: entry.critical ? "󰀪" : "󰂚"
                             font.family: FluidTokens.iconFamily; font.pixelSize: FluidTokens.widgetBody
-                            color: entry.critical ? Design.inkOn(Design.danger) : Design.readable(Design.accent, Design.line)
+                            color: entry.critical ? Design.inkOn(Design.danger) : FluidTokens.mark
                         }
                     }
                     ColumnLayout {

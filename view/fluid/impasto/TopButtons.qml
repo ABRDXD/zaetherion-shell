@@ -53,7 +53,7 @@ RowLayout {
                     text: button.modelData.icon
                     font.family: FluidTokens.iconFamily; font.pixelSize: 14 // scale: upstream TopButtons glyph
                     color: button.isArmed ? Design.inkOn(Design.danger)
-                         : mouse.containsMouse ? Design.readable(Design.accent, Design.hover) : FluidTokens.widgetText
+                         : mouse.containsMouse ? FluidTokens.mark : FluidTokens.widgetText
                 }
                 Text {
                     id: label

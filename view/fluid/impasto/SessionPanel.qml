@@ -79,7 +79,7 @@ FocusScope {
                 Layout.fillHeight: true
                 radius: FluidTokens.imageRadius
                 color: isArmed ? Design.danger : isSelected ? Design.line : Design.hover
-                border.color: isArmed ? Design.danger : isSelected ? Design.accent : Design.line
+                border.color: isArmed ? Design.danger : isSelected ? FluidTokens.mark : Design.line
                 border.width: isSelected || isArmed ? 2 : 1
                 Tween on color { scope: tile; ColorAnimation { duration: Motion.impastoFast } }
                 Tween on border.color { scope: tile; ColorAnimation { duration: Motion.impastoFast } }
@@ -94,7 +94,7 @@ FocusScope {
                         text: tile.modelData.icon
                         font.family: FluidTokens.iconFamily; font.pixelSize: 30 // scale: upstream session glyph
                         color: tile.isArmed ? Design.inkOn(Design.danger)
-                             : tile.isSelected ? Design.readable(Design.accent, Design.line) : FluidTokens.widgetText
+                             : tile.isSelected ? FluidTokens.mark : FluidTokens.widgetText
                     }
                     Text {
                         objectName: "sessionLabel"

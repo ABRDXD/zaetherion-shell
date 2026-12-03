@@ -45,7 +45,7 @@ Item {
             anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
             width: Math.max(parent.height, parent.width * slider.position)
             radius: parent.radius
-            color: root.dimmed ? Design.line : Design.accent
+            color: root.dimmed ? Design.line : FluidTokens.mark
             opacity: root.dimmed ? 1 : 0.9 // scale: upstream fill opacity
             Tween on width { scope: pill; NumberAnimation { duration: Motion.impastoFast; easing.type: Motion.impastoEasing } }
         }
@@ -57,7 +57,7 @@ Item {
                 text: root.icon
                 font.family: FluidTokens.iconFamily
                 font.pixelSize: 15 // scale: upstream SliderRow glyph
-                color: root.dimmed ? FluidTokens.widgetMuted : Design.onAccent
+                color: root.dimmed ? FluidTokens.widgetMuted : FluidTokens.onMark
                 MouseArea {
                     anchors.fill: parent; anchors.margins: -6 // scale: upstream icon hit slop
                     cursorShape: Qt.PointingHandCursor

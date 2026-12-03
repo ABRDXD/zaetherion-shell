@@ -25,7 +25,7 @@ ClippingRectangle {
     contentUnderBorder: true
     radius: 12 // scale: upstream radiusMedium
     color: Design.hover
-    border.color: mouse.containsMouse ? Design.accent : Design.line
+    border.color: mouse.containsMouse ? FluidTokens.mark : Design.line
     border.width: 1
     Accessible.role: Accessible.Button
     Accessible.name: qsTr("Appearance")
@@ -92,7 +92,7 @@ ClippingRectangle {
             Layout.alignment: Qt.AlignVCenter
             text: "󰅂"
             font.family: FluidTokens.iconFamily; font.pixelSize: 14 // scale: upstream chevron
-            color: mouse.containsMouse ? Design.readable(Design.accent, Design.islandFill) : FluidTokens.widgetText
+            color: mouse.containsMouse ? FluidTokens.mark : FluidTokens.widgetText
             opacity: mouse.containsMouse ? 1 : 0.7 // scale: upstream chevron dim
         }
     }

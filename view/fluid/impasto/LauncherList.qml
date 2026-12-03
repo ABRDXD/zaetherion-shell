@@ -64,12 +64,12 @@ LauncherSession {
         id: fieldBox
         width: parent.width; height: 34
         spacing: FluidTokens.unit * 3
-        Text { text: panel.page ? "›" : "󰍉"; color: Design.readable(Design.accent, Design.islandFill); font.family: FluidTokens.iconFamily; font.pixelSize: 17 } // scale: native Impasto face typography
+        Text { text: panel.page ? "›" : "󰍉"; color: FluidTokens.mark; font.family: FluidTokens.iconFamily; font.pixelSize: 17 } // scale: native Impasto face typography
         TextInput {
             id: field
             objectName: "launcherInput"; Layout.fillWidth: true
-            color: FluidTokens.widgetText; selectionColor: Design.accent
-            selectedTextColor: Design.onAccent
+            color: FluidTokens.widgetText; selectionColor: FluidTokens.mark
+            selectedTextColor: FluidTokens.onMark
             font.family: FluidTokens.sans; font.pixelSize: FluidTokens.widgetMinimum
             selectByMouse: true; clip: true
             Accessible.name: qsTr("Search applications")
@@ -123,7 +123,7 @@ LauncherSession {
                     Layout.preferredWidth: 26; Layout.preferredHeight: 26; radius: width / 2
                     color: Design.hover
                     // kindColour: an app's stand-in glyph is the accent, at 14.
-                    Mark { text: row.modelData.glyph || "󰀻"; font.pixelSize: 14; color: Design.accent; visible: icon.status !== Image.Ready } // scale: LauncherPanel badge glyph
+                    Mark { text: row.modelData.glyph || "󰀻"; font.pixelSize: 14; color: FluidTokens.mark; visible: icon.status !== Image.Ready } // scale: LauncherPanel badge glyph
                     Image { id: icon; anchors.fill: parent; source: row.modelData.icon || ""; fillMode: Image.PreserveAspectFit }
                 }
                 ColumnLayout {

@@ -28,7 +28,7 @@ Rectangle {
     radius: 12 // scale: upstream radiusMedium
     opacity: available ? 1 : 0.45 // scale: upstream unavailable dim
     color: mouse.containsMouse ? Design.line : Design.hover
-    border.color: active ? Design.accent : Design.line
+    border.color: active ? FluidTokens.mark : Design.line
     border.width: 1
     Tween on color { scope: root; ColorAnimation { duration: Motion.impastoFast; easing.type: Motion.impastoTintEasing } }
     Accessible.role: Accessible.CheckBox
@@ -44,7 +44,7 @@ Rectangle {
             Layout.preferredWidth: 34; Layout.preferredHeight: 34 // scale: upstream QuickTile disc
             Layout.alignment: Qt.AlignVCenter
             radius: width / 2
-            color: root.active ? Design.accent : Design.line
+            color: root.active ? FluidTokens.mark : Design.line
             // With a page to open, the label opens it and the disc toggles.
             MouseArea {
                 objectName: "tileDisc"
@@ -57,7 +57,7 @@ Rectangle {
                 anchors.centerIn: parent
                 text: root.icon
                 font.family: FluidTokens.iconFamily; font.pixelSize: 16 // scale: upstream QuickTile glyph
-                color: root.active ? Design.onAccent : FluidTokens.widgetMuted
+                color: root.active ? FluidTokens.onMark : FluidTokens.widgetMuted
             }
         }
         ColumnLayout {
@@ -78,7 +78,7 @@ Rectangle {
                 text: root.detail
                 elide: Text.ElideRight
                 font.family: FluidTokens.sans; font.pixelSize: 10 // scale: upstream fontSizeLabel
-                color: root.active ? Design.readable(Design.accent, Design.hover) : FluidTokens.widgetMuted
+                color: root.active ? FluidTokens.mark : FluidTokens.widgetMuted
             }
         }
     }
@@ -98,7 +98,7 @@ Rectangle {
             anchors.centerIn: parent
             text: "󰅂"
             font.family: FluidTokens.iconFamily; font.pixelSize: FluidTokens.widgetBody
-            color: chevron.containsMouse ? Design.readable(Design.accent, Design.hover) : FluidTokens.widgetMuted
+            color: chevron.containsMouse ? FluidTokens.mark : FluidTokens.widgetMuted
         }
         MouseArea {
             id: chevron

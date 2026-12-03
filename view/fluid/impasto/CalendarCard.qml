@@ -52,7 +52,7 @@ Card {
                 visible: root.showingThisMonth
                 text: Qt.formatDate(root.today, "dddd")
                 font.family: FluidTokens.sans; font.pixelSize: FluidTokens.widgetCaption
-                color: Design.readable(Design.accent, Design.hover)
+                color: FluidTokens.mark
             }
             Step { objectName: "calendarToday"; visible: !root.showingThisMonth; implicitWidth: 52; label: qsTr("Today"); text: qsTr("Today"); font.family: FluidTokens.sans; font.pixelSize: 10; onClicked: root.offsetMonths = 0 } // scale: upstream PillButton
             Step { objectName: "calendarBack"; label: qsTr("Previous month"); text: "󰅁"; onClicked: root.offsetMonths -= 1 }
@@ -96,13 +96,13 @@ Card {
                         anchors.centerIn: parent
                         width: Math.min(parent.width, parent.height, 34); height: width // scale: upstream day disc
                         radius: width / 2
-                        color: cell.isToday ? Design.accent : "transparent"
+                        color: cell.isToday ? FluidTokens.mark : "transparent"
                         Text {
                             anchors.centerIn: parent
                             text: cell.day
                             font.family: FluidTokens.sans; font.pixelSize: FluidTokens.widgetCaption
                             font.weight: cell.isToday ? Font.DemiBold : Font.Normal
-                            color: cell.isToday ? Design.onAccent : cell.inMonth ? FluidTokens.widgetText : FluidTokens.widgetMuted
+                            color: cell.isToday ? FluidTokens.onMark : cell.inMonth ? FluidTokens.widgetText : FluidTokens.widgetMuted
                             opacity: cell.inMonth ? 1 : 0.35 // scale: upstream outside-month dim
                         }
                     }

@@ -191,8 +191,8 @@ ColumnLayout {
             property bool showing: false
             visible: root.editing && showing
             radius: 12 // scale: upstream radiusMedium
-            color: Qt.alpha(Design.accent, 0.14) // scale: upstream landing tint
-            border.color: Design.accent; border.width: 2
+            color: Qt.alpha(FluidTokens.mark, 0.14) // scale: upstream landing tint
+            border.color: FluidTokens.mark; border.width: 2
             onSpotChanged: {
                 if (!spot) { showing = false; return; }
                 const shape = Board.parse(spot.size);

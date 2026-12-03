@@ -44,7 +44,7 @@ Item {
                 required property var modelData
                 anchors.verticalCenter: parent.verticalCenter
                 width: modelData.active ? 22 : 7; height: 6; radius: height / 2
-                color: modelData.active ? Design.accent : Design.hover
+                color: modelData.active ? FluidTokens.mark : Design.hover
             }
         }
         // MediaModule's chip: the artwork as a disc inside a ring driven by loudness, white because

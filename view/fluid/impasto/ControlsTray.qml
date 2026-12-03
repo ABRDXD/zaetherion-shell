@@ -79,7 +79,7 @@ Rectangle {
                 anchors.fill: parent; anchors.margins: -2 // scale: the held outline, as on the board
                 radius: 8 // scale: upstream radiusMedium at the tray's scale
                 color: "transparent"
-                border.color: tile.pulled ? Design.accent : Design.line
+                border.color: tile.pulled ? FluidTokens.mark : Design.line
                 border.width: tile.pulled ? 2 : 1
             }
             HoverHandler { cursorShape: tile.pulled ? Qt.ClosedHandCursor : Qt.OpenHandCursor }
@@ -139,7 +139,7 @@ Rectangle {
             anchors.fill: parent; anchors.margins: -6 // scale: upstream ghost rim
             radius: FluidTokens.imageRadius
             color: Design.islandFill
-            border.color: Design.accent; border.width: 2
+            border.color: FluidTokens.mark; border.width: 2
         }
         Loader { anchors.fill: parent; enabled: false; sourceComponent: root.pulling !== "" ? root.board.faceFor(root.pulling) : null }
     }

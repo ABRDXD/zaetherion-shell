@@ -25,7 +25,7 @@ Item {
     property real progress: 0
     property real thickness: 3
     property color trackColor: Design.line
-    property color fillColor: Design.accent
+    property color fillColor: FluidTokens.mark
 
     // Sweep duration. Slow values (charge, countdown) use the shell's easing;
     // fast ones such as a sound level need it short or the ring lags.

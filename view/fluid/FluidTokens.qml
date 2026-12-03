@@ -22,6 +22,10 @@ Singleton {
     // Impasto's island indicators, white and dim on the always-black island (Theme.indicator, indicatorDim #4d4d4d).
     readonly property color indicator: widgetText
     readonly property color indicatorDim: Qt.tint(Design.islandFill, Qt.alpha(widgetText, 0.3))
+    // What's on, chosen or current on the island: the palette's highlight, as Impasto's vivid accent reads on its black
+    // island; the palette's own accent is a dark surface tint and sinks into the black. `onMark`: ink on top of it.
+    readonly property color mark: Design.readable(Design.selected, Design.islandFill)
+    readonly property color onMark: Design.inkOn(mark)
     readonly property var widgetInk: ({
         text: widgetText,
         muted: widgetMuted,

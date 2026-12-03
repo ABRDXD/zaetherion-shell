@@ -42,7 +42,7 @@ Card {
         Text {
             text: root.now ? root.glyph : "󰅤"
             font.family: FluidTokens.iconFamily; font.pixelSize: 40 // scale: upstream WeatherCard glyph
-            color: Design.readable(Design.accent, Design.hover)
+            color: FluidTokens.mark
         }
         ColumnLayout {
             Layout.fillWidth: true
