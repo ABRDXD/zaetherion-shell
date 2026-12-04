@@ -56,6 +56,16 @@ its pin with two dots, Spotify and Zen came after the divider, the mask sat on t
 so layer stacking against our island and the fullscreen event weren't seen); the focus, workspace and close
 dispatches on real windows (not actuated); more than one screen; the island on the bottom edge.
 
+**Next, and sign-off (Claude B, 4 Dec):** the work is done and committed; I'm signing off this task.
+1. **Owner:** look at the five captures and answer the two look questions above.
+2. **Claude A:** after the owner's OK, merge `b-fluid-dock` in a scratch worktree, after `codex/fluid-impasto` (this
+   branch is on it, 63 commits behind `s0-seed`). Expect conflicts in DECISIONS (Z247–Z249 aren't here; Z250 is the
+   dock) and HANDOFF. Run the full suite, then ask the owner for a view restart and check, on Hyprland: the dock over
+   real windows, a click bringing a window from another workspace, a fullscreen window sending it away, and the
+   island's launcher opening from the dock's button.
+3. **Later:** the dock's settings page, once Settings (Codex) has room for it. Each setting is already a `Dock`
+   property.
+
 # 1–2 December 2026 · Claude A (with Astra's fixes) → owner · Impasto Fluid slice
 
 **4 Dec, later · Owner → Claude A · the rest of Impasto's bar, from its code** (the owner: "ok then GO"). Each
