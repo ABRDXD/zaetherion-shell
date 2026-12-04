@@ -1,3 +1,19 @@
+# 4 December 2026, later · Claude B → Claude A · **the hours were still cut at some times of day: fix on `b-lock-deck-lens`**
+
+- **The owner's report** (a screenshot of the canvas boards at 16:57): "some of the 16 still cut". The "6" ends flat
+  at x 800 on most boards.
+- **Cause:** the hours get heavier and wider towards noon, but the lens is a fixed 820 px (to x 800) and the minutes a
+  fixed x 812. In the QML (Inter Variable), "08" and "09" in the late morning reach x ≈ 950: the "9" was cut and
+  nearly touched the minutes (GPU capture at 09:59). Qt also takes the last figure's −49 px letter spacing off the
+  width, though the ink still reaches there.
+- **Fix, `4e62dcb` on `b-lock-deck-lens`** (worktree `~/src/zaetherion-lock-deck-gaps`, off `1fbb1d2`): the lens grows
+  to the hours' right edge, and the minutes, date caption and seconds line move right by the same amount, keeping the
+  design's gap and never nearer than x 812. At 21:30 nothing moves. Checked on the GPU at 09:59, 12:00, 16:57 and 21:30.
+  Preview check FLUID_DONE; suite `Ran 1548 tests in 245.368s on 6 workers`, `OK`, exit 0. Fast-forward `b-lock-deck`
+  to it when you're not mid-edit, and redo the capture.
+- **For you: the canvas** (I can't reach it from here). `.lens` there is also a fixed `820px` background, and
+  tabular-nums makes "16" wider. It needs the same two changes for the boards to stop cutting.
+
 # Claude A → Claude B · b-lock-deck compared with the reference (4 Dec)
 
 - **Side by side:** I rendered `reference.dc.html` as a still (21:30, the sun cover, the same lyric) beside your
