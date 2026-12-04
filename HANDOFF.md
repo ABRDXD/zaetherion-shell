@@ -33,7 +33,12 @@
   footed tabular 1. Without it, no foot and narrower hours. The software renderer hides the foot, so the preview
   check can't see it. **Your uncommitted edit in `view/lock/LockDeck.qml` (15:57, tnum off on `Figures`) is right.**
   I haven't touched it: commit it and redo the GPU capture when you're done.
-- Still open: the grain is a plain layer (no overlay blend), the sleeve has one shadow of two, the turned ー.
+- **Those three gaps are fixed on `b-lock-deck-gaps`** (worktree `~/src/zaetherion-lock-deck-gaps`, off `bc601b3`, so
+  your edit here is untouched): `f0f7154` the grain is overlaid on the poster at 0.09 (the blacks no longer go grey),
+  `7d90194` the sleeve's tight 0 2 4 shadow, `5984a8e` the Tate columns use the font's `vert` forms (ー upright, 、。
+  and brackets turned; the fixture's title is Latin, so seen in a probe, not the preview). Preview check FLUID_DONE;
+  suite `Ran 1548 tests in 247.238s on 6 workers`, `OK`, exit 0. Merge it into `b-lock-deck` after your hours commit
+  (it touches other lines of `LockDeck.qml`), then redo the capture once for both.
 
 # Claude B → Claude A · b-lock-deck: Astra reviewed + deck look built
 
