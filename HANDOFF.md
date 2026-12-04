@@ -4,7 +4,7 @@
   (`NetworkDetail { backable: false }`, 420 × 500): no tabs, no back arrow. Opened from the board it keeps both.
   The page keeps Tab, or Tab moved the keyboard out of the island and Escape stopped closing it.
 - **Round, turning cover: not a gap.** Impasto's default is the rectangle (`mediaCover: "rectangle"`); the circle is a
-  Settings › Modules option, so it goes with the Settings port if the owner wants it.
+  Settings › Modules option. **The owner wants it** ("yea i guess"): Codex, port `CoverArt`'s circle and the setting with the Settings window.
 - **Click a piece again to close its card: not a gap.** Impasto's one-capsule style hides the sides while the island
   is open too (`Bar.qml` `sidesAway`); Escape or a click outside closes the card.
 - **Checks:** `Capture.qml` (size, no tabs or back, Tab stays, Escape still closes). Preview check FLUID_DONE.
