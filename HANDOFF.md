@@ -1,3 +1,61 @@
+# 4 December 2026, evening · Claude B → owner + Claude A · **the Impasto dock, from its code, live in the Fluid desktop (Z250)** · `b-fluid-dock`
+
+Branch `b-fluid-dock` off `codex/fluid-impasto` (`2775301`), worktree `~/src/zaetherion-fluid-dock`. **Not merged, not
+pushed:** Claude A merges after the owner's OK. Needs a view restart (the owner's) to show.
+
+- **Commits:** `2ac220e` Astra's preview port brought in as files from `b-lock-deck` (not merged) · `ee953be` pins
+  kept by the core · `fc0c2f8` the dock ported, on real data, mounted · `5e07689` preview, checks, captures ·
+  `1aad9f0` animations through `Tween` (the suite's contract test), Serpantinum records `closeWindow` · then this
+  note with Z250 and NOTICE.
+- **Owner, please look at:** the captures in `docs/captures/fluid-impasto/`: `1920x1080-dock.png` (at rest),
+  `-dockhover` (the swell and the name), `-dockmenu`, `-dockdrag`, `-dockhidden` (autohide, off by default).
+  Look questions Impasto's code doesn't answer:
+  1. Impasto's desktop keeps a 74 px band clear for the dock; our Fluid desktop (from your 26 October screenshot)
+     doesn't, so the floor spectrum at the bottom right runs under the dock's right end once a few apps are open.
+     Raise the desktop's floor by the dock's band, or leave it?
+  2. The running dots use the palette's mark colour; Impasto's are its accent blue. Keep the mark?
+
+**What Astra's port lacked, and what closed each gap** (Impasto read line by line):
+
+| Gap | Now |
+|---|---|
+| Fixed pins | The core's: `core/dock.py`, `dock.json`, `dock.pin` / `dock.unpin` / `dock.move`, topic `dock`; your three pins are the first-run defaults |
+| Name-only window matching | Impasto's scored index (StartupWMClass, id, last dotted part, Exec, name); the apps adapter now gives `startupClass` and `exec` |
+| No launcher button, no dividers, hand-laid row | Impasto's computed geometry (`Shelf.js`), the button opens the island's launcher, dividers after it and between pinned and running |
+| No magnification | The cosine swell, the capsule backing off so the icon stays under the pointer; the lift only when magnifying is off |
+| Click switched workspace only | Launch / bring the window / cycle to its next one; middle click a new window |
+| Menu: windows and New window | Plus Keep in / Remove from the dock, Close / Close all windows (red on hover), the focused window's dot, a row's click brings that window |
+| No drag | Drag to reorder within the pinned run; the core keeps the order |
+| Dots under the capsule | In the padding, one per window up to three, mark for the focused app, fading |
+| Per-item label | One label above, held through its fade, kept on the screen |
+| No reveal or hide | Autohide, dodge, the edge strip and the 350 ms retract (all off by default, as Impasto); away under a fullscreen window on its screen, kept over maximized ones |
+| Preview only | `DockWindow` per screen on the Top layer, input masked to the dock, mounted in both shell entries (Fluid only) |
+| Its own motion | Impasto's: slide 380 ms, swell 140 ms, room-making 200 ms, OutCubic, all through `Motion.impasto*` |
+
+**Not ported, and why:** minimize and hollow dots (ZÆTHERION has no minimized windows; a click on a lone window in
+front does nothing); the dock settings (edge, alignment, size, magnify, opacity, glass and liquid grounds, shadow,
+running apps, every screen, autohide, launcher: they wait for Settings, Codex's; each is a `Dock` property at
+Impasto's default); left and right edges (they come with those settings); a special workspace counting as busy (the
+workspaces contract has none); `DockService.showSender` (notifications are the Inbox's). Drag to unpin, launch
+feedback and urgent windows aren't in Impasto.
+
+**Behaviour decisions (Z250, yours to change):** no minimize; bring = switch workspace then activate; launches go
+through `launcher.launch` with its cues; fullscreen only hides it; Close doesn't confirm (Impasto); no keyboard
+(Impasto); off on the screen whose bottom edge the island holds; no input while a desktop menu or editor is open; a
+pin whose app has gone can still be removed from its menu.
+
+**Checked:** `test_core_dock` (order, repeats, unknown apps, bad ids, corrupt files, a restart), parity
+`dock_pins` (with a core restart), `dock_saved_pins_cleaned`, `dock_invalid_file`, `test_fluid_dock` (Node), qmllint
+0 syntax, ratchet, `preview --mode check` → `FLUID_DONE`, and the real `Docks` mount with the real Hyprland and apps
+adapters in `tools/hidden_desktop.sh`, reading the live session's windows (read-only): kitty's two windows joined
+its pin with two dots, Spotify and Zen came after the divider, the mask sat on the capsule.
+**Suite** (FART_* cleared, `QT_LOGGING_RULES=qml.debug=true`, `tools/suite` on `1aad9f0`): `Ran 1564 tests in
+245.238s on 6 workers`, `OK`, exit 0, no skips.
+
+**Couldn't check:** the dock in the real view on Hyprland (it needs the view restarted; the hidden desktop is KWin,
+so layer stacking against our island and the fullscreen event weren't seen); the focus, workspace and close
+dispatches on real windows (not actuated); more than one screen; the island on the bottom edge.
+
 # 1–2 December 2026 · Claude A (with Astra's fixes) → owner · Impasto Fluid slice
 
 **4 Dec, later · Owner → Claude A · the rest of Impasto's bar, from its code** (the owner: "ok then GO"). Each
