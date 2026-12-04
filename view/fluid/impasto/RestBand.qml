@@ -33,6 +33,10 @@ Item {
     readonly property bool busy: leading.containsMouse || trailing.containsMouse
     readonly property int clockCore: 72 // scale: ModuleService.clockCore, a 24-hour time
     readonly property int activitySide: 64 // scale: ModuleService.activitySide, one activity
+    // BarChip's hover card (the owner's Impasto: chipHover "card"): the piece under a resting pointer and its
+    // "name · value", which the island hangs under the band (Bar.qml's peek).
+    property Item peekSource: null
+    readonly property string peekText: peekSource?.peekLabel ?? ""
     readonly property var player: host.media.active
     readonly property bool playing: !!player?.playing
     // CavaService.values and .level, from the leased spectrum; flat while paused or reduced.
@@ -75,6 +79,7 @@ Item {
             visible: !!rest.player
             width: 34; height: width // scale: the October media chip, measured
             Accessible.name: qsTr("Media")
+            value: rest.player ? (rest.player.title || rest.player.identity || qsTr("Playing")) : qsTr("Nothing playing")
             onActivated: rest.open("media")
             RingIndicator {
                 anchors.fill: parent; thickness: rest.ringStroke
@@ -149,6 +154,8 @@ Item {
                         else if (event.button === Qt.MiddleButton) rest.host.tray.secondary(slot.modelData.id)
                         else rest.host.tray.activate(slot.modelData.id)
                     }
+                    onWheel: event => rest.host.tray.scroll(slot.modelData.id, event.angleDelta.y / 120) // scale: one notch
+
                 }
             }
         }
@@ -156,6 +163,7 @@ Item {
             objectName: "chip-notifications"
             width: 22; height: 28 // scale: ChipFace slot
             Accessible.name: qsTr("Notifications")
+            value: String(rest.host.notifications.items.length)
             onActivated: rest.open("notifications")
             Mark { text: "󰂚"; font.pixelSize: rest.chipGlyph }
         }
@@ -164,6 +172,7 @@ Item {
             objectName: "chip-network"
             width: 22; height: 28 // scale: ChipFace slot
             Accessible.name: qsTr("Network")
+            value: rest.host.network.name
             onActivated: rest.open("wifi")
             Mark {
                 text: rest.host.network.kind === "ethernet" && rest.host.network.connected ? "󰈁" : rest.host.network.connected ? "󰤨" : "󰤯"
@@ -174,6 +183,7 @@ Item {
             objectName: "chip-volume"
             width: rest.ring; height: width
             Accessible.name: qsTr("Volume")
+            value: rest.host.audio.output?.muted ? qsTr("Muted") : Math.round((rest.host.audio.output?.volume ?? 0) * 100) + "%"
             onActivated: rest.open("sound")
             RingIndicator { anchors.fill: parent; thickness: rest.ringStroke; trackColor: FluidTokens.indicatorDim; progress: rest.host.audio.output?.volume ?? 0; fillColor: FluidTokens.indicator; Mark { text: "󰕾"; font.pixelSize: rest.ringGlyph } }
         }
@@ -181,6 +191,7 @@ Item {
             objectName: "chip-battery"
             width: rest.ring; height: width
             Accessible.name: qsTr("Battery")
+            value: Math.round(rest.host.power.battery.level * 100) + "%"
             onActivated: rest.open("power")
             RingIndicator { anchors.fill: parent; thickness: rest.ringStroke; trackColor: FluidTokens.indicatorDim; progress: rest.host.power.battery.level; fillColor: Design.success; Mark { text: "󰁹"; font.pixelSize: rest.ringGlyph } }
         }
@@ -198,14 +209,22 @@ Item {
     component Chip: Item {
         id: chip
         signal activated()
+        property string value
+        readonly property string peekLabel: value !== "" ? Accessible.name + " · " + value : Accessible.name
         Accessible.role: Accessible.Button
         Highlight { lit: hit.containsMouse }
+        // A moment's rest before the card, so passing over pieces shows nothing.
+        Timer { id: peekIntent; interval: 280; onTriggered: rest.peekSource = chip } // scale: BarChip's peekIntent
         MouseArea {
             id: hit
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            onClicked: chip.activated()
+            onContainsMouseChanged: {
+                if (containsMouse) peekIntent.restart()
+                else { peekIntent.stop(); if (rest.peekSource === chip) rest.peekSource = null }
+            }
+            onClicked: { peekIntent.stop(); if (rest.peekSource === chip) rest.peekSource = null; chip.activated() }
         }
     }
     // components/CoverArt.qml: a rounded rectangle or a circle; without a picture a tile and a note.

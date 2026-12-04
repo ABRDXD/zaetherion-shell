@@ -338,4 +338,56 @@ FocusScope {
             border.width: key.enabled && Design.focused(key) ? 1 : 0
         }
     }
+    // Bar.qml's hover card: a piece's name and value in a tab that grows down out of the band's lower edge, in its
+    // colour, joined by two fillets and kept on its straight part. Only at rest, and no input of its own.
+    Item {
+        id: peek
+        objectName: "peekCard"
+        readonly property Item source: restBand.peekSource
+        readonly property bool mine: !!source && !island.expanded && !island.glance && island.shows === ""
+        readonly property int fillet: 10 // scale: Bar.qml peek.fillet
+        readonly property real fullHeight: 30 // scale: Bar.qml peek.fullHeight
+        property real anchorX: 0
+        property string label: ""
+        onMineChanged: if (mine) { anchorX = source.mapToItem(island, source.width / 2, 0).x; label = restBand.peekText }
+        readonly property string liveText: restBand.peekText
+        onLiveTextChanged: if (mine && liveText !== "") label = liveText
+        readonly property real minX: ground.x + ground.radius + fillet
+        readonly property real maxX: ground.x + ground.width - ground.radius - fillet - width
+        x: maxX < minX ? anchorX - width / 2 : Math.max(minX, Math.min(maxX, anchorX - width / 2))
+        y: ground.y + ground.height
+        width: peekText.implicitWidth + 28 // scale: Bar.qml's 14 px either side
+        height: mine ? fullHeight : 0
+        visible: height > 0.5
+        clip: true
+        Tween on height { NumberAnimation { duration: Motion.impastoFast; easing.type: Motion.impastoEasing } }
+        Rectangle {
+            width: parent.width; height: peek.fullHeight
+            color: ground.color
+            topLeftRadius: 0; topRightRadius: 0
+            bottomLeftRadius: 12; bottomRightRadius: 12 // scale: Bar.qml's tab corners
+        }
+        Text {
+            id: peekText
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: (peek.fullHeight - height) / 2 - 1
+            opacity: Math.min(1, peek.height / peek.fullHeight)
+            text: peek.label
+            font.family: FluidTokens.sans; font.pixelSize: 11; font.weight: Font.DemiBold // scale: Theme.fontSizeSmall
+            font.features: { "tnum": 1 } // scale: tabular figures
+            color: FluidTokens.widgetText
+        }
+    }
+    Repeater {
+        model: 2
+        NotchFillet {
+            required property int index
+            mirrored: index === 0
+            x: mirrored ? peek.x - width : peek.x + peek.width
+            y: peek.y
+            width: peek.fillet; height: Math.min(peek.fillet, peek.height)
+            visible: peek.visible
+            color: ground.color
+        }
+    }
 }

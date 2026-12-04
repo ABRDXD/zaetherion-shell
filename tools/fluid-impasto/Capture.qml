@@ -183,6 +183,16 @@ Item {
             [300, () => {
                 check(!edge.glance, "an activity side holds the glance off (IslandRest.busy)")
                 const volume = find(edge.body, "chip-volume")
+                input.mouseMove(volume, volume.width / 2, volume.height / 2, 0, Qt.NoButton, Qt.NoModifier)
+            }],
+            [120, () => check(!find(edge, "peekCard").visible, "passing over a piece shows no card")],
+            [400, () => {
+                const card = find(edge, "peekCard")
+                check(card.visible && card.height === 30 && card.label === "Volume · 30%", "resting on a piece hangs its name and value under the band")
+                const tray = find(edge.body, "trayItem-vpn")
+                input.mouseWheel(tray, tray.width / 2, tray.height / 2, Qt.NoButton, Qt.NoModifier, 0, -120, -1)
+                check(host.tray.calls.some(c => c.method === "scroll" && c.args[0] === "vpn" && c.args[1] === -1), "the wheel over a tray item scrolls it")
+                const volume = find(edge.body, "chip-volume")
                 input.mouseClick(volume, volume.width / 2, volume.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
                 check(edge.controlsOpen && edge.page === "sound", "the volume ring opens the sound page")
                 input.keyClick(Qt.Key_Escape, Qt.NoModifier, 0)

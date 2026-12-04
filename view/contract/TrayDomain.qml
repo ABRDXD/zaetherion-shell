@@ -8,4 +8,6 @@ HostDomain {
     function activate(id: string): void { record("activate", [id]); }
     function secondary(id: string): void { record("secondary", [id]); }
     function menu(id: string): void { record("menu", [id]); }
+    // The wheel over an item, in notches (TrayWidget: angleDelta / 120), vertical.
+    function scroll(id: string, steps: real): void { record("scroll", [id, steps]); }
 }
