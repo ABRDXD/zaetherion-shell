@@ -25,10 +25,14 @@ Item {
     required property date now
     // A tray item's right click asks for its menu (TrayService.open); the island shows it.
     signal trayMenu(string id)
-    // Only the time opens the glance (IslandRest: a side under the pointer holds it off), so the workspaces, media
-    // and tray stay usable under the pointer. The island dwells on clockHovered; a click opens it at once.
-    readonly property bool clockHovered: clockHover.hovered
-    signal clockClicked()
+    // A piece asks for its detail (ModuleService.activate): "media", "notifications", "wifi", "sound" or "power".
+    signal open(string what)
+    // Bar.qml: only the island (the time and its activity sides, ModuleService.restWidth) opens the glance;
+    // the sides (BarZone) take their own pointer. An activity side under the pointer holds it off (IslandRest.busy).
+    readonly property bool middleHovered: middleHover.hovered
+    readonly property bool busy: leading.containsMouse || trailing.containsMouse
+    readonly property int clockCore: 72 // scale: ModuleService.clockCore, a 24-hour time
+    readonly property int activitySide: 64 // scale: ModuleService.activitySide, one activity
     readonly property var player: host.media.active
     readonly property bool playing: !!player?.playing
     // CavaService.values and .level, from the leased spectrum; flat while paused or reduced.
@@ -45,30 +49,66 @@ Item {
         Repeater {
             model: rest.host.workspaces.workspaces
             Rectangle {
+                id: pip
                 required property var modelData
                 anchors.verticalCenter: parent.verticalCenter
-                width: modelData.active ? 22 : 7; height: 6; radius: height / 2
-                color: modelData.active ? FluidTokens.mark : Design.hover
+                width: modelData.active ? 22 : 7; height: 6; radius: height / 2 // scale: October workspace pips
+                color: modelData.active || pipMouse.containsMouse ? FluidTokens.mark : Design.hover
+                Accessible.role: Accessible.Button
+                Accessible.name: qsTr("Workspace %1").arg(modelData.id)
+                // WorkspacesWidget: fills the slot, gap included; a 6 px target is too small.
+                MouseArea {
+                    id: pipMouse
+                    objectName: "workspacePip-" + pip.modelData.id
+                    anchors.centerIn: parent
+                    width: parent.width + 7; height: 28 // scale: the pip and its gap, the band's height
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: rest.host.workspaces.switchTo(String(pip.modelData.id))
+                }
             }
         }
         // MediaModule's chip: the artwork as a disc inside a ring driven by loudness, white because
         // loudness has no level worth colouring.
-        RingIndicator {
+        Chip {
+            objectName: "chip-media"
             visible: !!rest.player
-            width: 34; height: width; thickness: rest.ringStroke // scale: the October media chip, measured
-            progress: rest.playing ? rest.loudness : 0
-            trackColor: FluidTokens.indicatorDim; fillColor: FluidTokens.indicator
-            sweepDuration: Motion.impastoSweep
-            Cover { anchors.centerIn: parent; width: 20; height: width; round: true } // scale: round(capsule × 0.62)
+            width: 34; height: width // scale: the October media chip, measured
+            Accessible.name: qsTr("Media")
+            onActivated: rest.open("media")
+            RingIndicator {
+                anchors.fill: parent; thickness: rest.ringStroke
+                progress: rest.playing ? rest.loudness : 0
+                trackColor: FluidTokens.indicatorDim; fillColor: FluidTokens.indicator
+                sweepDuration: Motion.impastoSweep
+                Cover { anchors.centerIn: parent; width: 20; height: width; round: true } // scale: round(capsule × 0.62)
+            }
         }
     }
-    // Pointer handlers, not a MouseArea: a MouseArea's grab on the click hid the pointer's leaving from the island.
+    // The island: the time and, with a track, its two activity sides. Hovering it opens the glance (Island.qml).
     Item {
-        objectName: "restClock"
         anchors.centerIn: parent
-        width: time.implicitWidth + 24; height: parent.height // scale: 12 px either side of the time
-        HoverHandler { id: clockHover; cursorShape: Qt.PointingHandCursor }
-        TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: rest.clockClicked() }
+        width: rest.clockCore + (rest.player ? 2 * rest.activitySide : 0); height: parent.height
+        HoverHandler { id: middleHover }
+        // IslandRest Segment: each side holds the glance off and opens its activity's detail.
+        MouseArea {
+            id: leading
+            objectName: "activityLeading"
+            visible: !!rest.player
+            width: rest.activitySide; height: parent.height
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: rest.open("media")
+        }
+        MouseArea {
+            id: trailing
+            visible: !!rest.player
+            anchors.right: parent.right
+            width: rest.activitySide; height: parent.height
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: rest.open("media")
+        }
     }
     Text { id: time; anchors.centerIn: parent; text: Qt.formatTime(rest.now, "HH:mm"); font.family: FluidTokens.sans; font.pixelSize: 14; font.weight: Font.DemiBold; color: FluidTokens.widgetText } // scale: native Impasto face typography
     // The track as an activity either side of the time: mark leading, figure trailing (IslandRest Segment).
@@ -93,12 +133,15 @@ Item {
                 required property var modelData
                 width: 22; height: 28 // scale: TrayWidget slot
                 objectName: "trayItem-" + modelData.id
+                Highlight { lit: trayMouse.containsMouse }
                 Mark { text: modelData.glyph || "󰀻"; font.pixelSize: rest.chipGlyph }
                 Accessible.role: Accessible.Button
                 Accessible.name: modelData.title || modelData.id
                 // TrayWidget: left activates, middle is the secondary action, right opens the menu.
                 MouseArea {
+                    id: trayMouse
                     anchors.fill: parent
+                    hoverEnabled: true
                     acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
                     cursorShape: Qt.PointingHandCursor
                     onClicked: event => {
@@ -109,19 +152,62 @@ Item {
                 }
             }
         }
-        Item { width: 22; height: 28; Mark { text: "󰂚"; font.pixelSize: rest.chipGlyph } } // scale: ChipFace slot
-        // NetworkService.icon.
-        Item {
+        Chip {
+            objectName: "chip-notifications"
             width: 22; height: 28 // scale: ChipFace slot
+            Accessible.name: qsTr("Notifications")
+            onActivated: rest.open("notifications")
+            Mark { text: "󰂚"; font.pixelSize: rest.chipGlyph }
+        }
+        // NetworkService.icon.
+        Chip {
+            objectName: "chip-network"
+            width: 22; height: 28 // scale: ChipFace slot
+            Accessible.name: qsTr("Network")
+            onActivated: rest.open("wifi")
             Mark {
                 text: rest.host.network.kind === "ethernet" && rest.host.network.connected ? "󰈁" : rest.host.network.connected ? "󰤨" : "󰤯"
                 font.pixelSize: rest.chipGlyph
             }
         }
-        RingIndicator { width: rest.ring; height: width; thickness: rest.ringStroke; trackColor: FluidTokens.indicatorDim; progress: rest.host.audio.output?.volume ?? 0; fillColor: FluidTokens.indicator; Mark { text: "󰕾"; font.pixelSize: rest.ringGlyph } }
-        RingIndicator { width: rest.ring; height: width; thickness: rest.ringStroke; trackColor: FluidTokens.indicatorDim; progress: rest.host.power.battery.level; fillColor: Design.success; Mark { text: "󰁹"; font.pixelSize: rest.ringGlyph } }
+        Chip {
+            objectName: "chip-volume"
+            width: rest.ring; height: width
+            Accessible.name: qsTr("Volume")
+            onActivated: rest.open("sound")
+            RingIndicator { anchors.fill: parent; thickness: rest.ringStroke; trackColor: FluidTokens.indicatorDim; progress: rest.host.audio.output?.volume ?? 0; fillColor: FluidTokens.indicator; Mark { text: "󰕾"; font.pixelSize: rest.ringGlyph } }
+        }
+        Chip {
+            objectName: "chip-battery"
+            width: rest.ring; height: width
+            Accessible.name: qsTr("Battery")
+            onActivated: rest.open("power")
+            RingIndicator { anchors.fill: parent; thickness: rest.ringStroke; trackColor: FluidTokens.indicatorDim; progress: rest.host.power.battery.level; fillColor: Design.success; Mark { text: "󰁹"; font.pixelSize: rest.ringGlyph } }
+        }
     }
 
+    // BarChip: the hover light, a capsule under the piece, and the piece's click.
+    component Highlight: Rectangle {
+        property bool lit: false
+        anchors.centerIn: parent
+        width: parent.width + 4; height: 26; radius: height / 2 // scale: BarChip's light, capsule less 6
+        color: Design.hover
+        opacity: lit ? 1 : 0
+        Tween on opacity { NumberAnimation { duration: Motion.impastoFast } }
+    }
+    component Chip: Item {
+        id: chip
+        signal activated()
+        Accessible.role: Accessible.Button
+        Highlight { lit: hit.containsMouse }
+        MouseArea {
+            id: hit
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: chip.activated()
+        }
+    }
     // components/CoverArt.qml: a rounded rectangle or a circle; without a picture a tile and a note.
     component Cover: ClippingRectangle {
         id: cover

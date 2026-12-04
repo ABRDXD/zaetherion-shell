@@ -1,18 +1,35 @@
 # 1–2 December 2026 · Claude A (with Astra's fixes) → owner · Impasto Fluid slice
 
-**4 Dec · Owner → Claude A · the glance only from the clock.** The owner: the glance (the card with the track and
-the big time) should open only "on clicking on the clock widget or hovering for a longer time on the clock, since we
-should be able to interact with the tray, media, workspaces". Before, any 80 ms hover anywhere on the island opened
-it, over the tray and the workspaces too.
-- Now only the time opens it: a 600 ms rest on it, or a click (at once). This is Impasto's own rule, where a side under
-  the pointer holds the glance off.
-- A click anywhere else on the island still opens the controls. Leaving the island still closes the glance after
-  260 ms.
-- Code: `RestBand.qml` (`restClock`: HoverHandler + TapHandler, `clockHovered`, `clockClicked`) and `Island.qml`
-  (`dwell` 600 ms, started from the clock only).
-- Checks in `tools/fluid-impasto/Capture.qml`: a short pass opens nothing, a longer rest does, resting on the tray
-  never does, a click opens it at once, and it leaves with the pointer. The controls checks now click beside the time.
-  Preview check FLUID_DONE. Suite: `Ran 1539 tests in 248.818s on 6 workers`, OK.
+**4 Dec · Owner → Claude A · the glance and the pieces in the band, ported from Impasto's code.** The owner: the
+glance (track and big time) opened over the tray, media and workspaces, so they couldn't be used, and "LOOK AT THE
+CODE THAT MAKES THE OTHER PARTS IN THE NOTCH INTERACTABLE".
+- **What Impasto does** (one-capsule style, `bar/Bar.qml`):
+  - The band holds three things: the island (`DynamicIsland`, only `ModuleService.restWidth`: the time plus an
+    activity side each way) and two `BarZone`s at its ends.
+  - The island's own HoverHandler opens the glance after 80 ms and closes it 260 ms after the pointer leaves.
+    Activity sides under the pointer hold it off (`IslandRest.busy`).
+  - A click on the island opens the controls and holds the glance off until the pointer leaves (`summaryHeld`).
+  - The sides take their own pointer, with a hover light on each piece:
+    - `WorkspacesWidget`: a slot-wide target; a click switches workspace.
+    - `BarChip`: a click opens the piece's detail in the island (`Bar.activate`).
+    - `TrayWidget`: left, middle and right buttons.
+  - A click on the empty band opens the controls.
+- **Ours now matches it:**
+  - The `RestBand` middle (`middleHovered`, `busy`) drives the glance in `Island.qml` (`islandHovered`). The old
+    whole-island 80 ms dwell is gone, and so is my first try (`aaa877a`, a 600 ms clock-only dwell, which wasn't
+    Impasto's).
+  - Workspace pips switch workspace.
+  - Each chip opens its piece: volume → Sound, network → Wi-Fi, battery → Power, and media or notifications → the board.
+  - The tray gets its hover light.
+- **Not ported:** the player panel (`MediaPanel`, so media opens the board, which has the media card), the
+  notifications detail, the hover name card (`ModuleService.showPeek`, 280 ms), and tray wheel scrolling (no
+  `scroll` in `TrayDomain`).
+- **Checks** (`Capture.qml`):
+  - Resting on the tray, the workspaces or an activity side opens no glance.
+  - A pip switches workspace, the volume ring opens Sound, and the media chip opens the board.
+  - The fixture's workspaces now record calls.
+  - The resting bar is pixel-identical to before. Preview check FLUID_DONE. Suite: `Ran 1539 tests in 245.428s on 6
+    workers`, OK.
 
 **3 Dec · Owner → all · the Fluid lock gets a new look: "poster and deck"** (the owner: "THIS COULD BE AN INSANE LOCK
 SCREEN FOR ZAETHERION"). The full spec, with numbers, is in `docs/design/lock-deck/README.md`. It also has the

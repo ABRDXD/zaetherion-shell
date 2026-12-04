@@ -73,7 +73,7 @@ ShellRoot {
         power.profiles: ["power-saver", "balanced", "performance"]; power.profile: "balanced"
         notifications.available: true
         weather.available: true; weather.current: ({icon:"cloud", tempC:24})
-        workspaces.workspaces: [1,2,3,4,5].map(i => ({id:i, active:i===5}))
+        workspaces.workspaces: [1,2,3,4,5].map(i => ({id:i, active:i===5})); workspaces.recordCalls: true
         tray.items: [{id:"vpn", title:"VPN", glyph:"󰌾", hasMenu:true}, {id:"steam", title:"Steam", glyph:"󰓓", hasMenu:true}]
         tray.recordCalls: true
         clipboard.available: true; clipboard.recordCalls: true; clipboard.loaded: true

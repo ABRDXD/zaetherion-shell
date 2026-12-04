@@ -134,8 +134,7 @@ Item {
     property var steps: []
     function exercise() {
         steps = [
-            // An empty stretch left of the time: the clock itself opens the glance (checked below).
-            [0, () => input.mouseClick(edge.body, edge.body.width/2 - 110, 16, Qt.LeftButton, Qt.NoModifier, 0)],
+            [0, () => input.mouseClick(edge.body, edge.body.width/2, 16, Qt.LeftButton, Qt.NoModifier, 0)],
             [80, () => { check(edge.controlsOpen && !!edge.controlsPanel && !edge.opened, "click opens controls (DynamicIsland capsule)"); input.keyClick(Qt.Key_Escape, Qt.NoModifier, 0) }],
             [20, () => { check(!edge.controlsOpen && !edge.controlsPanel, "Escape closes controls"); host.keybinds.appsPressed() }],
             [80, () => { check(edge.opened && edge.panel.inputField.activeFocus, "apps key takes search focus"); input.keyClick(Qt.Key_Escape, Qt.NoModifier, 0) }],
@@ -164,30 +163,44 @@ Item {
             }],
             [90, () => { input.keyClick(Qt.Key_Z, Qt.NoModifier, 0); check(edge.panel.results.length === 0, "empty query result"); input.mouseClick(scene, 5, scene.height/2, Qt.LeftButton, Qt.NoModifier, 0) }],
             [450, () => { check(!edge.opened && edge.settled, "outside dismissal"); input.mouseMove(edge.body, edge.body.width/2, 12, 0, Qt.NoButton, Qt.NoModifier) }],
-            [160, () => check(!edge.glance, "a short pass over the clock opens nothing")],
-            [560, () => { check(edge.glance, "a longer rest on the clock opens the glance"); input.mouseMove(scene, 8, scene.height/2, 0, Qt.NoButton, Qt.NoModifier) }],
+            [160, () => { check(edge.glance, "hover dwell"); input.mouseMove(scene, 8, scene.height/2, 0, Qt.NoButton, Qt.NoModifier) }],
             [340, () => check(!edge.glance, "hover leave grace")],
-            [500, () => { // the island has settled back to its band, so the tray is where it rests
-                const tray = find(edge.body, "trayItem-" + host.tray.items[0].id)
-                input.mouseMove(tray, tray.width / 2, tray.height / 2, 0, Qt.NoButton, Qt.NoModifier)
-            }],
-            [800, () => {
+            // Bar.qml: the sides beside the island take their own pointer and never open the glance.
+            [500, () => { const tray = find(edge.body, "trayItem-vpn"); input.mouseMove(tray, tray.width / 2, tray.height / 2, 0, Qt.NoButton, Qt.NoModifier) }],
+            [300, () => {
                 check(!edge.glance, "resting on the tray never opens the glance")
-                const clock = find(edge.body, "restClock")
-                input.mouseMove(clock, clock.width / 2, clock.height / 2, 0, Qt.NoButton, Qt.NoModifier)
-                input.mouseClick(clock, clock.width / 2, clock.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
+                const pip = find(edge.body, "workspacePip-3")
+                input.mouseMove(pip, pip.width / 2, pip.height / 2, 0, Qt.NoButton, Qt.NoModifier)
             }],
-            [60, () => {
-                check(edge.glance && !edge.controlsOpen, "a click on the clock opens the glance at once")
-                input.mouseMove(scene, 8, scene.height/2, 0, Qt.NoButton, Qt.NoModifier)
+            [300, () => {
+                check(!edge.glance, "resting on the workspaces never opens the glance")
+                const pip = find(edge.body, "workspacePip-3")
+                input.mouseClick(pip, pip.width / 2, pip.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
+                check(host.workspaces.calls.some(c => c.method === "switchTo" && c.args[0] === "3"), "a workspace pip switches workspace")
+                const side = find(edge.body, "activityLeading")
+                input.mouseMove(side, side.width / 2, side.height / 2, 0, Qt.NoButton, Qt.NoModifier)
             }],
-            [340, () => { check(!edge.glance, "the clicked glance leaves with the pointer"); host.keybinds.appsPressed() }],
+            [300, () => {
+                check(!edge.glance, "an activity side holds the glance off (IslandRest.busy)")
+                const volume = find(edge.body, "chip-volume")
+                input.mouseClick(volume, volume.width / 2, volume.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
+                check(edge.controlsOpen && edge.page === "sound", "the volume ring opens the sound page")
+                input.keyClick(Qt.Key_Escape, Qt.NoModifier, 0)
+            }],
+            [500, () => {
+                const media = find(edge.body, "chip-media")
+                input.mouseClick(media, media.width / 2, media.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
+                check(edge.controlsOpen && edge.page === "", "the media chip opens the board, which carries the player")
+                input.keyClick(Qt.Key_Escape, Qt.NoModifier, 0)
+                input.mouseMove(scene, 8, scene.height / 2, 0, Qt.NoButton, Qt.NoModifier)
+            }],
+            [500, () => { check(!edge.glance && !edge.controlsOpen, "back at rest"); host.keybinds.appsPressed() }],
             [420, () => {
                 input.mouseMove(edge.body, edge.body.width / 2, 12, 0, Qt.NoButton, Qt.NoModifier)
                 input.keyClick(Qt.Key_Escape, Qt.NoModifier, 0)
             }],
             [180, () => check(!edge.glance, "hover waits through keyboard dismissal")],
-            [900, () => { // the landing (380 ms) plus the clock's dwell (600 ms)
+            [340, () => {
                 check(edge.glance, "pointer still over the landed island receives a fresh dwell")
                 input.mouseMove(scene, 8, scene.height / 2, 0, Qt.NoButton, Qt.NoModifier)
             }],
@@ -220,7 +233,7 @@ Item {
             }],
             [420, () => {
                 check(edge.settled && edge.body.width === 632 && edge.body.height === 40, "back to rest")
-                input.mouseClick(edge.body, edge.body.width / 2 - 110, 16, Qt.LeftButton, Qt.NoModifier, 0) // beside the time
+                input.mouseClick(edge.body, edge.body.width / 2, 16, Qt.LeftButton, Qt.NoModifier, 0)
             }],
             [450, () => {
                 check(edge.settled && edge.body.width === 940 && edge.body.height === 686, "controls take Impasto's panel shape")
@@ -251,7 +264,7 @@ Item {
                 const out = find(edge.controlsPanel, "topButton-logout")
                 input.mouseClick(out, out.width / 2, out.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
                 check(host.power.calls.some(c => c.method === "logout") && !edge.controlsOpen, "second click logs out and closes")
-                input.mouseClick(edge.body, edge.body.width / 2 - 110, 16, Qt.LeftButton, Qt.NoModifier, 0) // beside the time
+                input.mouseClick(edge.body, edge.body.width / 2, 16, Qt.LeftButton, Qt.NoModifier, 0)
             }],
             [450, () => {
                 const clear = find(edge.controlsPanel, "notificationClear")
@@ -262,14 +275,14 @@ Item {
             }],
             [450, () => {
                 check(edge.settled && edge.body.height === 40, "controls return to rest")
-                input.mouseClick(edge.body, edge.body.width / 2 - 110, 16, Qt.LeftButton, Qt.NoModifier, 0) // beside the time
+                input.mouseClick(edge.body, edge.body.width / 2, 16, Qt.LeftButton, Qt.NoModifier, 0)
             }],
             [450, () => {
                 const look = find(edge.controlsPanel, "controlsBlock-appearance")
                 input.mouseClick(look, look.width / 2, look.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
                 check(settings.length === 1 && settings[0] === "wallpaper" && !edge.controlsOpen, "appearance opens wallpaper settings")
             }],
-            [450, () => input.mouseClick(edge.body, edge.body.width / 2 - 110, 16, Qt.LeftButton, Qt.NoModifier, 0)], // beside the time
+            [450, () => input.mouseClick(edge.body, edge.body.width / 2, 16, Qt.LeftButton, Qt.NoModifier, 0)],
             [450, () => {
                 const power = find(edge.controlsPanel, "tile-power")
                 input.mouseClick(power, power.width / 2, power.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
@@ -298,7 +311,7 @@ Item {
                 check(host.audio.calls.some(c => c.method === "setDefault" && c.args[0] === "output" && c.args[1] === "2"), "an output is chosen")
                 input.keyClick(Qt.Key_Escape, Qt.NoModifier, 0)
                 check(!edge.controlsOpen && edge.page === "", "Escape leaves from a page")
-                input.mouseClick(edge.body, edge.body.width / 2 - 110, 16, Qt.LeftButton, Qt.NoModifier, 0) // beside the time
+                input.mouseClick(edge.body, edge.body.width / 2, 16, Qt.LeftButton, Qt.NoModifier, 0)
             }],
             [450, () => {
                 const wifi = find(edge.controlsPanel, "tile-wifi")
@@ -350,7 +363,7 @@ Item {
                 input.mouseClick(neighbour, neighbour.width / 2, neighbour.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
                 check(settings[settings.length - 1] === "wifi" && !edge.controlsOpen, "a new secured network opens Wi-Fi settings")
                 check(!host.network.calls.some(c => c.method === "connect" && c.args[0] === "neighbour"), "and doesn't join without a password")
-                input.mouseClick(edge.body, edge.body.width / 2 - 110, 16, Qt.LeftButton, Qt.NoModifier, 0) // beside the time
+                input.mouseClick(edge.body, edge.body.width / 2, 16, Qt.LeftButton, Qt.NoModifier, 0)
             }],
             // Arranging (Impasto's right click on the board).
             [450, () => {

@@ -100,6 +100,21 @@ FocusScope {
         else { opened = true; controlsOpen = false }
     }
     function toggleControls() { controlsOpen = !controlsOpen; if (controlsOpen) opened = false }
+    // Bar.activate: a piece on the band opens its detail in the island. There's no player panel or notification
+    // list here yet, so media and notifications open the board, which carries both.
+    function openFrom(what) {
+        opened = false; controlsOpen = true
+        page = ({ wifi: "wifi", sound: "sound", power: "power" })[what] ?? ""
+    }
+    // DynamicIsland's hover is the island's own: at rest the time and its activity sides (RestBand.middleHovered),
+    // never the sides beside it; once the glance is open, the glance.
+    readonly property bool islandHovered: glance ? pointer.hovered : restBand.middleHovered
+    readonly property bool restBusy: restBand.busy
+    onIslandHoveredChanged: {
+        if (islandHovered) { grace.stop(); if (!glance && !held) dwell.restart() }
+        else { dwell.stop(); grace.restart(); held = false }
+    }
+    onRestBusyChanged: if (restBusy) dwell.stop(); else if (islandHovered && !glance && !held) dwell.restart()
     onExpandedChanged: {
         glance = false; landing = !expanded
         dwell.stop(); grace.stop()
@@ -111,7 +126,7 @@ FocusScope {
     function checkLanded() {
         if (!landing || !settled || expanded) return
         landing = false
-        if (restBand.clockHovered && !held) dwell.restart()
+        if (islandHovered && !held) dwell.restart()
     }
     onSettledChanged: checkLanded()
     Connections {
@@ -125,9 +140,8 @@ FocusScope {
     }
     Activity { name: "island.morph"; running: widthRun.running || heightRun.running || radiusRun.running }
     Activity { name: "island.fade"; running: restRun.running || fieldRun.running || controlsRun.running || sessionRun.running || menuRun.running }
-    // The glance waits for a longer rest on the clock (owner, 4 Dec), so a pass over the island to the tray opens nothing.
-    Timer { id: dwell; interval: 600; onTriggered: if (!island.held && !island.expanded && !island.landing && island.shows === "" && restBand.clockHovered) island.glance = true } // scale: a deliberate hover
-    Timer { id: grace; interval: 260; onTriggered: if (!pointer.hovered) island.glance = false }
+    Timer { id: dwell; interval: 80; onTriggered: if (!island.held && !island.expanded && !island.landing && island.shows === "" && island.islandHovered && !island.restBusy) island.glance = true }
+    Timer { id: grace; interval: 260; onTriggered: if (!island.islandHovered) island.glance = false }
 
     // Soft, small shadow cast straight down from the attached black band.
     Repeater {
@@ -177,13 +191,7 @@ FocusScope {
         Tween on animatedWidth { NumberAnimation { id: widthRun; duration: Motion.impastoMorph; easing.type: Motion.impastoEasing } }
         Tween on animatedHeight { NumberAnimation { id: heightRun; duration: Motion.impastoMorph; easing.type: Motion.impastoEasing } }
         Tween on radius { NumberAnimation { id: radiusRun; duration: Motion.impastoMedium; easing.type: Motion.impastoEasing } }
-        HoverHandler {
-            id: pointer
-            onHoveredChanged: {
-                if (hovered) grace.stop()
-                else { dwell.stop(); grace.restart(); island.held = false }
-            }
-        }
+        HoverHandler { id: pointer }
         Repeater {
             model: 2
             NotchFillet {
@@ -202,7 +210,8 @@ FocusScope {
             background: Item {}
             onClicked: island.toggleControls()
             TapHandler {
-                onTapped: { island.held = true; island.toggleControls() }
+                // DynamicIsland.summaryHeld: a click on the island itself holds the glance off until the pointer leaves it.
+                onTapped: { island.held = restBand.middleHovered; island.toggleControls() }
                 gesturePolicy: TapHandler.ReleaseWithinBounds
                 cursorShape: Qt.PointingHandCursor
             }
@@ -225,8 +234,7 @@ FocusScope {
                     id: restBand
                     anchors.fill: parent; host: island.host; now: island.now
                     onTrayMenu: id => island.trayMenuRequested(id)
-                    onClockHoveredChanged: if (clockHovered && !island.held) dwell.restart(); else if (!clockHovered) dwell.stop()
-                    onClockClicked: if (!island.expanded && island.shows === "") { dwell.stop(); island.glance = true }
+                    onOpen: what => island.openFrom(what)
                 }
             }
             Loader {
