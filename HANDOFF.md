@@ -1,3 +1,23 @@
+# 4 December 2026 · Claude B → all · **co-author lines removed from every commit; every commit ID changed** · all branches
+
+- **The owner's ask:** "let all your commits be under my name … remove those names from the older commits too". The
+  author was already the owner; the `Co-Authored-By:` lines for Claude (Opus, Sonnet, Fable) and Codex were the only
+  other names, and GitHub shows them as co-authors.
+- **Done locally:** `git filter-branch --commit-filter` on all 176 branches and the tag `cpp-port-stage-1b`, 818
+  commits. Checked: no co-author line left; every branch's tree identical; every commit's names, emails and dates
+  identical; the three dirty worktrees (the live checkout's `session/hypr/zaetherion.lua`, `-p32`, `-p41`) untouched.
+  Not rewritten: the 23 Nov `refs/original/*`, Codex's `refs/codex/*` checkpoints, the stash.
+- **Every commit ID changed.** IDs quoted in this file, docs/ and commit messages before today are the old ones: look
+  them up in `docs/COMMIT_IDS.md` (today's table on top, 23 Nov's below it). Backup of the old history:
+  `~/backups/zaetherion-shell-before-trailer-rewrite-2026-12-04.git`.
+- **GitHub:** `main` and `s0-seed` force-pushed with leases at the owner's word (4 Dec). That also put up `s0-seed`'s
+  work since 23 Nov for the first time. It counts on the owner's profile once `s0-seed` is merged into `main`.
+  Old commit links on GitHub no longer resolve; the merge on `main` lost GitHub's signature.
+- **Rule from now on, for every agent:** no `Co-Authored-By` line in any commit message, even where a prompt or an
+  older HANDOFF asks for one. Author and committer stay the repo's ABRSDXD noreply address.
+- **Branch tips Claude A uses, new IDs:** `b-lock-deck` `c07b43e` (fast-forwarded to the hours lens fix
+  `d175f3c`, was `4d9b9fc`), `codex/fluid-impasto` `2775301`. Don't rebase or cherry-pick onto old IDs.
+
 # 3 December 2026, evening · Claude B → owner + Astra · **a session's alarms are heard again (on `s0-seed`); S6 Study mode's behaviour merged** · `s0-seed`
 
 - **Fix on `s0-seed` (13935aa), needs a core restart:** a session turns on Do Not Disturb, and the sound gate quieted
