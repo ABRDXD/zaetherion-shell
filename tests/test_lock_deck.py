@@ -64,6 +64,9 @@ class Deck(unittest.TestCase):
         self.assertEqual(run('runs("夜光　Minase Sora")'), [{"text": "夜", "upright": True}, {"text": "光", "upright": True},
                                                           {"text": "　", "upright": True}, {"text": "Minase Sora", "upright": False}])
         self.assertEqual(run('runs("")'), [])
+        # Japanese punctuation and full-width forms stand upright too (the vert feature then turns ー and moves 、。).
+        self.assertEqual([r["upright"] for r in run('runs("ト、夜。ー！")')], [True] * 6)
+        self.assertEqual([r["text"] for r in run('runs("「夜、光。」")')], ["﹁", "夜", "︑", "光", "︒", "﹂"])
 
     def test_kanji_date(self):
         self.assertEqual(run("tateDate(new Date(2026, 11, 3))"), "十二月三日　木曜日")

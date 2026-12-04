@@ -155,7 +155,7 @@ Item {
             }
         }
         // 4. Grain.
-        LockGrain { visible: root.gpu; anchors.fill: parent; opacity: 0.06 } // scale: the design's 0.09 overlay, as a plain layer
+        LockGrain { visible: root.gpu; anchors.fill: parent; opacity: 0.09 } // scale: the design's 0.09 overlay (signed noise)
         // 5. Print marks: crop corners and a centre cross.
         Shape {
             anchors.fill: parent
@@ -261,6 +261,8 @@ Item {
                         font.pixelSize: tate.size
                         font.weight: tate.weight
                         font.letterSpacing: run.modelData.upright ? 0 : tate.tracking
+                        // Vertical forms for upright glyphs (ー stands up, 、。 move to the top right), as vertical-rl does.
+                        font.features: run.modelData.upright ? { "vert": 1 } : {} // scale: OpenType on/off
                     }
                 }
             }
@@ -379,27 +381,32 @@ Item {
                 Item {
                     width: 124; height: 96 // scale: sleeve and its two steps
                     layer.enabled: root.gpu
-                    layer.effect: LockDeckShadow { shadowVerticalOffset: 16; blurMax: 32; shadowOpacity: 0.6 } // scale: the sleeve's 0 16 32 shadow
-                    Rectangle { x: 28; width: 96; height: 96; color: root.ink.sleeveFar } // scale: the far inner sleeve
-                    Rectangle { x: 14; width: 96; height: 96; color: root.ink.sleeveNear } // scale: the near inner sleeve
-                    Image {
-                        objectName: "deckSleeve"
-                        width: 96; height: 96 // scale: the design's sleeve
-                        source: root.cover
-                        sourceSize: Qt.size(192, 192) // scale: twice the sleeve
-                        fillMode: Image.PreserveAspectCrop
-                        asynchronous: true
-                        Rectangle { width: parent.width; height: 1; color: Qt.alpha(root.ink.white, 0.25) } // scale: the sleeve's top light
-                        Rectangle {
-                            x: 8; width: 17; height: parent.height // scale: the obi, 17 px, 8 px in
-                            color: root.ink.obi
-                            clip: true
-                            Rectangle { anchors.left: parent.right; width: 1; height: parent.height; color: Qt.alpha(root.ink.shade, 0.35) } // scale: the obi's edge
-                            Tate {
-                                anchors.centerIn: parent
-                                text: (root.track?.title ?? "") + "　" + (root.track?.artist ?? "")
-                                size: 9; tracking: 1.8 // scale: 9 px Mincho, 0.2em
-                                tint: root.ink.obiInk
+                    layer.effect: LockDeckShadow { shadowVerticalOffset: 2; blurMax: 4; shadowOpacity: 0.5 } // scale: the sleeve's near 0 2 4 shadow
+                    Item {
+                        anchors.fill: parent
+                        layer.enabled: root.gpu
+                        layer.effect: LockDeckShadow { shadowVerticalOffset: 16; blurMax: 32; shadowOpacity: 0.6 } // scale: the sleeve's 0 16 32 shadow
+                        Rectangle { x: 28; width: 96; height: 96; color: root.ink.sleeveFar } // scale: the far inner sleeve
+                        Rectangle { x: 14; width: 96; height: 96; color: root.ink.sleeveNear } // scale: the near inner sleeve
+                        Image {
+                            objectName: "deckSleeve"
+                            width: 96; height: 96 // scale: the design's sleeve
+                            source: root.cover
+                            sourceSize: Qt.size(192, 192) // scale: twice the sleeve
+                            fillMode: Image.PreserveAspectCrop
+                            asynchronous: true
+                            Rectangle { width: parent.width; height: 1; color: Qt.alpha(root.ink.white, 0.25) } // scale: the sleeve's top light
+                            Rectangle {
+                                x: 8; width: 17; height: parent.height // scale: the obi, 17 px, 8 px in
+                                color: root.ink.obi
+                                clip: true
+                                Rectangle { anchors.left: parent.right; width: 1; height: parent.height; color: Qt.alpha(root.ink.shade, 0.35) } // scale: the obi's edge
+                                Tate {
+                                    anchors.centerIn: parent
+                                    text: (root.track?.title ?? "") + "　" + (root.track?.artist ?? "")
+                                    size: 9; tracking: 1.8 // scale: 9 px Mincho, 0.2em
+                                    tint: root.ink.obiInk
+                                }
                             }
                         }
                     }

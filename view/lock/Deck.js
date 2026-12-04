@@ -49,8 +49,9 @@ function counter(seconds) {
     return (pad(Math.min(99, Math.floor(s / 60))) + pad(s % 60)).split("");
 }
 
-// Han and kana: a line mostly of these is set in Mincho and fills character by character.
-const CJK = /[぀-ヿ㐀-䶿一-鿿豈-﫿ｦ-ﾟ]/;
+// Han, kana, Japanese punctuation (、。「」) and full-width forms (！？): a line mostly of these is set in Mincho and
+// fills character by character, and set vertically they stand upright.
+const CJK = /[\u3000-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff01-\uff60\uff66-\uff9f]/;
 function japanese(text) {
     const chars = Array.from(String(text || "")).filter(c => c.trim());
     return chars.length > 0 && chars.filter(c => CJK.test(c)).length * 2 >= chars.length;
@@ -96,13 +97,16 @@ function tateDate(date) {
 
 // Vertical setting (the title column, the obi): Han and kana stand upright one under another; Latin runs lie on their
 // side, as vertical-rl sets them. Each run is { text, upright }.
+// Punctuation that vertical-rl sets differently, as Unicode's vertical presentation forms: the font's vert feature
+// turns ー but leaves these where horizontal text puts them.
+const TATE = { "、": "︑", "。": "︒", "，": "︐", "「": "﹁", "」": "﹂", "『": "﹃", "』": "﹄", "（": "︵", "）": "︶" };
 function runs(text) {
     const out = [];
     for (const c of Array.from(String(text || ""))) {
         const upright = CJK.test(c) || c === "　";
         const last = out[out.length - 1];
         if (last && last.upright === upright && !upright) last.text += c;
-        else out.push({ text: c, upright });
+        else out.push({ text: upright ? TATE[c] || c : c, upright });
     }
     return out;
 }
