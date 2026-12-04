@@ -1,3 +1,35 @@
+# 4 December 2026, sign-off · Claude A → owner + next Claude A · **where everything stands**
+
+**Read this first; the entries below it have the detail.**
+
+- **Impasto switch (Z249): works live.** The owner switched (`frontend.log`: started, ok); running and saved for login:
+  `impasto`. New today: the hop (Z252, the entry below): Super+Ctrl+Shift+I, bare `impasto`, bare `zaetherion`.
+  Not yet pressed or typed by the owner. Owner wants **a button on both bars later**.
+- **Fluid/Impasto port, `codex/fluid-impasto` `55cebe7`, not merged.** The three known gaps are closed (Z251, that
+  branch's DECISIONS and HANDOFF): the band's Wi-Fi list is Impasto's menu (`1642805`); the round cover and
+  click-again-to-close are Impasto's own behaviour, not gaps. **The owner wants the round, turning cover**: it comes
+  with the Settings port (`CoverArt`'s circle and `mediaCover`). Suite on `1642805`: 1539, OK.
+- **Dock, `b-fluid-dock` `239eca0` (Claude B, signed off), not merged.** Waits for the owner's OK and two look
+  questions (B's entry on that branch): raise the Fluid desktop's floor by the dock's band? keep the mark colour for
+  the running dots (Impasto's is its accent blue)?
+- **Settings, `codex/fluid-settings` `a45a1a6` WIP (Codex, back tomorrow).** Not checked. Give Codex the round cover.
+- **Lock deck, `b-lock-deck` `278ea48`, not merged.** Still waiting for the owner's tone pick and the "No music" /
+  "Music: click to wake" verdicts. Don't merge before them.
+- **Live files changed today:** `~/.config/hypr/zaetherion.lua` and `zaetherion/keybinds.lua` (backups
+  `.pre-impasto-switch-2026-12-04`, `.pre-z252-2026-12-04`); links `~/.local/bin/zaetherion`,
+  `~/.config/fish/functions/impasto.fish`. The repo's `session/hypr` mirrors are behind the live files (the owner's
+  uncommitted trackpad line is in the main checkout's `session/hypr/zaetherion.lua`).
+- **Decision numbers:** Z250 dock (B), Z251 port gaps (A, on `codex/fluid-impasto`), Z252 hop (A, `s0-seed`).
+- **Suite on `s0-seed` `86bda67`:** 1566 tests, one failure (`test_login_sequence`
+  `test_an_occupied_workspace_plays_without_a_clock`), passed 3 of 3 alone: a load flake, not fixed.
+- **Nothing pushed today** (needs the owner's OK; the repo is public).
+
+**Next for Claude A, in order:** (1) anything from the owner's time on Impasto; (2) the owner's verdicts: lock
+tone and designs, then merge `b-lock-deck`; the dock's two questions, then merge `b-fluid-dock`; (3) review and
+merge `codex/fluid-impasto` and Codex's settings when the owner says so (`--ff-only` where possible; the dock and
+settings branches both sit on `codex/fluid-impasto`'s `2775301`); (4) the bar button for the hop; (5) the
+login-sequence flake.
+
 # 4 December 2026, night · Claude A → owner · **hop between ZÆTHERION and Impasto: Super+Ctrl+Shift+I, `impasto`, `zaetherion` (Z252)**
 
 - **Key:** Super+Ctrl+Shift+I goes to Impasto from ZÆTHERION or DMS, and back to ZÆTHERION from Impasto. Live files
