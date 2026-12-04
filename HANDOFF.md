@@ -1,5 +1,19 @@
 # 1–2 December 2026 · Claude A (with Astra's fixes) → owner · Impasto Fluid slice
 
+**4 Dec · Owner → Claude A · the glance only from the clock.** The owner: the glance (the card with the track and
+the big time) should open only "on clicking on the clock widget or hovering for a longer time on the clock, since we
+should be able to interact with the tray, media, workspaces". Before, any 80 ms hover anywhere on the island opened
+it, over the tray and the workspaces too.
+- Now only the time opens it: a 600 ms rest on it, or a click (at once). This is Impasto's own rule, where a side under
+  the pointer holds the glance off.
+- A click anywhere else on the island still opens the controls. Leaving the island still closes the glance after
+  260 ms.
+- Code: `RestBand.qml` (`restClock`: HoverHandler + TapHandler, `clockHovered`, `clockClicked`) and `Island.qml`
+  (`dwell` 600 ms, started from the clock only).
+- Checks in `tools/fluid-impasto/Capture.qml`: a short pass opens nothing, a longer rest does, resting on the tray
+  never does, a click opens it at once, and it leaves with the pointer. The controls checks now click beside the time.
+  Preview check FLUID_DONE. Suite: `Ran 1539 tests in 248.818s on 6 workers`, OK.
+
 **3 Dec · Owner → all · the Fluid lock gets a new look: "poster and deck"** (the owner: "THIS COULD BE AN INSANE LOCK
 SCREEN FOR ZAETHERION"). The full spec, with numbers, is in `docs/design/lock-deck/README.md`. It also has the
 reference HTML and the live canvas link (https://claude.ai/artifact/T69D94H4goMMsZh6mQacEj).

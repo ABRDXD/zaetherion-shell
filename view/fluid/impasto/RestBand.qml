@@ -25,6 +25,10 @@ Item {
     required property date now
     // A tray item's right click asks for its menu (TrayService.open); the island shows it.
     signal trayMenu(string id)
+    // Only the time opens the glance (IslandRest: a side under the pointer holds it off), so the workspaces, media
+    // and tray stay usable under the pointer. The island dwells on clockHovered; a click opens it at once.
+    readonly property bool clockHovered: clockHover.hovered
+    signal clockClicked()
     readonly property var player: host.media.active
     readonly property bool playing: !!player?.playing
     // CavaService.values and .level, from the leased spectrum; flat while paused or reduced.
@@ -57,6 +61,14 @@ Item {
             sweepDuration: Motion.impastoSweep
             Cover { anchors.centerIn: parent; width: 20; height: width; round: true } // scale: round(capsule × 0.62)
         }
+    }
+    // Pointer handlers, not a MouseArea: a MouseArea's grab on the click hid the pointer's leaving from the island.
+    Item {
+        objectName: "restClock"
+        anchors.centerIn: parent
+        width: time.implicitWidth + 24; height: parent.height // scale: 12 px either side of the time
+        HoverHandler { id: clockHover; cursorShape: Qt.PointingHandCursor }
+        TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: rest.clockClicked() }
     }
     Text { id: time; anchors.centerIn: parent; text: Qt.formatTime(rest.now, "HH:mm"); font.family: FluidTokens.sans; font.pixelSize: 14; font.weight: Font.DemiBold; color: FluidTokens.widgetText } // scale: native Impasto face typography
     // The track as an activity either side of the time: mark leading, figure trailing (IslandRest Segment).

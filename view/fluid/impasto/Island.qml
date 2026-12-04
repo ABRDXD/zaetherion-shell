@@ -111,7 +111,7 @@ FocusScope {
     function checkLanded() {
         if (!landing || !settled || expanded) return
         landing = false
-        if (pointer.hovered && !held) dwell.restart()
+        if (restBand.clockHovered && !held) dwell.restart()
     }
     onSettledChanged: checkLanded()
     Connections {
@@ -125,7 +125,8 @@ FocusScope {
     }
     Activity { name: "island.morph"; running: widthRun.running || heightRun.running || radiusRun.running }
     Activity { name: "island.fade"; running: restRun.running || fieldRun.running || controlsRun.running || sessionRun.running || menuRun.running }
-    Timer { id: dwell; interval: 80; onTriggered: if (!island.held && !island.expanded && !island.landing && island.shows === "" && pointer.hovered) island.glance = true }
+    // The glance waits for a longer rest on the clock (owner, 4 Dec), so a pass over the island to the tray opens nothing.
+    Timer { id: dwell; interval: 600; onTriggered: if (!island.held && !island.expanded && !island.landing && island.shows === "" && restBand.clockHovered) island.glance = true } // scale: a deliberate hover
     Timer { id: grace; interval: 260; onTriggered: if (!pointer.hovered) island.glance = false }
 
     // Soft, small shadow cast straight down from the attached black band.
@@ -179,7 +180,7 @@ FocusScope {
         HoverHandler {
             id: pointer
             onHoveredChanged: {
-                if (hovered) { grace.stop(); if (!island.held) dwell.restart() }
+                if (hovered) grace.stop()
                 else { dwell.stop(); grace.restart(); island.held = false }
             }
         }
@@ -220,7 +221,13 @@ FocusScope {
                 opacity: island.expanded || island.glance || island.shows !== "" ? 0 : 1
                 visible: opacity > 0
                 Tween on opacity { NumberAnimation { id: restRun; duration: Motion.impastoRestFade; easing.type: Motion.impastoEasing } }
-                RestBand { anchors.fill: parent; host: island.host; now: island.now; onTrayMenu: id => island.trayMenuRequested(id) }
+                RestBand {
+                    id: restBand
+                    anchors.fill: parent; host: island.host; now: island.now
+                    onTrayMenu: id => island.trayMenuRequested(id)
+                    onClockHoveredChanged: if (clockHovered && !island.held) dwell.restart(); else if (!clockHovered) dwell.stop()
+                    onClockClicked: if (!island.expanded && island.shows === "") { dwell.stop(); island.glance = true }
+                }
             }
             Loader {
                 id: noticeLayer
