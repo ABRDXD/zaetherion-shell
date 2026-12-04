@@ -170,6 +170,11 @@ Item {
         // 01 TIME. The hours: a window onto the sharp cover, with a soft shadow.
         readonly property real hoursBaseline: 574 // scale: the design's shared baseline (40 + half-leading + ascent at 700 px)
         readonly property real hoursWeight: Deck.weight(root.now.getHours() * 60 + root.now.getMinutes())
+        // The hours' width changes with the weight through the day ("09" at its heaviest reaches about x 950), so the
+        // lens grows to cover them and the minutes stand off by the design's gap (as at 21:30), never nearer than x 812.
+        // The last figure's letter spacing is added back: Qt takes it off the width, but the ink still reaches there.
+        readonly property real hoursRight: hoursText.x + hoursText.implicitWidth - hoursText.font.letterSpacing
+        readonly property real besideShift: Math.max(0, hoursRight + 84 - 812) // scale: the design's gap, and its minutes' x
         component Figures: Text {
             textFormat: Text.PlainText
             color: root.ink.white
@@ -187,9 +192,10 @@ Item {
                 layer.enabled: root.gpu
                 layer.effect: LockDeckMask { maskSource: hoursMask }
                 Image {
-                    x: -20; y: -40; width: 820; height: 820 // scale: the design's lens
+                    readonly property real side: Math.max(820, sheet.hoursRight + 40) // scale: the design's lens, or past the hours
+                    x: -20; y: -40; width: side; height: side // scale: the design's lens corner
                     source: root.cover
-                    sourceSize: Qt.size(820, 820) // scale: sharp at the lens size
+                    sourceSize: Qt.size(side, side) // scale: sharp at the lens size
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
                 }
@@ -201,6 +207,7 @@ Item {
             visible: !root.gpu // without shaders, plain white hours
             layer.enabled: root.gpu
             Figures {
+                id: hoursText
                 objectName: "deckHours"
                 x: 40; y: sheet.hoursBaseline - baselineOffset // scale: the design's padding
                 text: Qt.formatTime(root.now, "HH")
@@ -211,7 +218,7 @@ Item {
             }
         }
         Figures {
-            x: 812; y: sheet.hoursBaseline - baselineOffset // scale: the design's minutes
+            x: 812 + sheet.besideShift; y: sheet.hoursBaseline - baselineOffset // scale: the design's minutes
             text: Qt.formatTime(root.now, "mm")
             font.pixelSize: 260 // scale: the design's minutes
             font.letterSpacing: -15.6 // scale: −0.06em
@@ -220,12 +227,12 @@ Item {
         }
         Rectangle {
             objectName: "deckSeconds"
-            x: 826; y: 604; width: 236; height: 2 // scale: the seconds line
+            x: 826 + sheet.besideShift; y: 604; width: 236; height: 2 // scale: the seconds line
             color: Qt.alpha(root.ink.white, 0.2) // scale: the design's unfilled line
             Rectangle { width: parent.width * root.second; height: parent.height; color: root.ink.white }
         }
         Figures {
-            x: 826; y: 366 - height // scale: 14 px above the minutes
+            x: 826 + sheet.besideShift; y: 366 - height // scale: 14 px above the minutes
             text: "01 — " + Qt.formatDate(root.now, "dddd d MMMM")
             font.pixelSize: 14 // scale: the design's date line
             font.letterSpacing: 0.14 // scale: 0.01em
