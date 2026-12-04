@@ -19,6 +19,7 @@ import qs.view.fluid
 import qs.view.ui
 import qs.view.strata
 import "../fluid/impasto/Session.js" as Session
+import "Deck.js" as Deck
 
 Rectangle {
     id: root
@@ -38,7 +39,7 @@ Rectangle {
     clip: true
     // The deck is monochrome (owner, 3 Dec): the whole face goes grey while it shows.
     layer.enabled: !!root.track && GraphicsInfo.api !== GraphicsInfo.Software
-    layer.effect: LockDeckTone {}
+    layer.effect: LockDeckTone { tone: Deck.tone(FluidTokens.deckTone) }
 
     function wake() { roused = true }
     function rest() { roused = false; armed = ""; disarm.stop() }

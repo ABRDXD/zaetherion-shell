@@ -1,7 +1,7 @@
 import QtQuick.Effects
 
 // The lock deck's frost (docs/design/lock-deck, layer 3): what lies behind the type blurred by 64 px and darkened to
-// about 0.8, only through `maskSource` (seven soft ellipses round the hours, the minutes and the lyric).
+// about 0.8 (LockDeck sets the tone's), only through `maskSource` (seven soft ellipses round the hours, the minutes and the lyric).
 MultiEffect {
     blurEnabled: true
     blur: 1; blurMax: 64 // scale: the design's 64 px frost

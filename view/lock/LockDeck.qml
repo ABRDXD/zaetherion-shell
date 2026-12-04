@@ -34,6 +34,7 @@ Item {
     readonly property bool playing: track?.playing === true
     readonly property bool gpu: GraphicsInfo.api !== GraphicsInfo.Software
     readonly property var ink: FluidTokens.deck
+    readonly property var tone: Deck.tone(FluidTokens.deckTone)
     readonly property real fit: Math.min(width / 1920, height / 1080) // scale: the design's frame
 
     // The play position (lock.lyricClock) and the second hand, sampled while the deck shows.
@@ -52,7 +53,7 @@ Item {
     // The cover's brightness sets the scrim: 64 samples, averaged once per cover.
     // shortcut: a bilinear 8 × 8 sample, not a true mean; upgrade if a cover with fine bright detail reads wrong.
     property real luma: NaN
-    readonly property real scrim: Deck.scrimFor(luma)
+    readonly property real scrim: Deck.scrimFor(luma) * tone.scrim
     Canvas {
         id: meter
         width: 8; height: 8 // scale: the sample grid
@@ -101,7 +102,7 @@ Item {
                 scale: 2.2 // scale: driftA's rest
                 opacity: 0.6 // scale: without shaders only one copy, dimmed
                 source: root.cover
-                sourceSize: Qt.size(160, 160) // scale: decoded small; the zoom makes it soft (the design's light 10 px blur)
+                sourceSize: Qt.size(1600 / root.tone.blur, 1600 / root.tone.blur) // scale: decoded small, the zoom makes it soft: 160 px is the design's 10 px blur
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
             }
@@ -110,18 +111,19 @@ Item {
                 anchors.fill: parent
                 source: groundCover
                 ground: root.ink.ground
+                gain: root.tone.gain
                 a: Qt.vector4d(2.2 + 0.3 * root.driftA, 9 * Math.PI / 180 * root.driftA, 32 * root.driftA, 24 * root.driftA) // scale: driftA at 50%: scale 2.5, 9°, translate 4% 3%
                 b: Qt.vector4d(2.8 - 0.4 * root.driftB, -12 * Math.PI / 180 * root.driftB, -40 * root.driftB, 16 * root.driftB) // scale: driftB at 50%: scale 2.4, −12°, translate −5% 2%
             }
             Rectangle { anchors.fill: parent; color: root.ink.shade; opacity: root.scrim }
             Canvas {
-                // The darker edge: clear to 40%, then to 0.5 black at the corners (an ellipse about 30% 40%).
+                // The darker edge: clear to 40%, then to the tone's dark at the corners (an ellipse about 30% 40%).
                 anchors.fill: parent
                 onPaint: {
                     const ctx = getContext("2d")
                     ctx.save(); ctx.translate(576, 432); ctx.scale(1901 / 916, 1) // scale: farthest-corner ellipse from (30%, 40%)
                     const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 916) // scale: its vertical radius
-                    g.addColorStop(0.4, "transparent"); g.addColorStop(1, Qt.alpha(root.ink.shade, 0.5)) // scale: the design's edge
+                    g.addColorStop(0.4, "transparent"); g.addColorStop(1, Qt.alpha(root.ink.shade, root.tone.vignette))
                     ctx.fillStyle = g; ctx.fillRect(-1000, -600, 2000, 1200) // scale: past the frame
                     ctx.restore()
                 }
@@ -133,6 +135,16 @@ Item {
             anchors.fill: parent
             source: backdrop
             maskSource: frostMask
+            brightness: root.tone.frost - 1 // scale: brightness(frost) as an offset
+        }
+        // A plain dark under the type, for a tone whose ground runs to white: the frost alone can't hold white type.
+        Rectangle {
+            visible: root.gpu && root.tone.shade > 0
+            anchors.fill: parent
+            color: root.ink.shade
+            opacity: root.tone.shade
+            layer.enabled: visible
+            layer.effect: LockDeckMask { maskSource: frostMask }
         }
         Canvas {
             id: frostMask
@@ -155,7 +167,7 @@ Item {
             }
         }
         // 4. Grain.
-        LockGrain { visible: root.gpu; anchors.fill: parent; opacity: 0.09 } // scale: the design's 0.09 overlay (signed noise)
+        LockGrain { visible: root.gpu; anchors.fill: parent; opacity: root.tone.grain }
         // 5. Print marks: crop corners and a centre cross.
         Shape {
             anchors.fill: parent
@@ -198,6 +210,8 @@ Item {
                     sourceSize: Qt.size(side, side) // scale: sharp at the lens size
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
+                    layer.enabled: root.gpu && !!root.tone.lens
+                    layer.effect: LockDeckTone { tone: ({ curve: root.tone.lens, steps: false, ink: [0, 0, 0], paper: [1, 1, 1] }) }
                 }
             }
         }

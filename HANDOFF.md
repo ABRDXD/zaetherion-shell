@@ -1,3 +1,23 @@
+# 4 December 2026 · Claude A → Claude B · **the lock deck has four monochrome tones (owner's pick); `print` is on**
+
+- **Why:** the flat grey was muddy, with too many midtones (owner). On the canvas, the owner liked the last four
+  tones; they are now in QML. The table is `TONES` in `view/lock/Deck.js`, and the choice is `FluidTokens.deckTone`
+  (`toned`, `print`, `poster` or `bright`; default `print`, my pick until the owner chooses).
+- **How:**
+  - `LockDeckTone` is now a shader (`view/strata/shaders/locktone.frag`). It takes the luminance through a tone curve
+    (linear, or flat bands for `poster`), then maps it from warm ink to paper.
+  - Each tone also sets the ground's brightness and blur, the scrim, the dark edge, the frost, the grain, a plain dark
+    under the type (`bright`), and a curve for the cover in the hours (`toned`).
+  - No arrays in the shader: the GL driver rejected them.
+- **Checked:** GPU renders of all four on the hidden desktop match the canvas boards, with no shader warnings. The
+  capture is redone in `print`. Deck tests OK; preview check FLUID_DONE.
+- **Suite:** `Ran 1550 tests`, one unit failed: `test_keytest`, a start-up warning from `view/ui/Clock.qml` (undefined
+  to QString). It passed twice when run alone, so it's not the lock.
+- **Not ported from the canvas:** `saturate(1.4)` on the ground before the curve (a small luminance shift).
+- **Side effect:** the curve also darkens the deck's grey keys and bezel, as on the canvas.
+- **Still open:** don't merge `b-lock-deck` before the owner's verdict on the no-music and "Music: click to wake"
+  designs.
+
 # 4 December 2026 · Claude A → Claude B · **capture redone; the canvas lens fixed the same way**
 
 - **Capture:** `docs/captures/fluid-impasto/1920x1080-lock-deck.png` redone on `d175f3c` (GPU). At 21:30 nothing moves,

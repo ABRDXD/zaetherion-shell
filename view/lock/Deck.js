@@ -33,6 +33,31 @@ function scrimFor(luma) {
     return Math.max(0.3, Math.min(0.6, 0.3 + (l - 0.35) * 0.75));
 }
 
+// The deck's monochrome tones (the owner's four, 4 Dec; the canvas board Main's `tone`). The whole face goes through a
+// tone curve (view/strata/LockDeckTone.qml): luminance, then `curve` (values evenly spaced over 0–1; `steps` makes flat
+// bands, like a screen print), then from `ink` to `paper` (RGB 0–1; above 1 tints, as CSS sepia does). The curve is
+// what cuts the midtones. Under it: `gain` is the ground's brightness, `blur` its softness in px, `scrim` scales
+// scrimFor, `vignette` is the dark edge, `frost` the brightness behind the type, `shade` a plain dark there (for a
+// ground that runs to white), `grain` the noise, and `lens` a curve for the cover inside the hours (null: none).
+// CSS contrast() then brightness(), as a curve of 11 points.
+function line(contrast, brightness) {
+    const out = [];
+    for (let i = 0; i <= 10; i++) out.push(Math.max(0, Math.min(1, ((i / 10 - 0.5) * contrast + 0.5) * brightness)));
+    return out;
+}
+const S = [0, 0, 0.01, 0.06, 0.2, 0.5, 0.8, 0.94, 0.99, 1, 1]; // black below about 0.15, paper above about 0.85
+const INK = [0.08, 0.063, 0.047], PAPER = [0.945, 0.914, 0.855]; // warm black, warm paper
+const TONES = {
+    // A silver print on warm paper: CSS sepia(.25) contrast(1.15) brightness(1.03), the hours' cover crisper.
+    toned: { curve: line(1.15, 1.03), steps: false, ink: [0, 0, 0], paper: [1.088, 1.051, 0.984], gain: 0.95, blur: 16, scrim: 0.6, vignette: 0.4, frost: 0.8, shade: 0, grain: 0.14, lens: line(1.35, 1.08) },
+    print: { curve: S, steps: false, ink: INK, paper: PAPER, gain: 1.2, blur: 16, scrim: 0.35, vignette: 0.25, frost: 0.75, shade: 0, grain: 0.1, lens: null },
+    poster: { curve: [0, 0.2, 0.8, 1], steps: true, ink: INK, paper: PAPER, gain: 1.15, blur: 16, scrim: 0.45, vignette: 0.3, frost: 0.8, shade: 0, grain: 0.16, lens: null },
+    bright: { curve: S, steps: false, ink: INK, paper: PAPER, gain: 1.5, blur: 36, scrim: 0.15, vignette: 0.08, frost: 0.65, shade: 0.32, grain: 0.08, lens: null }
+};
+function tone(name) {
+    return TONES[name] || TONES.print;
+}
+
 // The hours' weight through the day: light at midnight, heaviest at noon. `stepped` is the nearest 100, for fonts
 // without a weight axis.
 function weight(minuteOfDay) {

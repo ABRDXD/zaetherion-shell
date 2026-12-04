@@ -36,6 +36,23 @@ class Deck(unittest.TestCase):
         self.assertAlmostEqual(run("scrimFor(0.55)"), 0.45)
         self.assertAlmostEqual(run("scrimFor(0.75)"), 0.6)
 
+    def test_tones_are_curves_the_shader_can_take(self):
+        got = run("['toned', 'print', 'poster', 'bright'].map(tone)")
+        for t in got:
+            for c in (t["curve"], t["lens"] or [0, 1]):
+                self.assertTrue(2 <= len(c) <= 12)  # locktone.frag takes 12 values
+                self.assertEqual(c, sorted(c))  # never inverts
+                self.assertTrue(all(0 <= v <= 1 for v in c))
+        self.assertEqual(run("tone('nope')"), run("tone('print')"))
+        self.assertTrue(run("tone('poster').steps"))
+
+    def test_line_is_css_contrast_then_brightness(self):
+        for got, want in zip(run("line(1, 1)"), [i / 10 for i in range(11)]):
+            self.assertAlmostEqual(got, want)
+        got = run("line(1.35, 1.08)")
+        self.assertEqual((got[0], got[1], got[10]), (0, 0, 1))  # clipped at both ends
+        self.assertAlmostEqual(got[5], 0.54)
+
     def test_hours_light_at_night_heavy_at_noon(self):
         self.assertEqual(run("[weight(0), weight(720), stepped(weight(0)), stepped(weight(720))]"), [300, 900, 300, 900])
         self.assertEqual(run("stepped(weight(21 * 60 + 30))"), 500)  # 300 + 600·sin(π·1290/1440) ≈ 493

@@ -1,7 +1,7 @@
 #version 440
 // The lock deck's ground (view/strata/LockGround.qml): the cover, zoomed far past recognition, twice. Copy A lies
 // over the ground colour; copy B turns the other way and is blended over it by difference at 0.55, then the whole is
-// darkened to 0.78. Each copy fills an 800 px box centred on `centre`, transformed as CSS `scale(s) rotate(r)
+// scaled by `gain` (the tone's ground brightness). Each copy fills an 800 px box centred on `centre`, transformed as CSS `scale(s) rotate(r)
 // translate(t)` about the box's centre: `a` and `b` are (s, r in radians, t.x, t.y in px).
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
@@ -14,6 +14,7 @@ layout(std140, binding = 0) uniform buf {
     vec4 a;
     vec4 b;
     vec4 ground;
+    float gain;
 };
 layout(binding = 1) uniform sampler2D source;
 
@@ -31,6 +32,6 @@ void main() {
     vec4 ca = copyOf(a, p);
     vec4 cb = copyOf(b, p);
     vec3 base = mix(ground.rgb, ca.rgb / max(ca.a, 1e-4), ca.a);
-    vec3 rgb = mix(base, abs(base - cb.rgb / max(cb.a, 1e-4)), 0.55 * cb.a) * 0.78;
+    vec3 rgb = mix(base, abs(base - cb.rgb / max(cb.a, 1e-4)), 0.55 * cb.a) * gain;
     fragColor = vec4(rgb, 1.0) * qt_Opacity;
 }
