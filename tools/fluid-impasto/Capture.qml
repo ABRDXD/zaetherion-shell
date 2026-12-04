@@ -69,6 +69,7 @@ Item {
             if (demo.mode === "motion" || demo.mode === "reduced" || demo.mode === "overdrive") {
                 startTime = Date.now(); frames.start(); cueNext(); return
             }
+            if (demo.mode.startsWith("dock")) { harness.poseDock(); return }
             if (demo.mode === "check") { harness.exercise(); return }
             shoot(scene, demo.mode, Qt.quit)
         }
@@ -610,10 +611,89 @@ Item {
                 host.keybinds.appsPressed()
                 check(edge.settled && !edge.panel, "reduced returns at once")
                 check(!host.media.holds("spectrum"), "reduced releases spectrum")
+                demo.docked = true
+            }],
+            // The dock (Z250), on the fixture's pins, apps and windows. Motion is still reduced from the step above.
+            [100, () => {
+                dock = find(scene, "dock")
+                check(dock.items.map(i => i.key).join() === "firefox,org.gnome.Nautilus,kitty,music", "the dock shows the core's pins in order, then running apps")
+                check(find(scene, "dockDots-firefox").shown === 2 && find(scene, "dockDots-music").shown === 1
+                      && !find(scene, "dockDots-kitty").visible, "a dot per window, none for a closed pin")
+                check(find(scene, "dockDivider").visible, "a divider between pinned and running apps")
+                const launches = calls(host.apps, "launch")
+                click(find(scene, "dock-kitty"))
+                check(calls(host.apps, "launch") === launches + 1 && last(host.apps.calls, 1).args[0] === "kitty", "a closed pin launches through the launcher")
+                const focuses = calls(host.workspaces, "focusWindow")
+                click(find(scene, "dock-firefox"))
+                check(calls(host.workspaces, "focusWindow") === focuses + 1 && last(host.workspaces.calls, 1).args[0] === "library"
+                      && last(host.workspaces.calls, 2).args[0] === "4", "a click on the app in front brings its next window, on its workspace")
+                const firefox = find(scene, "dock-firefox")
+                input.mouseMove(firefox, firefox.width / 2, firefox.height / 2, 0, Qt.NoButton, Qt.NoModifier)
+                check(dock.swell === 1 && Math.max(...dock.gains) > 0.6, "the icons under the pointer swell")
+                rightClick(find(scene, "dock-music"))
+            }],
+            [50, () => {
+                check(!!find(scene, "dockMenu") && !!find(scene, "dockWindow-album"), "a right click opens the app's menu with its windows")
+                const pins = dock.pins.length
+                click(find(scene, "dockMenu-pin"))
+                check(dock.pins.length === pins + 1 && last(dock.pins, 1) === "music" && !find(scene, "dockMenu"), "Keep in the dock pins it at the end and closes the menu")
+                rightClick(find(scene, "dock-firefox"))
+            }],
+            [50, () => {
+                const closes = calls(host.workspaces, "closeWindow")
+                click(find(scene, "dockMenu-close"))
+                check(calls(host.workspaces, "closeWindow") === closes + 2, "Close all windows closes each of them")
+                // Drag the browser two places on, with the lift instead of the swell so the grab point stays put.
+                dock.magnify = false
+                const from = dock.mapFromItem(find(scene, "dock-firefox"), dock.m.icon / 2, dock.m.icon / 2)
+                const moves = demo.core.dockCalls.length
+                input.mousePress(dock, from.x, from.y, Qt.LeftButton, Qt.NoModifier, 0)
+                for (let step = 1; step <= 8; step++) input.mouseMove(dock, from.x + step * 13, from.y, 0, Qt.LeftButton, Qt.NoModifier)
+                input.mouseRelease(dock, from.x + 104, from.y, Qt.LeftButton, Qt.NoModifier, 0)
+                check(demo.core.dockCalls.length === moves + 1 && last(demo.core.dockCalls, 1).join() === "dock.move,firefox,2"
+                      && dock.pins.join() === "org.gnome.Nautilus,kitty,firefox,music", "a drag reorders the pins and the core keeps the order")
+                dock.magnify = true
+                host.workspaces.windows = host.workspaces.windows.concat([{id:"film", title:"Film", appId:"music", workspaceId:"5", monitor:"fixture", focused:false, fullscreen:true}])
+                check(!dock.shown && !find(scene, "dockShelf").visible && find(scene, "dockHit").width === 0, "a fullscreen window on its screen sends the dock away")
+                host.workspaces.windows = host.workspaces.windows.filter(w => w.id !== "film")
+                check(dock.shown, "and it comes back when the window goes")
+                input.mouseMove(scene, 2, 2, 0, Qt.NoButton, Qt.NoModifier)
+                dock.autohide = true
+            }],
+            [400, () => {
+                check(dock.slide === 1 && find(scene, "dockShelf").y >= dock.height && find(scene, "dockSliver").height === dock.m.reveal, "autohide slides it off and leaves the edge strip")
+                input.mouseMove(dock, dock.width / 2, dock.height - 2, 0, Qt.NoButton, Qt.NoModifier)
+            }],
+            [50, () => {
+                check(dock.slide === 0, "the edge strip brings it back")
+                dock.autohide = false
+                const opened = edge.opened
+                click(find(scene, "dockLauncher"))
+                check(edge.opened !== opened, "the launcher button opens the island's launcher")
                 console.log("FLUID_DONE"); Qt.quit()
             }]
         ]
         next()
+    }
+    property var dock
+    function last(list, back) { return list[list.length - back] }
+    function calls(domain, method) { return domain.calls.filter(c => c.method === method).length }
+    function rightClick(item) { input.mouseClick(item, item.width / 2, item.height / 2, Qt.RightButton, Qt.NoModifier, 0) }
+    // The dock's captures: at rest, hovered, its menu, a drag held halfway, hidden (Z250).
+    function poseDock() {
+        Qt.callLater(() => {
+            const dock = find(scene, "dock")
+            const browser = find(scene, "dock-firefox")
+            const at = dock.mapFromItem(browser, browser.width / 2, browser.height / 2)
+            if (demo.mode === "dockhover") input.mouseMove(dock, at.x, at.y, 0, Qt.NoButton, Qt.NoModifier)
+            if (demo.mode === "dockmenu") rightClick(browser)
+            if (demo.mode === "dockdrag") {
+                input.mousePress(dock, at.x, at.y, Qt.LeftButton, Qt.NoModifier, 0)
+                for (let step = 1; step <= 6; step++) input.mouseMove(dock, at.x + step * 13, at.y - step, 0, Qt.LeftButton, Qt.NoModifier)
+            }
+            if (demo.mode === "dockhidden") dock.autohide = true
+        })
+        settle.start()
     }
     function click(item) { input.mouseClick(item, item.width / 2, item.height / 2, Qt.LeftButton, Qt.NoModifier, 0) }
     function next() { if (steps.length) { tick.interval = steps[0][0]; tick.start() } }
