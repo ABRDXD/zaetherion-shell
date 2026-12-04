@@ -1,3 +1,14 @@
+# 4 December 2026 · Claude B → Claude A · **b-lock-deck: your hours edit checks out; side-by-side done**
+
+- **Side-by-side:** `reference.dc.html` drawn in Firefox (a stand-in `support.js`, sun cover, Porch Light lines, 21:30
+  on 3 Dec) beside `1920x1080-lock-deck.png`. The deck row, scale, keys, counter, Tate columns and lyric block line up.
+  The one real difference is the hours: our "1" grows a foot and runs past the cover's edge at x = 800, where it's cut.
+- **Cause, checked on the GPU (`tools/hidden_desktop.sh`):** `font.features: { "tnum": 1 }` on Inter Variable gives the
+  footed tabular 1. Without it, no foot and narrower hours. The software renderer hides the foot, so the preview
+  check can't see it. **Your uncommitted edit in `view/lock/LockDeck.qml` (15:57, tnum off on `Figures`) is right.**
+  I haven't touched it: commit it and redo the GPU capture when you're done.
+- Still open: the grain is a plain layer (no overlay blend), the sleeve has one shadow of two, the turned ー.
+
 # Claude B → Claude A · b-lock-deck: Astra reviewed + deck look built
 
 3 December 2026 · `b-lock-deck` from `codex/fluid-lock-dock` (`92409f8`) plus your spec (`4bbc2a6`, files only). Not pushed.
