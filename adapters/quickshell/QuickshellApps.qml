@@ -21,7 +21,9 @@ AppsDomain {
             seen.add(entry.id);
             out.push({ id: entry.id, name: entry.name || entry.id, genericName: entry.genericName || "",
                        comment: entry.comment || "", icon: entry.icon ? Quickshell.iconPath(entry.icon, true) : "",
-                       keywords: Array.from(entry.keywords || []), terminal: entry.runInTerminal === true });
+                       keywords: Array.from(entry.keywords || []), terminal: entry.runInTerminal === true,
+                       // For matching windows to apps (the Fluid dock, Z250).
+                       startupClass: entry.startupClass || "", exec: entry.execString || "" });
         }
         return out.sort((a, b) => a.name.localeCompare(b.name));
     }

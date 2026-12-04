@@ -6,94 +6,150 @@
 // │   github.com/andreumassanet/impasto                                      │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
-// Adapted for ZÆTHERION, 2026-12-03: list the host's workspaces and launch a new window.
+// Adapted for ZÆTHERION, 2026-12-04 (Z250): Impasto's DockMenu line by line on Fluid's tokens; the rows' actions
+// come from Shelf.actions and go up to the dock, which knows the host.
 
 pragma ComponentBehavior: Bound
 import QtQuick
-import QtQuick.Controls.Basic
+import QtQuick.Layouts
+import qs.view.cues
 import qs.view.fluid
 import qs.view.ui
+import "Shelf.js" as Shelf
 
-FocusScope {
+// The app's windows by title, the focused one marked and each one's workspace, then the app's own actions.
+//
+// Drawn inside the dock's surface, not a new one: same-layer surfaces stack in creation order, so one created on
+// demand would cover the dock and take its clicks. While it is open the dock takes the whole screen, so a click
+// outside closes it. No keyboard focus, so no Escape: right-click, click outside, or choose an item.
+//
+// Fixed width: fitting the content would make the rows' width and the plate's depend on each other, and window
+// titles need eliding anyway.
+Item {
     id: root
-    required property var entry
-    signal dismissed()
-    signal windowChosen(var workspace)
-    signal launchRequested()
-    readonly property int inset: 6 // scale: upstream menu padding
-    implicitWidth: 250 // scale: fixed width keeps long window titles from moving the shelf
-    implicitHeight: rows.height + inset * 2 // scale: inset top and bottom
-    Component.onCompleted: (windows.itemAt(0) ?? launch).forceActiveFocus() // scale: keyboard starts on the first available action
-    Keys.onEscapePressed: dismissed()
+    required property var item
+    required property var m
+    signal windowChosen(var window)
+    signal actionChosen(string action)
+
+    readonly property var actions: Shelf.actions(item)
+
+    objectName: "dockMenu"
+    implicitWidth: m.menuWidth
+    implicitHeight: column.implicitHeight + 2 * m.menuPadding
+    width: implicitWidth
+    height: implicitHeight
+
+    // The dock's ground.
     Rectangle {
         anchors.fill: parent
-        radius: FluidTokens.controlRadius; color: Design.islandFill; border.color: Design.line
-        TapHandler {} // Keep presses on the menu's padding out of the outside-click handler.
+        radius: 12 // scale: Theme.radiusMedium
+        color: Design.islandFill
+        border.color: Design.line
+        border.width: 1
+        TapHandler {}  // presses on the plate's padding stay off the dock's outside-click
     }
-    component MenuRow: AbstractButton {
-        id: action
-        property bool current: false
-        property string workspace: ""
-        width: rows.width; height: 30 // scale: upstream menu row
-        Accessible.name: workspace ? text + ", " + qsTr("Workspace") + " " + workspace : text
-        hoverEnabled: true
-        background: Rectangle {
-            radius: FluidTokens.controlRadius
-            color: action.hovered ? Design.hover : Design.islandFill
-            border.color: Design.focused(action) ? FluidTokens.mark : color
-        }
-        contentItem: Item {
-            Rectangle {
-                x: FluidTokens.unit * 2 // scale: leading menu inset
-                anchors.verticalCenter: parent.verticalCenter
-                width: FluidTokens.unit; height: width; radius: width / 2 // scale: focused window dot
-                visible: action.current; color: FluidTokens.mark
-            }
-            Text {
-                anchors.left: parent.left; anchors.leftMargin: 20 // scale: title column past the dot
-                anchors.right: ws.left; anchors.rightMargin: FluidTokens.unit
-                anchors.verticalCenter: parent.verticalCenter
-                text: action.text; textFormat: Text.PlainText; elide: Text.ElideRight
-                font.family: FluidTokens.sans; font.pixelSize: FluidTokens.widgetBody
-                color: FluidTokens.widgetText
-            }
-            Text {
-                id: ws
-                anchors.right: parent.right; anchors.rightMargin: FluidTokens.controlRadius
-                anchors.verticalCenter: parent.verticalCenter
-                text: action.workspace
-                font.family: FluidTokens.sans; font.pixelSize: FluidTokens.widgetCaption
-                color: FluidTokens.widgetMuted
-            }
+
+    component Row: Rectangle {
+        id: row
+        property bool hot: mouse.containsMouse
+        signal chosen()
+        Layout.fillWidth: true
+        Layout.preferredHeight: root.m.menuRow
+        radius: FluidTokens.controlRadius
+        color: hot ? Design.hover : Qt.alpha(Design.hover, 0)
+        Behavior on color { ColorAnimation { duration: Motion.impastoFast } }
+        MouseArea {
+            id: mouse
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: row.chosen()
         }
     }
-    Column {
-        id: rows
-        anchors.centerIn: parent
-        width: parent.width - root.inset * 2 // scale: inset both sides
+
+    ColumnLayout {
+        id: column
+        anchors.fill: parent
+        anchors.margins: root.m.menuPadding
+        spacing: 0
+
+        // ── WINDOWS ─────────────────────────────────────────────────────────
         Repeater {
-            id: windows
-            model: root.entry?.windows ?? []
-            MenuRow {
+            model: root.item.windows
+            Row {
+                id: window
                 required property var modelData
                 objectName: "dockWindow-" + modelData.id
-                text: modelData.title
-                workspace: String(modelData.workspaceId)
-                current: modelData.focused === true
-                onClicked: root.windowChosen(modelData.workspaceId)
+                Accessible.role: Accessible.MenuItem
+                Accessible.name: modelData.title + ", workspace " + modelData.workspaceId
+                onChosen: root.windowChosen(modelData)
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: 8 // scale: Impasto's row inset
+                    anchors.rightMargin: 8 // scale: Impasto's row inset
+                    spacing: 8 // scale: Impasto's row spacing
+                    // Marks the focused window; the host's order carries no meaning.
+                    Rectangle {
+                        Layout.preferredWidth: root.m.dot
+                        Layout.preferredHeight: root.m.dot
+                        Layout.alignment: Qt.AlignVCenter
+                        radius: width / 2
+                        color: FluidTokens.mark
+                        opacity: window.modelData.front ? 1 : 0
+                    }
+                    Text {
+                        Layout.fillWidth: true
+                        text: window.modelData.title
+                        textFormat: Text.PlainText
+                        elide: Text.ElideRight
+                        font.family: FluidTokens.sans
+                        font.pixelSize: FluidTokens.widgetCaption
+                        color: FluidTokens.widgetText
+                    }
+                    // The window's workspace, since choosing it also switches workspace.
+                    Text {
+                        Layout.alignment: Qt.AlignVCenter
+                        text: window.modelData.workspaceId
+                        font.family: FluidTokens.iconFamily
+                        font.pixelSize: 10 // scale: Theme.fontSizeLabel
+                        color: FluidTokens.widgetMuted
+                    }
+                }
             }
         }
+
         Rectangle {
-            visible: !!root.entry?.windows.length && !!root.entry?.app
-            width: parent.width; height: 1 // scale: upstream hairline
+            Layout.fillWidth: true
+            Layout.preferredHeight: 1
+            Layout.topMargin: 5 // scale: Impasto's divider room
+            Layout.bottomMargin: 5 // scale: Impasto's divider room
+            visible: root.item.running && root.actions.length > 0
             color: Design.line
         }
-        MenuRow {
-            id: launch
-            visible: !!root.entry?.app
-            objectName: "dockMenuLaunch"
-            text: root.entry?.windows.length ? qsTr("New window") : qsTr("Open")
-            onClicked: root.launchRequested()
+
+        // ── APPLICATION ─────────────────────────────────────────────────────
+        Repeater {
+            model: root.actions
+            Row {
+                id: action
+                required property var modelData
+                objectName: "dockMenu-" + modelData.id
+                Accessible.role: Accessible.MenuItem
+                Accessible.name: modelData.label
+                onChosen: root.actionChosen(modelData.id)
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.left: parent.left
+                    // Aligned with the window titles, not the dots.
+                    anchors.leftMargin: 16 + root.m.dot // scale: the title column past the dot
+                    text: action.modelData.label
+                    font.family: FluidTokens.sans
+                    font.pixelSize: FluidTokens.widgetCaption
+                    // Closing can't be undone, so it turns red on hover instead of asking.
+                    color: action.modelData.warn && action.hot ? Design.readable(Design.danger, Design.islandFill) : FluidTokens.widgetText
+                }
+            }
         }
     }
 }

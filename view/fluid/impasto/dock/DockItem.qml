@@ -6,90 +6,190 @@
 // │   github.com/andreumassanet/impasto                                      │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
-// Adapted for ZÆTHERION, 2026-12-03: fixed pin order, host icons and window counts.
+// Adapted for ZÆTHERION, 2026-12-04 (Z250): Impasto's DockItem line by line on Fluid's tokens; the position comes
+// from the shelf (Dock.qml, Shelf.js), so the name label uses the same arithmetic. Bottom edge only.
 
 pragma ComponentBehavior: Bound
 import QtQuick
-import QtQuick.Controls.Basic
 import Quickshell
 import qs.view.cues
 import qs.view.fluid
 import qs.view.ui
+import "Shelf.js" as Shelf
 
-AbstractButton {
+// Magnifying, the icon swells with its neighbours as the dock works out; otherwise hovering lifts it slightly and
+// nothing else moves.
+Item {
     id: root
-    required property var entry
-    required property bool menuOpen
-    signal activated()
-    signal menuRequested()
-    signal launchRequested()
-    objectName: "dock-" + entry.key
-    text: entry.name
-    Accessible.name: text
-    width: 48; height: width // scale: reference dock icon slot
-    hoverEnabled: true
-    onClicked: activated()
-    Keys.onMenuPressed: menuRequested()
-    Keys.onPressed: event => {
-        if (event.key === Qt.Key_F10 && event.modifiers & Qt.ShiftModifier) {
-            menuRequested()
-            event.accepted = true
-        } else event.accepted = false
+    required property var modelData
+    required property int index
+    // The shelf this sits in, passed in rather than reached through parents.
+    required property Item capsule
+
+    readonly property var m: capsule.m
+    readonly property string key: modelData.key
+    readonly property bool running: modelData.running
+    readonly property bool active: modelData.active
+    // Only pinned apps can be reordered, and only among themselves.
+    readonly property bool movable: modelData.pinned && capsule.pinnedCount > 1
+    readonly property bool held: capsule.dragging === key
+    readonly property bool hovered: hover.hovered
+
+    // The menu draws outside the capsule and above the other icons, so the request goes up to the dock.
+    signal menuRequested(string key)
+    signal activated(var item)
+    signal launchRequested(var item)
+
+    objectName: "dock-" + key
+    Accessible.role: Accessible.Button
+    Accessible.name: modelData.name
+
+    readonly property int slot: index + (capsule.hasLauncher ? 1 : 0)
+    readonly property real along: capsule.alongOf(root.slot, Shelf.offsetOf(capsule.shape, capsule.shiftedOf(index)))
+
+    width: m.icon
+    height: m.icon
+    z: held ? 2 : (hovered ? 1 : 0)
+
+    // Dragging assigns x directly, which would break a plain binding, so the binding is separate and off while held.
+    Binding {
+        target: root
+        property: "x"
+        value: root.along
+        when: !drag.active
+        restoreMode: Binding.RestoreBindingOrValue
     }
-    TapHandler {
-        acceptedButtons: Qt.RightButton | Qt.MiddleButton
-        onTapped: (point, button) => button === Qt.RightButton ? root.menuRequested() : root.launchRequested()
+    y: m.padding
+
+    // The neighbours making room, and the held icon returning when the drop changes nothing.
+    Behavior on x {
+        enabled: !drag.active && root.capsule.swell === 0
+        NumberAnimation { duration: Motion.impastoMedium; easing.type: Motion.impastoEasing }
     }
-    background: Rectangle {
-        radius: FluidTokens.controlRadius
-        color: root.hovered ? Design.hover : Design.islandFill
-        border.color: Design.focused(root) ? FluidTokens.mark : color
-    }
-    contentItem: Item {
-        id: icon
-        scale: root.hovered ? 1.125 : 1 // scale: upstream dockLift
-        Tween on scale { scope: icon; NumberAnimation { duration: Motion.impastoFast; easing.type: Motion.impastoEasing } }
+
+    // ── ICON ────────────────────────────────────────────────────────────────
+    Item {
+        id: slot
+        width: root.m.icon
+        height: root.m.icon
+        scale: root.capsule.magnify ? root.capsule.scaleOf(root.slot) : (root.hovered || root.held ? root.m.lift : 1)
+        transformOrigin: root.capsule.magnify ? Item.Bottom : Item.Center
+        Behavior on scale {
+            enabled: !root.capsule.magnify
+            NumberAnimation { duration: Motion.impastoFast; easing.type: Motion.impastoEasing }
+        }
+
+        // Hover highlight, kept inside the gap between icons.
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: -3 // scale: Impasto's highlight, 3 px past the icon, inside the 8 px gap
+            radius: 12 // scale: Theme.radiusMedium
+            color: Design.hover
+            opacity: (root.hovered || root.held) && !root.capsule.magnify ? 1 : 0
+            visible: opacity > 0
+            Behavior on opacity { NumberAnimation { duration: Motion.impastoFast; easing.type: Motion.impastoEasing } }
+        }
+
+        // The entry's icon (already a path), else the icon theme's by the window's class, else the launcher mark.
+        readonly property string iconSource: root.modelData.icon
+            || (root.modelData.iconName ? Quickshell.iconPath(root.modelData.iconName, true) : "")
         Image {
             id: picture
-            anchors.fill: parent; anchors.margins: 1 // scale: upstream dockInset
-            readonly property string iconName: root.entry.app?.icon || ""
-            source: !iconName ? "" : /^(file:|image:|qrc:|\/)/.test(iconName) ? iconName : Quickshell.iconPath(iconName, true)
-            sourceSize: Qt.size(root.width * 2, root.height * 2) // scale: HiDPI and hover lift
+            anchors.fill: parent
+            anchors.margins: root.m.inset
+            source: slot.iconSource
+            sourceSize: Qt.size(root.m.icon * 2, root.m.icon * 2) // scale: twice the icon, for the swell
             fillMode: Image.PreserveAspectFit
+            smooth: true
             asynchronous: true
+            visible: slot.iconSource !== "" && status === Image.Ready
         }
         Text {
             anchors.centerIn: parent
-            visible: picture.status !== Image.Ready
-            font.family: FluidTokens.iconFamily; font.pixelSize: FluidTokens.widgetReading
-            color: FluidTokens.widgetMuted
+            visible: !picture.visible
             text: "󰀻"
+            font.family: FluidTokens.iconFamily
+            font.pixelSize: Math.round((root.m.icon - 2 * root.m.inset) * 0.6) // scale: Impasto's mark, 60 % of the icon
+            color: FluidTokens.widgetMuted
         }
     }
+
+    // ── RUNNING INDICATOR ───────────────────────────────────────────────────
+    //
+    // A dot per window, up to three, so the count reads at a glance: the mark for the focused app, muted for one
+    // running but not focused. Centred between the drawn icon and the rim on the screen-edge side.
     Row {
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.top: parent.bottom
-        spacing: 3 // scale: one less than dot diameter
+        id: dots
+        readonly property int shown: Math.min(3, root.modelData.windows.length) // scale: at most three dots
+        readonly property real room: root.m.padding + root.m.inset
+        objectName: "dockDots-" + root.key
+        spacing: root.m.dot - 1 // scale: Impasto's, one less than a dot
+        x: (root.width - width) / 2
+        y: root.height - root.m.inset + (room - height) / 2
+        opacity: root.running ? 1 : 0
+        visible: opacity > 0
+        Behavior on opacity { NumberAnimation { duration: Motion.impastoMedium; easing.type: Motion.impastoEasing } }
         Repeater {
-            model: Math.min(3, root.entry.windows.length) // scale: at most three dots
+            model: dots.shown
             Rectangle {
-                width: FluidTokens.unit; height: width; radius: width / 2 // scale: round indicator
-                color: root.entry.windows.some(w => w.focused) ? FluidTokens.mark : FluidTokens.widgetMuted
+                width: root.m.dot
+                height: root.m.dot
+                radius: width / 2
+                color: root.active ? FluidTokens.mark : FluidTokens.widgetMuted
+                Behavior on color { ColorAnimation { duration: Motion.impastoFast } }
             }
         }
     }
-    Rectangle {
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.top; anchors.bottomMargin: FluidTokens.street
-        visible: !root.menuOpen && (root.hovered || Design.focused(root))
-        width: label.width + FluidTokens.gap
-        height: Design.minHit
-        color: Design.islandFill; radius: FluidTokens.controlRadius
-        Text {
-            id: label; anchors.centerIn: parent
-            text: root.text; textFormat: Text.PlainText
-            font.family: FluidTokens.sans; font.pixelSize: FluidTokens.widgetBody
-            color: FluidTokens.widgetText
+
+    // ── INPUT ───────────────────────────────────────────────────────────────
+
+    // The grown icon and half the gap either side answer the pointer, so swollen icons leave no dead space between
+    // them; across the dock it reaches up by the growth.
+    containmentMask: Item {
+        readonly property real span: root.m.icon * slot.scale + root.m.gap
+        readonly property real grown: root.m.icon * Math.max(0, slot.scale - 1)
+        parent: root
+        x: (root.width - span) / 2
+        y: -root.m.padding - grown
+        width: span
+        height: root.m.thickness + grown
+    }
+
+    HoverHandler {
+        id: hover
+        cursorShape: root.held ? Qt.ClosedHandCursor : Qt.PointingHandCursor
+        // The next item can be entered before this one is left, so only clear the hover if it still points here.
+        onHoveredChanged: {
+            if (hover.hovered) root.capsule.hoveredIndex = root.index;
+            else if (root.capsule.hoveredIndex === root.index) root.capsule.hoveredIndex = -1;
         }
     }
+
+    TapHandler {
+        acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
+        // A drag takes the grab, so a press that moved never arrives as a tap.
+        onSingleTapped: (point, button) => {
+            if (button === Qt.RightButton) root.menuRequested(root.key);
+            else if (button === Qt.MiddleButton) root.launchRequested(root.modelData);
+            else root.activated(root.modelData);
+        }
+    }
+
+    DragHandler {
+        id: drag
+        enabled: root.movable
+        target: root
+        // Along the dock only.
+        yAxis.enabled: false
+        xAxis.minimum: 0
+        xAxis.maximum: Math.max(0, root.capsule.width - root.width)
+        onActiveChanged: {
+            if (drag.active) root.capsule.beginDrag(root.key, root.index);
+            else root.capsule.endDrag();
+        }
+    }
+
+    // Tracked live while dragging, so the others make room; the position rather than the handler's translation,
+    // because the drop reads the position. Sent only on the drop.
+    onXChanged: if (drag.active) capsule.dropAt = Shelf.slotAt(capsule.shape, x + m.icon / 2)
 }
