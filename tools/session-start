@@ -25,7 +25,13 @@ QUIET=$STATE/dms-quiet
 # This session is DMS-backed in every case, so our view's entry is always the DMS one. Unset, the core would start
 # shell.qml, whose Serpantinum adapter starts Serpantinum's whole shell (Z240, 26 Nov).
 export FART_VIEW_ENTRY="$ROOT/shell-dms.qml"
-if [ "$(python3 -I "$ROOT/tools/frontend" saved 2>/dev/null)" = dms ]; then
+FRONTEND=$(python3 -I "$ROOT/tools/frontend" saved 2>/dev/null)
+if [ "$FRONTEND" = impasto ]; then
+    # Impasto's own shell (tools/frontend impasto, Z249): no DMS and no view of ours; the core runs without them.
+    # Hyprland has already loaded Impasto's keys (~/.config/hypr/zaetherion.lua reads the same choice).
+    export FART_FRONTEND=impasto FART_SUPERVISE=none
+    say "frontend: Impasto's own (tools/frontend impasto); bar, notifications and lock are Impasto's"
+elif [ "$FRONTEND" = dms ]; then
     # The owner switched to DMS's own frontend (tools/frontend, Z240); it holds across logins until switched back.
     export FART_FRONTEND=dms
     say "frontend: DMS's own (tools/frontend dms); notifications, bar and lock are DMS's"
@@ -44,13 +50,17 @@ export FART_LAUNCHER_SHORTCUT=1
 # The session's locker (docs/LOCK.md §6): ZÆTHERION's when tools/lock_switch.py has pointed DMS's custom lock command
 # at it, DMS's otherwise. Read from that one setting so the two always agree: DMS running `zaetherion lock` while the
 # core used DMS's lock would ask DMS again, without end.
-if python3 "$ROOT/tools/lock_switch.py" is-on >/dev/null 2>&1; then
+# On Impasto the lock is Impasto's: the core must not take it.
+if [ "$FRONTEND" != impasto ] && python3 "$ROOT/tools/lock_switch.py" is-on >/dev/null 2>&1; then
     export FART_LOCK=own
     say "lock: ZÆTHERION's (DMS's custom lock command points at it)"
 fi
 # The login sequence (Z55) plays once, for the first view after this login: it takes this marker.
 mkdir -p "$LOG_DIR" && echo login >"$LOG_DIR/arrival"
 "$ROOT/zaetherion" start >>"$LOG" 2>&1 || say "core did not start"
+if [ "$FRONTEND" = impasto ]; then
+    python3 -I "$ROOT/tools/frontend" start-impasto >>"$LOG" 2>&1 || say "Impasto's shell did not start"
+fi
 
 # The core (fartd) supervises DMS itself (FART_SUPERVISE=dms, set by `zaetherion start`): it starts it,
 # restarts it with backoff, and ends it with the compositor. This script only waits for the session to end.

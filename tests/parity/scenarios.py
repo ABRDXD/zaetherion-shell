@@ -743,6 +743,12 @@ def satellite_spawn_frontend_dms(core, rec):
     rec.equal("view still absent", peer.request("status")["view"]["state"], "absent")
 
 
+@scenario("2a", ops=("timer.start",), env={"PATH": FAKE_PATH, "FART_FRONTEND": "impasto"})
+def satellite_spawn_frontend_impasto(core, rec):
+    # Z249: under FART_FRONTEND=impasto, Impasto's own frontend runs: the same.
+    satellite_spawn_frontend_dms(core, rec)
+
+
 @scenario("2a", ops=("cmd.run",),
           env={"PATH": FAKE_PATH, "FAKE_VIEW_SEND": json.dumps([["cmd.run", {"line": "go media"}]])})
 def view_command_via_key(core, rec):

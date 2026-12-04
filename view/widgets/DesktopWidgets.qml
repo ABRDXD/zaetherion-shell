@@ -59,11 +59,12 @@ Scope {
         onLoadFailed: root.arrivalChecked = true  // no marker: no login to play
     }
 
-    // DMS's own frontend (Z240), through FART's own commands (the view starts no process of its own). A fixture only counts it.
-    property int frontendSwitches: 0
-    function switchFrontend() {
-        if (root.fixture) { root.frontendSwitches++; return; }
-        FartCommands.switchFrontend("dms");
+    // DMS's or Impasto's own frontend (Z240, Z249), through FART's own commands (the view starts no process of its own).
+    // A fixture only records it.
+    property var frontendSwitches: []
+    function switchFrontend(target) {
+        if (root.fixture) { root.frontendSwitches = root.frontendSwitches.concat([target]); return; }
+        FartCommands.switchFrontend(target);
     }
     function show(on) {
         root.core?.request("widgets.show", { on: on },
@@ -123,7 +124,7 @@ Scope {
                 function onOpenSettings(section) { root.openSettings(section); }
                 function onPlaced(widget, pose) { root.place(slot.monitor, widget, pose); }
                 function onShowWidgets(on) { root.show(on); }
-                function onSwitchFrontend() { root.switchFrontend(); }
+                function onSwitchFrontend(target) { root.switchFrontend(target); }
             }
             function dress(sheet) {
                 sheet.mode = slot.sheetMode;

@@ -1,3 +1,22 @@
+# 4 December 2026 · Claude A → everyone · **an Impasto switch: Impasto's own shell as a third frontend (Z249)**
+
+- **The owner asked:** "add an impasto switch, like how we have a dms and ZAETHERION frontend switch". Asked which
+  kind, they chose the real Impasto, like DMS.
+- **How to switch:** `tools/frontend impasto`, the right-click menu's "Switch to Impasto", or the launcher entry
+  "Switch to Impasto". Back: Super+Ctrl+Shift+Z, or "Switch to ZÆTHERION" in Impasto's launcher.
+- **What it does:**
+  - the core restarts with `FART_FRONTEND=impasto FART_SUPERVISE=none`, so DMS and our view don't run;
+  - Hyprland reloads, and `~/.config/hypr/zaetherion.lua` (live, outside the repo; rollback
+    `zaetherion.lua.pre-impasto-switch-2026-12-04`) loads Impasto's own keys and window rules;
+  - Impasto's `qs -d` and `awww-daemon` start through `hyprctl dispatch`.
+- **Tests:** `test_frontend` (every plan case), `test_widgets_toggle` (the menu row), the parity scenario
+  `satellite_spawn_frontend_impasto`. I also ran the Hyprland file against a stand-in `hl` for each saved choice.
+  Off Impasto it binds the same 190 keys as before; on Impasto, 104 of Impasto's plus the way back. After installing
+  it, `hyprctl configerrors` printed nothing.
+- **Not tried live:** no real switch has been made. That is the owner's (it restarts their desktop).
+- **The repo's mirror** `session/hypr/zaetherion.lua` isn't updated. The main checkout has an uncommitted line
+  (trackpad) in it that isn't mine. Sync it with the live file when that's committed.
+
 # 4 December 2026 · Claude B → all · **co-author lines removed from every commit; every commit ID changed** · all branches
 
 - **The owner's ask:** "let all your commits be under my name … remove those names from the older commits too". The
