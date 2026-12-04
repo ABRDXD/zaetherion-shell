@@ -44,7 +44,9 @@ FocusScope {
     // From a piece on the band (activate): a module's card (volume, battery, notifications), wifi, or the player.
     property string page: ""
     readonly property bool card: ["volume", "battery", "notifications"].includes(page)
-    onControlsOpenChanged: if (!controlsOpen) page = ""
+    // The page came from a piece on the band (activate), not the board: the Wi-Fi list then has no tabs or back.
+    property bool fromBand: false
+    onControlsOpenChanged: if (!controlsOpen) { page = ""; fromBand = false }
     // The board's sliders and the pages read leased data (as Devices does), held for as long as the controls are.
     HostLease { domain: island.host.audio; feature: "mixer"; active: island.controlsOpen }
     HostLease { domain: island.host.power; feature: "brightness"; active: island.controlsOpen }
@@ -54,7 +56,7 @@ FocusScope {
         if (page === "power") return Detail.page([host.power.profiles.length]);
         if (page === "sound") return Detail.tabs + Detail.page([1, audio.streams.length, audio.outputs.length, audio.inputs.length]);
         if (page === "microphone") return Detail.page([1, Math.max(1, audio.inputs.length)]);
-        if (page === "wifi" || page === "bluetooth") return Detail.listHeight + Detail.tabs;
+        if (page === "wifi" || page === "bluetooth") return Detail.listHeight + (fromBand ? 0 : Detail.tabs);
         // ModuleService.openSize: a card is as tall as its rows (AudioService.cardRows for the volume).
         if (page === "volume") return Detail.cardHeight(2 + (audio.streams.length > 0 ? 1 + audio.streams.length : 0)
                                                         + (audio.outputs.length > 1 ? 1 + audio.outputs.length : 0), 0);
@@ -119,7 +121,7 @@ FocusScope {
     function activate(id) {
         const target = modulePages[id] ?? ""
         if (controlsOpen && page === target) { controlsOpen = false; return }
-        opened = false; controlsOpen = true; page = target
+        opened = false; controlsOpen = true; page = target; fromBand = true
     }
     // DynamicIsland's hover is the island's own: at rest the time and its activity sides (RestBand.middleHovered),
     // never the sides beside it; once the glance is open, the glance.
@@ -296,7 +298,7 @@ FocusScope {
             Component {
                 id: wifiPage
                 NetworkDetail {
-                    network: island.host.network; onBack: island.page = ""; onPageRequested: page => island.page = page
+                    network: island.host.network; backable: !island.fromBand; onBack: island.page = ""; onPageRequested: page => island.page = page
                     onSettingsRequested: section => { island.controlsOpen = false; island.settingsRequested(section) }
                 }
             }

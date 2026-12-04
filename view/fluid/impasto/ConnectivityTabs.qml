@@ -27,6 +27,7 @@ SegmentedControl {
     // For the page's own key handler: true when the key was used. Digits 1-9 call `activate` with the row's
     // index; Tab and Shift+Tab step through the tabs.
     function handle(event, activate): bool {
+        if (!visible) return false;
         if (activate && event.key >= Qt.Key_1 && event.key <= Qt.Key_9) { activate(event.key - Qt.Key_1); return true; }
         const step = event.key === Qt.Key_Tab ? 1 : event.key === Qt.Key_Backtab ? -1 : 0;
         if (step === 0) return false;

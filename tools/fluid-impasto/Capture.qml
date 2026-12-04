@@ -231,7 +231,15 @@ Item {
                 check(host.notifications.calls.filter(c => c.method === "dismiss").length === before + 2, "Clear dismisses every kept one")
                 edge.activate("network")
                 check(edge.page === "wifi", "the network piece opens the Wi-Fi list (DetailFace's menu)")
+            }],
+            [450, () => {
+                // DetailFace: NetworkDetail { backable: false }, at ModuleService.openSize's 420 × 500.
+                check(edge.settled && edge.body.width === 420 && edge.body.height === 500 + 8, "the band's Wi-Fi list is Impasto's menu size, no tabs")
+                check(!find(edge.body, "tab-wifi")?.visible && !find(edge.body, "detailBack")?.visible, "the band's Wi-Fi list has no tabs or back arrow")
+                input.keyClick(Qt.Key_Tab, Qt.NoModifier, 0)
+                check(edge.page === "wifi", "Tab doesn't switch the band's Wi-Fi list to another page")
                 input.keyClick(Qt.Key_Escape, Qt.NoModifier, 0)
+                check(!edge.controlsOpen, "Escape still closes the band's Wi-Fi list after a Tab")
             }],
             [500, () => {
                 const media = find(edge.body, "chip-media")

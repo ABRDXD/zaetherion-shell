@@ -22,6 +22,8 @@ import "Connectivity.js" as Connectivity
 ColumnLayout {
     id: root
     required property NetworkDomain network
+    // From the band (DetailFace's menu) there is no panel to go back or switch to: no tabs, no back arrow.
+    property bool backable: true
     signal back()
     signal pageRequested(string page)
     signal settingsRequested(string section)
@@ -37,10 +39,12 @@ ColumnLayout {
     function busy(item): bool {
         return network.connecting === item.ssid || Connectivity.busy(network.attempt, item.id);
     }
+    // Tab is kept even without the tabs, or it would move the keyboard out of the island and Escape would stop closing it.
     Keys.onPressed: event => event.accepted = tabs.handle(event, index => root.activate(index))
+                                              || event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab
     Component.onCompleted: root.forceActiveFocus()
     spacing: Detail.gap
-    ConnectivityTabs { id: tabs; page: "wifi"; onPageRequested: page => root.pageRequested(page) }
+    ConnectivityTabs { id: tabs; visible: root.backable; page: "wifi"; onPageRequested: page => root.pageRequested(page) }
     ModuleHeading {
         glyph: Connectivity.wifiGlyph(root.network)
         lit: root.network.wifiEnabled
@@ -48,6 +52,7 @@ ColumnLayout {
         detail: !root.network.wifiEnabled ? qsTr("Radio off")
               : root.network.connecting !== "" ? qsTr("Joining %1…").arg(root.network.connecting)
               : root.network.connected ? root.network.name : qsTr("Not connected")
+        backable: root.backable
         onBack: root.back()
         ToggleSwitch {
             objectName: "wifiSwitch"

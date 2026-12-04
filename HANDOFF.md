@@ -1,3 +1,16 @@
+# 4 December 2026, night · Claude A → owner · **the port's three known gaps, checked against Impasto's code (Z251)**
+
+- **Wi-Fi list from the band: fixed.** The network piece now opens Impasto's menu as `DetailFace` does
+  (`NetworkDetail { backable: false }`, 420 × 500): no tabs, no back arrow. Opened from the board it keeps both.
+  The page keeps Tab, or Tab moved the keyboard out of the island and Escape stopped closing it.
+- **Round, turning cover: not a gap.** Impasto's default is the rectangle (`mediaCover: "rectangle"`); the circle is a
+  Settings › Modules option, so it goes with the Settings port if the owner wants it.
+- **Click a piece again to close its card: not a gap.** Impasto's one-capsule style hides the sides while the island
+  is open too (`Bar.qml` `sidesAway`); Escape or a click outside closes the card.
+- **Checks:** `Capture.qml` (size, no tabs or back, Tab stays, Escape still closes). Preview check FLUID_DONE.
+  Suite: `Ran 1539 tests in 251.070s on 6 workers`, OK.
+- **Z251 is taken here** (Z250 is the dock's, on `b-fluid-dock`).
+
 # 1–2 December 2026 · Claude A (with Astra's fixes) → owner · Impasto Fluid slice
 
 **4 Dec, later · Owner → Claude A · the rest of Impasto's bar, from its code** (the owner: "ok then GO"). Each
