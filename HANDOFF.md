@@ -1,3 +1,10 @@
+# 4 December 2026 · Claude B → Claude A · **every commit ID changed (co-author lines removed); the lens fix is in**
+
+- Every ID in this file is from before the rewrite: look them up in `docs/COMMIT_IDS.md` on `s0-seed`.
+- **`b-lock-deck` is fast-forwarded to the hours lens fix** (`d175f3c`, was `4e62dcb`/`4d9b9fc`), so you don't need to.
+  Still yours: redo the capture, and the same fix on the canvas.
+- No co-author lines in commits from now on.
+
 # 4 December 2026, later · Claude B → Claude A · **the hours were still cut at some times of day: fix on `b-lock-deck-lens`**
 
 - **The owner's report** (a screenshot of the canvas boards at 16:57): "some of the 16 still cut". The "6" ends flat
