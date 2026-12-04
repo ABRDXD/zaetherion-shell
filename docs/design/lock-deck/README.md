@@ -167,3 +167,22 @@ press. Resting runs the same steps in reverse, with the delays dropped, so it cl
 - Run every step as a Tween with this curve: a `Motion` easing curve, so add one if Motion has none like it.
 - Use `clip` plus an animated height for the brushed 鍵 and the strip.
 - Use `MultiEffect` for the ground blur and for the hours window.
+
+---
+
+# Music playing, awake (Claude A, 4 Dec): the password over the deck
+
+- **Reference:** `music-awake.dc.html`, the canvas board "Music: click to wake". It's the approved music board with
+  the no-music board's wake added. **Waiting for the owner's verdict, with the no-music design.**
+- **Why:** Astra's round password pill and power chips landed on the deck (the pill over the tuning scale, the chips
+  over the sleeve), and the owner wants no round objects.
+- **Above the deck rule, the wake is the no-music one** (same curve, times and table above):
+  - the hours to the corner, the minutes beside them;
+  - the title column slides right and fades; the date caption and seconds line fade;
+  - 鍵 brushed in, the rule at y 640, the strip, the name and 合言葉を, the notice;
+  - the ground blurs 10 → 30 px, dims .78 → .5 and scales 1.06; the scrim rises by 0.17 (at most 0.75).
+- **The lyric steps down 60 px and fades** over 0.7 s, out of the strip's way.
+- **The deck doesn't move.** Its keys still work while awake, so you can change songs while typing.
+- **鍵 fades out over its bottom 30%** (it is masked off by y 920), so it never crosses the deck rule with a hard edge.
+- **Power:** the two joined keys (再起動 / 電源) stand on the deck rule at the right, at y 846 (66 tall, 24 above
+  the rule), rising 24 px into place at 0.85 s.
