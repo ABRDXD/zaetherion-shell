@@ -18,6 +18,7 @@ import qs.view.fluid
 import qs.view.cues
 import qs.view.ui
 import "Spectrum.js" as Spectrum
+import "Detail.js" as Detail
 
 Item {
     id: rest
@@ -25,7 +26,7 @@ Item {
     required property date now
     // A tray item's right click asks for its menu (TrayService.open); the island shows it.
     signal trayMenu(string id)
-    // A piece asks for its detail (ModuleService.activate): "media", "notifications", "wifi", "sound" or "power".
+    // Bar.activate: a piece asks for its module (volume, battery, network, notifications, media).
     signal open(string what)
     // Bar.qml: only the island (the time and its activity sides, ModuleService.restWidth) opens the glance;
     // the sides (BarZone) take their own pointer. An activity side under the pointer holds it off (IslandRest.busy).
@@ -173,7 +174,7 @@ Item {
             width: 22; height: 28 // scale: ChipFace slot
             Accessible.name: qsTr("Network")
             value: rest.host.network.name
-            onActivated: rest.open("wifi")
+            onActivated: rest.open("network")
             Mark {
                 text: rest.host.network.kind === "ethernet" && rest.host.network.connected ? "󰈁" : rest.host.network.connected ? "󰤨" : "󰤯"
                 font.pixelSize: rest.chipGlyph
@@ -184,16 +185,21 @@ Item {
             width: rest.ring; height: width
             Accessible.name: qsTr("Volume")
             value: rest.host.audio.output?.muted ? qsTr("Muted") : Math.round((rest.host.audio.output?.volume ?? 0) * 100) + "%"
-            onActivated: rest.open("sound")
-            RingIndicator { anchors.fill: parent; thickness: rest.ringStroke; trackColor: FluidTokens.indicatorDim; progress: rest.host.audio.output?.volume ?? 0; fillColor: FluidTokens.indicator; Mark { text: "󰕾"; font.pixelSize: rest.ringGlyph } }
+            onActivated: rest.open("volume")
+            // VolumeModule's chip: the ring stays white, volume is a choice, not a warning.
+            RingIndicator {
+                anchors.fill: parent; thickness: rest.ringStroke; trackColor: FluidTokens.indicatorDim; fillColor: FluidTokens.indicator
+                progress: rest.host.audio.output?.muted ? 0 : rest.host.audio.output?.volume ?? 0
+                Mark { text: Detail.volumeGlyph(rest.host.audio.output); font.pixelSize: rest.ringGlyph; color: rest.host.audio.output?.muted ? FluidTokens.widgetMuted : FluidTokens.indicator }
+            }
         }
         Chip {
             objectName: "chip-battery"
             width: rest.ring; height: width
             Accessible.name: qsTr("Battery")
             value: Math.round(rest.host.power.battery.level * 100) + "%"
-            onActivated: rest.open("power")
-            RingIndicator { anchors.fill: parent; thickness: rest.ringStroke; trackColor: FluidTokens.indicatorDim; progress: rest.host.power.battery.level; fillColor: Design.success; Mark { text: "󰁹"; font.pixelSize: rest.ringGlyph } }
+            onActivated: rest.open("battery")
+            BatteryRing { anchors.fill: parent; battery: rest.host.power.battery; thickness: rest.ringStroke; glyphSize: rest.ringGlyph }
         }
     }
 

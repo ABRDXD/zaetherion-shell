@@ -40,8 +40,10 @@ FocusScope {
     signal menuChosen(string entryId)
     signal menuClosed()
     readonly property bool expanded: opened || controlsOpen || sessionOpen || menuOpen
-    // A page opened from the controls (power, sound, microphone, wifi, bluetooth) in the panel's place; "" is the board.
+    // A page in the panel's place; "" is the board. From the controls: power, sound, microphone, wifi, bluetooth.
+    // From a piece on the band (activate): a module's card (volume, battery, notifications), wifi, or the player.
     property string page: ""
+    readonly property bool card: ["volume", "battery", "notifications"].includes(page)
     onControlsOpenChanged: if (!controlsOpen) page = ""
     // The board's sliders and the pages read leased data (as Devices does), held for as long as the controls are.
     HostLease { domain: island.host.audio; feature: "mixer"; active: island.controlsOpen }
@@ -53,9 +55,19 @@ FocusScope {
         if (page === "sound") return Detail.tabs + Detail.page([1, audio.streams.length, audio.outputs.length, audio.inputs.length]);
         if (page === "microphone") return Detail.page([1, Math.max(1, audio.inputs.length)]);
         if (page === "wifi" || page === "bluetooth") return Detail.listHeight + Detail.tabs;
+        // ModuleService.openSize: a card is as tall as its rows (AudioService.cardRows for the volume).
+        if (page === "volume") return Detail.cardHeight(2 + (audio.streams.length > 0 ? 1 + audio.streams.length : 0)
+                                                        + (audio.outputs.length > 1 ? 1 + audio.outputs.length : 0), 0);
+        if (page === "battery") return Detail.cardHeight((host.power.battery.health ?? -1) >= 0 ? 3 : 2,
+                                                         host.power.profiles.length > 0 ? Detail.cardRowGap + Detail.segment : 0);
+        if (page === "notifications") return Detail.cardHeight(Math.min(Detail.cardListRows, host.notifications.items.length) + 1, 0);
+        if (page === "player") return playerHeight;
         return 0;
     }
-    readonly property int pageWidth: page === "wifi" || page === "bluetooth" ? Detail.listWidth : Detail.width
+    readonly property int playerWidth: 980 // scale: DynamicIsland layerSizes.player
+    readonly property int playerHeight: 330 // scale: DynamicIsland layerSizes.player
+    readonly property int pageWidth: page === "wifi" || page === "bluetooth" ? Detail.listWidth
+        : card ? Detail.cardWidth : page === "player" ? playerWidth : Detail.width
     property bool glance: false
     property bool held: false
     property bool landing: false
@@ -100,11 +112,14 @@ FocusScope {
         else { opened = true; controlsOpen = false }
     }
     function toggleControls() { controlsOpen = !controlsOpen; if (controlsOpen) opened = false }
-    // Bar.activate: a piece on the band opens its detail in the island. There's no player panel or notification
-    // list here yet, so media and notifications open the board, which carries both.
-    function openFrom(what) {
-        opened = false; controlsOpen = true
-        page = ({ wifi: "wifi", sound: "sound", power: "power" })[what] ?? ""
+    // Bar.activate: a piece on the band opens its module in the island: its card, the Wi-Fi list for the network
+    // (DetailFace's menu), the player for the media. Asked for again while it shows, it closes (Bar.dismiss).
+    readonly property var modulePages: ({ volume: "volume", battery: "battery", notifications: "notifications",
+                                          network: "wifi", media: "player" })
+    function activate(id) {
+        const target = modulePages[id] ?? ""
+        if (controlsOpen && page === target) { controlsOpen = false; return }
+        opened = false; controlsOpen = true; page = target
     }
     // DynamicIsland's hover is the island's own: at rest the time and its activity sides (RestBand.middleHovered),
     // never the sides beside it; once the glance is open, the glance.
@@ -186,7 +201,8 @@ FocusScope {
         width: Motion.reduced ? Math.max(0, goalWidth) : animatedWidth
         height: Motion.reduced ? goalHeight : animatedHeight
         color: Design.islandFill
-        radius: island.expanded ? FluidTokens.imageRadius : Math.min(height / 2, FluidTokens.cardRadius)
+        // A module's card keeps the capsule's rounder corner (DynamicIsland: radiusLarge + 4 for a module).
+        radius: island.expanded && !island.card ? FluidTokens.imageRadius : Math.min(height / 2, FluidTokens.cardRadius)
         topLeftRadius: 0; topRightRadius: 0
         Tween on animatedWidth { NumberAnimation { id: widthRun; duration: Motion.impastoMorph; easing.type: Motion.impastoEasing } }
         Tween on animatedHeight { NumberAnimation { id: heightRun; duration: Motion.impastoMorph; easing.type: Motion.impastoEasing } }
@@ -234,7 +250,7 @@ FocusScope {
                     id: restBand
                     anchors.fill: parent; host: island.host; now: island.now
                     onTrayMenu: id => island.trayMenuRequested(id)
-                    onOpen: what => island.openFrom(what)
+                    onOpen: what => island.activate(what)
                 }
             }
             Loader {
@@ -267,7 +283,9 @@ FocusScope {
                 width: Math.max(0, parent.width - 2 * Detail.padding); height: Math.max(0, parent.height - 2 * Detail.padding - 8)
                 sourceComponent: island.page === "power" ? powerPage : island.page === "sound" ? soundPage
                     : island.page === "microphone" ? microphonePage : island.page === "wifi" ? wifiPage
-                    : island.page === "bluetooth" ? bluetoothPage : null
+                    : island.page === "bluetooth" ? bluetoothPage : island.page === "volume" ? volumeCard
+                    : island.page === "battery" ? batteryCard : island.page === "notifications" ? notificationsCard
+                    : island.page === "player" ? playerPanel : null
                 // Escape leaves the island from a page too, as upstream (the back arrow returns to the board).
                 Keys.onEscapePressed: island.controlsOpen = false
                 onLoaded: item.forceActiveFocus()
@@ -282,6 +300,11 @@ FocusScope {
                     onSettingsRequested: section => { island.controlsOpen = false; island.settingsRequested(section) }
                 }
             }
+            // A card brings no margins of its own: the page's are DynamicIsland's cardInset + the card's cardPadding.
+            Component { id: volumeCard; VolumeCard { audio: island.host.audio } }
+            Component { id: batteryCard; BatteryCard { power: island.host.power } }
+            Component { id: notificationsCard; NotificationsCard { notifications: island.host.notifications; onOpened: island.controlsOpen = false } }
+            Component { id: playerPanel; MediaPanel { media: island.host.media; lyrics: island.host.lyrics } }
             Component { id: bluetoothPage; BluetoothDetail { bluetooth: island.host.bluetooth; onBack: island.page = ""; onPageRequested: page => island.page = page } }
             Loader {
                 id: controls

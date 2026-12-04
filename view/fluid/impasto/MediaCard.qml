@@ -16,6 +16,7 @@ import qs.view.contract
 import qs.view.ui
 import qs.view.cues
 import qs.view.fluid
+import "Detail.js" as Detail
 
 Card {
     id: root
@@ -23,11 +24,6 @@ Card {
     readonly property var player: media.active
     readonly property bool seekable: (player?.length ?? 0) > 0
     HostLease { domain: root.media; feature: "position"; active: root.visible && !!root.player }
-    function clock(seconds: real): string {
-        const total = Math.max(0, Math.floor(seconds));
-        const rest = total % 60;
-        return Math.floor(total / 60) + ":" + (rest < 10 ? "0" : "") + rest;
-    }
     Text {
         anchors.centerIn: parent
         visible: !root.player
@@ -87,7 +83,7 @@ Card {
             Layout.fillWidth: true
             spacing: 6 // scale: upstream transport gap
             Text {
-                text: root.clock(root.media.position)
+                text: Detail.clock(root.media.position)
                 visible: root.seekable
                 font.family: FluidTokens.iconFamily; font.pixelSize: FluidTokens.widgetCaption
                 color: FluidTokens.widgetMuted
@@ -98,7 +94,7 @@ Card {
             TransportKey { label: qsTr("Next track"); text: "󰒭"; enabled: !!root.player?.canNext; opacity: enabled ? 1 : 0.35; onClicked: root.media.next() } // scale: upstream disabled dim
             Item { Layout.fillWidth: true }
             Text {
-                text: root.clock(root.player?.length ?? 0)
+                text: Detail.clock(root.player?.length ?? 0)
                 visible: root.seekable
                 font.family: FluidTokens.iconFamily; font.pixelSize: FluidTokens.widgetCaption
                 color: FluidTokens.widgetMuted

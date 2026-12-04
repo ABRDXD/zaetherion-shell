@@ -1,5 +1,37 @@
 # 1–2 December 2026 · Claude A (with Astra's fixes) → owner · Impasto Fluid slice
 
+**4 Dec, later · Owner → Claude A · the rest of Impasto's bar, from its code** (the owner: "ok then GO"). Each
+piece on the band now opens what it opens in Impasto, read from `bar/Bar.qml` (`activate`), `ModuleService.openSize`,
+`bar/island/DetailFace.qml`, `bar/modules/*Module.qml`, `bar/island/MediaPanel.qml` and `components/Card*.qml`.
+- **Hover name card** (`7642624`): a piece rested on for 280 ms names itself and its value in a tab under the band
+  (`Bar.qml` peek). **Tray wheel:** scrolls the item (`TrayDomain.scroll`, Quickshell's `scroll(delta, false)`).
+- **Cards** (`Island.activate`, replacing `openFrom`; asked again while open, it closes, as `Bar.dismiss`):
+  - Volume ring → `VolumeCard`: volume and microphone levels, apps playing, outputs to choose from.
+  - Battery ring → `BatteryCard`: state and time left, power in or out, energy, cell health, the profiles.
+  - Bell → `NotificationsCard`: the history a row each (six before it scrolls), Do Not Disturb, Clear. A row opens
+    only a live notification (our stand-in for `NotificationService.opens`).
+  - Network → the Wi-Fi list (Impasto's `DetailFace` menu). Ours keeps its tabs and back arrow; Impasto's has neither.
+  - Media piece and the activity sides → `MediaPanel`, 980 × 330: cover, track, seek bar, transport, player switcher,
+    lyrics with the sung line large. Space plays or pauses, Left and Right seek 5 s.
+  - Sizes are Impasto's: `Detail.cardHeight` (Theme.cardHeight), card width 380, corner `cardRadius` for a card.
+- **The kit** (`view/fluid/impasto`): `ModuleCard`, `CardHeading`, `CardFact`, `CardChoice`, `CardLevel`,
+  `CardLimit`, `PillButton`, `BatteryRing` (BatteryWidget, now also the bar's battery ring with Impasto's glyph and
+  tint) and `SegmentedControl` (lifted out of `ConnectivityTabs`, which now uses it).
+- **Contract:** `PowerDomain.battery` gains `full`, `watts`, `energy`, `capacity`, `health` (-1 unknown) and
+  `secondsLeft`, from UPower in `QuickshellPowerSource`. `SerpantinumPower` now reads its battery from that source
+  too (it had its own copy).
+- **Shared instead of copied** (`Detail.js`): `clock`, `lyricLines`, `sungLine`, `volumeGlyph`, `dismissAll`,
+  `profiles`; `Desktop`, `MediaCard`, `NotificationList`, `SoundDetail`, `ControlsPanel` and `PowerDetail` use them.
+- **Not ported:** the round, turning cover (we have no `mediaCover` setting; the owner's is the rectangle); the
+  player resetting a picked player on close; closing the card when its player goes away. In our port the band's
+  sides fade while anything is open, so a piece can't be clicked again to close its card: Escape or a click outside
+  does it.
+- **Checks** (`Capture.qml`): each piece opens its card or panel at Impasto's size, the card's controls call the
+  host (output, profile, Do Not Disturb, Clear), Space toggles in the player, and the same piece asked again closes.
+  Three older checks counted calls from the start and now count only their own click. Preview modes `volume`,
+  `battery`, `notifications`, `player`. Preview check FLUID_DONE. Suite: `Ran 1539 tests in 247.225s on 6
+  workers`, OK.
+
 **4 Dec · Owner → Claude A · the glance and the pieces in the band, ported from Impasto's code.** The owner: the
 glance (track and big time) opened over the tray, media and workspaces, so they couldn't be used, and "LOOK AT THE
 CODE THAT MAKES THE OTHER PARTS IN THE NOTCH INTERACTABLE".
@@ -19,11 +51,10 @@ CODE THAT MAKES THE OTHER PARTS IN THE NOTCH INTERACTABLE".
     whole-island 80 ms dwell is gone, and so is my first try (`aaa877a`, a 600 ms clock-only dwell, which wasn't
     Impasto's).
   - Workspace pips switch workspace.
-  - Each chip opens its piece: volume → Sound, network → Wi-Fi, battery → Power, and media or notifications → the board.
+  - Each chip opened a page of the controls (replaced later the same day by Impasto's cards; the entry above).
   - The tray gets its hover light.
-- **Not ported:** the player panel (`MediaPanel`, so media opens the board, which has the media card), the
-  notifications detail, the hover name card (`ModuleService.showPeek`, 280 ms), and tray wheel scrolling (no
-  `scroll` in `TrayDomain`).
+- **Not ported then:** the player, the notifications detail, the name card and tray scrolling. All four were
+  ported later the same day (the entry above).
 - **Checks** (`Capture.qml`):
   - Resting on the tray, the workspaces or an activity side opens no glance.
   - A pip switches workspace, the volume ring opens Sound, and the media chip opens the board.

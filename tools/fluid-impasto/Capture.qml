@@ -52,6 +52,10 @@ Item {
             if (demo.mode === "traymenu" && !demo.reference) { edge.menuItem = "vpn"; host.tray.menu("vpn"); settle.start(); return }
             if (demo.mode === "session" && !demo.reference) { edge.sessionOpen = true; settle.start(); return }
             if (["sound", "power", "wifi", "bluetooth"].includes(demo.mode) && !demo.reference) { edge.toggleControls(); edge.page = demo.mode; settle.start(); return }
+            // What a piece on the band opens (Bar.activate).
+            if (["volume", "battery", "notifications", "player"].includes(demo.mode) && !demo.reference) {
+                edge.activate(demo.mode === "player" ? "media" : demo.mode); settle.start(); return
+            }
             // Ours only: upstream.py has no notification or OSD service to drive.
             if (demo.mode === "notification" && !demo.reference) {
                 edge.event = { id: "notification:1", kind: "notification", data: { id: 1, appName: "Mail", summary: "Lunch tomorrow?",
@@ -194,13 +198,51 @@ Item {
                 check(host.tray.calls.some(c => c.method === "scroll" && c.args[0] === "vpn" && c.args[1] === -1), "the wheel over a tray item scrolls it")
                 const volume = find(edge.body, "chip-volume")
                 input.mouseClick(volume, volume.width / 2, volume.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
-                check(edge.controlsOpen && edge.page === "sound", "the volume ring opens the sound page")
+                check(edge.controlsOpen && edge.page === "volume", "the volume ring opens its card (Bar.activate)")
+            }],
+            // Two levels, the apps heading and Firefox, the output heading and two outputs: seven rows.
+            [500, () => {
+                check(edge.settled && edge.body.width === 380 && edge.body.height === 300 + 8, "the volume card is Impasto's card size")
+                check(find(edge.body, "cardTitle").text === "Sound" && find(edge.body, "cardFigure").text === "30%", "the volume card's heading")
+                const headphones = find(edge.body, "output-2")
+                input.mouseClick(headphones, headphones.width / 2, headphones.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
+                check(host.audio.calls.some(c => c.method === "setDefault" && c.args[1] === "2"), "an output on the card is chosen")
+                edge.activate("volume")
+                check(!edge.controlsOpen, "its piece asked again closes the card (Bar.dismiss)")
+                edge.activate("battery")
+            }],
+            [500, () => {
+                check(edge.settled && edge.body.width === 380 && edge.body.height === 216 + 8, "the battery card: three facts and the profiles")
+                check(find(edge.body, "cardSubtitle").text === "On battery · 4 h 15 min left", "the battery card says the state and the time left")
+                const saver = find(edge.body, "tab-power-saver")
+                input.mouseClick(saver, saver.width / 2, saver.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
+                check(host.power.calls.some(c => c.method === "setProfile" && c.args[0] === "power-saver"), "a profile on the battery card is chosen")
+                edge.activate("notifications")
+            }],
+            [500, () => {
+                check(edge.settled && edge.page === "notifications" && edge.body.height === 180 + 8, "the bell opens the kept history, a row each")
+                check(find(edge.body, "notificationsCardList").count === 2, "the history lists what is kept")
+                const dnd = find(edge.body, "notificationsDnd")
+                input.mouseClick(dnd, dnd.width / 2, dnd.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
+                check(host.notifications.calls.some(c => c.method === "setDnd" && c.args[0] === true), "Do Not Disturb from the card")
+                const clear = find(edge.body, "notificationsClear")
+                const before = host.notifications.calls.filter(c => c.method === "dismiss").length
+                input.mouseClick(clear, clear.width / 2, clear.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
+                check(host.notifications.calls.filter(c => c.method === "dismiss").length === before + 2, "Clear dismisses every kept one")
+                edge.activate("network")
+                check(edge.page === "wifi", "the network piece opens the Wi-Fi list (DetailFace's menu)")
                 input.keyClick(Qt.Key_Escape, Qt.NoModifier, 0)
             }],
             [500, () => {
                 const media = find(edge.body, "chip-media")
                 input.mouseClick(media, media.width / 2, media.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
-                check(edge.controlsOpen && edge.page === "", "the media chip opens the board, which carries the player")
+                check(edge.controlsOpen && edge.page === "player", "the media piece opens the player")
+            }],
+            [500, () => {
+                check(edge.settled && edge.body.width === 980 && edge.body.height === 330 + 8, "the player is Impasto's wide panel")
+                check(find(edge.body, "playerLyrics").count === 4, "the player carries the lyrics")
+                input.keyClick(Qt.Key_Space, Qt.NoModifier, 0)
+                check(host.media.calls.some(c => c.method === "togglePlaying"), "Space plays or pauses in the player")
                 input.keyClick(Qt.Key_Escape, Qt.NoModifier, 0)
                 input.mouseMove(scene, 8, scene.height / 2, 0, Qt.NoButton, Qt.NoModifier)
             }],
@@ -278,8 +320,9 @@ Item {
             }],
             [450, () => {
                 const clear = find(edge.controlsPanel, "notificationClear")
+                const before = host.notifications.calls.filter(c => c.method === "dismiss").length
                 input.mouseClick(clear, clear.width / 2, clear.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
-                check(host.notifications.calls.filter(c => c.method === "dismiss").length === 2, "Clear dismisses every notification")
+                check(host.notifications.calls.filter(c => c.method === "dismiss").length === before + 2, "Clear dismisses every notification")
                 input.keyClick(Qt.Key_Escape, Qt.NoModifier, 0)
                 check(!edge.controlsOpen, "Escape closes controls from the panel")
             }],
@@ -301,16 +344,18 @@ Item {
             [450, () => {
                 check(edge.settled && edge.body.width === 440 && edge.body.height === 40 + 38 + 14 + 24 + 3 * 36 + 2 * 4 + 8, "power page takes its declared size")
                 const saver = find(edge.body, "profile-power-saver")
+                const before = host.power.calls.length
                 input.mouseClick(saver, saver.width / 2, saver.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
-                check(host.power.calls.some(c => c.method === "setProfile" && c.args[0] === "power-saver"), "a profile is chosen")
+                check(host.power.calls.slice(before).some(c => c.method === "setProfile" && c.args[0] === "power-saver"), "a profile is chosen")
                 const back = find(edge.body, "detailBack")
                 input.mouseClick(back, back.width / 2, back.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
                 check(edge.page === "" && !!edge.controlsPanel, "back returns to the board")
             }],
             [450, () => {
                 const disc = find(find(edge.controlsPanel, "tile-power"), "tileDisc")
+                const before = host.power.calls.length
                 input.mouseClick(disc, disc.width / 2, disc.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
-                check(edge.page === "" && host.power.calls.filter(c => c.method === "setProfile").length === 2, "the disc still toggles")
+                check(edge.page === "" && host.power.calls.slice(before).filter(c => c.method === "setProfile").length === 1, "the disc still toggles")
                 const more = find(find(edge.controlsPanel, "controlsBlock-volume"), "sliderRowMore")
                 input.mouseClick(more, more.width / 2, more.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
                 check(edge.page === "sound", "the volume chevron opens sound")

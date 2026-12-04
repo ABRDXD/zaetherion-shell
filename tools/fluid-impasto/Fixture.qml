@@ -60,7 +60,7 @@ ShellRoot {
         }
         system.cpu: ({available:true, usage:0.13})
         system.memory: ({available:true, total:100, used:77})
-        power.battery: ({available:true, level:0.80, charging:false})
+        power.battery: ({available:true, level:0.80, charging:false, pluggedIn:false, full:false, watts:7.8, energy:41.2, capacity:51.5, health:91, secondsLeft:15300})
         network.connected: true; network.kind: "wifi"; network.name: "Wireless"
         network.available: true; network.wifiEnabled: true; network.recordCalls: true
         bluetooth.available: true; bluetooth.enabled: true; bluetooth.recordCalls: true

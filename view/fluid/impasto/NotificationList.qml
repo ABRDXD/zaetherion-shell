@@ -15,13 +15,13 @@ import Quickshell.Widgets
 import qs.view.contract
 import qs.view.ui
 import qs.view.fluid
+import "Detail.js" as Detail
 
 Card {
     id: root
     required property NotificationsDomain notifications
     // The domain keeps newest last; the block shows newest first.
     readonly property var history: notifications.items.slice().reverse()
-    function clear() { for (const item of root.notifications.items) root.notifications.dismiss(String(item.id)); }
     ColumnLayout {
         anchors.fill: parent
         spacing: 10 // scale: upstream NotificationList rhythm
@@ -61,7 +61,7 @@ Card {
                     anchors.fill: parent; anchors.margins: -6 // scale: upstream hit slop
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: root.clear()
+                    onClicked: Detail.dismissAll(root.notifications)
                 }
             }
         }

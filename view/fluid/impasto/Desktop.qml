@@ -14,6 +14,7 @@ import qs.view.contract
 import qs.view.ui
 import qs.view.fluid
 import qs.view.cues
+import "Detail.js" as Detail
 
 Item {
     id: desk
@@ -29,8 +30,8 @@ Item {
     readonly property var memory: host.system.memory
     readonly property var player: host.media.active
     readonly property var bins: player?.playing && !Motion.reduced ? host.media.spectrum : []
-    readonly property var lines: host.lyrics.status === "ok" && host.lyrics.trackKey === host.lyrics.currentKey ? host.lyrics.lines : []
-    readonly property int lineIndex: lines.reduce((last, line, i) => line.time <= host.media.position ? i : last, -1)
+    readonly property var lines: Detail.lyricLines(host.lyrics)
+    readonly property int lineIndex: Detail.sungLine(lines, host.media.position)
     HostLease { domain: desk.host.system; feature: "resources"; active: desk.visible }
     HostLease { domain: desk.host.media; feature: "position"; active: desk.visible && !!desk.player }
     HostLease { domain: desk.host.media; feature: "spectrum"; active: desk.visible && !!desk.player?.playing && !Motion.reduced }

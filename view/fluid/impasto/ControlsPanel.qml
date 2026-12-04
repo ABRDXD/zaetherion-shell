@@ -19,6 +19,7 @@ import qs.view.ui
 import qs.view.fluid
 import qs.view.cues
 import "Board.js" as Board
+import "Detail.js" as Detail
 
 // The control centre: a row of small buttons over a grid of blocks.
 ColumnLayout {
@@ -224,7 +225,7 @@ ColumnLayout {
                 anchors.centerIn: parent
                 width: parent.width; height: Math.min(parent.height, 48) // scale: upstream slider block height
                 label: qsTr("Volume")
-                icon: !root.output || root.output.muted ? "󰝟" : root.volume === 0 ? "󰕿" : root.volume < 50 ? "󰖀" : "󰕾"
+                icon: Detail.volumeGlyph(root.output)
                 value: root.volume
                 available: !!root.output
                 dimmed: root.output?.muted ?? false
