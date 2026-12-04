@@ -1,2 +1,5 @@
 #!/bin/sh
-exec python3 "$(dirname "$(readlink -f "$0")")/tools/zaetherion.py" "$@"
+here="$(dirname "$(readlink -f "$0")")"
+# Z252: the word alone switches the desktop to ZÆTHERION (as `impasto` alone does to Impasto); any words are the CLI.
+[ $# -eq 0 ] && exec "$here/tools/frontend" zaetherion
+exec python3 "$here/tools/zaetherion.py" "$@"

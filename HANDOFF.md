@@ -1,3 +1,13 @@
+# 4 December 2026, night · Claude A → owner · **hop between ZÆTHERION and Impasto: Super+Ctrl+Shift+I, `impasto`, `zaetherion` (Z252)**
+
+- **Key:** Super+Ctrl+Shift+I goes to Impasto from ZÆTHERION or DMS, and back to ZÆTHERION from Impasto. Live files
+  only (`~/.config/hypr/zaetherion.lua`, `zaetherion/keybinds.lua`; backups `.pre-z252-2026-12-04`); the repo's
+  `session/hypr` mirrors were already behind the live files and aren't synced. Z is unchanged.
+- **Words:** `zaetherion` alone (the CLI, now on PATH as `~/.local/bin/zaetherion`) and `impasto` alone (fish function
+  `session/fish/functions/impasto.fish`, linked) switch; with words each is its own tool as before.
+- **Checks:** `test_frontend_words` (4); `luac -p`; a stand-in `hl` per saved frontend; `hyprctl configerrors` empty.
+- **Later (owner):** a button on both bars.
+
 # 4 December 2026 · Claude A → everyone · **an Impasto switch: Impasto's own shell as a third frontend (Z249)**
 
 - **The owner asked:** "add an impasto switch, like how we have a dms and ZAETHERION frontend switch". Asked which
