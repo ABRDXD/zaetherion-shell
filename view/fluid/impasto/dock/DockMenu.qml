@@ -58,7 +58,7 @@ Item {
         Layout.preferredHeight: root.m.menuRow
         radius: FluidTokens.controlRadius
         color: hot ? Design.hover : Qt.alpha(Design.hover, 0)
-        Behavior on color { ColorAnimation { duration: Motion.impastoFast } }
+        Tween on color { scope: root; ColorAnimation { duration: Motion.impastoFast } }
         MouseArea {
             id: mouse
             anchors.fill: parent

@@ -70,7 +70,7 @@ Item {
     readonly property bool out: !autohide || peeked || (dodges && !Shelf.busyOn(spaces, windows, screenName))
         || shelf.dragging !== "" || menuItem !== null
     property real slide: out ? 0 : 1
-    Behavior on slide { NumberAnimation { duration: Motion.impastoMorph; easing.type: Motion.impastoEasing } }
+    Tween on slide { scope: root; NumberAnimation { duration: Motion.impastoMorph; easing.type: Motion.impastoEasing } }
     readonly property real offsetY: slide * Shelf.retreat(shape)
     // The gap between the capsule and the edge, part of the input while hidden, so moving from the edge strip to
     // the capsule isn't leaving.
@@ -113,7 +113,7 @@ Item {
     }
     // 0 at rest, 1 magnifying, eased so entering and leaving are not a jump.
     property real swell: magnifying ? 1 : 0
-    Behavior on swell { NumberAnimation { duration: Motion.impastoFast; easing.type: Motion.impastoEasing } }
+    Tween on swell { scope: root; NumberAnimation { duration: Motion.impastoFast; easing.type: Motion.impastoEasing } }
     readonly property var rest: Shelf.rest(shape)
     readonly property var gains: Shelf.gains(shape, rest, pointer, swell)
     readonly property var before: Shelf.before(shape, gains)
@@ -241,8 +241,8 @@ Item {
         height: root.box.height
 
         // The length follows apps opening and closing; magnifying, it follows the pointer.
-        Behavior on width {
-            enabled: root.swell === 0
+        Tween on width {
+            enabled: Motion.live(root) && (root.swell === 0)
             NumberAnimation { duration: Motion.impastoMedium; easing.type: Motion.impastoEasing }
         }
 
@@ -271,8 +271,8 @@ Item {
             readonly property bool hovered: launcherHover.hovered
             scale: root.magnify ? shelf.scaleOf(0) : (hovered ? root.m.lift : 1)
             transformOrigin: root.magnify ? Item.Bottom : Item.Center
-            Behavior on scale {
-                enabled: !root.magnify
+            Tween on scale {
+                enabled: Motion.live(root) && (!root.magnify)
                 NumberAnimation { duration: Motion.impastoFast; easing.type: Motion.impastoEasing }
             }
             // The grown button and half the gap either side answer the pointer.
@@ -291,7 +291,7 @@ Item {
                 color: Design.hover
                 opacity: launcher.hovered && !root.magnify ? 1 : 0
                 visible: opacity > 0
-                Behavior on opacity { NumberAnimation { duration: Motion.impastoFast; easing.type: Motion.impastoEasing } }
+                Tween on opacity { scope: root; NumberAnimation { duration: Motion.impastoFast; easing.type: Motion.impastoEasing } }
             }
             // Nudged toward the divider by half of what the room before it loses, to the padding being narrower than
             // the gap and to the rim, so the room either side looks even.
@@ -378,7 +378,7 @@ Item {
         // Hidden while dragging or while a menu is open. Visibility follows the live hover; only the text is held.
         opacity: shelf.hoveredIndex !== -1 && text !== "" && root.out && shelf.dragging === "" && !root.menuOpen ? 1 : 0
         visible: opacity > 0 && root.shown
-        Behavior on opacity { NumberAnimation { duration: Motion.impastoFast; easing.type: Motion.impastoEasing } }
+        Tween on opacity { scope: root; NumberAnimation { duration: Motion.impastoFast; easing.type: Motion.impastoEasing } }
 
         Rectangle {
             id: plate

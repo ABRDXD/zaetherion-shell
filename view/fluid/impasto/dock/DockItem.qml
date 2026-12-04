@@ -62,8 +62,8 @@ Item {
     y: m.padding
 
     // The neighbours making room, and the held icon returning when the drop changes nothing.
-    Behavior on x {
-        enabled: !drag.active && root.capsule.swell === 0
+    Tween on x {
+        enabled: Motion.live(root) && (!drag.active && root.capsule.swell === 0)
         NumberAnimation { duration: Motion.impastoMedium; easing.type: Motion.impastoEasing }
     }
 
@@ -74,8 +74,8 @@ Item {
         height: root.m.icon
         scale: root.capsule.magnify ? root.capsule.scaleOf(root.slot) : (root.hovered || root.held ? root.m.lift : 1)
         transformOrigin: root.capsule.magnify ? Item.Bottom : Item.Center
-        Behavior on scale {
-            enabled: !root.capsule.magnify
+        Tween on scale {
+            enabled: Motion.live(root) && (!root.capsule.magnify)
             NumberAnimation { duration: Motion.impastoFast; easing.type: Motion.impastoEasing }
         }
 
@@ -87,7 +87,7 @@ Item {
             color: Design.hover
             opacity: (root.hovered || root.held) && !root.capsule.magnify ? 1 : 0
             visible: opacity > 0
-            Behavior on opacity { NumberAnimation { duration: Motion.impastoFast; easing.type: Motion.impastoEasing } }
+            Tween on opacity { scope: root; NumberAnimation { duration: Motion.impastoFast; easing.type: Motion.impastoEasing } }
         }
 
         // The entry's icon (already a path), else the icon theme's by the window's class, else the launcher mark.
@@ -128,7 +128,7 @@ Item {
         y: root.height - root.m.inset + (room - height) / 2
         opacity: root.running ? 1 : 0
         visible: opacity > 0
-        Behavior on opacity { NumberAnimation { duration: Motion.impastoMedium; easing.type: Motion.impastoEasing } }
+        Tween on opacity { scope: root; NumberAnimation { duration: Motion.impastoMedium; easing.type: Motion.impastoEasing } }
         Repeater {
             model: dots.shown
             Rectangle {
@@ -136,7 +136,7 @@ Item {
                 height: root.m.dot
                 radius: width / 2
                 color: root.active ? FluidTokens.mark : FluidTokens.widgetMuted
-                Behavior on color { ColorAnimation { duration: Motion.impastoFast } }
+                Tween on color { scope: root; ColorAnimation { duration: Motion.impastoFast } }
             }
         }
     }
