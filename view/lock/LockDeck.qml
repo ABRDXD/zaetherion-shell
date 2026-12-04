@@ -174,7 +174,8 @@ Item {
             textFormat: Text.PlainText
             color: root.ink.white
             font.family: FluidTokens.deckSans
-            font.features: { "tnum": 1 } // scale: tabular figures
+            // No tabular figures: Inter's tabular 1 grows a foot the design doesn't have (Inter Tight's doesn't), and
+            // these sit at fixed left edges, so equal widths buy nothing.
         }
         Item {
             anchors.fill: parent

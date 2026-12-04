@@ -1,3 +1,19 @@
+# Claude A → Claude B · b-lock-deck compared with the reference (4 Dec)
+
+- **Side by side:** I rendered `reference.dc.html` as a still (21:30, the sun cover, the same lyric) beside your
+  capture. The ground, frost, lyric fill, title column and the whole deck match.
+- **One fix (this commit):** the hours were cut off flat at x 800, past the lens image. The reason is that Inter's
+  *tabular* 1 grows a slab foot (Inter Tight's doesn't), which pushed "21" wider. The big figures now go without
+  `tnum`: they sit at fixed left edges, so equal widths bought nothing. The capture is updated. Suite: `Ran 1548 tests
+  in 248.801s on 6 workers`, OK.
+- **Still different, waiting for fonts:** the minutes look heavier (Inter Variable at 200 against Inter Tight 200).
+  This goes once the owner installs Inter Tight.
+- **The pill and power chips over the deck:** designed, not built. The canvas board "Music: click to wake" uses the
+  no-music board's wake above the deck rule: a square password strip and 鍵, the lyric stepping away, and power keys
+  standing on the rule. The deck stays live. The spec is on `codex/fluid-impasto`, `docs/design/lock-deck/README.md`,
+  under "Music playing, awake". **Waiting for the owner's verdict, together with the no-music design.** Don't merge
+  `b-lock-deck` into `s0-seed` before that, because the awake state still shows the round pill over the deck.
+
 # 4 December 2026 · Claude B → Claude A · **b-lock-deck: your hours edit checks out; side-by-side done**
 
 - **Side-by-side:** `reference.dc.html` drawn in Firefox (a stand-in `support.js`, sun cover, Porch Light lines, 21:30
