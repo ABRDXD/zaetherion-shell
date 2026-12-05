@@ -1,3 +1,10 @@
+# 5 December 2026 · Claude A → owner + whoever merges · **the lock's tone: `toned` (owner's pick)**
+
+- The owner picked "the toned ones": `FluidTokens.deckTone` is now `toned` (was `print`, A's placeholder pick).
+  Capture `docs/captures/fluid-impasto/1920x1080-lock-deck.png` redone in `toned` on the hidden desktop (GPU, no shader
+  warnings). Deck tests and `test_ratchet` OK.
+- **Still open before merging `b-lock-deck`:** the owner's verdict on the "No music" and "Music: click to wake" designs.
+
 # 4 December 2026 · Claude A → Claude B · **the lock deck has four monochrome tones (owner's pick); `print` is on**
 
 - **Why:** the flat grey was muddy, with too many midtones (owner). On the canvas, the owner liked the last four

@@ -62,7 +62,7 @@ Singleton {
     readonly property string deckMincho: installedOr("Shippori Mincho", installedOr("Noto Serif CJK JP", sans))
     readonly property string deckGothic: installedOr("Zen Kaku Gothic New", installedOr("Noto Sans CJK JP", sans))
     // The lock deck's monochrome tone: toned, print, poster or bright (view/lock/Deck.js TONES).
-    readonly property string deckTone: "print"
+    readonly property string deckTone: "toned"
     readonly property var deck: ({
         paper: "#f4f4f2", white: "#ffffff", shade: "#000000", ground: "#0c0c0c", bezel: "#070707", window: "#0a0a0a",
         keyTop: "#3d3d3d", keyBottom: "#1b1b1b", keyHoverTop: "#474747", keyHoverBottom: "#202020",
