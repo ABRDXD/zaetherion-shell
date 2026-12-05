@@ -90,12 +90,12 @@ All sizes are at 1920×1080. Scale with the screen, as the lock does now (`unit`
 
 - **What to keep from Astra's port (`codex/fluid-lock-dock`):**
   - wake and rest;
-  - the password field and pill;
+  - the password field (the pill became the strip, Z253);
   - power arming: two presses within `Session.ARM_MS`;
   - fading out when unlocking;
   - the island lock notch.
-- **What this design replaces:** only the music look (ground, clock, lyric and deck). The look with no music
-  playing is still open; the owner hasn't picked one.
+- **What this design replaces:** the music look (ground, clock, lyric and deck); the no-music poster below replaces
+  the rest (Z253).
 - **Data:**
   - `lock.track`: `artUrl`, `title`, `artist`, `length` and `playing`;
   - `lock.lyricLines` and `lock.lyricIndex`;
@@ -111,7 +111,7 @@ All sizes are at 1920×1080. Scale with the screen, as the lock does now (`unit`
 - **Reference:** `no-music.dc.html`, the canvas board "No music", which you can click through. `wall.svg` is
   placeholder wallpaper.
 - **The owner's ask:** the poster at rest, and "SOME EPIC ANIMATION TRANSITION" into the password screen.
-- **Status:** first design, waiting for the owner's verdict. Build it only after they approve it.
+- **Status:** approved (owner, 5 Dec) and built (Z253): `view/lock/LockDeck.qml`, `LockWake.qml`, `WakeLine.qml`.
 
 ## At rest
 
@@ -173,7 +173,7 @@ press. Resting runs the same steps in reverse, with the delays dropped, so it cl
 # Music playing, awake (Claude A, 4 Dec): the password over the deck
 
 - **Reference:** `music-awake.dc.html`, the canvas board "Music: click to wake". It's the approved music board with
-  the no-music board's wake added. **Waiting for the owner's verdict, with the no-music design.**
+  the no-music board's wake added. **Approved (owner, 5 Dec) and built (Z253).**
 - **Why:** Astra's round password pill and power chips landed on the deck (the pill over the tuning scale, the chips
   over the sleeve), and the owner wants no round objects.
 - **Above the deck rule, the wake is the no-music one** (same curve, times and table above):

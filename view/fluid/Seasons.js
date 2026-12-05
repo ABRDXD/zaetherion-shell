@@ -83,13 +83,16 @@ var KOU = [
 ];
 
 // The micro-season a month and day fall in: the last one started on or before it, wrapping round the new year.
-function at(month, day) {
-    var key = month * 100 + day, best = null, latest = null;
+// `until` is its last day, the day before the next one starts (in `year`, for 29 February; any year will do else).
+function at(month, day, year) {
+    var key = month * 100 + day, best = -1, latest = -1;
     for (var i = 0; i < KOU.length; i++) {
         var start = KOU[i][0] * 100 + KOU[i][1];
-        if (start <= key && (!best || start > best[0] * 100 + best[1])) best = KOU[i];
-        if (!latest || start > latest[0] * 100 + latest[1]) latest = KOU[i];
+        if (start <= key && (best < 0 || start > KOU[best][0] * 100 + KOU[best][1])) best = i;
+        if (latest < 0 || start > KOU[latest][0] * 100 + KOU[latest][1]) latest = i;
     }
-    var k = best || latest;
-    return { kanji: k[2], reading: k[3], term: k[4], meaning: k[5], month: k[0], day: k[1] };
+    var n = best >= 0 ? best : latest, k = KOU[n], next = KOU[(n + 1) % KOU.length];
+    var last = new Date(year || 2001, next[0] - 1, next[1] - 1);
+    return { kanji: k[2], reading: k[3], term: k[4], meaning: k[5], month: k[0], day: k[1],
+             until: { month: last.getMonth() + 1, day: last.getDate() } };
 }

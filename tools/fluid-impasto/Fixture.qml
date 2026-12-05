@@ -15,7 +15,7 @@ ShellRoot {
     readonly property string output: Quickshell.env("FLUID_OUTPUT") || ""
     readonly property string mode: Quickshell.env("FLUID_MODE") || "playing"
     property bool configured: false
-    property string surface: mode === "lock" || mode === "lock-deck" ? "lock" : ""
+    property string surface: mode.startsWith("lock") ? "lock" : ""
     readonly property alias lockState: lockFixture
     property bool playing: mode !== "paused"
     // The dock's modes draw the dock over the desktop (Z250); `check` turns it on at its step.
@@ -144,11 +144,13 @@ ShellRoot {
         property string notice: ""
         readonly property string wallpaper: decodeURIComponent((Quickshell.env("FLUID_WALLPAPER") || "").replace(/^file:\/\//, ""))
         readonly property real batteryFraction: fixture.power.battery.level
-        // Music, except in mode "lock" (the face with nothing playing). Placeholder song and lines from docs/design/lock-deck.
+        // Music, except in modes "lock" and "lock-awake" (the poster with nothing playing). Placeholder song and lines from
+        // docs/design/lock-deck.
+        property bool hasMusic: demo.mode !== "lock" && demo.mode !== "lock-awake"
         property bool deckPlaying: demo.playing
         property real position: 52
         property var mediaCalls: []
-        readonly property var track: demo.mode === "lock" ? null : ({title:"Porch Light", artist:"The Quiet Hours", length:214,
+        readonly property var track: !hasMusic ? null : ({title:"Porch Light", artist:"The Quiet Hours", length:214,
             playing:deckPlaying, canToggle:true, canPrevious:true, canNext:true, artUrl:Qt.resolvedUrl("deck-cover.png").toString()})
         readonly property var lyricClock: QtObject { function now() { return lockFixture.position } }
         readonly property var lyricLines: [

@@ -1,3 +1,24 @@
+# 5 December 2026, later · Claude A → owner + next Claude A · **the lock's two music designs built (Z253); the lock deck ready to merge**
+
+- **The owner:** "yes" to "No music" and "Music: click to wake" (and "the toned ones" earlier: `deckTone` `toned`).
+- **Branch `a-lock-wake`** (worktree `~/src/zaetherion-lock-wake`) = `b-lock-deck` `ea24d48` + `s0-seed` (merged in:
+  the dock files, preview modes and fixture apps kept from both sides) + the build:
+  - `LockDeck` is the whole face. Without music: the wallpaper is the ground and the window in the hours (`Deck.WALL_LENS`),
+    today's micro-season the headline (`Seasons.at` now gives its last day; `Deck.span`), click it for its meaning,
+    "Click to wake" and the battery at the foot. With music: as before.
+  - Awake, both wake into `LockWake` (鍵, rule, strip of white squares + 解錠, name + 合言葉を, notice, 再起動/電源) on
+    `WakeLine` (a `Timeline`; `Track.bezier` and `Motion.wakeCurve` added in `view/cues`). Unlock pushes and fades the
+    sheet over 0.8 s; `LockHost` waits 0.8 s for a Fluid lock.
+  - `FluidLock` keeps the wake state, two-press power and the notch; Astra's round pill, chips, battery ring and
+    centred clock are gone. `DeckKey` and `DeckBezel` are the deck's key and bezel, shared.
+  - Behaviour choices are in Z253.
+- **Checks:** Fluid preview check 183 (new: rest/wake/strip/notice/power on the poster, a part-way wake with motion on,
+  the no-music poster and its season); `test_lock_deck` (shake, span, wall lens), `test_fluid_seasons` (last day);
+  ratchet and contract OK. Captures: `docs/captures/fluid-impasto/1920x1080-lock{,-awake,-deck,-deck-awake}.png`
+  (GPU, the design's placeholder wallpaper).
+- **Not checked:** a real lock on the owner's screens (a real lock is the owner's to try); the ink of 鍵 runs above
+  the top edge as the board's line box makes it (not compared with a browser render).
+
 # 5 December 2026 · Claude A → owner + next Claude A · **the port and the dock merge cleanly; the login flake fixed**
 
 - **MERGED at the owner's OK ("OK merge", 5 Dec):** `s0-seed` now holds the port and the dock (merges `907e587`,

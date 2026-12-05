@@ -6,10 +6,12 @@
 // │   docs/design/lock-deck (the owner's pick, 3 Dec 2026)                   │
 // │                                                                          │
 // ╰──────────────────────────────────────────────────────────────────────────╯
-// Replaces the Fluid lock's music look (FluidLock keeps wake, the password pill, power and the notch): the cover
+// The Fluid lock's whole face (FluidLock keeps the wake state, power arming and the notch). With music: the cover
 // zoomed into a drifting ground, the hours as a window onto the sharp cover, the sung line, and the deck along the
-// bottom (sleeve with its obi, tuning scale, piano keys, tape counter). Laid out at the design's 1920 × 1080 and
-// scaled to the screen. Monochrome; nothing round. The maths is in Deck.js (tests/test_lock_deck.py).
+// bottom (sleeve with its obi, tuning scale, piano keys, tape counter). Without (the owner's "Japanese editorial
+// poster", 5 Dec): the wallpaper as the ground and inside the hours, today's micro-season as the headline (click it for
+// its meaning). Awake, both wake the same way into LockWake's password strip (WakeLine). Laid out at the design's
+// 1920 × 1080 and scaled to the screen. Monochrome; nothing round. The maths is in Deck.js (tests/test_lock_deck.py).
 
 pragma ComponentBehavior: Bound
 import QtQuick
@@ -20,15 +22,29 @@ import qs.view.fluid
 import qs.view.ui
 import qs.view.strata
 import "Deck.js" as Deck
+import "../fluid/Seasons.js" as Seasons
 
 Item {
     id: root
     objectName: "lockDeck"
     required property var lock
     property date now: Clock.date
+    property bool awake: false
+    property string armed: ""
+    property bool failed: false
+    property string userName: ""
     signal fieldRequested()
+    signal submitRequested()
+    signal powerRequested(string action)
 
     readonly property var track: lock.track
+    readonly property bool music: !!track
+    readonly property url wallpaper: lock.wallpaper ? "file://" + lock.wallpaper : ""
+    // What the hours are a window onto: the cover, or the wallpaper in the same place as the ground.
+    readonly property url lensSource: music ? cover : wallpaper
+    readonly property var season: Seasons.at(now.getMonth() + 1, now.getDate(), now.getFullYear())
+    property bool meaning: false // the season's meaning, shown by clicking it
+    onAwakeChanged: if (awake) meaning = false
     readonly property url cover: track?.artUrl || track?.art || ""
     readonly property real length: track?.length ?? 0
     readonly property bool playing: track?.playing === true
@@ -48,6 +64,17 @@ Item {
             root.position = root.lock.lyricClock?.now?.() ?? root.lock.host?.media?.position ?? 0
             root.second = (Date.now() % 60000) / 60000 // scale: a minute in ms
         }
+    }
+
+    WakeLine { id: wake; on: root.awake; scope: root }
+    // Unlocking: the whole sheet pushes toward you and goes dark over 0.8 s, from (30%, 40%) (LockHost waits for it).
+    Timeline {
+        id: leave
+        name: "lock.leave"
+        on: root.lock.leaving === true
+        scope: root
+        enter: Motion.scaled(800) // scale: the design's unlock
+        Track { id: leaveTrack; bezier: Motion.wakeCurve }
     }
 
     // The cover's brightness sets the scrim: 64 samples, averaged once per cover.
@@ -75,8 +102,8 @@ Item {
     // Drift: each copy eases out and back, A over 46 s, B over 61 s (half each way). Still when motion is reduced.
     property bool outA: false
     property bool outB: false
-    Timer { interval: 23000; repeat: true; triggeredOnStart: true; running: root.visible && !Motion.reduced; onTriggered: root.outA = !root.outA } // scale: half of driftA
-    Timer { interval: 30500; repeat: true; triggeredOnStart: true; running: root.visible && !Motion.reduced; onTriggered: root.outB = !root.outB } // scale: half of driftB
+    Timer { interval: 23000; repeat: true; triggeredOnStart: true; running: root.visible && root.music && !Motion.reduced; onTriggered: root.outA = !root.outA } // scale: half of driftA
+    Timer { interval: 30500; repeat: true; triggeredOnStart: true; running: root.visible && root.music && !Motion.reduced; onTriggered: root.outB = !root.outB } // scale: half of driftB
     property real driftA: outA && !Motion.reduced ? 1 : 0
     property real driftB: outB && !Motion.reduced ? 1 : 0
     Tween on driftA { scope: root; NumberAnimation { duration: 23000; easing.type: Easing.InOutSine } } // scale: driftA's ease-in-out half
@@ -89,34 +116,64 @@ Item {
         width: 1920; height: 1080 // scale: the design's frame
         anchors.centerIn: parent
         scale: root.fit
+        opacity: 1 - leaveTrack.value
+        transform: Scale { origin.x: 576; origin.y: 432; xScale: 1 + 0.12 * leaveTrack.value; yScale: xScale } // scale: 1.12 from (30%, 40%)
 
         // 1–2. Ground and scrim: what the frost blurs.
         Item {
             id: backdrop
             anchors.fill: parent
             layer.enabled: root.gpu
-            Image {
-                id: groundCover
-                visible: !root.gpu
-                x: 560; y: 140; width: 800; height: 800 // scale: the design's ground box
-                scale: 2.2 // scale: driftA's rest
-                opacity: 0.6 // scale: without shaders only one copy, dimmed
-                source: root.cover
-                sourceSize: Qt.size(1600 / root.tone.blur, 1600 / root.tone.blur) // scale: decoded small, the zoom makes it soft: 160 px is the design's 10 px blur
-                fillMode: Image.PreserveAspectCrop
-                asynchronous: true
-            }
-            LockGround {
-                visible: root.gpu
+            // On waking the ground sinks out of focus, darkens and grows 6%: blur 10 → 30 px and brightness .85 → .55
+            // without music (from the cover's own softness and .78 → .5 with it).
+            Item {
+                id: groundBox
                 anchors.fill: parent
-                source: groundCover
-                ground: root.ink.ground
-                gain: root.tone.gain
-                a: Qt.vector4d(2.2 + 0.3 * root.driftA, 9 * Math.PI / 180 * root.driftA, 32 * root.driftA, 24 * root.driftA) // scale: driftA at 50%: scale 2.5, 9°, translate 4% 3%
-                b: Qt.vector4d(2.8 - 0.4 * root.driftB, -12 * Math.PI / 180 * root.driftB, -40 * root.driftB, 16 * root.driftB) // scale: driftB at 50%: scale 2.4, −12°, translate −5% 2%
+                scale: 1 + 0.06 * wake.ground // scale: the design's 1.06
+                layer.enabled: root.gpu
+                layer.effect: LockGroundFocus {
+                    blur: (root.music ? 0 : 10 / 64) + 20 / 64 * wake.ground // scale: 10 px at rest without music, 20 px more awake
+                    brightness: (root.music ? 0 : -0.15) - 0.3 * wake.ground // scale: brightness .85, then down a third
+                }
+                Image {
+                    objectName: "lockWallpaper"
+                    visible: !root.music
+                    anchors.fill: parent
+                    source: root.music ? "" : root.wallpaper
+                    sourceSize: root.gpu ? Qt.size(1920, 1080) : Qt.size(192, 108) // scale: the frame; decoded small (soft) without shaders
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
+                    cache: false
+                }
+                Image {
+                    id: groundCover
+                    visible: !root.gpu
+                    x: 560; y: 140; width: 800; height: 800 // scale: the design's ground box
+                    scale: 2.2 // scale: driftA's rest
+                    opacity: 0.6 // scale: without shaders only one copy, dimmed
+                    source: root.cover
+                    sourceSize: Qt.size(1600 / root.tone.blur, 1600 / root.tone.blur) // scale: decoded small, the zoom makes it soft: 160 px is the design's 10 px blur
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
+                }
+                LockGround {
+                    visible: root.gpu && root.music
+                    anchors.fill: parent
+                    source: groundCover
+                    ground: root.ink.ground
+                    gain: root.tone.gain
+                    a: Qt.vector4d(2.2 + 0.3 * root.driftA, 9 * Math.PI / 180 * root.driftA, 32 * root.driftA, 24 * root.driftA) // scale: driftA at 50%: scale 2.5, 9°, translate 4% 3%
+                    b: Qt.vector4d(2.8 - 0.4 * root.driftB, -12 * Math.PI / 180 * root.driftB, -40 * root.driftB, 16 * root.driftB) // scale: driftB at 50%: scale 2.4, −12°, translate −5% 2%
+                }
             }
-            Rectangle { anchors.fill: parent; color: root.ink.shade; opacity: root.scrim }
+            Rectangle {
+                anchors.fill: parent
+                color: root.ink.shade
+                // Awake it rises by 0.17 (no more than 0.75); without music it is the design's 0.28.
+                opacity: Math.min(0.75, (root.music ? root.scrim : 0.28) + 0.17 * wake.scrim) // scale: the design's scrims
+            }
             Canvas {
+                visible: root.music
                 // The darker edge: clear to 40%, then to the tone's dark at the corners (an ellipse about 30% 40%).
                 anchors.fill: parent
                 onPaint: {
@@ -152,8 +209,10 @@ Item {
             visible: false
             layer.enabled: root.gpu
             // [centre x, centre y, radius x, radius y]: the design's seven ellipses round the hours, minutes and lyric.
-            readonly property var ellipses: [[360, 320, 600, 480], [600, 520, 340, 300], [960, 470, 330, 320], [300, 810, 560, 230],
+            readonly property var ellipses: root.music ? [[360, 320, 600, 480], [600, 520, 340, 300], [960, 470, 330, 320], [300, 810, 560, 230],
                 [760, 860, 470, 210], [1170, 790, 420, 190], [1420, 880, 260, 160]] // scale: reference.dc.html .frost
+                : [[360, 320, 600, 480], [600, 520, 340, 300], [960, 470, 330, 320], [1640, 420, 300, 560], [1420, 820, 260, 200]] // scale: no-music.dc.html .frost
+            onEllipsesChanged: requestPaint()
             onPaint: {
                 const ctx = getContext("2d")
                 for (const e of ellipses) {
@@ -179,7 +238,8 @@ Item {
             }
         }
 
-        // 01 TIME. The hours: a window onto the sharp cover, with a soft shadow.
+        // 01 TIME. The hours: a window onto the sharp cover (or wallpaper), with a soft shadow. Awake, the hours shrink to
+        // 0.34 into the top-left corner and the minutes, halved, slide in beside them on the same baseline.
         readonly property real hoursBaseline: 574 // scale: the design's shared baseline (40 + half-leading + ascent at 700 px)
         readonly property real hoursWeight: Deck.weight(root.now.getHours() * 60 + root.now.getMinutes())
         // The hours' width changes with the weight through the day ("09" at its heaviest reaches about x 950), so the
@@ -187,6 +247,10 @@ Item {
         // The last figure's letter spacing is added back: Qt takes it off the width, but the ink still reaches there.
         readonly property real hoursRight: hoursText.x + hoursText.implicitWidth - hoursText.font.letterSpacing
         readonly property real besideShift: Math.max(0, hoursRight + 84 - 812) // scale: the design's gap, and its minutes' x
+        readonly property var months: Array.from({ length: 12 }, (_, i) => Qt.locale().standaloneMonthName(i)) // scale: a year
+        readonly property real awakeBaseline: 40 + (hoursBaseline - 40) * 0.34 + 6 // scale: the hours' baseline in the corner
+        Scale { id: hoursScale; origin.x: 40; origin.y: 40; xScale: 1 - 0.66 * wake.hours; yScale: xScale } // scale: to 0.34 about the design's padding
+        Translate { id: hoursMove; x: 28 * wake.hours; y: 6 * wake.hours } // scale: the design's nudge
         component Figures: Text {
             textFormat: Text.PlainText
             color: root.ink.white
@@ -196,30 +260,36 @@ Item {
         }
         Item {
             anchors.fill: parent
-            visible: root.gpu
-            layer.enabled: root.gpu
+            visible: root.gpu && !!root.lensSource.toString()
+            layer.enabled: visible
             layer.effect: LockDeckShadow {}
+            transform: [hoursScale, hoursMove]
             Item {
                 anchors.fill: parent
                 layer.enabled: root.gpu
                 layer.effect: LockDeckMask { maskSource: hoursMask }
                 Image {
+                    id: lens
                     readonly property real side: Math.max(820, sheet.hoursRight + 40) // scale: the design's lens, or past the hours
-                    x: -20; y: -40; width: side; height: side // scale: the design's lens corner
-                    source: root.cover
-                    sourceSize: Qt.size(side, side) // scale: sharp at the lens size
+                    readonly property var curve: root.music ? root.tone.lens : Deck.WALL_LENS
+                    // The cover in the design's lens; the wallpaper where the ground has it, so the hours are a clear window.
+                    x: root.music ? -20 : 0; y: root.music ? -40 : 0 // scale: the design's lens corner
+                    width: root.music ? side : 1920; height: root.music ? side : 1080 // scale: the lens, or the frame
+                    source: root.lensSource
+                    sourceSize: Qt.size(width, height) // scale: sharp at its size
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
-                    layer.enabled: root.gpu && !!root.tone.lens
-                    layer.effect: LockDeckTone { tone: ({ curve: root.tone.lens, steps: false, ink: [0, 0, 0], paper: [1, 1, 1] }) }
+                    layer.enabled: root.gpu && !!curve
+                    layer.effect: LockDeckTone { tone: ({ curve: lens.curve, steps: false, ink: [0, 0, 0], paper: [1, 1, 1] }) }
                 }
             }
         }
         Item {
             id: hoursMask
             anchors.fill: parent
-            visible: !root.gpu // without shaders, plain white hours
+            visible: !root.gpu || !root.lensSource.toString() // without shaders or a picture, plain white hours
             layer.enabled: root.gpu
+            transform: [hoursScale, hoursMove]
             Figures {
                 id: hoursText
                 objectName: "deckHours"
@@ -232,7 +302,13 @@ Item {
             }
         }
         Figures {
+            id: minutesText
+            objectName: "deckMinutes"
             x: 812 + sheet.besideShift; y: sheet.hoursBaseline - baselineOffset // scale: the design's minutes
+            transform: [
+                Scale { origin.y: minutesText.baselineOffset; xScale: 1 - 0.5 * wake.minutes; yScale: xScale }, // scale: halved, about the baseline's start
+                Translate { x: -512 * wake.minutes; y: (sheet.awakeBaseline - sheet.hoursBaseline) * wake.minutes } // scale: the design's slide
+            ]
             text: Qt.formatTime(root.now, "mm")
             font.pixelSize: 260 // scale: the design's minutes
             font.letterSpacing: -15.6 // scale: −0.06em
@@ -242,11 +318,13 @@ Item {
         Rectangle {
             objectName: "deckSeconds"
             x: 826 + sheet.besideShift; y: 604; width: 236; height: 2 // scale: the seconds line
+            opacity: 1 - wake.fade
             color: Qt.alpha(root.ink.white, 0.2) // scale: the design's unfilled line
             Rectangle { width: parent.width * root.second; height: parent.height; color: root.ink.white }
         }
         Figures {
             x: 826 + sheet.besideShift; y: 366 - height // scale: 14 px above the minutes
+            opacity: 1 - wake.fade
             text: "01 — " + Qt.formatDate(root.now, "dddd d MMMM")
             font.pixelSize: 14 // scale: the design's date line
             font.letterSpacing: 0.14 // scale: 0.01em
@@ -288,11 +366,15 @@ Item {
                 }
             }
         }
+        // Awake, the right column slides 70% of its width to the right and fades.
         Row {
+            visible: root.music
             anchors.top: parent.top; anchors.right: parent.right
             anchors.topMargin: 64; anchors.rightMargin: 64 // scale: the design's column inset
             layoutDirection: Qt.RightToLeft
             spacing: 22 // scale: the design's column gap
+            opacity: 1 - wake.column
+            transform: Translate { x: 0.7 * width * wake.column } // scale: the design's 70%
             Tate { objectName: "deckTateTitle"; text: root.track?.title ?? ""; size: 64; tracking: 9; weight: 800 } // scale: Mincho 800, 64 px, 0.14em
             Tate {
                 topPadding: 6 // scale: the design's date drop
@@ -301,10 +383,96 @@ Item {
             }
         }
 
+        // Without music the headline is today's micro-season (七十二候): the kanji, its reading, then its term. Click it
+        // for its meaning at the bottom right; click again to hide it.
+        AbstractButton {
+            id: seasonKey
+            objectName: "lockSeason"
+            visible: !root.music
+            enabled: !root.awake
+            anchors.top: parent.top; anchors.right: parent.right
+            anchors.topMargin: 72; anchors.rightMargin: 96 // scale: the design's headline inset
+            implicitWidth: implicitContentWidth; implicitHeight: implicitContentHeight
+            focusPolicy: Qt.TabFocus
+            text: qsTr("Season: %1. Show its meaning").arg(root.season.meaning)
+            Accessible.name: text
+            opacity: 1 - wake.column
+            transform: Translate { x: 0.7 * seasonKey.width * wake.column } // scale: the design's 70%
+            onClicked: root.meaning = !root.meaning
+            background: Rectangle {
+                color: "transparent"
+                anchors.fill: parent; anchors.margins: -8 // scale: the design's 8 px focus offset
+                border.width: 2; border.color: root.ink.white // scale: the design's focus ring
+                visible: seasonKey.visualFocus
+            }
+            contentItem: Row {
+                id: seasonRow
+                layoutDirection: Qt.RightToLeft
+                spacing: 26 // scale: the design's headline gap
+                Tate { text: root.season.kanji; size: 168; tracking: 10; weight: 800 } // scale: Mincho 800, 168 px, 0.06em
+                Tate {
+                    topPadding: 8 // scale: the design's drop
+                    text: root.season.reading; size: 22; tracking: 6.6; weight: Font.Medium // scale: 22 px, 0.3em
+                    tint: Qt.alpha(root.ink.white, 0.85) // scale: the design's reading
+                }
+                Tate {
+                    topPadding: 8 // scale: the design's drop
+                    text: root.season.term; size: 16; tracking: 6.4; weight: Font.Medium // scale: 16 px, 0.4em
+                    tint: Qt.alpha(root.ink.white, 0.6) // scale: the design's term
+                }
+            }
+        }
+        Column {
+            objectName: "lockSeasonMeaning"
+            visible: !root.music && opacity > 0
+            anchors.right: parent.right; anchors.bottom: parent.bottom
+            anchors.rightMargin: 96; anchors.bottomMargin: 120 // scale: the design's meaning
+            width: 360 // scale: the design's meaning
+            spacing: 8 // scale: the design's gap
+            opacity: !root.awake && root.meaning ? 1 : 0
+            Tween on opacity { scope: root; NumberAnimation { duration: Motion.scaled(600); easing.type: Motion.standard } } // scale: the design's .6 s
+            Figures {
+                width: parent.width
+                horizontalAlignment: Text.AlignRight
+                wrapMode: Text.WordWrap
+                text: root.season.meaning
+                color: root.ink.paper
+                font.pixelSize: 22; font.weight: Font.Medium; font.letterSpacing: -0.22 // scale: 22 px, −0.01em
+                lineHeight: 28; lineHeightMode: Text.FixedHeight // scale: the design's leading
+            }
+            Figures {
+                width: parent.width
+                horizontalAlignment: Text.AlignRight
+                wrapMode: Text.WordWrap
+                text: qsTr("%1. One of the 72 seasons of the old calendar").arg(Deck.span(root.season, sheet.months))
+                color: Qt.alpha(root.ink.white, 0.6) // scale: the design's note
+                font.pixelSize: 14 // scale: the design's note
+            }
+        }
+        // The foot without music: what a click does on the left, the battery on the right.
+        Figures {
+            visible: !root.music
+            x: 64; y: 1080 - 36 - height // scale: the design's foot
+            text: root.awake ? qsTr("Esc to rest") : qsTr("Click to wake. Click the season for its meaning")
+            color: Qt.alpha(root.ink.white, 0.55) // scale: the design's foot
+            font.pixelSize: 14 // scale: the design's foot
+        }
+        Figures {
+            objectName: "lockBattery"
+            visible: !root.music && root.lock.batteryFraction >= 0
+            x: 1920 - 64 - width; y: 1080 - 36 - height // scale: the design's foot
+            text: qsTr("Battery %1%").arg(Math.round(root.lock.batteryFraction * 100)) // scale: a percentage
+            color: Qt.alpha(root.ink.white, 0.55) // scale: the design's foot
+            font.pixelSize: 14 // scale: the design's foot
+            opacity: 1 - wake.fade
+        }
+
         // 03 LYRIC: the line before, the sung line large, the line after.
         Column {
             id: lyric
             objectName: "deckLyric"
+            opacity: 1 - wake.lyric
+            transform: Translate { y: 60 * wake.lyric } // scale: the design's step down
             x: 64; y: 640; width: 1300 // scale: the design's lyric block
             spacing: 16 // scale: the design's lyric gap
             readonly property var lines: root.lock.lyricLines ?? []
@@ -313,7 +481,7 @@ Item {
             readonly property string text: line?.text ?? ""
             readonly property bool ja: Deck.japanese(text)
             readonly property string small: ja ? FluidTokens.deckGothic : FluidTokens.deckSans
-            visible: !!line
+            visible: root.music && !!line
             component Aside: Text {
                 width: lyric.width
                 textFormat: Text.PlainText
@@ -372,15 +540,17 @@ Item {
 
         // The deck: a shadow rising from the bottom, a rule, and a 12-column grid.
         Rectangle {
+            visible: root.music
             y: 860; width: parent.width; height: 220 // scale: the design's foot
             gradient: Gradient {
                 GradientStop { position: 0; color: "transparent" }
                 GradientStop { position: 1; color: Qt.alpha(root.ink.shade, 0.55) } // scale: the design's foot
             }
         }
-        Rectangle { x: 64; y: 936; width: 1792; height: 1; color: Qt.alpha(root.ink.white, 0.22) } // scale: the design's rule
+        Rectangle { visible: root.music; x: 64; y: 936; width: 1792; height: 1; color: Qt.alpha(root.ink.white, 0.22) } // scale: the design's rule
         Item {
             id: grid
+            visible: root.music
             x: 64; y: 952; width: 1792; height: 104 // scale: the design's deck
             readonly property real column: (width - 11 * 24) / 12 // scale: 12 columns, 24 px gutters
             function at(n) { return (column + 24) * n } // scale: gutter
@@ -493,105 +663,48 @@ Item {
             }
 
             // Transport, columns 9–10: three joined piano keys in one bezel. Play latches down while playing.
-            Rectangle {
+            DeckBezel {
                 x: grid.at(8) + (grid.span(2) - width) / 2; anchors.verticalCenter: parent.verticalCenter // scale: centred in its columns
-                width: keys.width + 6; height: keys.height + 6 // scale: 3 px padding
-                radius: 2 // scale: the bezel's corner
-                color: root.ink.bezel
-                Rectangle { anchors.top: parent.bottom; x: 1; width: parent.width - 2; height: 1; color: Qt.alpha(root.ink.white, 0.14) } // scale: the bezel's lower light
-                Rectangle {
-                    width: parent.width; height: 4 // scale: the bezel's sunken top
-                    gradient: Gradient {
-                        GradientStop { position: 0; color: Qt.alpha(root.ink.shade, 0.9) } // scale: sunk
-                        GradientStop { position: 1; color: "transparent" }
-                    }
-                }
-                Row {
-                    id: keys
-                    x: 3; y: 3 // scale: the bezel's padding
-                    spacing: 2 // scale: the joints between keys
-                    Repeater {
-                        model: [
-                            { id: "previous", label: "前曲", name: qsTr("Previous"), cap: "canPrevious", glyph: "M19 5.5v13L9.5 12zM5 5.5h2.6v13H5z" },
-                            { id: "toggle", label: "再生", name: qsTr("Play"), cap: "canToggle", glyph: "M7 4.5v15l12-7.5z" },
-                            { id: "next", label: "次曲", name: qsTr("Next"), cap: "canNext", glyph: "M5 5.5v13l9.5-6.5zM16.4 5.5h2.6v13h-2.6z" }
-                        ]
-                        AbstractButton {
-                            id: key
-                            required property var modelData
-                            readonly property bool latch: modelData.id === "toggle"
-                            readonly property bool sunk: pressed || (latch && root.playing)
-                            objectName: "deckKey-" + modelData.id
-                            width: 72; height: 60 // scale: the design's key
-                            focusPolicy: Qt.TabFocus
-                            hoverEnabled: true
-                            enabled: root.track?.[modelData.cap] !== false
-                            text: latch && root.playing ? qsTr("Pause") : modelData.name
-                            checkable: false
-                            Accessible.name: text
-                            Accessible.checkable: latch
-                            Accessible.checked: latch && root.playing
-                            onClicked: { root.lock.media(modelData.id); root.fieldRequested() }
-                            background: Item {
-                                Rectangle { y: 3; width: parent.width; height: parent.height; color: root.ink.shade; visible: !key.sunk } // scale: the key's 3 px hard base
-                                Rectangle {
-                                    id: cap
-                                    y: key.sunk ? 3 : 0 // scale: a key travels 3 px
-                                    width: parent.width; height: parent.height
-                                    radius: 1 // scale: the design's key corner
-                                    gradient: Gradient {
-                                        GradientStop { position: 0; color: key.sunk ? root.ink.keyDownTop : key.hovered ? root.ink.keyHoverTop : root.ink.keyTop }
-                                        GradientStop { position: 1; color: key.sunk ? root.ink.keyDownBottom : key.hovered ? root.ink.keyHoverBottom : root.ink.keyBottom }
-                                    }
-                                    Rectangle { width: parent.width; height: 1; visible: !key.sunk; color: Qt.alpha(root.ink.white, 0.2) } // scale: the key's top light
-                                    Rectangle {
-                                        width: parent.width; height: 5; visible: key.sunk // scale: the pressed key's inset
-                                        gradient: Gradient {
-                                            GradientStop { position: 0; color: Qt.alpha(root.ink.shade, 0.75) } // scale: the pressed key's inset
-                                            GradientStop { position: 1; color: "transparent" }
-                                        }
-                                    }
-                                    Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 2; color: Qt.alpha(root.ink.shade, 0.6); visible: !key.sunk } // scale: the key's lower edge
-                                    Rectangle {
-                                        visible: key.latch
-                                        anchors.horizontalCenter: parent.horizontalCenter
-                                        y: 6; width: 14; height: 3 // scale: the design's lamp
-                                        color: key.sunk ? root.ink.lampOn : root.ink.lampOff
-                                    }
-                                }
-                                Rectangle {
-                                    anchors.fill: cap; anchors.margins: -5 // scale: 2 px outline, 3 px off
-                                    color: "transparent"
-                                    border.width: 2; border.color: root.ink.white // scale: the design's focus ring
-                                    visible: key.visualFocus
+                Repeater {
+                    model: [
+                        { id: "previous", label: "前曲", name: qsTr("Previous"), cap: "canPrevious", glyph: "M19 5.5v13L9.5 12zM5 5.5h2.6v13H5z" },
+                        { id: "toggle", label: "再生", name: qsTr("Play"), cap: "canToggle", glyph: "M7 4.5v15l12-7.5z" },
+                        { id: "next", label: "次曲", name: qsTr("Next"), cap: "canNext", glyph: "M5 5.5v13l9.5-6.5zM16.4 5.5h2.6v13h-2.6z" }
+                    ]
+                    DeckKey {
+                        id: key
+                        required property var modelData
+                        readonly property bool latch: modelData.id === "toggle"
+                        objectName: "deckKey-" + modelData.id
+                        width: 72 // scale: the design's key
+                        latched: latch && root.playing
+                        lamp: latch ? "centre" : ""
+                        enabled: root.track?.[modelData.cap] !== false
+                        text: latch && root.playing ? qsTr("Pause") : modelData.name
+                        Accessible.checkable: latch
+                        Accessible.checked: latch && root.playing
+                        onClicked: { root.lock.media(modelData.id); root.fieldRequested() }
+                        Column {
+                            spacing: 5 // scale: the design's glyph-to-label gap
+                            Shape {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                width: 16; height: 16 // scale: the design's glyph
+                                preferredRendererType: Shape.CurveRenderer
+                                ShapePath {
+                                    scale: Qt.size(16 / 24, 16 / 24) // scale: the glyph's 24 px drawing
+                                    strokeColor: "transparent"
+                                    fillColor: Qt.alpha(root.ink.white, key.enabled ? 0.91 : 0.35) // scale: #e8e8e8, dim when unavailable
+                                    PathSvg { path: key.modelData.glyph }
                                 }
                             }
-                            contentItem: Item {
-                                Column {
-                                    anchors.centerIn: parent
-                                    anchors.verticalCenterOffset: key.sunk ? 3 : 0 // scale: the print travels with the key
-                                    spacing: 5 // scale: the design's glyph-to-label gap
-                                    Shape {
-                                        anchors.horizontalCenter: parent.horizontalCenter
-                                        width: 16; height: 16 // scale: the design's glyph
-                                        preferredRendererType: Shape.CurveRenderer
-                                        ShapePath {
-                                            scale: Qt.size(16 / 24, 16 / 24) // scale: the glyph's 24 px drawing
-                                            strokeColor: "transparent"
-                                            fillColor: Qt.alpha(root.ink.white, key.enabled ? 0.91 : 0.35) // scale: #e8e8e8, dim when unavailable
-                                            PathSvg { path: key.modelData.glyph }
-                                        }
-                                    }
-                                    Text {
-                                        anchors.horizontalCenter: parent.horizontalCenter
-                                        text: key.modelData.label
-                                        textFormat: Text.PlainText
-                                        color: Qt.alpha(root.ink.white, 0.72) // scale: the design's key print
-                                        font.family: FluidTokens.deckMincho
-                                        font.pixelSize: 12; font.letterSpacing: 2.16 // scale: 12 px Mincho, 0.18em
-                                        font.weight: Font.Medium
-                                    }
-                                }
+                            Text {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                text: key.modelData.label
+                                textFormat: Text.PlainText
+                                color: Qt.alpha(root.ink.white, 0.72) // scale: the design's key print
+                                font.family: FluidTokens.deckMincho
+                                font.pixelSize: 12; font.letterSpacing: 2.16 // scale: 12 px Mincho, 0.18em
+                                font.weight: Font.Medium
                             }
                         }
                     }
@@ -643,6 +756,20 @@ Item {
                     text: qsTr("Battery %1%").arg(Math.round(root.lock.batteryFraction * 100)) // scale: a percentage
                 }
             }
+        }
+
+        LockWake {
+            lock: root.lock
+            line: wake
+            awake: root.awake
+            music: root.music
+            failed: root.failed
+            armed: root.armed
+            userName: root.userName
+            gpu: root.gpu
+            onFieldRequested: root.fieldRequested()
+            onSubmitRequested: root.submitRequested()
+            onPowerRequested: action => root.powerRequested(action)
         }
     }
 }

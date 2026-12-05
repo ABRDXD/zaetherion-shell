@@ -272,6 +272,8 @@ Singleton {
     readonly property int expressive: Easing.OutBack
     readonly property real overshoot: 0.55
     readonly property int linear: Easing.Linear
+    // The Fluid lock's wake (docs/design/lock-deck): one curve for every step, a hard start and a long settle. For Track.bezier.
+    readonly property var wakeCurve: [0.76, 0, 0.18, 1, 1, 1] // scale: cubic-bezier(.76, 0, .18, 1), then Qt's end point
     readonly property int nudge: 6
     // An item is live when motion is on and it can be seen; null means "no scope".
     function live(item) {

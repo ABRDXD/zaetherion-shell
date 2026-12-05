@@ -54,6 +54,8 @@ const TONES = {
     poster: { curve: [0, 0.2, 0.8, 1], steps: true, ink: INK, paper: PAPER, gain: 1.15, blur: 16, scrim: 0.45, vignette: 0.3, frost: 0.8, shade: 0, grain: 0.16, lens: null },
     bright: { curve: S, steps: false, ink: INK, paper: PAPER, gain: 1.5, blur: 36, scrim: 0.15, vignette: 0.08, frost: 0.65, shade: 0.32, grain: 0.08, lens: null }
 };
+// The no-music poster's hours: the sharp wallpaper brightened so they read (CSS brightness(1.7) contrast(1.15)).
+const WALL_LENS = line(1.15, 1.7);
 function tone(name) {
     return TONES[name] || TONES.print;
 }
@@ -134,4 +136,18 @@ function runs(text) {
         else out.push({ text: upright ? TATE[c] || c : c, upright });
     }
     return out;
+}
+
+// The wrong-password shake at t (0–1): −14, +12, −8, +4, back to 0 px, straight between the design's keyframes.
+const SHAKE = [0, -14, 12, -8, 4, 0];
+function shake(t) {
+    const at = Math.max(0, Math.min(1, t)) * (SHAKE.length - 1), i = Math.min(Math.floor(at), SHAKE.length - 2);
+    return SHAKE[i] + (SHAKE[i + 1] - SHAKE[i]) * (at - i);
+}
+
+// A micro-season's days for its meaning line ("2–6 December", "27 November – 1 December"); `months` are the names.
+function span(season, months) {
+    const from = season.month, to = season.until.month;
+    return from === to ? season.day + "–" + season.until.day + " " + months[to - 1]
+        : season.day + " " + months[from - 1] + " – " + season.until.day + " " + months[to - 1];
 }

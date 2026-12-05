@@ -90,5 +90,22 @@ class Deck(unittest.TestCase):
         self.assertEqual(run("[kanji(10), kanji(20), kanji(31)]"), ["十", "二十", "三十一"])
 
 
+    def test_the_wrong_password_shakes_through_the_keyframes_and_settles(self):
+        self.assertEqual(run("[0, 0.2, 0.4, 0.6, 0.8, 1].map(shake)"), [0, -14, 12, -8, 4, 0])
+        self.assertAlmostEqual(run("shake(0.1)"), -7)
+        self.assertEqual(run("[shake(-1), shake(2)]"), [0, 0])
+
+    def test_the_wallpaper_lens_brightens(self):
+        got = run("WALL_LENS")
+        self.assertEqual(len(got), 11)
+        self.assertEqual(got[0], 0)
+        self.assertGreater(got[5], 0.8)  # the midtone comes up 1.7×
+        self.assertEqual(got[10], 1)
+
+    def test_a_season_span_names_one_month_or_both(self):
+        months = '["January","February","March","April","May","June","July","August","September","October","November","December"]'
+        self.assertEqual(run(f"span({{month: 12, day: 2, until: {{month: 12, day: 6}}}}, {months})"), "2–6 December")
+        self.assertEqual(run(f"span({{month: 11, day: 27, until: {{month: 12, day: 1}}}}, {months})"), "27 November – 1 December")
+
 if __name__ == "__main__":
     unittest.main()

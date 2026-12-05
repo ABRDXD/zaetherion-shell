@@ -14,6 +14,7 @@ LockDeckShadow 1.0 LockDeckShadow.qml
 LockDeckTone 1.0 LockDeckTone.qml
 LockGrain 1.0 LockGrain.qml
 LockGround 1.0 LockGround.qml
+LockGroundFocus 1.0 LockGroundFocus.qml
 Medium 1.0 Medium.qml
 SheetField 1.0 SheetField.qml
 Shockwave 1.0 Shockwave.qml

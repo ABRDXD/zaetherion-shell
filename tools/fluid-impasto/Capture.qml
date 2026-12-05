@@ -47,9 +47,11 @@ Item {
                 face.now = new Date(2026, 11, 1, 18, 55)
                 settle.start(); return
             }
-            if (demo.mode === "lock-deck") {
-                find(scene, "fluidLock").now = new Date(2026, 11, 3, 21, 30)
-                settle.interval = 1500; settle.start(); return
+            if (demo.mode === "lock-deck" || demo.mode === "lock-awake" || demo.mode === "lock-deck-awake") {
+                const face = find(scene, "fluidLock")
+                face.now = new Date(2026, 11, 3, 21, 30)
+                if (demo.mode.endsWith("awake")) { face.wake(); demo.lockState.maskLength = 7 }
+                settle.interval = 2500; settle.start(); return
             }
             if (demo.mode === "dock") {
                 const browser = find(scene, "dock-firefox")
@@ -637,19 +639,39 @@ Item {
                 demo.lockState.deckPlaying = true  // the steps above may have paused the fixture's music
                 demo.surface = "lock"
             }],
+            // The lock (Z253): the poster at rest, and awake the password strip and power keys. Motion is reduced, so the
+            // wake is at its end at once.
             [50, () => {
+                const face = find(scene, "fluidLock")
+                check(!face.awake && find(scene, "lockKeyBrush").height === 0, "at rest the lock shows no password strip")
+                Motion.reduced = false
+                face.wake()
+            }],
+            [600, () => {
+                // 0.6 s into the 1.55 s wake: the minutes are on their way to half size, 鍵 is still being brushed in.
+                const halving = find(scene, "deckMinutes").transform[0].xScale, brush = find(scene, "lockKeyBrush")
+                check(halving > 0.5 && halving < 1 && brush.height < brush.children[0].height, "with motion the wake runs on its curve")
+                Motion.reduced = true
+                find(scene, "fluidLock").rest()
+            }],
+            [50, () => {
+                const face = find(scene, "fluidLock")
+                check(!face.awake && find(scene, "lockKeyBrush").height === 0, "resting with motion reduced is at once")
                 input.keyClick(Qt.Key_A, Qt.NoModifier, 0)
-                check(find(scene, "fluidLockDots")?.text === "●", "the original field drives the Fluid password dots")
+                check(face.awake && find(scene, "lockCells").count === 1, "a typed character wakes the lock and is one white square")
+                check(find(scene, "lockKeyBrush").height > 0 && find(scene, "deckMinutes").transform[0].xScale === 0.5,
+                      "awake, 鍵 is brushed in and the minutes are halved beside the hours")
                 input.keyClick(Qt.Key_Return, Qt.NoModifier, 0)
-                check(!demo.lockState.maskLength && find(scene, "fluidLockNotice")?.text === "Incorrect password", "rejection clears dots and shows the notice")
-                const reboot = find(scene, "fluidLock-reboot")
+                check(!demo.lockState.maskLength && find(scene, "lockCells").count === 0 && find(scene, "lockNotice").opacity === 1,
+                      "a wrong password clears the squares and says so")
+                const reboot = find(scene, "lockPower-reboot")
                 click(reboot)
-                check(reboot.marked && !host.power.calls.some(c => c.method === "reboot"), "the first press only arms restart")
+                check(reboot.latched && !host.power.calls.some(c => c.method === "reboot"), "the first press only arms restart, its key held down")
             }],
             [100, () => {
-                const reboot = find(scene, "fluidLock-reboot")
+                const reboot = find(scene, "lockPower-reboot")
                 click(reboot)
-                check(!reboot.marked && host.power.calls.filter(c => c.method === "reboot").length === 1, "the second press dispatches once to fixture power")
+                check(!reboot.latched && host.power.calls.filter(c => c.method === "reboot").length === 1, "the second press dispatches once to fixture power")
                 // The deck (music playing): the play key is latched down.
                 const play = find(scene, "deckKey-toggle")
                 check(!!find(scene, "lockDeck") && play.sunk, "with music the deck shows, play latched down")
@@ -670,6 +692,22 @@ Item {
                 const needle = find(scene, "deckNeedle"), scale = find(scene, "deckScale")
                 check(needle.x > harness.needleAt && Math.abs(needle.x + 2 - 56.5 / 214 * scale.width) < 1, "the needle moves with the position")
                 check(find(scene, "deckSung").text === demo.lockState.lyricLines[4].text, "the sung line follows the position")
+                // Without music, at rest.
+                demo.lockState.hasMusic = false
+                demo.lockState.rejectionMs = -1
+                input.keyClick(Qt.Key_Escape, Qt.NoModifier, 0)
+            }],
+            [100, () => {
+                const face = find(scene, "fluidLock"), season = find(scene, "lockSeason")
+                check(!face.awake && season.visible && !find(scene, "lockDeck").music && !find(scene, "deckKey-toggle").visible,
+                      "without music the poster rests with no deck and the season as its headline")
+                check(find(scene, "lockDeck").season.kanji.length >= 2 && find(scene, "lockBattery").text === "Battery 80%",
+                      "the season comes from the calendar and the battery reads at the foot")
+                click(season)
+                check(find(scene, "lockSeasonMeaning").opacity === 1 && !face.awake, "clicking the season shows its meaning and doesn't wake")
+                click(season)
+                check(find(scene, "lockSeasonMeaning").opacity === 0, "a second click hides it")
+                demo.lockState.hasMusic = true
                 demo.surface = ""
                 demo.docked = true
             }],

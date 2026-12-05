@@ -34,6 +34,13 @@ class Seasons(unittest.TestCase):
         self.assertEqual(run("at(2, 3).kanji"), "鶏始乳")    # the last before 立春
         self.assertEqual(run("at(2, 4).kanji"), "東風解凍")
 
+    def test_each_runs_to_the_day_before_the_next(self):
+        self.assertEqual(run("at(12, 3).until"), {"month": 12, "day": 6})
+        self.assertEqual(run("at(11, 29).until"), {"month": 12, "day": 1})    # across a month
+        self.assertEqual(run("at(12, 31).until"), {"month": 1, "day": 4})     # across the new year
+        self.assertEqual(run("at(2, 25, 2028).until"), {"month": 2, "day": 29})  # a leap year's February
+        self.assertEqual(run("at(2, 25).until"), {"month": 2, "day": 28})
+
 
 if __name__ == "__main__":
     unittest.main()
