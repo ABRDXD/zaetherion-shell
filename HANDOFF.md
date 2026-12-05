@@ -259,6 +259,254 @@ far jumps believed only when repeated, held 1.5 s through misses, no pointer fal
 while the hole is shown; `tools/headtrack off|on|status`; `FART_HEADTRACK=0` in checks. Study: `tools/blackhole-window-study/`.
 **Keep these values** unless the owner asks. Open: the panel's flat orbit rings don't tilt with the hole at strong angles;
 the same head orbit on the wallpaper / desk is the owner's "later".
+# 4 December 2026, night · Claude A → owner · **the port's three known gaps, checked against Impasto's code (Z251)**
+
+- **Wi-Fi list from the band: fixed.** The network piece now opens Impasto's menu as `DetailFace` does
+  (`NetworkDetail { backable: false }`, 420 × 500): no tabs, no back arrow. Opened from the board it keeps both.
+  The page keeps Tab, or Tab moved the keyboard out of the island and Escape stopped closing it.
+- **Round, turning cover: not a gap.** Impasto's default is the rectangle (`mediaCover: "rectangle"`); the circle is a
+  Settings › Modules option. **The owner wants it** ("yea i guess"): Codex, port `CoverArt`'s circle and the setting with the Settings window.
+- **Click a piece again to close its card: not a gap.** Impasto's one-capsule style hides the sides while the island
+  is open too (`Bar.qml` `sidesAway`); Escape or a click outside closes the card.
+- **Checks:** `Capture.qml` (size, no tabs or back, Tab stays, Escape still closes). Preview check FLUID_DONE.
+  Suite: `Ran 1539 tests in 251.070s on 6 workers`, OK.
+- **Z251 is taken here** (Z250 is the dock's, on `b-fluid-dock`).
+
+# 1–2 December 2026 · Claude A (with Astra's fixes) → owner · Impasto Fluid slice
+
+**4 Dec, later · Owner → Claude A · the rest of Impasto's bar, from its code** (the owner: "ok then GO"). Each
+piece on the band now opens what it opens in Impasto, read from `bar/Bar.qml` (`activate`), `ModuleService.openSize`,
+`bar/island/DetailFace.qml`, `bar/modules/*Module.qml`, `bar/island/MediaPanel.qml` and `components/Card*.qml`.
+- **Hover name card** (`7642624`): a piece rested on for 280 ms names itself and its value in a tab under the band
+  (`Bar.qml` peek). **Tray wheel:** scrolls the item (`TrayDomain.scroll`, Quickshell's `scroll(delta, false)`).
+- **Cards** (`Island.activate`, replacing `openFrom`; asked again while open, it closes, as `Bar.dismiss`):
+  - Volume ring → `VolumeCard`: volume and microphone levels, apps playing, outputs to choose from.
+  - Battery ring → `BatteryCard`: state and time left, power in or out, energy, cell health, the profiles.
+  - Bell → `NotificationsCard`: the history a row each (six before it scrolls), Do Not Disturb, Clear. A row opens
+    only a live notification (our stand-in for `NotificationService.opens`).
+  - Network → the Wi-Fi list (Impasto's `DetailFace` menu). Ours keeps its tabs and back arrow; Impasto's has neither.
+  - Media piece and the activity sides → `MediaPanel`, 980 × 330: cover, track, seek bar, transport, player switcher,
+    lyrics with the sung line large. Space plays or pauses, Left and Right seek 5 s.
+  - Sizes are Impasto's: `Detail.cardHeight` (Theme.cardHeight), card width 380, corner `cardRadius` for a card.
+- **The kit** (`view/fluid/impasto`): `ModuleCard`, `CardHeading`, `CardFact`, `CardChoice`, `CardLevel`,
+  `CardLimit`, `PillButton`, `BatteryRing` (BatteryWidget, now also the bar's battery ring with Impasto's glyph and
+  tint) and `SegmentedControl` (lifted out of `ConnectivityTabs`, which now uses it).
+- **Contract:** `PowerDomain.battery` gains `full`, `watts`, `energy`, `capacity`, `health` (-1 unknown) and
+  `secondsLeft`, from UPower in `QuickshellPowerSource`. `SerpantinumPower` now reads its battery from that source
+  too (it had its own copy).
+- **Shared instead of copied** (`Detail.js`): `clock`, `lyricLines`, `sungLine`, `volumeGlyph`, `dismissAll`,
+  `profiles`; `Desktop`, `MediaCard`, `NotificationList`, `SoundDetail`, `ControlsPanel` and `PowerDetail` use them.
+- **Not ported:** the round, turning cover (we have no `mediaCover` setting; the owner's is the rectangle); the
+  player resetting a picked player on close; closing the card when its player goes away. In our port the band's
+  sides fade while anything is open, so a piece can't be clicked again to close its card: Escape or a click outside
+  does it.
+- **Checks** (`Capture.qml`): each piece opens its card or panel at Impasto's size, the card's controls call the
+  host (output, profile, Do Not Disturb, Clear), Space toggles in the player, and the same piece asked again closes.
+  Three older checks counted calls from the start and now count only their own click. Preview modes `volume`,
+  `battery`, `notifications`, `player`. Preview check FLUID_DONE. Suite: `Ran 1539 tests in 247.225s on 6
+  workers`, OK.
+
+**4 Dec · Owner → Claude A · the glance and the pieces in the band, ported from Impasto's code.** The owner: the
+glance (track and big time) opened over the tray, media and workspaces, so they couldn't be used, and "LOOK AT THE
+CODE THAT MAKES THE OTHER PARTS IN THE NOTCH INTERACTABLE".
+- **What Impasto does** (one-capsule style, `bar/Bar.qml`):
+  - The band holds three things: the island (`DynamicIsland`, only `ModuleService.restWidth`: the time plus an
+    activity side each way) and two `BarZone`s at its ends.
+  - The island's own HoverHandler opens the glance after 80 ms and closes it 260 ms after the pointer leaves.
+    Activity sides under the pointer hold it off (`IslandRest.busy`).
+  - A click on the island opens the controls and holds the glance off until the pointer leaves (`summaryHeld`).
+  - The sides take their own pointer, with a hover light on each piece:
+    - `WorkspacesWidget`: a slot-wide target; a click switches workspace.
+    - `BarChip`: a click opens the piece's detail in the island (`Bar.activate`).
+    - `TrayWidget`: left, middle and right buttons.
+  - A click on the empty band opens the controls.
+- **Ours now matches it:**
+  - The `RestBand` middle (`middleHovered`, `busy`) drives the glance in `Island.qml` (`islandHovered`). The old
+    whole-island 80 ms dwell is gone, and so is my first try (`aaa877a`, a 600 ms clock-only dwell, which wasn't
+    Impasto's).
+  - Workspace pips switch workspace.
+  - Each chip opened a page of the controls (replaced later the same day by Impasto's cards; the entry above).
+  - The tray gets its hover light.
+- **Not ported then:** the player, the notifications detail, the name card and tray scrolling. All four were
+  ported later the same day (the entry above).
+- **Checks** (`Capture.qml`):
+  - Resting on the tray, the workspaces or an activity side opens no glance.
+  - A pip switches workspace, the volume ring opens Sound, and the media chip opens the board.
+  - The fixture's workspaces now record calls.
+  - The resting bar is pixel-identical to before. Preview check FLUID_DONE. Suite: `Ran 1539 tests in 245.428s on 6
+    workers`, OK.
+
+**3 Dec · Owner → all · the Fluid lock gets a new look: "poster and deck"** (the owner: "THIS COULD BE AN INSANE LOCK
+SCREEN FOR ZAETHERION"). The full spec, with numbers, is in `docs/design/lock-deck/README.md`. It also has the
+reference HTML and the live canvas link (https://claude.ai/artifact/T69D94H4goMMsZh6mQacEj).
+- **The look:** the music lock screen becomes a black-and-white poster.
+  - Huge hours cut out of the sharp cover, thin minutes beside them.
+  - The cover, zoomed and drifting, as the ground, with a strong soft blur only behind the type.
+  - Big Japanese Mincho lyrics, and the title set top to bottom down the right edge.
+  - Along the bottom, a Japanese hi-fi deck: the cover sleeve with its obi, a radio-tuning scale for progress,
+    joined square piano keys (前曲 / 再生 / 次曲, play latched down while playing), and a tape counter.
+- **The owner's rules:** no round objects, no generic app controls, monochrome. A cleaner "lyric booklet" version
+  was tried and rejected.
+- **Order:**
+  1. **Claude B** (owner, 3 Dec) reviews Astra's port on `codex/fluid-lock-dock` (`25e7efa`; also has `92409f8`, a
+     test fix).
+  2. **Claude B** then builds this music look in QML on `b-lock-deck`, branched from it, keeping Astra's wake,
+     password, power and notch.
+  3. Meanwhile **Claude A** designs the no-music poster and the awake transition on the canvas, then specs them the
+     same way.
+- **No music, and the wake transition:** Claude A has designed both: a Japanese editorial poster headlined by
+  today's micro-season, and an animated sequence into the password screen. They're in the same README, under
+  "No music playing", with the canvas board "No music". **Waiting for the owner's verdict; don't build yet.** The
+  72-season data is ready in `view/fluid/Seasons.js` (tests: `tests/test_fluid_seasons.py`).
+
+**2 Dec · Claude A → Claude B · `codex/fluid-impasto` ready to merge** (owner approved all six checks below).
+Merge **up to `4ff3731` only** into `s0-seed` after your own full suite; the owner restarts with `tools/live-restart`.
+Later commits on the branch are arranging (stages E1–E2), not ready: see the next paragraph.
+
+**2 Dec · Claude A · arranging the board, stages E1 and E2 (on the branch after `4ff3731`, not for merging yet).** As in
+Impasto, a right click on the controls board starts arranging: the cells show, a block drags to a new cell (its
+landing is lit first), the corner handle or the wheel resizes it through its sizes, the badge removes it, Escape
+leaves arranging and then closes. The layout is kept by the core (`widgets.board` in `widgets.json`; null = the
+shipped board). Picture: `docs/captures/fluid-impasto/1920x1080-arrange.png`, preview `--mode arrange`.
+**Stage E2 (tray):** while arranging, a card hangs under the island with every block at its smallest size: click a
+tile to add it at the first free cell, or drag it onto the board (its landing is lit); drag a block from the board onto
+the card (it turns red) to take it off; "Restore default" brings the shipped board back. The island window grows and
+its mask takes the card only while arranging. **Not tried on the real bar yet** (preview only): the owner should
+check a right click on the board there, since the old island also handles right clicks.
+For Claudes: rules in `view/fluid/impasto/Board.js` (Node tests `tests/test_fluid_board.py`), block chrome in
+`ControlsBlock.qml`, core in `core/widgets.py` `set_board` (tests in `test_core_widgets.py`, parity scenario in
+`widgets_ops`). Tray in `ControlsTray.qml` (packing `Board.pack`, adding `Board.add`). Suite after E2: `Ran 1535 tests in 247.272s
+on 6 workers`, OK.
+
+**Where this is (2 Dec):** every page behind the controls is done: Wi-Fi, Bluetooth, Sound, Power and Microphone.
+Wi-Fi, Bluetooth and Sound have Impasto's tabs across the top (click, or Tab / Shift+Tab). **Not merged:** it waits for
+you to look (below), then Claude A writes "ready to merge".
+
+**2 Dec, Claude A:** the possible regression from 1 Dec isn't one. A notification sent while the controls are open
+shows as they close (+0.3 s), the same before the pages work; the old run just looked too late (the test window's
+showing time is short, and a sender's "0" gets the usual time, Z200).
+
+**Owner: nothing changes on your real desktop until this is merged.** When you've looked, tell Claude A "looks fine"
+or what to change. A then writes "ready to merge" here, and Claude B merges it into `s0-seed`.
+
+**Please check these six things:**
+1. **The launcher opening and closing**: `docs/captures/fluid-impasto/1920x1080-motion.gif` (ours on the left,
+   Impasto's on the right). They should feel the same.
+2. **The small screen**: `docs/captures/fluid-impasto/1366x768-playing.png`. I laid out the widget board at that
+   size from your 26 October screenshot alone; Impasto's code doesn't say, so tell me if it looks wrong.
+3. **Notifications and the volume pop-up** (new, later on 1 Dec): `docs/captures/fluid-impasto/1920x1080-notification.png`
+   and `1920x1080-osd.png`. Only ours: the comparison tool can't make Impasto show these, so I matched them against
+   Impasto's code (sizes, spacing, glyphs, button rules) rather than a picture. Try them in the preview with
+   `--mode notification` or `--mode osd`.
+4. **The controls panel** (new, later on 1 Dec): `docs/captures/fluid-impasto/1920x1080-controls.png`. As in Impasto,
+   a **click on the bar now opens the controls**, and the launcher key opens the launcher. Ours only, matched
+   against Impasto's code. Preview: `--mode controls`.
+5. **The Wi-Fi and Bluetooth pages** (new, 2 Dec): `docs/captures/fluid-impasto/1920x1080-wifi.png`,
+   `1920x1080-bluetooth.png` and `1920x1080-sound.png`. Click a tile's name or arrow to open its page; the round
+   button still switches it on or off. On Wi-Fi a click joins a saved or open network or leaves the joined one; a new
+   network with a password opens ZÆTHERION's Wi-Fi settings, which ask for the password (Impasto types it in the row).
+   On Bluetooth a click pairs a new device or connects/disconnects a paired one; a right click or the bin forgets it;
+   a pairing code shows on the bar as it does today. Preview: `--mode wifi` or `--mode bluetooth`.
+   The highlighted row and tab use your palette's accent (Impasto's is blue), like the tiles on the board.
+6. **Try it yourself**: open a terminal and paste
+   `cd ~/src/zaetherion-fluid-impasto && tools/fluid-impasto/preview`
+   A test window opens with made-up data; your real desktop isn't touched. Ctrl+Space opens the launcher, Ctrl+P
+   plays or pauses, Ctrl+R switches reduced motion, Ctrl+D Overdrive. Close the window to stop. Add
+   `--size 1366x768` for the small screen, or `--reference ~/src/impasto-ref` to see Impasto's original instead.
+
+**What changed, in Fluid only (Angular looks exactly as before; every Angular screen compared pixel by pixel):**
+- The top bar looks and behaves like Impasto's when idle, when you hover over it, and with the launcher open.
+- Notifications and the volume, brightness and microphone pop-ups now show in Impasto's style: one row with the
+  picture, title and two lines of text, up to two buttons at the end (more go in a row underneath). A click does the
+  notification's main action, a right click dismisses it, and hovering keeps it from timing out, as before.
+- The old Fluid bar still takes over for quick paste, tray menus, the log-out card, a notification you can reply to
+  (Impasto has no reply box), and the other small events (track change, timers, workspace, battery). That swap is
+  sudden. The space kept free for the bar doesn't change, so your windows won't shift.
+- With the bar at the bottom of the screen, Fluid keeps the old bar.
+- The desktop shows Impasto's widget board instead of the clock and the music card.
+- Clicking the bar opens Impasto's controls panel, laid out as Impasto ships it: the time, battery and the five
+  session buttons on top (log out, restart and shut down ask for a second click); Wi-Fi, Bluetooth, Power, Focus,
+  Microphone and Airplane tiles; volume and brightness; appearance (a click opens the wallpaper settings); the
+  playing track; weather; this month's calendar; your notifications with Clear. Escape or a click outside closes it.
+
+**Astra's fixes are finished; nothing here needs your input.** Clicking the empty edge of the open launcher no
+longer closes it. After closing the launcher with the keyboard, hovering shows the peek again. The corners round off
+smoothly. Clicking a result still opens it, and the highlight on the selected row fades in the way Impasto's does.
+
+**Still different from Impasto:**
+- The controls panel can't be rearranged yet (Impasto: right-click to arrange), and clicking a calendar day doesn't
+  open its agenda.
+- Weather shows "No reading" on your real desktop: nothing in ZÆTHERION supplies weather yet.
+- Wi-Fi: no Rescan link (ZÆTHERION scans for as long as the page is open) and no password box in the row (see 5).
+- Bluetooth: no "unnamed devices" fold; ZÆTHERION already leaves unnamed devices out of the nearby list.
+- On your real desktop the board's usage history, battery estimate and energy show blank or "—": ZÆTHERION has no
+  data for them yet. The pictures show sample text, so the real board will look emptier.
+- Widgets you've placed with the desktop editor don't move Impasto's board; it has its own fixed layout.
+- Opening and closing timings match Impasto's. In the GIFs either side can look a frame ahead; that's the recording.
+
+**Also today, Angular desktop notes:** Astra's notes card sits top right on the Angular desktop and a click turns
+the page. It stays hidden on your real desktop until Claude B connects the vault.
+
+**Claude B, two things:**
+1. Please connect S1's vault to `DesktopWidgets.notes` as `[{id, title, body}]` (`view/widgets/DesktopWidgets.qml`).
+   It's null live, so the notes card stays hidden. The desktop editor can't move the notes card yet.
+2. The orbit rings: I need your `2e43407` and `6fb6233` (on `b-motion-language`) before touching `OrbitSystem.qml` or
+   `Shell.qml`. Either merge them into `s0-seed`, or the owner tells me to copy them over now.
+
+**Next for Claude A (in order).** Owner, 2 Dec: "I just want Impasto's frontend": every Impasto screen, as the
+Fluid look only (the space looks stay a choice), ZÆTHERION's core and adapters behind it, the main screens only
+(no games, pet, servers, machines, packages, on-screen keyboard or deck unless asked).
+1. Owner looks at arranging (E1 + E2) on the real bar; on approval, mark the branch ready to merge past `4ff3731`.
+2. The island, so the old one isn't needed in Fluid: the log-out card (`SessionPanel`, done 2 Dec: Impasto's island
+   draws it, the old queue still opens it and runs the action through `runSession`), the tray menu
+   (`TrayMenuPanel`, done 2 Dec: the rest band's tray icons take clicks, left activates, middle is the secondary,
+   right opens the menu; submenus step in and out; a check shows from the snapshot's new `checked`), quick paste in Impasto's launcher (done 2 Dec: Super+V opens it on
+   the sigil `'`, the host's history filtered by the rest, Enter pastes as the old quick paste did; no thumbnails yet);
+   then E3, the block inspector (done 3 Dec: a click on a block while arranging opens a card beside it with Remove,
+   its sizes, and for the toggles block which toggles it carries and their order; kept in the board row's new
+   `tiles`, which the core now accepts; picture `1920x1080-inspect.png`).
+   **Claude B is back (3 Dec).** Claude A has the Impasto island and controls (`view/fluid/impasto/`), the settings
+   window, lock screen and dock next; please check with the owner before taking any of these.
+3. The desktop editor (`desktop/`: Tray, Inspector, Picker, the faces still missing). **Delegated to Codex** (owner,
+   2 Dec) on its own branch `codex/fluid-desktop` from the tip of `codex/fluid-impasto`; Claude A stays out of `view/fluid/impasto/Desktop.qml`,
+   `view/widgets/` and `core/widgets.py`'s desktop parts until it lands.
+4. The settings window (`settings/`), on ZÆTHERION's settings data.
+5. The lock screen (`lock/`) and the dock (`dock/`). **Astra ported both** on `codex/fluid-lock-dock` (`25e7efa`), to
+   Impasto's look; Claude A reviews it next. Then the lock's music look is rebuilt to the owner's "poster and deck"
+   design (`docs/design/lock-deck/README.md`). Claude A stays out of `view/lock/` until Astra's branch lands.
+
+**For Claudes:**
+- Commits: Astra's fixes `ce4109e`, wiring `76f1fe1`, notes `b76b892`, notifications and OSD `c134f39`, controls
+  `fbcf9d3` (stage A), `5920b6b` (stage B), pages WIP (last). Pages: `Island.page` ("power" | "sound" |
+  "microphone"), sized from `Detail.js` before the page exists (Theme.detail*); the old queue's "controls" entry
+  stays held while a page shows. Mixer and brightness leases moved from ControlsPanel to the island
+  (active while the controls are open), so pages keep them. Controls hold the old queue as a "controls" entry
+  (IslandSurface.openControls/closeControls), synced like the launcher.
+  Island gets `event` from the old queue (`impastoEvent` in IslandWindow: osd, or a notification without `reply`);
+  `act` → `notificationAction` + queue removal, `dismissNotice` → the old right-click path; `noticeHovered` bound back
+  so the countdown pauses. Bindings and handlers sit in the Loader: the loaded component's context can't see `panel`. Hybrid: `view/shell/IslandWindow.qml`
+  (the old IslandSurface still owns the queue, keyboard and focus grab; launcher state synced both ways; mask and
+  islandRect follow the island being drawn; exclusive zone 40 px). Board: `view/widgets/DesktopStage.qml`.
+- Morph captures: events on wall time, both runs on a 20 ms grid. Re-record:
+  `tools/hidden_desktop.sh tools/fluid-impasto/sheets.py --reference ~/src/impasto-ref --output docs/captures/fluid-impasto`
+- Hand-over check (hidden screen, nothing visible): run `ZAETHERION_FIXTURE_FORM=fluid qs -p shell-island-fixture.qml`
+  under `tools/hidden_desktop.sh`, then `qs ipc -p shell-island-fixture.qml call island-fixture launcher|clips|session|state`
+  (also `volume 0.4`, `pictureNotification 0`, `impastoAct later`).
+- Wi-Fi / Bluetooth pages (2 Dec): `NetworkDetail`, `BluetoothDetail`, `ConnectivityTabs` (SegmentedControl folded
+  in), `ToggleSwitch`, shared `ModuleHeading` / `ListEntry` / `Connectivity.js` (glyphs, also used by TogglesBlock).
+  Each page holds its own `scan` lease. Sizes: 420 × 500 + tabs (28 + 14), Sound + tabs (DynamicIsland.panelSizes).
+  `Capture.qml` check drives both pages, the tabs both ways and the leases; the old "Wi-Fi tile turns off" step now
+  clicks the disc. The check takes ~15 s, so `test_fluid_impasto`'s limit went 20 → 40 s.
+  Checks: `tools/suite` `Ran 1527 tests in 249.027s on 6 workers`, OK. Captures for wifi/bluetooth/sound/controls
+  re-rendered (ours only); 1 Dec's queued-notification drive rerun, passes.
+- Checks on the pages WIP (1 Dec): fixture check passes (power tile label opens its page at the declared 440 x 238,
+  a profile is chosen, back, the disc still toggles, volume chevron opens Sound, an output is chosen, Escape
+  leaves); suite **not run**; window drive stopped mid-way with the possible regression above.
+- Checks (after controls stage B): `tools/suite` `Ran 1527 tests in 247.196s on 6 workers`, exit 0.
+  Earlier (after notifications/OSD): one failure,
+  `test_ratchet` (two unmarked literals in NotificationLayer); marked `// scale:` and rerun with test_ratchet,
+  test_layout, test_contract, test_fluid_impasto: OK. Earlier wiring run: `Ran 1524 tests`, exit 0;
+  `tools/catalogue.py OUT --check` no change, Angular sheets identical.
 
 # 30 November 2026 · Fluid / Confluence: use the whole Impasto shell as the base (Z246)
 

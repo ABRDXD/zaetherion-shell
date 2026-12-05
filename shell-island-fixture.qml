@@ -101,12 +101,24 @@ ShellRoot {
                 lastNotificationAction: args[1] ?? "", lastReplyLength: args[2]?.length ?? 0,
                 lastReply: args[2] ?? "", keyboard: island.companionWindow?.keyboardRequest ?? "",
                 powerCalls: fixture.power.calls.map(call => call.method),
-                coveredEvent: island.coveredEvent?.kind ?? "" });
+                coveredEvent: island.coveredEvent?.kind ?? "",
+                impasto: island.companionWindow?.impastoShown ?? false,
+                impastoOpen: island.companionWindow?.impastoIsland?.opened ?? false,
+                impastoEvent: [island.companionWindow?.impastoEvent?.kind ?? "", island.companionWindow?.impastoIsland?.event?.kind ?? ""],
+                exclusiveZone: island.companionWindow?.exclusiveZone ?? -1 });
         }
         function focus(): void { island.focusIsland(); }
         function tray(): void { island.openTray("sample"); }
         function power(): void { island.openSession(); }
         function clips(): void { island.toggleClips(); }
+        function launcher(): void { island.toggleLauncher(); }
+        // As a click on the Fluid (Impasto) island at rest.
+        function controls(): void { island.companionWindow?.impastoIsland?.toggleControls(); }
+        // As a click on a button of the notification the Impasto island draws (Fluid).
+        function impastoAct(action: string): void {
+            const shown = island.companionWindow?.impastoEvent;
+            if (shown) island.companionWindow.impastoIsland.act(String(shown.data.id), action);
+        }
         // Ctrl+Alt+Del: the session card (Z158, Z208).
         function session(): void { island.toggleSession(); }
         function panel(room: string): void { root.togglePanel(room); }
@@ -149,7 +161,7 @@ ShellRoot {
             ]);
             fixture.notifications.unread += 1;
         }
-        // An S4 item as our own server gives it: a picture, two actions, and its own showing time (0 = stays).
+        // An S4 item as our own server gives it: a picture, two actions, and its own showing time (0 = the island's usual time, Z200; the Inbox keeps it).
         function pictureNotification(timeoutMs: int): void {
             const id = "sample-" + (++root.sampleId);
             fixture.notifications.items = fixture.notifications.items.concat([

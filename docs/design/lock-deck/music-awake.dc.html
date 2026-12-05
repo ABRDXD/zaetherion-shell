@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lock screen, music playing: click to wake</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@100..900&amp;family=Shippori+Mincho:wght@500;800&amp;family=Zen+Kaku+Gothic+New:wght@500;700&amp;display=swap">
+<style>
+body{margin:0;background:#000}
+a{color:#ddd}a:hover{color:#fff}
+.cover{background-position:center;background-size:cover;background-repeat:no-repeat}
+.lens{background-position:-20px -40px;background-size:820px 820px;background-repeat:no-repeat;-webkit-background-clip:text;background-clip:text;color:transparent}
+.c-ink{background-image:url(/_blob/756f2566f59c7f1c634875b7c3604617)}
+.c-sun{background-image:url(/_blob/2027f40853ff0e19216d4c21c80724f1)}
+.c-neon{background-image:url(/_blob/c2932c219fb1b9acedaa5005a0d8d708)}
+.c-bright{background-image:url(/_blob/40ff8d7010083e2cc3c6155b20bf0fcc)}
+.grain{background:url(/_blob/fb1e5445125d9a747a30c360818175bd) 0 0/300px 300px repeat}
+@keyframes driftA{0%{transform:scale(2.2) rotate(0deg)}50%{transform:scale(2.5) rotate(9deg) translate(4%,3%)}100%{transform:scale(2.2) rotate(0deg)}}
+@keyframes driftB{0%{transform:scale(2.8) rotate(0deg)}50%{transform:scale(2.4) rotate(-12deg) translate(-5%,2%)}100%{transform:scale(2.8) rotate(0deg)}}
+.driftA{animation:driftA 46s ease-in-out infinite}
+.driftB{animation:driftB 61s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.driftA,.driftB{animation:none}}
+/* Transport: three piano keys in one bezel, as on a cassette deck. Each key is printed with its kanji. The play key
+   latches down while playing. Square throughout. */
+.deck{display:flex;gap:2px;padding:3px;background:#070707;border-radius:2px;box-shadow:inset 0 2px 4px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.14)}
+.key{width:72px;height:60px;border:0;border-radius:1px;padding:0;cursor:pointer;color:#e8e8e8;background:linear-gradient(180deg,#3d3d3d,#1b1b1b);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -2px 0 rgba(0,0,0,.6),0 3px 0 #000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;transition:transform .1s,box-shadow .1s,background-color .1s;position:relative}
+.key:hover{background:linear-gradient(180deg,#474747,#202020)}
+.key:active,.key.down{transform:translateY(3px);box-shadow:inset 0 2px 5px rgba(0,0,0,.75),0 0 0 #000;background:linear-gradient(180deg,#262626,#141414)}
+.key:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.key .jp{font-family:'Shippori Mincho',serif;font-size:12px;font-weight:500;letter-spacing:.18em;color:rgba(255,255,255,.72)}
+.key .lamp{position:absolute;top:6px;left:50%;width:14px;height:3px;margin-left:-7px;background:#2a2a2a}
+.key.down .lamp{background:#f4f4f4}
+/* Progress: a tuning scale. Ticks every ten seconds, a minute figure under each long tick, one needle. */
+.scale{position:relative;height:44px}
+.tick{position:absolute;bottom:18px;width:1px;background:rgba(255,255,255,.4)}
+.mfig{position:absolute;bottom:0;font-size:11px;transform:translateX(-50%);color:rgba(255,255,255,.55)}
+.needle{position:absolute;bottom:12px;width:2px;height:34px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.4)}
+/* Tape counter: each figure in its own recessed window. */
+.digit{width:20px;height:30px;display:grid;place-items:center;background:#0a0a0a;border-radius:1px;box-shadow:inset 0 2px 3px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.12);font-size:18px;font-weight:500;color:#f4f4f4}
+/* The obi: the paper band a Japanese record wears down its left edge. */
+.obi{position:absolute;left:8px;top:0;bottom:0;width:17px;background:#efefec;box-shadow:1px 0 2px rgba(0,0,0,.35);writing-mode:vertical-rl;font-family:'Shippori Mincho',serif;font-size:9px;font-weight:500;letter-spacing:.2em;color:#111;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap}
+/* The record's sleeve with two inner sleeves stacked behind it, offset, each a step darker: depth without a disc. */
+.stack{position:absolute;width:96px;height:96px;border-radius:1px;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 8px 20px rgba(0,0,0,.55)}
+.sleeve{position:absolute;left:0;top:0;width:96px;height:96px;border-radius:1px;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 2px 4px rgba(0,0,0,.5),0 16px 32px rgba(0,0,0,.6)}
+
+.foot{position:absolute;left:0;right:0;bottom:0;height:220px;background:linear-gradient(transparent,rgba(0,0,0,.55))}
+.word{transition:color .18s linear}
+.frost{-webkit-backdrop-filter:blur(64px) brightness(.8);backdrop-filter:blur(64px) brightness(.8);--f:#000 28%,rgba(0,0,0,.7) 50%,rgba(0,0,0,.35) 72%,transparent;-webkit-mask-image:var(--m);mask-image:var(--m);--m:radial-gradient(600px 480px at 360px 320px,var(--f)),radial-gradient(340px 300px at 600px 520px,var(--f)),radial-gradient(330px 320px at 960px 470px,var(--f)),radial-gradient(560px 230px at 300px 810px,var(--f)),radial-gradient(470px 210px at 760px 860px,var(--f)),radial-gradient(420px 190px at 1170px 790px,var(--f)),radial-gradient(260px 160px at 1420px 880px,var(--f))}
+/* Waking: one curve for every move, a hard start and a long settle (the same as the no-music board). */
+.mv{transition-property:transform,opacity,filter,clip-path;transition-timing-function:cubic-bezier(.76,0,.18,1)}
+.pkey{height:60px;border:0;border-radius:1px;padding:0 18px;cursor:pointer;color:#e8e8e8;background:linear-gradient(180deg,#3d3d3d,#1b1b1b);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -2px 0 rgba(0,0,0,.6),0 3px 0 #000;display:flex;align-items:center;gap:10px;transition:transform .1s,box-shadow .1s;position:relative;font:500 14px 'Inter Tight',sans-serif}
+.pkey:active,.pkey.down{transform:translateY(3px);box-shadow:inset 0 2px 5px rgba(0,0,0,.75);background:linear-gradient(180deg,#262626,#141414)}
+.pkey:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.pkey .jp{font-family:'Shippori Mincho',serif;font-size:14px;letter-spacing:.16em;color:rgba(255,255,255,.8)}
+.pkey .lamp{position:absolute;top:6px;right:8px;width:10px;height:3px;background:#2a2a2a}
+.pkey.down .lamp{background:#f4f4f4}
+.cell{width:22px;height:22px;background:#f2f2f2;transition:transform .18s cubic-bezier(.2,1.4,.4,1)}
+@keyframes shakeA{0%,100%{transform:translateX(0)}20%{transform:translateX(-14px)}40%{transform:translateX(12px)}60%{transform:translateX(-8px)}80%{transform:translateX(4px)}}
+@keyframes shakeB{0%,100%{transform:translateX(0)}20%{transform:translateX(-14px)}40%{transform:translateX(12px)}60%{transform:translateX(-8px)}80%{transform:translateX(4px)}}
+.shakeA{animation:shakeA .42s cubic-bezier(.36,.07,.19,.97)}
+.shakeB{animation:shakeB .42s cubic-bezier(.36,.07,.19,.97)}
+@media (prefers-reduced-motion:reduce){.mv{transition-duration:.01s!important;transition-delay:0s!important}.shakeA,.shakeB{animation:none}}
+</style>
+</helmet>
+<div style="width: 1920px; height: 1080px; position: relative; overflow: hidden; font-family: 'Inter Tight', sans-serif; color: #f4f4f2; background: #0c0c0c; filter: {{tone}}; cursor: {{cursor}}" onClick="{{wake}}">
+  <!-- The cover itself, blown up past recognition and drifting; a second copy turns the other way so it never settles. -->
+  <div class="mv" style="position: absolute; inset: 0; transition-duration: 1.1s; filter: {{groundFilter}}; transform: {{groundT}}">
+    <div class="cover c-{{cover}} driftA" style="position: absolute; left: 560px; top: 140px; width: 800px; height: 800px"></div>
+    <div class="cover c-{{cover}} driftB" style="position: absolute; left: 560px; top: 140px; width: 800px; height: 800px; opacity: .55; mix-blend-mode: difference"></div>
+  </div>
+  <div class="mv" style="position: absolute; inset: 0; background: #000; transition-duration: .9s; opacity: {{scrim}}"></div>
+  <div style="position: absolute; inset: 0; background: radial-gradient(ellipse at 30% 40%, transparent 40%, rgba(0,0,0,.5))"></div>
+  <!-- Frost only where there is type, as one layer whose mask is a cluster of soft ellipses, so its edge is irregular. -->
+  <div class="frost" style="position: absolute; inset: 0"></div>
+  <div class="grain" style="position: absolute; inset: 0; opacity: .09; mix-blend-mode: overlay"></div>
+
+  <!-- Registration marks: the screen is a printed sheet. -->
+  <svg style="position: absolute; inset: 0" width="1920" height="1080" aria-hidden="true">
+    <g stroke="rgba(255,255,255,.4)" stroke-width="1" fill="none">
+      <path d="M24 44V24h20M1876 24h20v20M24 1036v20h20M1876 1056h20v-20"></path>
+      <path d="M950 24h20M960 14v20"></path>
+    </g>
+  </svg>
+
+  <div class="mv" style="position: absolute; inset: 0; transform-origin: 30% 40%; transition-duration: .8s; transform: {{sheetT}}; opacity: {{sheetO}}">
+  <!-- 01 TIME: the hours are a window onto the sharp cover; the minutes stand beside them on one baseline. -->
+  <div class="lens c-{{cover}} mv" style="position: absolute; inset: 0; transform-origin: 40px 40px; transition-duration: 1s; transform: {{hoursT}}; padding: 40px 0 0 40px; font-size: 700px; line-height: 560px; letter-spacing: -.07em; font-variant-numeric: tabular-nums; font-variation-settings: {{axes}}; filter: drop-shadow(0 10px 40px rgba(0,0,0,.45))">{{hours}}</div>
+  <div class="mv" style="position: absolute; top: 372px; left: 812px; transform-origin: 0 0; transition-duration: 1s; transition-delay: .06s; transform: {{minutesT}}; font-size: 260px; line-height: 208px; letter-spacing: -.06em; font-variant-numeric: tabular-nums; font-weight: 200; color: #fff">{{minutes}}</div>
+  <div class="mv" style="position: absolute; top: 604px; left: 826px; transition-duration: .4s; opacity: {{restO}}; width: 236px; height: 2px; background: rgba(255,255,255,.2)">
+    <div style="width: {{secPct}}%; height: 2px; background: #fff"></div>
+  </div>
+  <div class="mv" style="position: absolute; top: 380px; left: 826px; transform: translateY(-100%); transition-duration: .4s; opacity: {{restO}}; padding-bottom: 14px; font-size: 14px; font-variant-numeric: tabular-nums; letter-spacing: .01em; color: rgba(255,255,255,.7)">01 — {{dateLine}}</div>
+
+  <!-- Japanese column at the right edge: the song's title set vertically in Mincho, the date beside it. -->
+  <div lang="ja" class="mv" style="position: absolute; top: 64px; right: 64px; transition-duration: .9s; transition-delay: .04s; transform: {{seasonT}}; opacity: {{restO}}; display: flex; flex-direction: row-reverse; gap: 22px; font-family: 'Shippori Mincho', serif">
+    <div style="writing-mode: vertical-rl; font-size: 64px; font-weight: 800; letter-spacing: .14em; color: #fff">{{tateTitle}}</div>
+    <div style="writing-mode: vertical-rl; font-size: 18px; font-weight: 500; letter-spacing: .34em; color: rgba(255,255,255,.75); padding-top: 6px">{{tate}}</div>
+  </div>
+
+  <!-- 03 LYRIC: the sung line set large. Latin words go from outline to solid; Japanese is Mincho, filling character by character. -->
+  <div lang="{{lang}}" class="mv" style="position: absolute; top: 640px; left: 64px; transition-duration: .7s; transform: {{lyricT}}; opacity: {{restO}}; width: 1300px; display: flex; flex-direction: column; gap: 16px">
+    <div style="font-family: {{smallFont}}; font-size: 22px; font-weight: 500; color: rgba(255,255,255,.45); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{prevLine}}</div>
+    <div style="font-family: {{bigFont}}; font-size: {{bigSize}}; line-height: 1.08; font-weight: {{bigWeight}}; letter-spacing: {{bigTrack}}">
+      <sc-for list="{{words}}" as="w" hint-placeholder-count="6"><span class="word" style="color: {{w.fill}}; -webkit-text-stroke: {{w.stroke}}">{{w.text}}</span></sc-for>
+    </div>
+    <div style="font-family: {{smallFont}}; font-size: 22px; font-weight: 500; color: rgba(255,255,255,.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{nextLine}}</div>
+  </div>
+
+  <!-- AWAKE, as on the no-music board: 鍵 brushed in (fading out above the deck), a rule drawn, the strip rising out of it. -->
+  <div style="position: absolute; left: 0; top: 0; right: 0; height: 920px; overflow: hidden; pointer-events: none; -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent)">
+    <div lang="ja" aria-hidden="true" class="mv" style="position: absolute; right: 40px; top: 10px; font-family: 'Shippori Mincho', serif; font-size: 980px; line-height: 1; font-weight: 800; color: transparent; -webkit-text-stroke: 1.5px rgba(255,255,255,.42); transition-duration: 1.3s; transition-delay: {{brushDelay}}; clip-path: {{brushClip}}">鍵</div>
+  </div>
+  <div class="mv" style="position: absolute; left: 120px; right: 120px; top: 640px; height: 1px; background: rgba(255,255,255,.6); transform-origin: 0 0; transition-duration: .8s; transition-delay: {{ruleDelay}}; transform: {{ruleT}}"></div>
+  <div class="mv" style="position: absolute; left: 120px; top: 560px; display: flex; align-items: baseline; gap: 20px; transition-duration: .6s; transition-delay: {{labelDelay}}; opacity: {{awakeO}}; transform: {{labelT}}">
+    <span style="font-size: 26px; font-weight: 500; letter-spacing: -.01em">[Your name]</span>
+    <span lang="ja" style="font-family: 'Shippori Mincho', serif; font-size: 16px; letter-spacing: .3em; color: rgba(255,255,255,.65)">合言葉を</span>
+  </div>
+  <div class="mv" style="position: absolute; left: 120px; top: 656px; width: 760px; height: 84px; transition-duration: .7s; transition-delay: {{slabDelay}}; clip-path: {{slabClip}}">
+    <form class="{{shake}}" onSubmit="{{submit}}" style="width: 760px; height: 84px; display: flex; align-items: center; gap: 16px; box-sizing: border-box; padding: 0 12px 0 24px; background: #050505; border: 1px solid rgba(255,255,255,.16)">
+      <label for="pw" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Password</label>
+      <div style="flex: 1; position: relative; height: 60px; display: flex; align-items: center; gap: 8px">
+        <sc-for list="{{cells}}" as="c" hint-placeholder-count="0"><div class="cell"></div></sc-for>
+        <span style="font-size: 16px; color: rgba(255,255,255,.4)">{{placeholder}}</span>
+        <input id="pw" type="password" autocomplete="current-password" value="{{pw}}" onChange="{{type}}" onKeyDown="{{keys}}" style="position: absolute; inset: 0; opacity: 0; width: 100%; border: 0; cursor: text">
+      </div>
+      <button class="pkey" type="submit" aria-label="Unlock"><span class="jp" lang="ja">解錠</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><path d="M4 12h15"></path><path d="m13 6 6 6-6 6"></path></svg></button>
+    </form>
+  </div>
+  <div class="mv" style="position: absolute; left: 120px; top: 760px; font-size: 14px; font-weight: 600; color: #fff; transition-duration: .3s; opacity: {{noticeO}}">That wasn’t it. Try again</div>
+  <!-- Power: two joined keys standing on the deck's rule at the right. First press latches, second runs. -->
+  <div class="mv" style="position: absolute; right: 64px; top: 846px; transition-duration: .6s; transition-delay: {{powerDelay}}; opacity: {{awakeO}}; transform: {{powerT}}; pointer-events: {{awakeEvents}}">
+    <div class="deck">
+      <button class="pkey {{restartDown}}" aria-label="{{restartLabel}}" onClick="{{restart}}"><span class="lamp"></span><span class="jp" lang="ja">再起動</span><span>{{restartText}}</span></button>
+      <button class="pkey {{offDown}}" aria-label="{{offLabel}}" onClick="{{off}}"><span class="lamp"></span><span class="jp" lang="ja">電源</span><span>{{offText}}</span></button>
+    </div>
+  </div>
+  <div style="position: absolute; left: 64px; top: 900px; font-size: 13px; color: rgba(255,255,255,.5); pointer-events: none">{{hint}}</div>
+
+  <!-- Foot: the deck. A sleeve wearing its obi, a tuning scale for the song, piano keys, a tape counter.
+       A shadow rises from the bottom edge so the deck sits below the poster. -->
+  <div class="foot"></div>
+  <div style="position: absolute; left: 64px; right: 64px; top: 936px; height: 1px; background: rgba(255,255,255,.22)"></div>
+  <div style="position: absolute; left: 64px; right: 64px; top: 952px; height: 104px; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; align-items: center; font-size: 14px; font-variant-numeric: tabular-nums; color: rgba(255,255,255,.75)">
+    <div style="grid-column: span 4; display: flex; align-items: center; gap: 24px; min-width: 0">
+      <div style="position: relative; width: 124px; height: 96px; flex: none">
+        <div class="stack" style="left: 28px; top: 0; background: #1b1b1b"></div>
+        <div class="stack" style="left: 14px; top: 0; background: #2b2b2b"></div>
+        <div class="cover c-{{cover}} sleeve" role="img" aria-label="Album art"><div class="obi" lang="ja" aria-hidden="true">{{obi}}</div></div>
+      </div>
+      <div style="min-width: 0; display: flex; flex-direction: column; gap: 4px">
+        <div style="font-size: 20px; font-weight: 650; color: #fff; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 2px 8px rgba(0,0,0,.5)">{{title}}</div>
+        <div style="font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{artist}}</div>
+      </div>
+    </div>
+    <div style="grid-column: span 4; padding-top: 6px" role="img" aria-label="{{elapsedText}} of {{lengthText}}">
+      <div class="scale">
+        <sc-for list="{{ticks}}" as="t" hint-placeholder-count="20"><div class="tick" style="left: {{t.left}}%; height: {{t.h}}px"></div></sc-for>
+        <sc-for list="{{minuteFigs}}" as="m" hint-placeholder-count="4"><span class="mfig" style="left: {{m.left}}%">{{m.label}}</span></sc-for>
+        <div class="needle" style="left: {{playPct}}%"></div>
+      </div>
+    </div>
+    <div style="grid-column: span 2; display: flex; justify-content: center">
+      <div class="deck">
+        <button class="key" aria-label="Previous" onClick="{{prev}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 5.5v13L9.5 12z"></path><rect x="5" y="5.5" width="2.6" height="13"></rect></svg><span class="jp" lang="ja">前曲</span></button>
+        <button class="key {{playDown}}" aria-label="{{toggleLabel}}" aria-pressed="{{playing}}" onClick="{{toggle}}"><span class="lamp"></span><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"></path></svg><span class="jp" lang="ja">再生</span></button>
+        <button class="key" aria-label="Next" onClick="{{next}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 5.5v13l9.5-6.5z"></path><rect x="16.4" y="5.5" width="2.6" height="13"></rect></svg><span class="jp" lang="ja">次曲</span></button>
+      </div>
+    </div>
+    <div style="grid-column: span 2; display: flex; flex-direction: column; align-items: flex-end; gap: 8px">
+      <div style="display: flex; align-items: center; gap: 3px; font-variant-numeric: tabular-nums" aria-label="Elapsed {{elapsedText}}">
+        <sc-for list="{{counter}}" as="c" hint-placeholder-count="4"><div class="digit">{{c.d}}</div></sc-for>
+        <span style="margin-left: 8px; font-size: 13px; color: rgba(255,255,255,.55)">/ {{lengthText}}</span>
+      </div>
+      <span style="font-size: 13px; color: rgba(255,255,255,.55)">Battery 82%</span>
+    </div>
+  </div>
+</div>
+  </div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"cover":{"editor":"enum","options":["sun","ink","neon","bright"],"default":"sun"},"mono":{"editor":"boolean","default":true},"awake":{"editor":"boolean","default":false},"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { now: Date.now(), elapsed: 52, playing: true, awake: !!props.awake, pw: '', wrong: 0, notice: false, armed: '', leaving: false };
+    this.STEP = 4.2;
+    // Placeholder songs, one per test cover. scrim: how much the cover is darkened so white type holds on it
+    // (the real screen would take it from the cover's measured brightness).
+    this.SONGS = {
+      sun: { title: '夜光', artist: 'Minase Sora', tate: '夜光', lang: 'ja', scrim: 0.3, length: 214, lines: [
+        '夜の端で　まだ灯りが揺れている', '誰もいない交差点に　信号だけが歌う',
+        '君の名前を　数えるように息をする', '秒針が　静かに雨を刻んでいく',
+        '高い窓から　街が小さく瞬いた', '眠れないまま　青い朝を待っている',
+        '戻る場所なら　ここに置いていくよ', '止まったままの　時計に触れて',
+        'もう少しだけ', 'もう少しだけ　ここにいて'
+      ] },
+      ink: { title: 'Porch Light', artist: 'The Quiet Hours', tate: 'ポーチライト', lang: 'en', scrim: 0.3, length: 186, lines: [
+        'we left the porch light on for no one', 'the moths kept better time than us',
+        'I count the quiet like a heartbeat', 'and every number lands in place',
+        'so let the city lower its voice until the windows hum along', 'the screen goes dark, the room goes gold',
+        'I will be here when you come back', 'the minutes holding still for you',
+        'just a little longer', 'just a little longer, stay'
+      ] },
+      neon: { title: 'Static Bloom', artist: 'Paper Arcade', tate: 'スタティック', lang: 'en', scrim: 0.45, length: 172, lines: [
+        'turn the colour up until it hums', 'every sign in town is shouting your name',
+        'we were loud enough to light the street', 'static on the radio, bloom on the glass',
+        'hold it, hold it, hold it there', 'the night is a jukebox with one song',
+        'and we keep paying for it', 'static bloom', 'static bloom, again', 'one more time from the top'
+      ] },
+      bright: { title: 'White Noon', artist: 'Glasshouse', tate: '白昼', lang: 'en', scrim: 0.6, length: 201, lines: [
+        'the light came in without knocking', 'paper walls and a paper sky',
+        'nothing here is hiding from the sun', 'I left the door open for the day',
+        'white noon, white noise, white sheets', 'everything is louder when it is bright',
+        'close your eyes and it is still day', 'white noon', 'white noon, stay', 'stay a while'
+      ] }
+    };
+  }
+  componentDidMount() {
+    this.timer = setInterval(() => {
+      const len = this.song().length;
+      this.setState(s => ({ now: Date.now(), elapsed: s.playing ? (s.elapsed + 0.25) % len : s.elapsed }));
+    }, 250);
+  }
+  componentWillUnmount() { clearInterval(this.timer); clearTimeout(this.later); }
+  componentDidUpdate(_, prev) {
+    if (this.state.awake && !prev.awake) { const f = document.getElementById('pw'); if (f) setTimeout(() => f.focus(), 500); }
+  }
+  rest() { this.setState({ awake: false, pw: '', notice: false, armed: '' }); }
+  song() { return this.SONGS[this.props.cover] || this.SONGS.sun; }
+  renderVals() {
+    const song = this.song();
+    const ja = song.lang === 'ja';
+    const d = new Date(this.state.now);
+    const pad = n => String(n).padStart(2, '0');
+    const time = sec => `${Math.floor(sec / 60)}:${pad(Math.floor(sec % 60))}`;
+    const day = Math.sin(Math.PI * (d.getHours() * 60 + d.getMinutes()) / 1440);
+    // Kanji numerals up to 31, as a Japanese printed date writes them (十二月三日).
+    const kan = n => (n >= 20 ? '一二三'[Math.floor(n / 10) - 1] : '') + (n >= 10 ? '十' : '') + (n % 10 ? '一二三四五六七八九'[n % 10 - 1] : '');
+    const e = this.state.elapsed;
+    const lines = song.lines;
+    const n = lines.length;
+    const idx = Math.floor(e / this.STEP) % n;
+    const within = (e % this.STEP) / this.STEP;
+    // Japanese fills character by character; Latin word by word.
+    const tokens = ja ? Array.from(lines[idx]) : lines[idx].split(' ').map(w => w + ' ');
+    const jump = by => e => { e.stopPropagation(); this.setState(s => ({ elapsed: ((Math.floor(s.elapsed / this.STEP) + by + n) % n) * this.STEP })); };
+    return {
+      tone: this.props.mono === false ? 'none' : 'grayscale(1)',
+      cover: this.props.cover in this.SONGS ? this.props.cover : 'sun',
+      scrim: song.scrim, lang: song.lang,
+      title: song.title, artist: song.artist, tateTitle: song.tate,
+      bigFont: ja ? "'Shippori Mincho', serif" : "'Inter Tight', sans-serif",
+      smallFont: ja ? "'Zen Kaku Gothic New', sans-serif" : "'Inter Tight', sans-serif",
+      bigSize: ja ? '68px' : '76px', bigWeight: ja ? 800 : 760, bigTrack: ja ? '.04em' : '-.035em',
+      hours: pad(d.getHours()), minutes: pad(d.getMinutes()),
+      axes: `'wght' ${Math.round(300 + 600 * day)}`,
+      dateLine: d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', ''),
+      tate: `${kan(d.getMonth() + 1)}月${kan(d.getDate())}日　${'日月火水木金土'[d.getDay()]}曜日`,
+      secPct: ((d.getSeconds() + d.getMilliseconds() / 1000) / 60 * 100).toFixed(2),
+      playPct: (e / song.length * 100).toFixed(2),
+      elapsedText: time(e), lengthText: time(song.length),
+      prevLine: idx > 0 ? lines[idx - 1] : '',
+      nextLine: idx < n - 1 ? lines[idx + 1] : '',
+      words: tokens.map((t, k) => {
+        const sung = k / tokens.length <= within;
+        return ja
+          ? { text: t, fill: sung ? '#fff' : 'rgba(255,255,255,.3)', stroke: '0' }
+          : { text: t, fill: sung ? '#fff' : 'transparent', stroke: '1.4px rgba(255,255,255,.75)' };
+      }),
+      playing: this.state.playing, paused: !this.state.playing,
+      toggleLabel: this.state.playing ? 'Pause' : 'Play',
+      playDown: this.state.playing ? 'down' : '',
+      obi: `${song.tate}　${song.artist}`,
+      // Tape counter: minutes and seconds, one window per figure.
+      counter: (pad(Math.floor(e / 60)) + pad(Math.floor(e % 60))).split('').map(d => ({ d })),
+      ticks: Array.from({ length: Math.floor(song.length / 10) + 1 }, (_, i) => ({ left: (i * 10 / song.length * 100).toFixed(2), h: i % 6 === 0 ? 18 : i % 3 === 0 ? 11 : 6 })),
+      minuteFigs: Array.from({ length: Math.floor(song.length / 60) + 1 }, (_, m) => ({ left: (m * 60 / song.length * 100).toFixed(2), label: String(m) })),
+      toggle: e => { e.stopPropagation(); this.setState(s => ({ playing: !s.playing })); },
+      prev: jump(-1), next: jump(1),
+      ...this.wakeVals(song)
+    };
+  }
+  // Waking with music: the poster above the deck goes the no-music board's way; the deck stays, so the song can be
+  // changed while typing.
+  wakeVals(song) {
+    const st = this.state;
+    const a = st.awake;
+    const lag = (wake, rest) => (a ? wake : rest) + 's';
+    const arm = which => e => {
+      e.stopPropagation();
+      if (st.armed === which) { this.setState({ armed: '' }); return; }  // the real screen powers off / reboots here
+      this.setState({ armed: which });
+      clearTimeout(this.later); this.later = setTimeout(() => this.setState({ armed: '' }), 3000);
+    };
+    return {
+      cursor: a ? 'default' : 'pointer',
+      groundFilter: a ? 'blur(30px) saturate(1.2) brightness(.5)' : 'blur(10px) saturate(1.2) brightness(.78)',
+      groundT: a ? 'scale(1.06)' : 'scale(1)',
+      scrim: a ? Math.min(song.scrim + 0.17, 0.75) : song.scrim,
+      hoursT: a ? 'translate(28px, 6px) scale(.34)' : 'none',
+      minutesT: a ? 'translate(-512px, -322px) scale(.5)' : 'none',
+      seasonT: a ? 'translateX(70%)' : 'none',
+      lyricT: a ? 'translateY(60px)' : 'none',
+      restO: a ? 0 : 1, awakeO: a ? 1 : 0, awakeEvents: a ? 'auto' : 'none',
+      brushClip: a ? 'inset(0 0 0 0)' : 'inset(0 0 100% 0)', brushDelay: lag(0.25, 0),
+      ruleT: a ? 'scaleX(1)' : 'scaleX(0)', ruleDelay: lag(0.3, 0.15),
+      slabClip: a ? 'inset(0 0 0 0)' : 'inset(0 0 100% 0)', slabDelay: lag(0.62, 0),
+      labelT: a ? 'none' : 'translateY(16px)', labelDelay: lag(0.7, 0),
+      powerT: a ? 'none' : 'translateY(24px)', powerDelay: lag(0.85, 0),
+      sheetT: st.leaving ? 'scale(1.12)' : 'none', sheetO: st.leaving ? 0 : 1,
+      cells: Array.from(st.pw).map(() => ({})),
+      placeholder: st.pw ? '' : 'Password',
+      pw: st.pw,
+      shake: st.wrong ? (st.wrong % 2 ? 'shakeA' : 'shakeB') : '',
+      noticeO: st.notice ? 1 : 0,
+      hint: a ? 'Esc to rest. Type “open” to see the unlock. The deck still plays' : 'Click to wake',
+      wake: () => { if (!st.awake && !st.leaving) this.setState({ awake: true }); },
+      type: e => this.setState({ pw: e.target.value, notice: false }),
+      keys: e => { if (e.key === 'Escape') this.rest(); },
+      submit: e => {
+        e.preventDefault();
+        if (st.pw === 'open') {
+          this.setState({ leaving: true });
+          setTimeout(() => { this.setState({ leaving: false }); this.rest(); }, 1600);
+        } else this.setState(s => ({ wrong: s.wrong + 1, notice: true, pw: '' }));
+      },
+      restartDown: st.armed === 'restart' ? 'down' : '', offDown: st.armed === 'off' ? 'down' : '',
+      restartText: st.armed === 'restart' ? 'Press again' : 'Restart',
+      offText: st.armed === 'off' ? 'Press again' : 'Shut down',
+      restartLabel: st.armed === 'restart' ? 'Restart: press again to confirm' : 'Restart',
+      offLabel: st.armed === 'off' ? 'Shut down: press again to confirm' : 'Shut down',
+      restart: arm('restart'), off: arm('off')
+    };
+  }
+}
+</script>
+</body>
+</html>

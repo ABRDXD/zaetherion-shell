@@ -5,6 +5,8 @@ import Quickshell.Wayland
 import qs.view.contract
 import qs.core.client
 import qs.view.ui
+import qs.view.fluid
+import qs.view.fluid.impasto as Impasto
 
 Scope {
     id: root
@@ -74,16 +76,19 @@ Scope {
             function dismissCovered(id: string): void { frame.dismissCovered(id); }
             readonly property string keyboardRequest: frame.keyboardRequest
             readonly property bool wantsKeyboard: frame.wantsKeyboard
+            // The island being drawn: Impasto's body while it shows (always at the top edge), else the old frame.
+            readonly property Item drawn: impastoShown ? impasto.item.body : frame
             readonly property var islandRect: ({
-                x: ((root.output?.width ?? frame.width) - frame.width) / 2,
-                y: root.bottomEdge ? (root.output?.height ?? frame.height) - root.edgeGap - frame.height : root.edgeGap,
-                width: frame.width, height: frame.height, edge: root.bottomEdge ? "bottom" : "top"
+                x: ((root.output?.width ?? drawn.width) - drawn.width) / 2,
+                y: root.bottomEdge ? (root.output?.height ?? drawn.height) - root.edgeGap - drawn.height : root.edgeGap,
+                width: drawn.width, height: drawn.height, edge: root.bottomEdge ? "bottom" : "top"
             })
             function focusIsland(): void { frame.enterKeyboard(); }
             function openSession(): void { frame.openSession(); }
             function toggleSession(): void { frame.toggleSession(); }
             function toggleLauncher(): void { frame.toggleLauncher(); }
-            function toggleClips(): void { frame.toggleClips(); }
+            // Fluid's quick paste is Impasto's launcher in its clipboard mode.
+            function toggleClips(): void { if (impasto.active) impasto.item.toggleClipboard(); else frame.toggleClips(); }
             function openTray(itemId: string): void {
                 trayItem = itemId;
                 root.host.tray.menu(itemId);
@@ -96,19 +101,85 @@ Scope {
             // mask keeps input to the island, and the transparent gap is inside it (a layer-shell margin would add
             // to the reserved zone).
             // Quick paste (S3) is shallower than the launcher at any row count, so it fits without a resize too.
-            readonly property int deepest: frame.deepest
+            readonly property int deepest: impasto.active ? Math.max(frame.deepest, impasto.item.deepest) : frame.deepest
             implicitWidth: root.output?.width ?? frame.width
             implicitHeight: deepest + root.edgeGap
-            exclusiveZone: frame.restHeight
+            // Fluid's band (Impasto's bar height) reserves the same edge whichever island is drawing, so windows
+            // don't jump when a notice hands over to the old island.
+            exclusiveZone: impasto.active ? FluidTokens.barHeight : frame.restHeight
             color: "transparent"
             WlrLayershell.namespace: "zaetherion-island"
             WlrLayershell.layer: WlrLayer.Top
             WlrLayershell.keyboardFocus: frame.keyboardRequest === "exclusive" ? WlrKeyboardFocus.Exclusive
                 : frame.keyboardRequest === "ondemand" ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
-            mask: Region { item: frame }
+            // The arranging tray hangs under Impasto's island and takes the pointer too.
+            mask: Region { item: panel.drawn; Region { item: panel.impastoShown ? impasto.item.tray : null } }
+
+            // Z246 hybrid (owner, 1 Dec): in Fluid at the top edge the Impasto island draws rest, glance and
+            // launcher; the old island stays underneath and owns the queue, keyboard and grab. Anything else it
+            // shows hands the window back to it until ported: quick paste, the other events, and a
+            // notification with a reply field (Impasto has none). Notifications and OSDs are Impasto's (1 Dec),
+            // and the log-out card and tray menus (2 Dec).
+            readonly property var impastoIsland: impasto.item
+            function impastoDraws(event: var): bool {
+                return event?.kind === "osd" || (event?.kind === "notification" || event?.kind === "critical") && !event.data?.reply;
+            }
+            readonly property var impastoEvent: impastoDraws(frame.expansion) ? frame.expansion : null
+            readonly property bool sessionOpen: frame.expansion?.kind === "session"
+            readonly property bool menuOpen: frame.expansion?.kind === "tray"
+            readonly property bool impastoShown: impasto.active && (!frame.expansion || frame.launcherOpen || frame.controlsOpen || sessionOpen || menuOpen || impastoEvent !== null)
+            Loader {
+                id: impasto
+                active: Design.fluid && !root.bottomEdge
+                y: root.edgeGap
+                width: panel.width
+                visible: panel.impastoShown
+                sourceComponent: Impasto.Island { host: root.host; core: root.core }
+                // From here, not inside the component: `panel` doesn't resolve in the loaded island's context.
+                Binding { target: impasto.item; property: "event"; value: panel.impastoEvent; when: impasto.item !== null }
+                Binding { target: impasto.item; property: "sessionOpen"; value: panel.sessionOpen; when: impasto.item !== null }
+                Binding { target: impasto.item; property: "menuItem"; value: panel.menuOpen ? panel.trayItem : ""; when: impasto.item !== null }
+                // A notification's countdown pauses while the pointer is on it (Z175).
+                Binding {
+                    target: frame; property: "noticeHovered"
+                    value: impasto.item?.noticeHovered ?? false
+                    when: panel.impastoShown && panel.impastoEvent !== null
+                }
+                // The launcher opens and closes in step with the old island's queue entry, both ways.
+                Connections {
+                    target: impasto.item
+                    // As the old notice card: the action goes to the sender, the island lets it go (the Inbox keeps it).
+                    function onAct(id, action) {
+                        root.notificationAction(id, action, "");
+                        if (panel.impastoEvent) frame.dismissCovered(panel.impastoEvent.id);
+                    }
+                    function onDismissNotice() { frame.dismissNotice(); }
+                    function onSettingsRequested(section) { root.openSettings(section); }
+                    function onSessionChosen(action) { frame.runSession(action); }
+                    function onSessionClosed() { frame.closeSession(); }
+                    // As the old tray menu: the entry runs and the menu closes.
+                    function onTrayMenuRequested(id) { panel.openTray(id); }
+                    function onMenuChosen(entryId) { root.host.tray.triggerMenuItem(panel.trayItem, entryId); panel.trayItem = ""; }
+                    function onMenuClosed() { panel.trayItem = ""; }
+                    function onControlsOpenChanged() {
+                        if (impasto.item.controlsOpen === frame.controlsOpen) return;
+                        if (impasto.item.controlsOpen) frame.openControls(); else frame.closeControls();
+                    }
+                    function onOpenedChanged() {
+                        if (impasto.item.opened === frame.launcherOpen) return;
+                        if (impasto.item.opened) frame.openLauncher(); else frame.closeLauncher();
+                    }
+                }
+                Connections {
+                    target: frame
+                    function onLauncherOpenChanged() { if (impasto.item) impasto.item.opened = frame.launcherOpen; }
+                    function onControlsOpenChanged() { if (impasto.item) impasto.item.controlsOpen = frame.controlsOpen; }
+                }
+            }
 
             IslandSurface {
                 id: frame
+                visible: !panel.impastoShown
                 host: root.host
                 maximumWidth: root.output?.width ?? 420
                 motionLevel: root.motionLevel
@@ -166,6 +237,7 @@ Scope {
                     panel.trayItem = "";
                     frame.closeSession();
                     frame.closeLauncher();
+                    frame.closeControls();
                 }
             }
         }

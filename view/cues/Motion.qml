@@ -9,6 +9,17 @@ import "Grammar.js" as Grammar
 Singleton {
     id: root
     // Bound by Overlay from the FART preference; cues never read view state themselves.
+    // Impasto Theme.qml's Smooth preset. The compositor profile is independent.
+    readonly property int impastoMorph: scaled(380)
+    readonly property int impastoMedium: scaled(200)
+    readonly property int impastoFast: scaled(140)
+    readonly property int impastoRestFade: scaled(110)
+    // The island waveform and level ring follow the analyser this fast (components/Spectrum.qml, ChipFace sweep).
+    readonly property int impastoBeat: scaled(70)
+    readonly property int impastoSweep: scaled(90)
+    readonly property int impastoEasing: Easing.OutCubic
+    // LauncherPanel's row tint: a bare ColorAnimation over durationFast, so Qt's default Linear curve.
+    readonly property int impastoTintEasing: Easing.Linear
     property bool reduced: false
     // Idle loops (Idle.qml) run only while this is on; Shell binds it to the ambient preference.
     property bool ambient: true

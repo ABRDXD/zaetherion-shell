@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Services.UPower
+import qs.adapters.quickshell
 import qs.view.contract
 
 PowerDomain {
@@ -11,12 +12,9 @@ PowerDomain {
     readonly property var display: settings.values.display || {}
     readonly property var profileNames: ({ [PowerProfile.PowerSaver]: "power-saver", [PowerProfile.Balanced]: "balanced", [PowerProfile.Performance]: "performance" })
     available: true
-    battery: ({
-        available: UPower.displayDevice.ready && UPower.displayDevice.isLaptopBattery,
-        level: UPower.displayDevice.percentage,
-        charging: UPower.displayDevice.state === UPowerDeviceState.Charging,
-        pluggedIn: !UPower.onBattery
-    })
+    // The battery as the DMS adapter reads it: one UPower source.
+    readonly property QuickshellPowerSource source: QuickshellPowerSource {}
+    battery: source.battery
     profile: profileNames[PowerProfiles.profile] ?? ""
     profiles: PowerProfiles.hasPerformanceProfile ? ["power-saver", "balanced", "performance"] : ["power-saver", "balanced"]
     idleInhibited: settings.values.idle?.manualInhibit === true

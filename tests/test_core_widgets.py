@@ -22,6 +22,7 @@ class WidgetsTests(unittest.TestCase):
         self.assertEqual(snap["defaults"]["clock"], DEFAULT_POSE)
         # Z245: the music widget has its own place, under the clock.
         self.assertEqual(snap["defaults"]["music"], {"column": 4, "span": 4, "y": 0.71, "angle": 0})
+        self.assertEqual(snap["defaults"]["notes"], {"column": 9, "span": 3, "y": 0.16, "angle": 0})
         self.assertEqual(snap["minSpan"]["music"], 3)
         self.assertEqual(snap["face"], FACE)
         self.assertFalse((self.dir / "widgets.json").exists())
@@ -55,7 +56,7 @@ class WidgetsTests(unittest.TestCase):
             with self.assertRaises(OpError, msg=monitor):
                 w.place(monitor, "clock", 0, 4, 0.5, 0)
         with self.assertRaises(OpError):
-            w.place("DP-1", "notes", 0, 4, 0.5, 0)
+            w.place("DP-1", "weather", 0, 4, 0.5, 0)
 
     def test_a_new_layout_starts_as_a_copy_and_switching_keeps_each(self):
         w = Widgets(self.dir)
@@ -121,3 +122,37 @@ class WidgetsTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class BoardTests(unittest.TestCase):
+    """Fluid's control centre layout (Impasto's arranged blocks), kept beside the desktop widgets."""
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.dir = Path(temp.name)
+
+    def test_default_until_arranged_then_kept_across_a_restart_and_restorable(self):
+        w = Widgets(self.dir)
+        self.assertIsNone(w.snapshot()["board"])
+        published = []
+        w.on_change = lambda: published.append(1)
+        rows = [{"key": "volume", "id": "volume", "col": 2, "row": 0, "size": "2x1"},
+                {"key": "toggles", "id": "toggles", "col": 0, "row": 0, "size": "2x3", "tiles": ["focus", "wifi"]}]
+        w.set_board(rows)
+        w.set_board(rows)  # unchanged: no write, no event
+        self.assertEqual(len(published), 1)
+        self.assertEqual(Widgets(self.dir).snapshot()["board"], rows)
+        self.assertEqual(w.set_board([])["board"], [])  # everything taken off stays empty
+        self.assertIsNone(w.set_board(None)["board"])
+
+    def test_bad_boards_are_refused_and_a_bad_file_falls_back(self):
+        w = Widgets(self.dir)
+        good = {"key": "a", "id": "toggles", "col": 0, "row": 0, "size": "2x3"}
+        for bad in ("x", [good, good], [{**good, "col": 8}], [{**good, "row": True}], [{**good, "size": "9x9"}],
+                    [{**good, "key": "Bad Key"}], [good | {"key": f"k{i}"} for i in range(49)],
+                    [{**good, "tiles": "wifi"}], [{**good, "tiles": ["wifi", "wifi"]}], [{**good, "tiles": ["Wi Fi"]}]):
+            with self.assertRaises(OpError):
+                w.set_board(bad)
+        (self.dir / "widgets.json").write_text(json.dumps({"board": [{"key": 1}]}))
+        with self.assertLogs("fart.widgets", "WARNING"):
+            self.assertIsNone(Widgets(self.dir).snapshot()["board"])

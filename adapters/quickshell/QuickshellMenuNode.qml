@@ -19,7 +19,8 @@ QtObject {
         for (let i = 0; i < raw.length; i++) {
             const e = raw[i];
             if (!e || e.isSeparator) continue;
-            const item = { id: prefix + i, label: e.text ?? "", enabled: e.enabled !== false };
+            const item = { id: prefix + i, label: e.text ?? "", enabled: e.enabled !== false,
+                           checked: e.buttonType !== QsMenuButtonType.None && e.checkState === Qt.Checked };
             if (e.hasChildren) item.children = below[i] ?? [];
             out.push(item);
         }

@@ -8,6 +8,7 @@ var COLUMNS = 12;
 var MARGIN = 36;
 var FACE_RATIO = 209 / 780;  // the clock's sheet
 var MUSIC_RATIO = 285 / 684;  // the music widget's face (Z245)
+var NOTES_RATIO = 178 / 338;  // Astra's notes slot (view/widgets/notes)
 
 function metrics(width) {
     var gutter = width < 920 ? 12 : 16;

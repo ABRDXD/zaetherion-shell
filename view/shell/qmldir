@@ -31,6 +31,7 @@ LauncherFace 1.0 LauncherFace.qml
 LauncherOrbit 1.0 LauncherOrbit.qml
 LauncherRoutes 1.0 LauncherRoutes.qml
 LauncherScenery 1.0 LauncherScenery.qml
+LauncherSession 1.0 LauncherSession.qml
 LimbNavigation 1.0 LimbNavigation.qml
 LimbSwitch 1.0 LimbSwitch.qml
 LiveTitle 1.0 LiveTitle.qml

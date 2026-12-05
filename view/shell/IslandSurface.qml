@@ -67,6 +67,13 @@ FocusScope {
         if (queue.entries.some(event => event.id === "launcher")) closeLauncher();
         else openLauncher();
     }
+    // Fluid's Impasto controls panel (Z246): held like the launcher, drawn by the Impasto island (IslandWindow).
+    readonly property bool controlsOpen: expansion?.kind === "controls"
+    function openControls(): void {
+        keyboardMode = false;
+        queue.offer("controls", "controls", events.priority.held, { label: "" }, null);
+    }
+    function closeControls(): void { queue.remove("controls"); }
     // The deepest face: the island's window is this deep, so it never resizes while a face grows.
     readonly property int deepest: Math.max(160, LauncherLayout.depth(launcherRows, LauncherLayout.edgePad))
     AppsIndex { core: root.core; apps: root.host.apps; }
@@ -84,7 +91,7 @@ FocusScope {
     signal clipRoom(string query)
     // Faces the owner opened and holds: the keyboard goes to them, and a click outside closes them.
     readonly property bool heldFace: expansion?.kind === "tray" || expansion?.kind === "session" || expansion?.kind === "launcher"
-        || expansion?.kind === "clips"
+        || expansion?.kind === "clips" || expansion?.kind === "controls"
     function runSession(action: string): void {
         closeSession();
         Feedback.play("ui.click");
