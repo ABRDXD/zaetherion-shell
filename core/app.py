@@ -316,6 +316,7 @@ class Core:
         op("dock.pin", lambda peer, id: self.dock.pin(id))
         op("dock.unpin", lambda peer, id: self.dock.unpin(id))
         op("dock.move", lambda peer, id, to: self.dock.move(id, to))
+        op("dock.show", lambda peer, on: self.dock.show(on))
         op("lock.engage", lambda peer, reason="command": self.lock.engage(reason))
         op("lock.release", lambda peer: self.lock.release(peer.kind))
         op("exhibit.prepare", lambda peer, reduced=True, metadata=None: self.exhibit.prepare(reduced, metadata))

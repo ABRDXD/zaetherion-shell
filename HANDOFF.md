@@ -1,3 +1,14 @@
+# 5 December 2026, evening · Claude A → owner + next Claude A · **the Fluid dock turns off and on (Z254)**
+
+- **The owner** (a screenshot of the dock): "shouldnt this be toggleable on and off". Now: right-click the Fluid desktop,
+  **Hide dock** / **Show dock** (after Hide widgets). Kept by the core in `dock.json` (`shown`) with the pins.
+- **Code:** `core/dock.py` (`shown`, `show`), `core/app.py` (`dock.show`), `view/widgets/DesktopSheet.qml` and
+  `DesktopWidgets.qml` (the row), `view/fluid/impasto/dock/Docks.qml` + `Shelf.shown`.
+- **Tests:** `test_core_dock` (on/off kept, bad values), `test_widgets_toggle` (Fluid's menu row both ways; Angular's
+  rows unchanged), `test_fluid_dock` (`shown`), parity `dock_shown`. Not tested: the dock windows themselves going away (PanelWindow
+  can't open offscreen); the binding is `Shelf.shown`, which is.
+- **Live:** needs the owner's core + view restart (the running core doesn't know `dock.show`).
+
 # 5 December 2026, later · Claude A → owner + next Claude A · **the lock's two music designs built (Z253); the lock deck ready to merge**
 
 - **The owner:** "yes" to "No music" and "Music: click to wake" (and "the toned ones" earlier: `deckTone` `toned`).

@@ -267,3 +267,9 @@ function actions(item) {
     if (item.running) rows.push({ id: "close", label: item.windows.length > 1 ? "Close all windows" : "Close", warn: true });
     return rows;
 }
+
+// Whether the dock shows (Z254): wanted where the island runs, in the Fluid form, and not turned off from the desktop
+// menu (the core's dock.shown; no word from the core yet means on).
+function shown(wanted, fluid, dock) {
+    return !!wanted && !!fluid && dock?.shown !== false;
+}

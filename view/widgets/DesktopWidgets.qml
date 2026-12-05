@@ -75,6 +75,11 @@ Scope {
         root.core?.request("widgets.show", { on: on },
                            (ok, result) => { if (!ok) console.warn("widgets.show: " + (result?.message ?? "failed")); });
     }
+    // The Fluid dock on or off (Z254); Docks follows the core's dock topic.
+    function showDock(on) {
+        root.core?.request("dock.show", { on: on },
+                           (ok, result) => { if (!ok) console.warn("dock.show: " + (result?.message ?? "failed")); });
+    }
     function place(monitor, widget, pose) {
         root.core?.request("widgets.place", { monitor: monitor, widget: widget, column: pose.column, span: pose.span, y: pose.y, angle: pose.angle },
                            (ok, result) => { if (!ok) console.warn("widgets.place: " + (result?.message ?? "failed")); });
@@ -129,6 +134,7 @@ Scope {
                 function onOpenSettings(section) { root.openSettings(section); }
                 function onPlaced(widget, pose) { root.place(slot.monitor, widget, pose); }
                 function onShowWidgets(on) { root.show(on); }
+                function onShowDock(on) { root.showDock(on); }
                 function onSwitchFrontend(target) { root.switchFrontend(target); }
             }
             function dress(sheet) {
@@ -136,6 +142,7 @@ Scope {
                 sheet.at = slot.sheetAt;
                 sheet.presence = Qt.binding(() => sheetIn.value);
                 sheet.widgets = Qt.binding(() => root.core?.widgetsData ?? null);
+                sheet.dock = Qt.binding(() => root.core?.dockData ?? null);
                 sheet.wallpaper = Qt.binding(() => slot.wallpaper);
             }
             readonly property var login: loginLayer.item?.sequence ?? fixtureLogin.item?.sequence ?? null

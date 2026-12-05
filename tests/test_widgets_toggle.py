@@ -36,9 +36,11 @@ Scope {
         property var calls: []
         property var widgetsData: ({ shown: true, layout: "Default", monitors: ({}),
             defaults: { clock: { column: 2, span: 8, y: 0.42, angle: 0 } }, face: {} })
+        property var dockData: ({ pins: [], shown: true })
         function request(op, args, callback) {
             calls = calls.concat([[op, args]]);
             if (op === "widgets.show") widgetsData = Object.assign({}, widgetsData, { shown: args.on });
+            if (op === "dock.show") dockData = Object.assign({}, dockData, { shown: args.on });
             if (callback) callback(true, widgetsData);
         }
     }
@@ -88,6 +90,24 @@ Scope {
                 break;
             case 11:
                 harness.say("impasto", [desktop.frontendSwitches, harness.sheet === null || harness.sheet.mode !== "menu"]);
+                Design.form = "fluid";  // the dock is Fluid's (Z250), so only Fluid's menu offers it (Z254)
+                harness.stage.menuRequested(Qt.point(50, 50));
+                break;
+            case 12:
+                harness.say("fluidRows", harness.sheet.menu.labels);
+                harness.sheet.choose("Hide dock");
+                break;
+            case 13:
+                harness.say("dockHidden", [core.calls.filter(c => c[0] === "dock.show").map(c => c[1].on), harness.sheet === null || harness.sheet.mode !== "menu"]);
+                harness.stage.menuRequested(Qt.point(50, 50));
+                break;
+            case 14:
+                harness.say("dockRow", harness.sheet.menu.labels[5]);
+                harness.sheet.choose("Show dock");
+                break;
+            case 15:
+                harness.say("dockShown", core.dockData.shown);
+                Design.form = "angular";
                 harness.say("done", true);
                 Qt.quit();
             }
@@ -136,6 +156,13 @@ class WidgetsToggle(unittest.TestCase):
         self.assertEqual(self.heard("editorButton"), "Show widgets")
         self.assertEqual(self.heard("shownAgain"), [True, "Hide widgets"])
         self.assertTrue(self.heard("clockBack"))
+
+    def test_fluid_s_menu_hides_and_shows_the_dock(self):
+        self.assertEqual(self.heard("fluidRows"), ["Edit widgets", "Wallpaper", "Theme", "Settings", "Hide widgets", "Hide dock",
+                                                   "Switch to DMS", "Switch to Impasto"])
+        self.assertEqual(self.heard("dockHidden"), [[False], True])
+        self.assertEqual(self.heard("dockRow"), "Show dock")
+        self.assertTrue(self.heard("dockShown"))
 
     def test_switch_to_dms_asks_once_and_closes_the_menu(self):
         self.assertEqual(self.heard("frontend"), [["dms"], True])

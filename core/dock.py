@@ -1,6 +1,7 @@
 """The Fluid dock's pinned apps (Z250): Impasto's `dockPinned`, kept by the core so they outlive the view.
 
-Stored in the state directory as dock.json: {"version": 1, "pins": [app id, …]} in the dock's order. Ids are the
+Stored in the state directory as dock.json: {"version": 1, "pins": [app id, …], "shown": bool}, pins in the dock's
+order; `shown` is the desktop menu's Hide dock / Show dock (Impasto's `dockEnabled`), on unless saved off. Ids are the
 launcher's (core/launcher.py, a desktop entry's id). A first run, or a file that can't be read, shows DEFAULT_PINS
 and writes nothing until the pins change. Pinning needs an app the launcher's list holds; a pin whose app has gone
 keeps its place (Impasto's rule), so it can still be moved and unpinned.
@@ -53,16 +54,24 @@ class Dock:
         if saved is not missing and pins is None:
             log.warning("dock.json: no list of pins; using the default pins")
         self.pins = list(DEFAULT_PINS) if pins is None else pins
+        shown = saved.get("shown") if isinstance(saved, dict) else None
+        self.shown = shown if isinstance(shown, bool) else True
 
     def snapshot(self) -> dict:
-        return {"pins": list(self.pins)}
+        return {"pins": list(self.pins), "shown": self.shown}
 
-    def _commit(self, pins: list) -> dict:
-        if pins != self.pins:
-            self.pins = pins
-            write_json(self.path, {"version": VERSION, "pins": pins})
+    def _commit(self, pins: list, shown: bool) -> dict:
+        if pins != self.pins or shown != self.shown:
+            self.pins, self.shown = pins, shown
+            write_json(self.path, {"version": VERSION, "pins": pins, "shown": shown})
             self.on_change()
         return self.snapshot()
+
+    def show(self, on) -> dict:
+        """The dock on or off on every screen; the pins are kept either way."""
+        if not isinstance(on, bool):
+            raise bad_args("on must be true or false")
+        return self._commit(self.pins, on)
 
     @staticmethod
     def _id(app_id) -> str:
@@ -79,11 +88,11 @@ class Dock:
             raise OpError("unknown-app", f"no app {app_id!r} in the list")
         if len(self.pins) >= MAX_PINS:
             raise bad_args(f"at most {MAX_PINS} pins")
-        return self._commit(self.pins + [app_id])
+        return self._commit(self.pins + [app_id], self.shown)
 
     def unpin(self, app_id) -> dict:
         app_id = self._id(app_id)
-        return self._commit([pin for pin in self.pins if pin != app_id])
+        return self._commit([pin for pin in self.pins if pin != app_id], self.shown)
 
     def move(self, app_id, to) -> dict:
         """A pin to another place in the pinned run (a drag's drop), the others closing up behind it."""
@@ -94,4 +103,4 @@ class Dock:
             raise bad_args(f"to must be a place 0-{len(self.pins) - 1}")
         pins = [pin for pin in self.pins if pin != app_id]
         pins.insert(to, app_id)
-        return self._commit(pins)
+        return self._commit(pins, self.shown)

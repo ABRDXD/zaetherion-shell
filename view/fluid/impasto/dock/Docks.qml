@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import qs.view.ui
+import "Shelf.js" as Shelf
 
 // The Fluid dock on every screen, as Impasto has it (Z250): only in the Fluid form, never in Angular. The shell
 // mounts this only where the island runs (ZAETHERION_ISLAND=1), so it is off under the DMS and Impasto frontends,
@@ -19,7 +20,8 @@ Scope {
 
     Variants {
         id: screens
-        model: root.wanted && Design.fluid ? Quickshell.screens : []
+        // Off from the desktop menu's Hide dock (Z254), kept by the core with the pins.
+        model: Shelf.shown(root.wanted, Design.fluid, root.core?.dockData) ? Quickshell.screens : []
         DockWindow {
             host: root.host
             core: root.core

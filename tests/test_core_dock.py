@@ -23,7 +23,7 @@ class DockTests(unittest.TestCase):
         return Dock(self.dir, known=lambda app_id: app_id in apps)
 
     def test_a_first_run_has_the_three_default_pins_and_writes_nothing(self):
-        self.assertEqual(self.dock().snapshot(), {"pins": list(DEFAULT_PINS)})
+        self.assertEqual(self.dock().snapshot(), {"pins": list(DEFAULT_PINS), "shown": True})
         self.assertEqual(DEFAULT_PINS, ("firefox", "org.gnome.Nautilus", "kitty"))
         self.assertFalse(self.path.exists())
 
@@ -36,8 +36,28 @@ class DockTests(unittest.TestCase):
         d.unpin("org.gnome.Nautilus")
         self.assertEqual(published, [1, 1, 1])
         self.assertEqual(self.dock().snapshot()["pins"], ["code-oss", "firefox", "kitty"])
-        self.assertEqual(json.loads(self.path.read_text()), {"version": 1, "pins": ["code-oss", "firefox", "kitty"]})
+        self.assertEqual(json.loads(self.path.read_text()), {"version": 1, "pins": ["code-oss", "firefox", "kitty"], "shown": True})
         self.assertEqual(self.path.stat().st_mode & 0o777, 0o600)
+
+    def test_the_dock_turns_off_and_on_and_remembers_it_with_the_pins(self):
+        d = self.dock()
+        published = []
+        d.on_change = lambda: published.append(1)
+        self.assertEqual(d.show(False), {"pins": list(DEFAULT_PINS), "shown": False})
+        self.assertEqual(d.show(False)["shown"], False)  # again: no change
+        self.assertEqual(published, [1])
+        self.assertEqual(self.dock().snapshot()["shown"], False)
+        d.pin("code-oss")  # pinning while it's off keeps it off
+        self.assertEqual(self.dock().snapshot(), {"pins": list(DEFAULT_PINS) + ["code-oss"], "shown": False})
+        self.assertTrue(d.show(True)["shown"])
+        self.assertTrue(self.dock().snapshot()["shown"])
+
+    def test_show_takes_only_true_or_false(self):
+        for bad in ("no", 0, None):
+            with self.assertRaises(OpError):
+                self.dock().show(bad)
+        self.path.write_text('{"version": 1, "pins": ["kitty"], "shown": "no"}')
+        self.assertEqual(self.dock().snapshot(), {"pins": ["kitty"], "shown": True})
 
     def test_move_takes_the_pin_out_and_puts_it_at_the_place(self):
         d = self.dock()

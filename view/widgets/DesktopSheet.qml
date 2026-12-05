@@ -21,10 +21,15 @@ FocusScope {
     signal openSettings(string section)
     signal placed(string widget, var pose)
     signal showWidgets(bool on)
+    signal showDock(bool on)
     signal switchFrontend(string target)
     readonly property var frontends: ({ "Switch to DMS": "dms", "Switch to Impasto": "impasto" })
     readonly property bool shown: widgets?.shown !== false
     readonly property string toggleLabel: shown ? "Hide widgets" : "Show widgets"
+    // The dock is Fluid's alone (Z250), so only the Fluid menu offers it (Z254).
+    property var dock: null
+    readonly property bool dockShown: dock?.shown !== false
+    readonly property string dockLabel: dockShown ? "Hide dock" : "Show dock"
     readonly property Item menu: menuLoader.item
     readonly property Item editor: editorLoader.item
     readonly property DesktopLook look: DesktopLook { fluid: root.fluid }
@@ -43,6 +48,11 @@ FocusScope {
         }
         if (label === root.toggleLabel) {
             root.showWidgets(!root.shown);
+            root.dismissed();
+            return;
+        }
+        if (label === root.dockLabel) {
+            root.showDock(!root.dockShown);
             root.dismissed();
             return;
         }
@@ -78,7 +88,8 @@ FocusScope {
             fluid: root.fluid
             fontFamily: root.look.sans
             unfold: root.presence
-            labels: ["Edit widgets", "Wallpaper", "Theme", "Settings", root.toggleLabel, "Switch to DMS", "Switch to Impasto"]
+            labels: ["Edit widgets", "Wallpaper", "Theme", "Settings", root.toggleLabel].concat(root.fluid ? [root.dockLabel] : [],
+                                                                                                    ["Switch to DMS", "Switch to Impasto"])
             onDismissed: root.dismissed()
             onChosen: label => root.choose(label)
         }

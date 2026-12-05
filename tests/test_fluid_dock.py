@@ -39,6 +39,11 @@ def run(expression):
 
 @unittest.skipUnless(shutil.which("node"), "needs Node")
 class Shelf(unittest.TestCase):
+    def test_it_shows_where_wanted_in_fluid_unless_turned_off(self):
+        self.assertEqual(run("[shown(true, true, null), shown(true, true, {shown: true}), shown(true, true, {shown: false})]"),
+                         [True, True, False])
+        self.assertEqual(run("[shown(false, true, null), shown(true, false, null)]"), [False, False])
+
     def test_metrics_are_impastos_at_44(self):
         m = run("M")
         self.assertEqual((m["launcher"], m["thickness"], m["margin"], m["gap"]), (31, 56, 18, 8))

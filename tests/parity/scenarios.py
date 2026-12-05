@@ -654,6 +654,22 @@ def dock_pins(core, rec):
     rec.same("a restart rewrites nothing", core.state_bytes("dock.json"), before)
 
 
+@scenario("1b", ops=("dock.show",), topics=("dock",))
+def dock_shown(core, rec):
+    # Z254: the desktop menu's Hide dock / Show dock, kept with the pins.
+    peer = core.client()
+    rec.equal("on at first", peer.subscribe("dock")["snapshots"]["dock"]["shown"], True)
+    for label, value in (("on as text", "no"), ("on as a number", 0), ("on null", None)):
+        rec.see(f"show {label}", _reply(peer, "dock.show", on=value))
+    rec.see("off", peer.request("dock.show", on=False))
+    rec.equal("an event", peer.event("dock")["data"]["shown"], False)
+    peer.request("dock.show", on=False)
+    rec.equal("off again is no change", [m for m in peer.drain(0.3) if "event" in m], [])
+    peer.close()
+    core.restart()
+    rec.equal("still off after a restart", core.client().subscribe("dock")["snapshots"]["dock"], {"pins": ["firefox", "org.gnome.Nautilus", "kitty"], "shown": False})
+
+
 @scenario("1b", topics=("dock",), seed={"dock.json": {"version": 1, "pins": ["kitty", "kitty", 5, "a b", "gone"]}})
 def dock_saved_pins_cleaned(core, rec):
     # Repeats and bad ids go; an app that has gone keeps its place.
