@@ -1,6 +1,8 @@
-# Three cuts for the Fluid lock
+# Four cuts for the Fluid lock
 
-**First pick · [Rule press](rule-press.dc.html).** The line that the password rises from can also take it back. Two ribbed steel jaws meet at that height. When the desktop locks they pull apart, catching a narrow reflection of the widgets in their bevels and leaving a printed impression between them. The dock stays pinned until the lower jaw reaches it. On release the field goes into its slot first. The jaws come home, exposing the desktop at its original size above and below the sheet. The last trace of the lock is a line being pulled into the left margin.
+**First pick · [Clock pull](clock-pull.dc.html).** Look at 15:52 in the black clock tile beside the calendar. The colon pinches shut. The 52 pulls the tile's right edge with it while the 15 takes the other side of the baseline. The four captured figures carry on into the lock's two sizes of type. At their feet the launcher bezel opens into the music deck or the quiet poster's small print. On unlock the field withdraws first. Follow the small awake time back to the same four slots as the desktop closes around it. [Watch the lock, wake and return](clock-pull.mp4).
+
+**[Rule press](rule-press.dc.html).** The line that the password rises from can also take it back. Two ribbed steel jaws meet at that height. When the desktop locks they pull apart, catching a narrow reflection of the widgets in their bevels and leaving a printed impression between them. The dock stays pinned until the lower jaw reaches it. On release the field goes into its slot first. The jaws come home, exposing the desktop at its original size above and below the sheet. The last trace of the lock is a line being pulled into the left margin.
 
 **[Concertina](concertina.dc.html).** Watch the dock icons fold face to face. Six lengths of the frozen desktop stand on alternating left and right creases. The first crease catches just left of centre. The load works outward, leaving the poster visible between the folded faces. One facet catches the light while its mate goes dark. After the password withdraws, the outer creases release first and the same six lengths lay the desktop flat again. The widths of the icons tell you exactly how much paper the machine is holding.
 
@@ -12,7 +14,7 @@ To see an interrupted entry, stop halfway through a lock and press **Wake here**
 
 ## Cue sheets
 
-All times are milliseconds from lock or password acceptance. **P** is the wake's press curve, `cubic-bezier(.76,0,.18,1)`. Distances are in pixels on the 1920 × 1080 bed. The following tracks ride on each direction's mechanism.
+All times are milliseconds from lock or password acceptance. **P** is the wake's press curve, `cubic-bezier(.76,0,.18,1)`. Distances are in pixels on the 1920 × 1080 bed. Clock pull has its own cue sheet below. These shared registration tracks apply to Rule press, Concertina and Galley exchange.
 
 | From | Over | What happens | Curve |
 |---:|---:|---|---|
@@ -24,6 +26,25 @@ All times are milliseconds from lock or password acceptance. **P** is the wake's
 | 80 | 300 | The name and 合言葉を pull 680 px left beyond the margin. | P |
 | 110 | 360 | 鍵 pulls back out through the top, the rule retracts to its left anchor and the power keys slip out to the right. The little hours and minutes clear the left trim. The music deck sinks 220 px into the foot. | P |
 | Last 90 | 90 | Return colour to the visible desktop. At the endpoint the entire original capture is in register. Release the session here. | P |
+
+### Clock pull · 1280 in / 910 out
+
+The two anchors belong to the supplied desktop capture. Its clock tile occupies x 254–456, y 404–606. The launcher dock occupies x 827–1093, y 1006–1062. Positions below refer to this fixture. A shell implementation would need the visible anchors' bounds on each output. Displays with a hidden or occluded clock need a separate design decision.
+
+| From | Over | What happens | Curve |
+|---:|---:|---|---|
+| Lock 0 | 300 | The actual white 15 and 52 pull 24 px left and 96 px right from their seats. The colon compresses between them. The clock card's right edge goes with the minutes. Desktop colour drains over the first 72 ms. | P |
+| 75 | 330 | The clock icon, weekday and date travel into the card's own upper and lower edges. | P |
+| 130 | 660 | A slit at the digits' baseline, y 564, opens onto the poster stock. Its two lips stay attached to the clock card. | P |
+| 155 / 160 | 850 / 800 | The left and right edges pull level with the screen margins. The calendar, battery and right-hand widgets remain legible in place until the tile overtakes them. | P |
+| 165 | 910 | Carry the two pairs of digits into the hours lens and minute line. From 255 to 645 ms a left-to-right impression exchanges each strip of captured ink for the matching strip of poster type on the same moving baseline. | P |
+| 280 / 470 | 750 / 810 | The tile's top and bottom edges reach the page trims. The season or title clears the right margin at 440–1030. With music, the lyric rises at 590–1070. | P |
+| 470 | 700 | The dock's own black bezel widens into the foot. Its icons feed below the lower lip at 490–910. The music deck rises 144 px onto that rail at 490–1060. Without music, the same rail seats the small print. | P |
+| Unlock 0 | 180 | Resolve the accepted password into the rule. The label starts retracting at 80. At 110, 鍵, the rule and power keys withdraw. The clock keeps its awake position until the return starts. | P |
+| 135 | 725 | Run the entry tracks from 1280 back to zero. Measure from the small awake figures this time. Poster paper closes into the clock card, the hours and minutes settle either side of its colon, and the dock closes around its original icons. | Reverse P, same tracks |
+| 820 | 90 | Return the desktop's colour as the tile seats. Geometry is fully home at 860. Hand over the exact capture at 910. | P |
+
+**Build cost.** Two texture samples of the visible time, two transforms on the poster figures and complementary rectangular masks exchange their ink. The remaining crops are the tile furniture and dock icons. The board measures the poster's rendered glyph bounds and applies the wake transform before fitting them to the source. This keeps an interrupted entry on the moving figures. No custom shader required.
 
 ### Rule press · 1160 in / 800 out
 

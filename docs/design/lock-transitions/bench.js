@@ -7,6 +7,7 @@ const canvas = document.querySelector('canvas'), ctx = canvas.getContext('2d');
 const desktop = new Image();
 desktop.src = 'plates/desktop.png';
 const rows = [], hosts = [], tracks = [];
+let figures;
 const wakeLength = 1550;
 let mode = 'lock', time = 0, end = length.lock, playing = false;
 let cut = null, handover = 0, raf = 0, previous = 0, loopHold = 0;
@@ -28,6 +29,7 @@ function makePoster() {
     root.innerHTML = plates[byId('music').value];
     row.append(host); paper.append(row);
     rows.push(row); hosts.push(host);
+    if (study === 'clock-pull') figures = clockFigures(root);
     for (const el of root.querySelectorAll('.mv[data-awake]')) {
       const awake = document.createElement('span').style;
       awake.cssText = el.dataset.awake;
@@ -90,7 +92,8 @@ function draw() {
   ctx.clearRect(0,0,width,height);
   const grey = locking ? track(machineTime,0,72) : 1-track(time,length.unlock-90,90);
   canvas.style.filter = grey ? 'grayscale('+grey+')' : 'none';
-  if (study === 'rule-press') rulePress(ctx,desktop,machineTime,locking);
+  if (study === 'clock-pull') clockPull(desktop,machineTime,locking,figures);
+  else if (study === 'rule-press') rulePress(ctx,desktop,machineTime,locking);
   else if (study === 'concertina') concertina(ctx,desktop,machineTime,locking);
   else galley(ctx,desktop,machineTime,locking,rows);
   scrub.max = end; scrub.value = Math.round(time);
@@ -141,6 +144,7 @@ function wake() {
 
 async function start() {
   await desktop.decode();
+  if (study === 'clock-pull') await clockInk.decode();
   if (desktop.naturalWidth !== width || desktop.naturalHeight !== height)
     throw new Error('The desktop plate must match the 1920 × 1080 bed.');
   makePoster();
