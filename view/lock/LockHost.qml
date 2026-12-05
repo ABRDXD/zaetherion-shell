@@ -134,7 +134,7 @@ Scope {
     Activity { name: "lock.hold"; running: hold.running }
 
     // The Fluid face pushes toward you and goes dark over 0.8 s (docs/design/lock-deck); the others need 0.3 s.
-    Timer { id: leave; interval: Design.fluid ? Math.max(300, Motion.scaled(800)) : 300; onTriggered: root.leaving = false } // scale: the faces' leaving
+    Timer { id: leave; interval: Math.max(300, Motion.scaled(800)); onTriggered: root.leaving = false } // scale: the faces' leaving
     onLockedChanged: {
         if (!locked && session.locked) {
             leaving = true;

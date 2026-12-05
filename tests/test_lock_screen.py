@@ -1,7 +1,7 @@
-"""The lock screen (S7, docs/LOCK.md §5 F8, F12, F13), offscreen with a stand-in host: Astra's face loads with the
-field holding the keyboard; the face is given the mask length, never the text; Enter hands the text to the host and
-clears it; a refusal counts and shakes; a face that cannot load leaves a plain card that still asks; no property of
-the face ever holds the secret. The real PAM and session lock run in the nested check (tools/lock_nested_check.py)."""
+"""The lock screen (S7, docs/LOCK.md §5 F8, F12, F13), offscreen with a stand-in host: the deck face (Z253, both
+forms since Z255) loads with the field holding the keyboard; it is given the mask length, never the text; Enter hands
+the text to the host and clears it; a refusal shows; power runs on the second press; if no face can load a plain card
+still asks; no property anywhere in the face ever holds the secret. The real PAM and session lock run in the nested check (tools/lock_nested_check.py)."""
 import json
 from pathlib import Path
 import shutil
@@ -28,6 +28,7 @@ Scope {
     function props(item) {
         const out = [];
         for (const k in item) { try { const v = item[k]; if (typeof v === "string") out.push(v); } catch (e) {} }
+        for (const k of Array.from(item.children ?? [])) out.push(...props(k));
         return out;
     }
     QtObject {
@@ -76,7 +77,7 @@ Scope {
     }
     FloatingWindow {
         implicitWidth: 640; implicitHeight: 360; visible: true
-        LockScreen { id: plain; anchors.fill: parent; lock: broken }
+        LockScreen { id: plain; anchors.fill: parent; lock: broken; deckSource: Qt.resolvedUrl("view/lock/Nope.qml") }
     }
     property int step: 0
     Timer {
@@ -91,31 +92,28 @@ Scope {
                 screen.field.text = "hunter2-secret";
                 break;
             case 2: {
-                const face = harness.deep(screen, "lockFace").item;
-                harness.say("maskLength", face.maskLength);
+                const face = harness.deep(screen, "fluidLock");
+                harness.say("maskLength", harness.deep(face, "lockCells").count);
                 harness.say("secretInFace", harness.props(face).some(v => v.indexOf("hunter2") >= 0));
                 screen.field.accepted();
                 break;
             }
             case 3: {
-                const face = harness.deep(screen, "lockFace").item;
-                harness.say("afterEnter", [screen.field.text, host.submitted, face.attempts, face.rejectionMs, face.maskLength]);
+                const face = harness.deep(screen, "fluidLock");
+                harness.say("afterEnter", [screen.field.text, host.submitted, face.failed, harness.deep(face, "lockCells").count]);
                 harness.say("plainCard", [plain.faceLoaded, harness.deep(plain, "plainCard").visible]);
                 if (Quickshell.env("LOCK_SHOT")) screen.grabToImage(r => r.saveToFile(Quickshell.env("LOCK_SHOT")));
                 break;
             }
             case 4: {
-                host.powerChoice = true;
+                const key = harness.deep(screen, "lockPower-powerOff");
+                key.clicked();
+                harness.say("armed", [host.powered, key.latched]);
                 break;
             }
             case 5: {
-                const find = (item, name) => { if (!item) return null; if (item.objectName === name) return item;
-                    for (const k of Array.from(item.children ?? [])) { const h = find(k, name); if (h) return h; } return null; };
-                const plane = find(screen, "powerChoice");
-                const labels = ["power_suspend", "power_reboot", "power_poweroff"].map(n => find(plane, n)?.children.find(c => typeof c.text === "string")?.text);
-                harness.say("powerChoice", [plane.visible, labels]);
-                find(plane, "power_reboot").Accessible.pressAction();
-                harness.say("powered", [host.powered, plane.visible]);
+                harness.deep(screen, "lockPower-powerOff").clicked();
+                harness.say("powered", host.powered);
                 break;
             }
             case 6:
@@ -162,14 +160,14 @@ class LockScreenRun(unittest.TestCase):
         self.assertNotIn("hunter2", self.output)
 
     def test_enter_hands_it_over_and_a_refusal_shows(self):
-        self.assertEqual(self.heard("afterEnter"), ["", [14], 1, 320, 0])
+        self.assertEqual(self.heard("afterEnter"), ["", [14], True, 0])
 
     def test_a_face_that_cannot_load_leaves_a_plain_card(self):
         self.assertEqual(self.heard("plainCard"), [False, True])
 
-    def test_a_full_hold_offers_suspend_restart_power_off(self):
-        self.assertEqual(self.heard("powerChoice"), [True, ["Suspend", "Restart", "Power off"]])
-        self.assertEqual(self.heard("powered"), [["reboot"], False])
+    def test_power_runs_on_the_second_press(self):
+        self.assertEqual(self.heard("armed"), [[], True])
+        self.assertEqual(self.heard("powered"), ["poweroff"])
 
     def test_ran_clean(self):
         self.assertTrue(self.heard("done"))

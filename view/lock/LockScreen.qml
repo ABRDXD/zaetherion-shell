@@ -11,7 +11,9 @@ FocusScope {
     id: root
     required property var lock
     readonly property alias field: field
-    readonly property bool faceLoaded: Design.fluid ? fluidFace.status === Loader.Ready : !!space.item?.faceReady
+    // The deck face (Z253); a test points it elsewhere to see the stand-ins.
+    property url deckSource: Qt.resolvedUrl("FluidLock.qml")
+    readonly property bool faceLoaded: fluidFace.status === Loader.Ready || !!space.item?.faceReady
     focus: true
 
     // The arrival (owner, 24 Nov: "arrival + living sky"): the face cuts in from the left as the lock comes up and
@@ -31,9 +33,10 @@ FocusScope {
     Loader {
         id: fluidFace
         anchors.fill: parent
-        active: Design.fluid
+        // The deck lock in both forms (owner, 5 Dec, Z255); the space face only stands in if it can't load.
+        active: true
         function loadFace() {
-            setSource(Qt.resolvedUrl("FluidLock.qml"), { lock: root.lock })
+            setSource(root.deckSource, { lock: root.lock })
         }
         Component.onCompleted: if (active) loadFace()
         onActiveChanged: if (active) loadFace()
@@ -46,7 +49,7 @@ FocusScope {
     Loader {
         id: space
         anchors.fill: parent
-        active: !Design.fluid || fluidFace.status === Loader.Error
+        active: fluidFace.status === Loader.Error
         sourceComponent: Item {
             id: spaceFace
             readonly property bool faceReady: face.status === Loader.Ready

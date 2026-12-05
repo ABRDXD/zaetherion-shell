@@ -119,6 +119,7 @@ lock is the desktop and the hand-over to the real one is invisible.
   owner is watching or touching anything.
 - **Reversal.** If the owner clicks during the entry, the entry hands over to the wake without a jump. Show that
   hand-over on the board.
+- **Both forms.** Since Z255 this lock is the lock in Angular and Fluid alike, so the transitions must work from either desktop (Angular's sharp, navy-islanded one and Fluid's rounded one).
 - **Several screens.** Each screen plays its own copy at once. No cross-screen choreography.
 - **Reduced motion.** Both become instant (one frame). No shake, no drift.
 - **What can be built.** QML on the GPU: transforms, clipping, masks (`MultiEffect` with a mask source), blur,

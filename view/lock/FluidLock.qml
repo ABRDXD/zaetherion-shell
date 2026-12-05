@@ -86,6 +86,7 @@ Rectangle {
         Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
             id: notch
+            visible: Design.fluid // Angular's island is a trapezoid; this rounded notch only matches Fluid's (Z255)
             width: 200; height: 37 // scale: attached notch in the owner's 1920px reference
             radius: 19 // scale: lower corners in the reference
             topLeftRadius: 0; topRightRadius: 0 // scale: flush with screen edge
