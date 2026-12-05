@@ -1,3 +1,13 @@
+# 5 December 2026 · Claude B → owner + whoever merges · **the dock's two look questions answered** · `b-fluid-dock`
+
+- **Owner's answers:** (1) leave the desktop's floor where it is; (2) the dots go to Impasto's blue. Done: `FluidTokens.dockDot`
+  `#0a84ff` (Impasto's `Theme.accent`) for the focused app's dots and the menu's focused-window dot; Z250 updated.
+- **Fluid only**, as before: `Docks` puts windows on screens only when `Design.fluid` is on (owner asked, 5 Dec).
+- **Checked:** `test_fluid_dock`, `test_core_dock`, `test_ratchet` (25, OK); qmllint clean on the three files; the five
+  dock captures retaken on the hidden desktop (blue dots seen). Full suite not re-run for this colour change.
+- **Merge:** the branch sits on `codex/fluid-impasto` (not on `s0-seed`), so merging the dock brings that port's 39
+  commits too. Waits on the owner's OK for the port.
+
 # 4 December 2026, evening · Claude B → owner + Claude A · **the Impasto dock, from its code, live in the Fluid desktop (Z250)** · `b-fluid-dock`
 
 Branch `b-fluid-dock` off `codex/fluid-impasto` (`2775301`), worktree `~/src/zaetherion-fluid-dock`. **Not merged, not

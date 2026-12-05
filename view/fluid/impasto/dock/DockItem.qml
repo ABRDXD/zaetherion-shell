@@ -116,7 +116,7 @@ Item {
 
     // ── RUNNING INDICATOR ───────────────────────────────────────────────────
     //
-    // A dot per window, up to three, so the count reads at a glance: the mark for the focused app, muted for one
+    // A dot per window, up to three, so the count reads at a glance: Impasto's blue for the focused app, muted for one
     // running but not focused. Centred between the drawn icon and the rim on the screen-edge side.
     Row {
         id: dots
@@ -135,7 +135,7 @@ Item {
                 width: root.m.dot
                 height: root.m.dot
                 radius: width / 2
-                color: root.active ? FluidTokens.mark : FluidTokens.widgetMuted
+                color: root.active ? FluidTokens.dockDot : FluidTokens.widgetMuted
                 Tween on color { scope: root; ColorAnimation { duration: Motion.impastoFast } }
             }
         }

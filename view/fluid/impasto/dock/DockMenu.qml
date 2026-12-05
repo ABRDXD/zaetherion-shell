@@ -95,7 +95,7 @@ Item {
                         Layout.preferredHeight: root.m.dot
                         Layout.alignment: Qt.AlignVCenter
                         radius: width / 2
-                        color: FluidTokens.mark
+                        color: FluidTokens.dockDot
                         opacity: window.modelData.front ? 1 : 0
                     }
                     Text {
