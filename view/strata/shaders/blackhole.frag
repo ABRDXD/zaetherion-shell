@@ -23,9 +23,12 @@ const int STEPS = 96;
 const float SHADOW = 2.598;
 const float DISTANCE = 26.0;
 const float SHEAR = 0.21256;
-// Off-axis projection: the screen stays where it is and the eye moves, as far as this share of its distance, so the screen reads as a
-// window onto the hole rather than a picture of it. The hole sits on the screen's plane; the smoke is a wall SKY_DEPTH behind it.
-const float WINDOW = 0.36;
+// The viewer's head orbits the camera around the hole, as KerrLab's orbit camera does (~/Projects/KerrLab, web-demo/src/camera.ts:
+// azimuth and elevation on a sphere, always looking at the hole). Down drops it towards edge-on (KerrLab's "Gargantua", 4°), up
+// lifts it towards the pole (its "Polar orbit", 64°). Sideways swings it around the screen's upright (around the disk's own axis the
+// ring looks the same, so that read as nothing), so the disk turns to face one side. The smoke is a wall SKY_DEPTH behind.
+const float ELEVATION_REACH = 0.62;   // radians either way: 45° ± 35°
+const float AZIMUTH_REACH = 0.95;     // radians either way: ± 54°
 const float SKY_DEPTH = 9.0;
 
 float hash(vec3 p) {
@@ -49,15 +52,19 @@ void main() {
     vec2 p = qt_TexCoord0 * size - centre;
     p.x += p.y * SHEAR;     // the panel's verticals lean; the sky leans with them
     float k = (SHADOW / DISTANCE) / max(1.0, radius);
-    float s = sin(tilt), c = cos(tilt);
+    float elevation = clamp(tilt - viewer.y * ELEVATION_REACH, 0.06, 1.45);
+    float s = sin(elevation), c = cos(elevation);
     vec3 eye = DISTANCE * vec3(0.0, s, c);
     vec3 forward = -normalize(eye);
     vec3 right = vec3(1.0, 0.0, 0.0);
     vec3 up = normalize(cross(right, forward));
-    // The pixel on the screen's plane (through the hole, facing the eye); the eye, moved off the axis to where the viewer is.
+    // The swing around the screen's upright: eye, forward and right turn about `up` (Rodrigues; up is perpendicular to both).
+    float yaw = viewer.x * AZIMUTH_REACH, cy = cos(yaw), sy = sin(yaw);
+    eye = eye * cy + cross(up, eye) * sy;
+    forward = forward * cy + cross(up, forward) * sy;
+    right = right * cy + cross(up, right) * sy;
+    // The pixel on the screen's plane (through the hole, facing the eye).
     vec3 pixel = DISTANCE * (right * (p.x * k) + up * (-p.y * k));
-    vec3 offset = DISTANCE * WINDOW * (right * viewer.x - up * viewer.y);
-    eye += offset;
     vec3 pos = eye;
     vec3 vel = normalize(pixel - eye);
     vec3 h = cross(pos, vel);

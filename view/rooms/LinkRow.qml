@@ -97,7 +97,7 @@ AbstractButton {
         }
         FText {
             // A hover detail fades on the feedback beat instead of popping (quality-of-life pass).
-            Appear { id: verbIn; shown: root.verb !== "" && (root.hovered || root.activeFocus); enter: Motion.feedback; name: "hover.detail" }
+            Appear { id: verbIn; shown: root.verb !== "" && (root.hovered || root.activeFocus); enter: Motion.feedback; scope: root; name: "hover.detail" }
             visible: verbIn.present
             opacity: verbIn.value
             text: "→ " + root.verb

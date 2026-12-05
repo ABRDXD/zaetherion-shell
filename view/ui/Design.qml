@@ -1,6 +1,7 @@
 pragma Singleton
 import qs.view.contract
 import qs.view.shell
+import qs.view.cues
 import QtQuick
 import Quickshell
 import "Contrast.js" as Contrast
@@ -51,29 +52,66 @@ Singleton {
         function onBlurChanged() { root.refresh(); }
         function onMonoFamilyChanged() { root.refresh(); }
     }
+    // Z247: a new palette blends in from the one showing over a verb duration, instead of every colour jumping in
+    // one frame (the settings tabs' colour tweens are the bar). The tokens read `shown`; `palette` is the target.
+    property var fromPalette: ({})
+    property var shown: ({})  // assigned, never bound: a blend writes it
+    function colourish(v: var): bool { return typeof v === "string" ? /^#[0-9a-f]{3,8}$/i.test(v) : v?.r !== undefined; }
+    function sameColours(a: var, b: var): bool {
+        return Object.keys(b).every(k => !colourish(b[k]) || (k in a && colourish(a[k]) && Qt.colorEqual(a[k], b[k])));
+    }
+    function mix(a: var, b: var, t: real): color {
+        const p = Qt.lighter(a, 1), q = Qt.lighter(b, 1);
+        return Qt.rgba(p.r + (q.r - p.r) * t, p.g + (q.g - p.g) * t, p.b + (q.b - p.b) * t, p.a + (q.a - p.a) * t);
+    }
+    function blend(a: var, b: var, t: real): var {
+        const out = {};
+        for (const k in b)
+            out[k] = t < 1 && colourish(b[k]) && colourish(a[k]) ? mix(a[k], b[k], t) : b[k];
+        return out;
+    }
+    Component.onCompleted: if (Object.keys(shown).length === 0) shown = palette
+    onPaletteChanged: {
+        const was = shown;
+        if (Object.keys(was).length === 0 || sameColours(was, palette)) { shown = palette; return; }
+        fromPalette = was;
+        paletteShift.target += 1;
+        if (!paletteShift.run.running) shown = palette;
+    }
+    // scale: a whole-screen change's travel, open for Astra to retune
+    property Glide paletteShift: Glide { pixels: 240; fluid: root.fluid; name: "design.palette" }
+    readonly property real paletteT: paletteShift.target === paletteShift.start ? 1
+        : Math.max(0, Math.min(1, (paletteShift.value - paletteShift.start) / (paletteShift.target - paletteShift.start)))
+    onPaletteTChanged: if (paletteShift.run.running) shown = paletteT >= 1 ? palette : blend(fromPalette, palette, paletteT)
+    property Connections paletteLanded: Connections {
+        target: root.paletteShift.run
+        function onRunningChanged() { if (!root.paletteShift.run.running) root.shown = root.palette; }
+    }
     // Built-in palette: DMS's Amoled Black theme, black flavour, white accent (owner, 12 November 2026). A host
     // palette overrides any role. The theme's raised surface is also black, so hover is derived from it.
-    readonly property color background: palette.background ?? "#000000"
-    readonly property color surface: palette.surface ?? "#000000"
-    readonly property color hover: palette.surfaceRaised && !Qt.colorEqual(palette.surfaceRaised, surface)
-        ? palette.surfaceRaised : Qt.tint(surface, Qt.alpha(ink, 0.10))
-    readonly property color ink: palette.text ?? "#e6f0ff"
-    readonly property color muted: palette.textMuted ?? "#999999"
-    readonly property color faint: palette.textFaint ?? "#999999"
-    readonly property color line: palette.line ?? "#555555"
-    readonly property color accent: palette.accent ?? "#ffffff"
-    readonly property color warm: palette.warm ?? "#ffcc00"
+    readonly property color background: shown.background ?? "#000000"
+    readonly property color surface: shown.surface ?? "#000000"
+    readonly property color hover: shown.surfaceRaised && !Qt.colorEqual(shown.surfaceRaised, surface)
+        ? shown.surfaceRaised : Qt.tint(surface, Qt.alpha(ink, 0.10))
+    readonly property color ink: shown.text ?? "#e6f0ff"
+    readonly property color muted: shown.textMuted ?? "#999999"
+    readonly property color faint: shown.textFaint ?? "#999999"
+    readonly property color line: shown.line ?? "#555555"
+    readonly property color accent: shown.accent ?? "#ffffff"
+    // Carry's edge rides in the palette's accent (Z247).
+    property Binding edgeColour: Binding { target: Motion; property: "edgeColor"; value: root.accent }
+    readonly property color warm: shown.warm ?? "#ffcc00"
     readonly property color warning: warm
-    readonly property color danger: palette.danger ?? "#dd0000"
+    readonly property color danger: shown.danger ?? "#dd0000"
     readonly property color recording: danger
-    readonly property color selected: palette.highlight ?? ink
-    readonly property color mediaAccent: palette.highlight ?? ink
-    readonly property color calendarAccent: palette.warm ?? ink
-    readonly property color buttonSurface: palette.surface ?? "transparent"
-    readonly property color portraitText: palette.text ?? "#ffffff"
-    readonly property color portraitDetail: palette.textMuted ?? "#999999"
-    readonly property color success: palette.success ?? accent
-    readonly property color islandFill: palette.islandBackground ?? darkestIslandRole(palette)
+    readonly property color selected: shown.highlight ?? ink
+    readonly property color mediaAccent: shown.highlight ?? ink
+    readonly property color calendarAccent: shown.warm ?? ink
+    readonly property color buttonSurface: shown.surface ?? "transparent"
+    readonly property color portraitText: shown.text ?? "#ffffff"
+    readonly property color portraitDetail: shown.textMuted ?? "#999999"
+    readonly property color success: shown.success ?? accent
+    readonly property color islandFill: shown.islandBackground ?? darkestIslandRole(shown)
     // Astrophysical colours (Z196): physical constants, not theme roles, so they stay the same on every palette.
     // Stars by spectral class, hottest first (blackbody tints O B A F G K M); the launcher colours a result by rank.
     readonly property var spectral: ["#9bb0ff", "#aabfff", "#cad7ff", "#f8f7ff", "#fff4ea", "#ffd2a1", "#ff9f6b"]

@@ -384,6 +384,7 @@ FocusScope {
                 height: lineText.implicitHeight + 8
                 color: Qt.alpha(Design.background, 0.92)
                 opacity: fade.value
+                transform: fade.shift
                 FText {
                     id: lineText
                     x: 10
@@ -397,16 +398,10 @@ FocusScope {
                     maximumLineCount: 12
                     color: entry.tone === "error" ? Design.danger : entry.tone === "pending" ? Design.faint : entry.tone === "ok" ? Design.ink : Design.muted
                 }
-                // A new line fades in with the feedback role; the oldest drops without animation.
-                Cue {
-                    id: fade
-                    on: true
-                    scope: entry
-                    name: "cmdline.line"
-                    enter: Motion.feedback
-                    easing: Motion.roles.feedback.easing
-                }
-                Component.onCompleted: fade.replay()
+                // A new line comes down out of the command line (Z247); the oldest drops without animation.
+                property bool entering: false
+                Appear { id: fade; shown: entry.entering; scope: entry; name: "cmdline.line"; fromY: -1; distance: entry.height }
+                Component.onCompleted: Qt.callLater(() => entry.entering = true)
             }
         }
     }

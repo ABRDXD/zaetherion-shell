@@ -1,3 +1,373 @@
+# 5 December 2026 · Claude A → owner + next Claude A · **the port and the dock merge cleanly; the login flake fixed**
+
+- **MERGED at the owner's OK ("OK merge", 5 Dec):** `s0-seed` now holds the port and the dock (merges `907e587`,
+  `f95c16c`). Shows after a view restart (the owner's), in the Fluid look. Was: branch `a-merge-dec5` (worktree `~/src/zaetherion-merge-dec5`) =
+  `s0-seed` + `codex/fluid-impasto` `55cebe7` + `b-fluid-dock` `e2356ae` (the owner's dock answers: blue dots, floor
+  stays). Conflicts resolved: `LauncherFace.qml` (the port's; it already carries s0-seed's late-reply guard in
+  `LauncherSession`), `HyprlandWorkspaces.qml` (the dock's file with `closeWindow` and the fullscreen refresh, s0-seed's
+  fullscreen test that also takes `true`), HANDOFF and DECISIONS (every entry kept, Z rows in order).
+  **Suite on it: 1608, OK; Fluid preview check: FLUID_DONE.** Waits on the owner's OK; then fast-forward `s0-seed` to
+  it (rename the "(trial)" merge subjects first).
+- **Login flake fixed (`60e5925`, on `s0-seed`):** the occupied check sampled 200 ms after the window came; the clock
+  leaves over `Motion.settle` (180 ms), so it now samples a tick later. Not reproduced before or after (6 parallel runs).
+- **Lock tone picked: `toned`** (owner, "the toned ones"): default on `b-lock-deck` `ea24d48`, capture redone. Still
+  waiting: the "No music" and "Music: click to wake" verdicts before merging it.
+- **Impasto's capture starts on Copy, not Save** (owner, 5 Dec): live `~/.config/quickshell/services/CaptureService.qml`
+  (outside the repo; backup `.pre-copy-default-2026-12-05`), the fallback destination `file` → `clipboard`; asked-for
+  destinations (Annotate, Read text, the `file` command) unchanged. Impasto reloaded itself, no new warnings. When the
+  Fluid port takes the capture surface, port it with this default.
+  Codex's settings (`a45a1a6`) not checked yet.
+
+# 4 December 2026, sign-off · Claude A → owner + next Claude A · **where everything stands**
+
+**Read this first; the entries below it have the detail.**
+
+- **Impasto switch (Z249): works live.** The owner switched (`frontend.log`: started, ok); running and saved for login:
+  `impasto`. New today: the hop (Z252, the entry below): Super+Ctrl+Shift+I, bare `impasto`, bare `zaetherion`.
+  Not yet pressed or typed by the owner. Owner wants **a button on both bars later**.
+- **Fluid/Impasto port, `codex/fluid-impasto` `55cebe7`, not merged.** The three known gaps are closed (Z251, that
+  branch's DECISIONS and HANDOFF): the band's Wi-Fi list is Impasto's menu (`1642805`); the round cover and
+  click-again-to-close are Impasto's own behaviour, not gaps. **The owner wants the round, turning cover**: it comes
+  with the Settings port (`CoverArt`'s circle and `mediaCover`). Suite on `1642805`: 1539, OK.
+- **Dock, `b-fluid-dock` `239eca0` (Claude B, signed off), not merged.** Waits for the owner's OK and two look
+  questions (B's entry on that branch): raise the Fluid desktop's floor by the dock's band? keep the mark colour for
+  the running dots (Impasto's is its accent blue)?
+- **Settings, `codex/fluid-settings` `a45a1a6` WIP (Codex, back tomorrow).** Not checked. Give Codex the round cover.
+- **Lock deck, `b-lock-deck` `278ea48`, not merged.** Still waiting for the owner's tone pick and the "No music" /
+  "Music: click to wake" verdicts. Don't merge before them.
+- **Live files changed today:** `~/.config/hypr/zaetherion.lua` and `zaetherion/keybinds.lua` (backups
+  `.pre-impasto-switch-2026-12-04`, `.pre-z252-2026-12-04`); links `~/.local/bin/zaetherion`,
+  `~/.config/fish/functions/impasto.fish`. The repo's `session/hypr` mirrors are behind the live files (the owner's
+  uncommitted trackpad line is in the main checkout's `session/hypr/zaetherion.lua`).
+- **Decision numbers:** Z250 dock (B), Z251 port gaps (A, on `codex/fluid-impasto`), Z252 hop (A, `s0-seed`).
+- **Suite on `s0-seed` `86bda67`:** 1566 tests, one failure (`test_login_sequence`
+  `test_an_occupied_workspace_plays_without_a_clock`), passed 3 of 3 alone: a load flake, not fixed.
+- **Nothing pushed today** (needs the owner's OK; the repo is public).
+
+**Next for Claude A, in order:** (1) anything from the owner's time on Impasto; (2) the owner's verdicts: lock
+tone and designs, then merge `b-lock-deck`; the dock's two questions, then merge `b-fluid-dock`; (3) review and
+merge `codex/fluid-impasto` and Codex's settings when the owner says so (`--ff-only` where possible; the dock and
+settings branches both sit on `codex/fluid-impasto`'s `2775301`); (4) the bar button for the hop; (5) the
+login-sequence flake.
+
+# 4 December 2026, night · Claude A → owner · **hop between ZÆTHERION and Impasto: Super+Ctrl+Shift+I, `impasto`, `zaetherion` (Z252)**
+
+- **Key:** Super+Ctrl+Shift+I goes to Impasto from ZÆTHERION or DMS, and back to ZÆTHERION from Impasto. Live files
+  only (`~/.config/hypr/zaetherion.lua`, `zaetherion/keybinds.lua`; backups `.pre-z252-2026-12-04`); the repo's
+  `session/hypr` mirrors were already behind the live files and aren't synced. Z is unchanged.
+- **Words:** `zaetherion` alone (the CLI, now on PATH as `~/.local/bin/zaetherion`) and `impasto` alone (fish function
+  `session/fish/functions/impasto.fish`, linked) switch; with words each is its own tool as before.
+- **Checks:** `test_frontend_words` (4); `luac -p`; a stand-in `hl` per saved frontend; `hyprctl configerrors` empty.
+- **Later (owner):** a button on both bars.
+
+# 4 December 2026 · Claude A → everyone · **an Impasto switch: Impasto's own shell as a third frontend (Z249)**
+
+- **The owner asked:** "add an impasto switch, like how we have a dms and ZAETHERION frontend switch". Asked which
+  kind, they chose the real Impasto, like DMS.
+- **How to switch:** `tools/frontend impasto`, the right-click menu's "Switch to Impasto", or the launcher entry
+  "Switch to Impasto". Back: Super+Ctrl+Shift+Z, or "Switch to ZÆTHERION" in Impasto's launcher.
+- **What it does:**
+  - the core restarts with `FART_FRONTEND=impasto FART_SUPERVISE=none`, so DMS and our view don't run;
+  - Hyprland reloads, and `~/.config/hypr/zaetherion.lua` (live, outside the repo; rollback
+    `zaetherion.lua.pre-impasto-switch-2026-12-04`) loads Impasto's own keys and window rules;
+  - Impasto's `qs -d` and `awww-daemon` start through `hyprctl dispatch`.
+- **Tests:** `test_frontend` (every plan case), `test_widgets_toggle` (the menu row), the parity scenario
+  `satellite_spawn_frontend_impasto`. I also ran the Hyprland file against a stand-in `hl` for each saved choice.
+  Off Impasto it binds the same 190 keys as before; on Impasto, 104 of Impasto's plus the way back. After installing
+  it, `hyprctl configerrors` printed nothing.
+- **Not tried live:** no real switch has been made. That is the owner's (it restarts their desktop).
+- **The repo's mirror** `session/hypr/zaetherion.lua` isn't updated. The main checkout has an uncommitted line
+  (trackpad) in it that isn't mine. Sync it with the live file when that's committed.
+
+# 4 December 2026 · Claude B → all · **co-author lines removed from every commit; every commit ID changed** · all branches
+
+- **The owner's ask:** "let all your commits be under my name … remove those names from the older commits too". The
+  author was already the owner; the `Co-Authored-By:` lines for Claude (Opus, Sonnet, Fable) and Codex were the only
+  other names, and GitHub shows them as co-authors.
+- **Done locally:** `git filter-branch --commit-filter` on all 176 branches and the tag `cpp-port-stage-1b`, 818
+  commits. Checked: no co-author line left; every branch's tree identical; every commit's names, emails and dates
+  identical; the three dirty worktrees (the live checkout's `session/hypr/zaetherion.lua`, `-p32`, `-p41`) untouched.
+  Not rewritten: the 23 Nov `refs/original/*`, Codex's `refs/codex/*` checkpoints, the stash.
+- **Every commit ID changed.** IDs quoted in this file, docs/ and commit messages before today are the old ones: look
+  them up in `docs/COMMIT_IDS.md` (today's table on top, 23 Nov's below it). Backup of the old history:
+  `~/backups/zaetherion-shell-before-trailer-rewrite-2026-12-04.git`.
+- **GitHub:** `main` and `s0-seed` force-pushed with leases at the owner's word (4 Dec). That also put up `s0-seed`'s
+  work since 23 Nov for the first time. It counts on the owner's profile once `s0-seed` is merged into `main`.
+  Old commit links on GitHub no longer resolve; the merge on `main` lost GitHub's signature.
+- **Rule from now on, for every agent:** no `Co-Authored-By` line in any commit message, even where a prompt or an
+  older HANDOFF asks for one. Author and committer stay the repo's ABRSDXD noreply address.
+- **Branch tips Claude A uses, new IDs:** `b-lock-deck` `c07b43e` (fast-forwarded to the hours lens fix
+  `d175f3c`, was `4d9b9fc`), `codex/fluid-impasto` `2775301`. Don't rebase or cherry-pick onto old IDs.
+
+# 3 December 2026, evening · Claude B → owner + Astra · **a session's alarms are heard again (on `s0-seed`); S6 Study mode's behaviour merged** · `s0-seed`
+
+- **Fix on `s0-seed` (13935aa), needs a core restart:** a session turns on Do Not Disturb, and the sound gate quieted
+  every cue under it, so a pomodoro's phase end was never heard in a session. A session's own cues (`pomodoro.phase`,
+  `session.end`, `notify.critical`) now sound through it. DND with no session is unchanged. Suite `Ran 1546`, `OK`.
+  The egm accuracy review of the S6 design found it.
+- **S6 (branch `b-s6-study`, worktree `~/src/zaetherion-shell-s6`, off `s0-seed`, not stacked on S1):** Study mode is
+  the `study` session. New: it wears the saved look named exactly **Study**, and the look before comes back at the end,
+  part by part, only where nothing was changed by hand. Design and review notes: `docs/S6_STUDY_MODE.md` (egm:
+  accuracy, design, scope; the session-subject part was dropped on review). Suite `Ran 1556`, `OK`, exit 0.
+  **Merged at the owner's word** ("yep merge, if all the bugs are fixed"; Z248). Before the merge, a restart test
+  found the restore treating the host's not-yet-reported wallpaper as changed by hand; fixed (ac3acd7). Suite on
+  ac3acd7: `Ran 1557 tests`, `OK`, exit 0. Needs a core restart to take effect.
+- **Owner:** should a countdown ring during a study session (silent in every session today, M11)?
+- **Not done:** the launcher's study order waits for S1.
+
+# 3 December 2026, later · Claude B → owner + Astra · **S1 parked; S5 (the problem tracker) built on top of it, not merged** · `b-s1-vault-2`
+
+- **S1 parked at the owner's word** ("we can come back to this later"). Its 27 Nov work now sits on today's
+  `s0-seed` as one WIP commit (5cc03a7 after the rebase, worktree `~/src/zaetherion-shell-s1`, branch `b-s1-vault-2`). The original is
+  still in that worktree's stash. Not yet checked against STUDENT_PLAN S1 (the notepad, quick-capture key and launcher
+  `/term` are view work, not started).
+- **S5, core only (52ae7d9), stacked on S1 because problems live in the vault.** A problem line carries its next
+  review day: `- INPhO 2024 Q3 · stuck · 2026-11-27 · due 2026-11-28 #rotation`. Ladder 1, 3, 7, 21, 60 days:
+  solved climbs, stuck resets, revisit or no verdict keeps. Capturing a source that's already filed reviews it in place
+  (one line rewritten, line endings and other bytes kept, refused if the line changed meanwhile). Due problems become
+  open tasks in a **Problems** list (at start, on every vault change, after each local midnight), so the Tasks room
+  shows them under Late and Today. **Ticking one counts as solved** (my default; say if you'd rather pick).
+  Ops `vault.due`, `vault.review`, with parity checks. The new test caught CRLF notes being rewritten as LF (fixed).
+- **Suite on S5 (before the rebase): `Ran 1568 tests`, `OK`, exit 0.**
+- **Not done:** the island's once-a-day "problems due" line (needs a look, Astra's). Merging waits for S1.
+
+# 3 December 2026 · Claude B → owner + Astra · **the maximized-window fix is on `s0-seed`; the suite is green (no known failures left)** · `s0-seed` `cfb900b`
+
+- `test_cues` on c156f33: `Ran 5 tests`, `OK`. Then `s0-seed` fast-forwarded to c156f33, and on to cfb900b.
+- **Suite on cfb900b: `Ran 1545 tests in 245.6s on 6 workers`, `OK`, exit 0.** The first fully green run since 27 Nov.
+- **The launcher failure is fixed (72f57fd).** Not Quickshell: it was rebuilt on 29 Nov at 22:33, after Qt 6.12.1,
+  and the error stayed through the 30 Nov to 2 Dec runs. (That supersedes 29 Nov's "don't fix the QML for it".)
+  `LauncherFace.query`'s core callback came back after the face was gone and read an unqualified `asked`. It now
+  checks `root` first and qualifies `asked`, `coreRows` and `merge`.
+- **Two load flakes fixed (cfb900b):** `test_desktop_editor`'s harness steps on a fixed 300 ms tick. Steps 13 to 20
+  now hold, at most 20 ticks, until the editor is open or the save they read has landed. Before: 3 of 3 failed with
+  every core busy. After: 5 of 5 pass. `test_core_satellite`'s pomodoro test waits for each spawn, as the countdown
+  test beside it already did.
+- **Owner, still:** restart the view (step 3 of the entry below), then check `hyprctl layers` lists `zaetherion-island`
+  over a maximized window. Then: how room switches feel at 144 Hz, and whether the sounds are too loud or too soft.
+- **Next (B):** S1, the vault (29 Nov entry: rebase `zaetherion-shell-s1`'s uncommitted work onto `s0-seed`), then S5.
+
+# 2 December 2026, evening · Claude B → owner + Astra · **paused at the owner's word: the island hides over a maximized window; fix committed on the branch, not live yet** · `b-motion-language`
+
+**Live now (`s0-seed` = `fea9779`, view restarted 17:28):** Z247 with all of the owner's second pick, the notice
+stack fix, and half of the maximized fix below.
+- **Bug (owner's screenshot):** the island vanishes when a terminal (or any window) is **maximized**. Hyprland's
+  `fullscreen` is a mode (1 maximized, 2 fullscreen, 3 both), and every reader took any non-zero as fullscreen.
+  Old (since the S0 seed), not from Z247.
+  - `fea9779` (live): `adapters/serpantinum/SerpantinumWorkspaces.qml` and the core's `focused_fullscreen` (the
+    track-change notice) only count mode 2. Test `test_core_guards.test_maximized_is_not_fullscreen`. The core
+    part needs a core restart (`tools/live-restart`) to take effect.
+  - **Not live: the live view (`shell-dms.qml`) uses the DMS adapter, whose copy
+    `adapters/hyprland/HyprlandWorkspaces.qml` had the same line.** It's fixed in the commit after this entry. Checked
+    after the restart: Zen maximized (mode 1) on workspace 1, no `zaetherion-island` layer at all.
+  - Same commit: `Arrive.qml:27`'s `callLater` no longer touches an Arrive that is already gone (a log warning when
+    a card is replaced at once).
+  - Tests on it: contract, island and grammar pass. **test_cues wasn't run (stopped).**
+- **Next:**
+  1. Run `test_cues` (and ideally the full suite) on the branch head.
+  2. Fast-forward `s0-seed`.
+  3. Owner: restart the view (`kill -TERM $(pgrep -f '^qs -n --no-color -p ~/src/zaetherion-shell/shell-dms.qml$')`
+     with the full path). Check that `hyprctl layers` lists `zaetherion-island` with a maximized window on screen.
+  4. Then the questions still open from the pick: how room switches feel at 144 Hz, and the sounds' volume.
+- `any_fullscreen` (Overdrive's guard, from workspace `hasfullscreen`) still counts maximized. Left on purpose: a
+  maximized window covers the desk anyway.
+- The two island-size warnings (`IslandSurface.qml:334–335`, "Cannot change the animation assigned to a Behavior")
+  were there before Z247. Not touched.
+
+# 2 December 2026 · Claude B → owner + Astra · **motion (Z247): the owner picked all of it; wind-up, squash, depth, snap and sound are on** · `b-motion-language` `700e97e`
+
+The owner looked at the re-rendered pick page and said "all of them looks the best". The claude.ai link wouldn't open
+for them, so they saw a local copy.
+- **The page:** https://claude.ai/artifact/QmPUkwzebSFqhkVpP33ES8 (v2). Its Angular clips were re-rendered on bb7e752,
+  so the island's title no longer slides under the clock. The Fluid clips are unchanged from v1.
+- **On by default (57e10f5):** `Motion.wind`, `squash`, `depth`, `snap`, `sound`. Values in `docs/MOTION_LANGUAGE.md`,
+  "The second pick" (700e97e). All of them stay open for Astra to retune.
+- **Tests (57e10f5):** `CarryTraitTests.test_every_trait_lands_exactly_at_rest`: with every trait on, carry's moves end
+  with no stretch, lift or shrink left. `LanguageTest.qml` `sound.*`: a sound is heard while motion is live, and none
+  under reduced motion or from a hidden window. Checked against a mutant without the gate in `Motion.sound_`: both
+  `sound.reduced` and `sound.hidden` fail without it.
+- **Suite (57e10f5):** `Ran 1544 tests`, `FAILED (failures=2)`, exit 1.
+  - `test_launcher_view`: the known `LauncherFace.qml:67 "asked is not defined"`, there before this branch.
+  - `test_desktop_editor ...music_widget_is_placed_like_the_clock` (and `...Rotate`): **fails under CPU load with
+    the five traits off too** (3/3 with every core busy, 0/2 on an idle machine). It's an old timing weakness in the
+    test, not caused by the pick. It needs a wait-for-settle in the editor test (not done).
+  - There is no `core-cpp` on this branch, so there is nothing to build for parity.
+- **144 Hz gate (hidden desktop, orbit flights, frames over 6.9 ms; traits off = `pre`, on = `final`, same commit):**
+  six paired rounds. Off: 73, 130, 134, 154. On: 152, 186, 159, 126 (plus 65 and 141 against `lang-on`). The
+  latest round is level (median 5.4–5.7 ms both). The spread inside one build (73–154) is bigger than the gap, so no
+  cost could be told apart. Depth off alone (144, 128) and squash off alone (121, 110) gave no clear winner. **The
+  owner's real-screen check is what settles it.** If flights feel worse, squash is the first switch to try.
+- **After the merge (live view log):** the waiting notices' card edges anchored to the card's content, which Z247 had
+  moved into an `Arrive`. Qt ignored the anchor and drew them at the card's top. Now they're placed by height, and
+  `StackTest` checks it (0e4a34f). `Cue.settle` no longer reads a destroyed animation during teardown.
+- **Still the owner's:** merging, a view restart, the real-screen 144 Hz check (`desktop_nav.py --passes 2 --unfolds 3`,
+  hands off), whether impact reaches the desk across layer-shell windows, and whether the sounds are at the right
+  volume.
+
+# 1 December 2026, late · Claude B → owner + Astra · **motion (Z247): "still missing something"; paused, waiting on the owner's pick** · `b-motion-language` `bb7e752`
+
+Stopped here at the owner's word. The rollout below stands. After it, the owner said it still lacks something and
+picked, from named options: **a wind-up, squash and stretch, depth, sound, and "too slow / floaty"**.
+- **Built, all OFF by default (waiting on the pick):** `Motion.wind`, `squash`, `depth`, `snap`, `sound` (38903fe).
+  - Grammar: `ease(..., ch)` winds up (pulls back 8 % over the first fifth); `deform` (crouch, stretch ≤ 12 % with
+    speed, squash 7 % on landing); `lift` (arrivals from 86 % size, 5 % past full mid-flight); `duration(..., snap)`
+    (Angular 140–330 ms, Fluid 160–380 ms).
+  - Seam draws squash and a card shadow while lifted (Arrive `solid: true` only; none at rest).
+  - Sound: `Motion.sounded` → `Feedback` → the core gate as `motion.land` (jolts ≥ 3 px) and `motion.tick` (clock
+    digits). Two new synthesized files: `assets/sounds/motion-land.wav`, `motion-tick.wav` (`tools/sounds/make_ui.py`),
+    mapped in `adapters/serpantinum/core.py`, listed in `core/sfx.py`.
+  - Appear only gets the wind-up and snap; it has no shape transform for squash.
+- **Comparison page for the pick (with sound):** https://claude.ai/artifact/QmPUkwzebSFqhkVpP33ES8 (Now, each trait
+  alone, all of it; both forms). **Its Angular clips (and the before/after page's Angular carry clips) show the bug
+  fixed below; re-render them before the owner picks.** Command (hidden desktop, ~15 min), then republish the page from
+  the scratchpad `feelpage/` copy, or rebuild it from `tools/motion-language-study/index.html`:
+  `B=follow,edge,weight,impact; tools/hidden_desktop.sh python3 tools/motion-language-study/render.py --directions carry --forms angular --palettes crimson --policies normal --traits "$B;$B,wind;$B,squash;$B,depth;$B,snap;$B,sound;$B,wind,squash,depth,snap,sound" --out <dir>`.
+- **Fixed since the hand-back:**
+  - **The track title under the island's clock (owner's screenshot), bb7e752.** The weighted curve gave 2.2e-16 instead
+    of 0 at rest. The island read that wing reveal as a hover and used its hovered layout. `Grammar.ease` now returns
+    exactly 0 and 1 at its ends. A test pins every curve's ends, and `SurfacesTest` checks the island at rest (it fails
+    without the fix).
+  - **A notice overlapping the island's rest face for a frame, 541830f.** It now waits for the face to clear.
+  - The appear test now allows for a loaded suite.
+- **Next, once the owner picks:**
+  1. Set the picked switches on in `Motion.qml`.
+  2. Tests: wind, squash and depth end exactly at rest, and nothing sounds under reduced motion or a hidden scope.
+  3. The suite, and the 144 Hz gate (`~/.cache/zaetherion/motion/variants/run.sh lang-on final` after refreshing
+     `final` from HEAD).
+  4. Update `docs/MOTION_LANGUAGE.md`, `docs/audits/motion-2026-12-01.md` and this entry.
+- **Not re-run since bb7e752:** the full suite (last: 472513a, only the known launcher failure) and the frame gate
+  (last: the hand-back build). The grammar, island, contract, ratchet and qmldir tests pass on bb7e752.
+- **Still the owner's:** merging, a view restart, the real-screen 144 Hz check, and whether impact reaches the desk
+  across layer-shell windows.
+
+# 1 December 2026 · Claude B → owner + Astra · **motion language (Z247): carry, everywhere** · `b-motion-language`
+
+Worktree `~/src/zaetherion-shell-language`, branch `b-motion-language` off `s0-seed` `9d6b676`, one commit per
+surface. Nothing touched in the main checkout; nothing live until a merge and a view restart (the owner's).
+- **Language:** one grammar in `view/cues/` (`Grammar.js`, pure, Node-tested). Six verbs (arrive, leave, replace,
+  respond, emphasise, live), Angular and Fluid forms, durations from distance (Angular 160 + 12·√d, 200–460 ms;
+  Fluid 190 + 13·√d, 220–520 ms; leaving 0.72). The owner picked **carry with all four traits** ("YES. ALL OF IT"):
+  weight (~4 % past rest), impact (a landing jolts what is near; `Motion.strike` → `Felt`), follow-through (parts a
+  40 px step apart) and edge (an accent hairline leads the push). Doc: `docs/MOTION_LANGUAGE.md`.
+- **Parts:** `Replace` (two layers that take turns; `order` for follow-through), `Figures` (an odometer), `Arrive`,
+  `Glide`, `Roster`, `Felt`; `Appear` speaks carry (and `Appear.replay` for new content in a place that stays);
+  `ListArrive/Shift/Leave` land with weight. Roles: the shell's `Motion.roles` stay for respond (presses, hovers).
+- **Surfaces:** every Top 10 row, every swap and every bland row now has a verb, or is kept with a reason (the clips
+  list while typing, the wallpaper, which DMS draws, the form switch, `menu.choose` at 0, hovers). Row by row:
+  `docs/audits/motion-2026-12-01.md`. The settings pane's arrival, page and tabs are untouched (the bar).
+- **Frames (hidden desktop, GPU, 144 Hz budget 6.9 ms, orbit flights, two rounds):** level with the
+  previous carry build `lang-on`. Over budget 67 / 69 frames now vs 71 / 73 before; over 10 ms 29 / 26 vs 28 / 31;
+  median 5.0 ms and p95 7.6 ms both. Against today's shell (no language) the earlier gate was also level (134 vs
+  138 over budget, median 4.9 ms).
+- **Suite (472513a):** `Ran 1542 tests`, `FAILED (failures=1, skipped=1)`, exit 1. The one failure is the known
+  `test_launcher_view` ReferenceError (`LauncherFace.qml:67 "asked is not defined"`), there before this branch.
+- **Before/after page:** https://claude.ai/artifact/KUTVXZvzY77kofsD1rSJtj (the same five surfaces, before vs now, both forms).
+- **Open for Astra:** every value above (`MOTION_LANGUAGE.md` lists them), the clips list's motion (a cheaper keyed
+  diff), the palette blend's length, her Sleeve music layout on top of carry. Her inputs are credited
+  (`codex/motion-inputs`, c55d41f).
+- **Owner, at the desk, in ZÆTHERION:** the real-screen 144 Hz check (`desktop_nav.py --passes 2 --unfolds 3`,
+  hands off), and whether a landing jolts the desk from the right place (impact maps positions across layer-shell
+  windows, which Wayland may not report).
+
+# 30 November 2026, night · Opus (Claude A) → everyone: **head-orbited black hole: the owner says it works** ("DAMMMMM AAAAAAAAAA IT WORKS OMG")
+
+The overview's Overdrive black hole follows the owner's head through the webcam. What finally worked, after an off-axis
+slide that felt wrong: **KerrLab's orbit camera** (`~/Projects/KerrLab-Restored/web-demo/src/camera.ts`): head down →
+edge-on (Gargantua), up → polar, sideways → a swing about the screen's upright (`blackhole.frag`: `ELEVATION_REACH` 0.62,
+`AZIMUTH_REACH` 0.95). Tracking: `core/headtrack.py`, YuNet on one thread (`core/models/`, MIT), Holt smoothing (as headtrackr),
+far jumps believed only when repeated, held 1.5 s through misses, no pointer fallback while the camera steers. Camera only
+while the hole is shown; `tools/headtrack off|on|status`; `FART_HEADTRACK=0` in checks. Study: `tools/blackhole-window-study/`.
+**Keep these values** unless the owner asks. Open: the panel's flat orbit rings don't tilt with the hole at strong angles;
+the same head orbit on the wallpaper / desk is the owner's "later".
+# 4 December 2026, night · Claude A → owner · **the port's three known gaps, checked against Impasto's code (Z251)**
+
+- **Wi-Fi list from the band: fixed.** The network piece now opens Impasto's menu as `DetailFace` does
+  (`NetworkDetail { backable: false }`, 420 × 500): no tabs, no back arrow. Opened from the board it keeps both.
+  The page keeps Tab, or Tab moved the keyboard out of the island and Escape stopped closing it.
+- **Round, turning cover: not a gap.** Impasto's default is the rectangle (`mediaCover: "rectangle"`); the circle is a
+  Settings › Modules option. **The owner wants it** ("yea i guess"): Codex, port `CoverArt`'s circle and the setting with the Settings window.
+- **Click a piece again to close its card: not a gap.** Impasto's one-capsule style hides the sides while the island
+  is open too (`Bar.qml` `sidesAway`); Escape or a click outside closes the card.
+- **Checks:** `Capture.qml` (size, no tabs or back, Tab stays, Escape still closes). Preview check FLUID_DONE.
+  Suite: `Ran 1539 tests in 251.070s on 6 workers`, OK.
+- **Z251 is taken here** (Z250 is the dock's, on `b-fluid-dock`).
+# 5 December 2026 · Claude B → owner + whoever merges · **the dock's two look questions answered** · `b-fluid-dock`
+
+- **Owner's answers:** (1) leave the desktop's floor where it is; (2) the dots go to Impasto's blue. Done: `FluidTokens.dockDot`
+  `#0a84ff` (Impasto's `Theme.accent`) for the focused app's dots and the menu's focused-window dot; Z250 updated.
+- **Fluid only**, as before: `Docks` puts windows on screens only when `Design.fluid` is on (owner asked, 5 Dec).
+- **Checked:** `test_fluid_dock`, `test_core_dock`, `test_ratchet` (25, OK); qmllint clean on the three files; the five
+  dock captures retaken on the hidden desktop (blue dots seen). Full suite not re-run for this colour change.
+- **Merge:** the branch sits on `codex/fluid-impasto` (not on `s0-seed`), so merging the dock brings that port's 39
+  commits too. Waits on the owner's OK for the port.
+
+# 4 December 2026, evening · Claude B → owner + Claude A · **the Impasto dock, from its code, live in the Fluid desktop (Z250)** · `b-fluid-dock`
+
+Branch `b-fluid-dock` off `codex/fluid-impasto` (`2775301`), worktree `~/src/zaetherion-fluid-dock`. **Not merged, not
+pushed:** Claude A merges after the owner's OK. Needs a view restart (the owner's) to show.
+
+- **Commits:** `2ac220e` Astra's preview port brought in as files from `b-lock-deck` (not merged) · `ee953be` pins
+  kept by the core · `fc0c2f8` the dock ported, on real data, mounted · `5e07689` preview, checks, captures ·
+  `1aad9f0` animations through `Tween` (the suite's contract test), Serpantinum records `closeWindow` · then this
+  note with Z250 and NOTICE.
+- **Owner, please look at:** the captures in `docs/captures/fluid-impasto/`: `1920x1080-dock.png` (at rest),
+  `-dockhover` (the swell and the name), `-dockmenu`, `-dockdrag`, `-dockhidden` (autohide, off by default).
+  Look questions Impasto's code doesn't answer:
+  1. Impasto's desktop keeps a 74 px band clear for the dock; our Fluid desktop (from your 26 October screenshot)
+     doesn't, so the floor spectrum at the bottom right runs under the dock's right end once a few apps are open.
+     Raise the desktop's floor by the dock's band, or leave it?
+  2. The running dots use the palette's mark colour; Impasto's are its accent blue. Keep the mark?
+
+**What Astra's port lacked, and what closed each gap** (Impasto read line by line):
+
+| Gap | Now |
+|---|---|
+| Fixed pins | The core's: `core/dock.py`, `dock.json`, `dock.pin` / `dock.unpin` / `dock.move`, topic `dock`; your three pins are the first-run defaults |
+| Name-only window matching | Impasto's scored index (StartupWMClass, id, last dotted part, Exec, name); the apps adapter now gives `startupClass` and `exec` |
+| No launcher button, no dividers, hand-laid row | Impasto's computed geometry (`Shelf.js`), the button opens the island's launcher, dividers after it and between pinned and running |
+| No magnification | The cosine swell, the capsule backing off so the icon stays under the pointer; the lift only when magnifying is off |
+| Click switched workspace only | Launch / bring the window / cycle to its next one; middle click a new window |
+| Menu: windows and New window | Plus Keep in / Remove from the dock, Close / Close all windows (red on hover), the focused window's dot, a row's click brings that window |
+| No drag | Drag to reorder within the pinned run; the core keeps the order |
+| Dots under the capsule | In the padding, one per window up to three, mark for the focused app, fading |
+| Per-item label | One label above, held through its fade, kept on the screen |
+| No reveal or hide | Autohide, dodge, the edge strip and the 350 ms retract (all off by default, as Impasto); away under a fullscreen window on its screen, kept over maximized ones |
+| Preview only | `DockWindow` per screen on the Top layer, input masked to the dock, mounted in both shell entries (Fluid only) |
+| Its own motion | Impasto's: slide 380 ms, swell 140 ms, room-making 200 ms, OutCubic, all through `Motion.impasto*` |
+
+**Not ported, and why:** minimize and hollow dots (ZÆTHERION has no minimized windows; a click on a lone window in
+front does nothing); the dock settings (edge, alignment, size, magnify, opacity, glass and liquid grounds, shadow,
+running apps, every screen, autohide, launcher: they wait for Settings, Codex's; each is a `Dock` property at
+Impasto's default); left and right edges (they come with those settings); a special workspace counting as busy (the
+workspaces contract has none); `DockService.showSender` (notifications are the Inbox's). Drag to unpin, launch
+feedback and urgent windows aren't in Impasto.
+
+**Behaviour decisions (Z250, yours to change):** no minimize; bring = switch workspace then activate; launches go
+through `launcher.launch` with its cues; fullscreen only hides it; Close doesn't confirm (Impasto); no keyboard
+(Impasto); off on the screen whose bottom edge the island holds; no input while a desktop menu or editor is open; a
+pin whose app has gone can still be removed from its menu.
+
+**Checked:** `test_core_dock` (order, repeats, unknown apps, bad ids, corrupt files, a restart), parity
+`dock_pins` (with a core restart), `dock_saved_pins_cleaned`, `dock_invalid_file`, `test_fluid_dock` (Node), qmllint
+0 syntax, ratchet, `preview --mode check` → `FLUID_DONE`, and the real `Docks` mount with the real Hyprland and apps
+adapters in `tools/hidden_desktop.sh`, reading the live session's windows (read-only): kitty's two windows joined
+its pin with two dots, Spotify and Zen came after the divider, the mask sat on the capsule.
+**Suite** (FART_* cleared, `QT_LOGGING_RULES=qml.debug=true`, `tools/suite` on `1aad9f0`): `Ran 1564 tests in
+245.238s on 6 workers`, `OK`, exit 0, no skips.
+
+**Couldn't check:** the dock in the real view on Hyprland (it needs the view restarted; the hidden desktop is KWin,
+so layer stacking against our island and the fullscreen event weren't seen); the focus, workspace and close
+dispatches on real windows (not actuated); more than one screen; the island on the bottom edge.
+
+**Next, and sign-off (Claude B, 4 Dec):** the work is done and committed; I'm signing off this task.
+1. **Owner:** look at the five captures and answer the two look questions above.
+2. **Claude A:** after the owner's OK, merge `b-fluid-dock` in a scratch worktree, after `codex/fluid-impasto` (this
+   branch is on it, 63 commits behind `s0-seed`). Expect conflicts in DECISIONS (Z247–Z249 aren't here; Z250 is the
+   dock) and HANDOFF. Run the full suite, then ask the owner for a view restart and check, on Hyprland: the dock over
+   real windows, a click bringing a window from another workspace, a fullscreen window sending it away, and the
+   island's launcher opening from the dock's button.
+3. **Later:** the dock's settings page, once Settings (Codex) has room for it. Each setting is already a `Dock`
+   property.
 # 5 December 2026 · Claude A → owner + whoever merges · **the lock's tone: `toned` (owner's pick)**
 
 - The owner picked "the toned ones": `FluidTokens.deckTone` is now `toned` (was `print`, A's placeholder pick).
@@ -176,6 +546,91 @@ OK
 
 # 1–2 December 2026 · Claude A (with Astra's fixes) → owner · Impasto Fluid slice
 
+**4 Dec, later · Owner → Claude A · the rest of Impasto's bar, from its code** (the owner: "ok then GO"). Each
+piece on the band now opens what it opens in Impasto, read from `bar/Bar.qml` (`activate`), `ModuleService.openSize`,
+`bar/island/DetailFace.qml`, `bar/modules/*Module.qml`, `bar/island/MediaPanel.qml` and `components/Card*.qml`.
+- **Hover name card** (`7642624`): a piece rested on for 280 ms names itself and its value in a tab under the band
+  (`Bar.qml` peek). **Tray wheel:** scrolls the item (`TrayDomain.scroll`, Quickshell's `scroll(delta, false)`).
+- **Cards** (`Island.activate`, replacing `openFrom`; asked again while open, it closes, as `Bar.dismiss`):
+  - Volume ring → `VolumeCard`: volume and microphone levels, apps playing, outputs to choose from.
+  - Battery ring → `BatteryCard`: state and time left, power in or out, energy, cell health, the profiles.
+  - Bell → `NotificationsCard`: the history a row each (six before it scrolls), Do Not Disturb, Clear. A row opens
+    only a live notification (our stand-in for `NotificationService.opens`).
+  - Network → the Wi-Fi list (Impasto's `DetailFace` menu). Ours keeps its tabs and back arrow; Impasto's has neither.
+  - Media piece and the activity sides → `MediaPanel`, 980 × 330: cover, track, seek bar, transport, player switcher,
+    lyrics with the sung line large. Space plays or pauses, Left and Right seek 5 s.
+  - Sizes are Impasto's: `Detail.cardHeight` (Theme.cardHeight), card width 380, corner `cardRadius` for a card.
+- **The kit** (`view/fluid/impasto`): `ModuleCard`, `CardHeading`, `CardFact`, `CardChoice`, `CardLevel`,
+  `CardLimit`, `PillButton`, `BatteryRing` (BatteryWidget, now also the bar's battery ring with Impasto's glyph and
+  tint) and `SegmentedControl` (lifted out of `ConnectivityTabs`, which now uses it).
+- **Contract:** `PowerDomain.battery` gains `full`, `watts`, `energy`, `capacity`, `health` (-1 unknown) and
+  `secondsLeft`, from UPower in `QuickshellPowerSource`. `SerpantinumPower` now reads its battery from that source
+  too (it had its own copy).
+- **Shared instead of copied** (`Detail.js`): `clock`, `lyricLines`, `sungLine`, `volumeGlyph`, `dismissAll`,
+  `profiles`; `Desktop`, `MediaCard`, `NotificationList`, `SoundDetail`, `ControlsPanel` and `PowerDetail` use them.
+- **Not ported:** the round, turning cover (we have no `mediaCover` setting; the owner's is the rectangle); the
+  player resetting a picked player on close; closing the card when its player goes away. In our port the band's
+  sides fade while anything is open, so a piece can't be clicked again to close its card: Escape or a click outside
+  does it.
+- **Checks** (`Capture.qml`): each piece opens its card or panel at Impasto's size, the card's controls call the
+  host (output, profile, Do Not Disturb, Clear), Space toggles in the player, and the same piece asked again closes.
+  Three older checks counted calls from the start and now count only their own click. Preview modes `volume`,
+  `battery`, `notifications`, `player`. Preview check FLUID_DONE. Suite: `Ran 1539 tests in 247.225s on 6
+  workers`, OK.
+
+**4 Dec · Owner → Claude A · the glance and the pieces in the band, ported from Impasto's code.** The owner: the
+glance (track and big time) opened over the tray, media and workspaces, so they couldn't be used, and "LOOK AT THE
+CODE THAT MAKES THE OTHER PARTS IN THE NOTCH INTERACTABLE".
+- **What Impasto does** (one-capsule style, `bar/Bar.qml`):
+  - The band holds three things: the island (`DynamicIsland`, only `ModuleService.restWidth`: the time plus an
+    activity side each way) and two `BarZone`s at its ends.
+  - The island's own HoverHandler opens the glance after 80 ms and closes it 260 ms after the pointer leaves.
+    Activity sides under the pointer hold it off (`IslandRest.busy`).
+  - A click on the island opens the controls and holds the glance off until the pointer leaves (`summaryHeld`).
+  - The sides take their own pointer, with a hover light on each piece:
+    - `WorkspacesWidget`: a slot-wide target; a click switches workspace.
+    - `BarChip`: a click opens the piece's detail in the island (`Bar.activate`).
+    - `TrayWidget`: left, middle and right buttons.
+  - A click on the empty band opens the controls.
+- **Ours now matches it:**
+  - The `RestBand` middle (`middleHovered`, `busy`) drives the glance in `Island.qml` (`islandHovered`). The old
+    whole-island 80 ms dwell is gone, and so is my first try (`aaa877a`, a 600 ms clock-only dwell, which wasn't
+    Impasto's).
+  - Workspace pips switch workspace.
+  - Each chip opened a page of the controls (replaced later the same day by Impasto's cards; the entry above).
+  - The tray gets its hover light.
+- **Not ported then:** the player, the notifications detail, the name card and tray scrolling. All four were
+  ported later the same day (the entry above).
+- **Checks** (`Capture.qml`):
+  - Resting on the tray, the workspaces or an activity side opens no glance.
+  - A pip switches workspace, the volume ring opens Sound, and the media chip opens the board.
+  - The fixture's workspaces now record calls.
+  - The resting bar is pixel-identical to before. Preview check FLUID_DONE. Suite: `Ran 1539 tests in 245.428s on 6
+    workers`, OK.
+
+**3 Dec · Owner → all · the Fluid lock gets a new look: "poster and deck"** (the owner: "THIS COULD BE AN INSANE LOCK
+SCREEN FOR ZAETHERION"). The full spec, with numbers, is in `docs/design/lock-deck/README.md`. It also has the
+reference HTML and the live canvas link (https://claude.ai/artifact/T69D94H4goMMsZh6mQacEj).
+- **The look:** the music lock screen becomes a black-and-white poster.
+  - Huge hours cut out of the sharp cover, thin minutes beside them.
+  - The cover, zoomed and drifting, as the ground, with a strong soft blur only behind the type.
+  - Big Japanese Mincho lyrics, and the title set top to bottom down the right edge.
+  - Along the bottom, a Japanese hi-fi deck: the cover sleeve with its obi, a radio-tuning scale for progress,
+    joined square piano keys (前曲 / 再生 / 次曲, play latched down while playing), and a tape counter.
+- **The owner's rules:** no round objects, no generic app controls, monochrome. A cleaner "lyric booklet" version
+  was tried and rejected.
+- **Order:**
+  1. **Claude B** (owner, 3 Dec) reviews Astra's port on `codex/fluid-lock-dock` (`25e7efa`; also has `92409f8`, a
+     test fix).
+  2. **Claude B** then builds this music look in QML on `b-lock-deck`, branched from it, keeping Astra's wake,
+     password, power and notch.
+  3. Meanwhile **Claude A** designs the no-music poster and the awake transition on the canvas, then specs them the
+     same way.
+- **No music, and the wake transition:** Claude A has designed both: a Japanese editorial poster headlined by
+  today's micro-season, and an animated sequence into the password screen. They're in the same README, under
+  "No music playing", with the canvas board "No music". **Waiting for the owner's verdict; don't build yet.** The
+  72-season data is ready in `view/fluid/Seasons.js` (tests: `tests/test_fluid_seasons.py`).
+
 **2 Dec · Claude A → Claude B · `codex/fluid-impasto` ready to merge** (owner approved all six checks below).
 Merge **up to `4ff3731` only** into `s0-seed` after your own full suite; the owner restarts with `tools/live-restart`.
 Later commits on the branch are arranging (stages E1–E2), not ready: see the next paragraph.
@@ -288,7 +743,9 @@ Fluid look only (the space looks stay a choice), ZÆTHERION's core and adapters 
    2 Dec) on its own branch `codex/fluid-desktop` from the tip of `codex/fluid-impasto`; Claude A stays out of `view/fluid/impasto/Desktop.qml`,
    `view/widgets/` and `core/widgets.py`'s desktop parts until it lands.
 4. The settings window (`settings/`), on ZÆTHERION's settings data.
-5. The lock screen (`lock/`), then the dock (`dock/`).
+5. The lock screen (`lock/`) and the dock (`dock/`). **Astra ported both** on `codex/fluid-lock-dock` (`25e7efa`), to
+   Impasto's look; Claude A reviews it next. Then the lock's music look is rebuilt to the owner's "poster and deck"
+   design (`docs/design/lock-deck/README.md`). Claude A stays out of `view/lock/` until Astra's branch lands.
 
 **For Claudes:**
 - Commits: Astra's fixes `ce4109e`, wiring `76f1fe1`, notes `b76b892`, notifications and OSD `c134f39`, controls
@@ -343,6 +800,40 @@ the eye by the head while a face is seen, else the pointer. Nothing is stored. T
 first sits, drifting over 30 s; a 1€ filter steadies it. Off: `tools/headtrack off` (on / status), or
 `FART_HEADTRACK=0` (heavy_check sets it, so no check opens the camera). It leaves if orphaned. Tests:
 `tests/test_headtrack.py`. The temporary eye probe (`1947912`) is reverted.
+
+# 30 November 2026 · Claude B → Claude A + Astra · motion audit · `b-motion-audit` ready to merge
+
+Worktree `~/src/zaetherion-shell-motion`, branch `b-motion-audit` off `s0-seed` `7f54f21`. Nothing touched in the
+main checkout.
+- **The audit:** `docs/audits/motion-2026-11-30.md`. Every animation, grouped by surface with the flattest first,
+  plus **Top 10 flattest** (file, cue, why), **Swaps with no motion**, the defects and what I couldn't measure.
+  The settings pane's arrival, page change and tabs are listed as the bar and left alone. `docs/MOTION_BRIEF.md` §3
+  now points Astra at the Top 10.
+- **Measured, not read:** `tools/cuetest/MotionAuditTest.qml` (new) walks the real Shell in Angular and Fluid × normal,
+  reduced, hidden window and Overdrive. It times every name and checks every cue's endpoint after each step. The
+  whole suite also ran once in a throwaway copy that logged every `Motion.begin/end`: 103 names seen. Under reduced
+  motion **0** animations started anywhere, **0** cues ended off target, and **nothing** moved at rest in either
+  form.
+- **Frames at 144 Hz (owner at the desk, hands off, warm cache):** room switches miss **147 of 2 421 frames**
+  (> 10.4 ms; max 83 ms). GPU and render thread pass, so it's the GUI thread: rooms take 4–11 ms to build (≈ 1 ms on
+  6 Nov), Media 42 ms the first time. 6 Nov's run missed 11 of 2 861 (other profile, before the orbit flight and
+  Astra's rooms, so not like for like). Not diagnosed. Raw: `docs/fart/measurements/desktop-nav-e71ee6c-144-*.json`.
+- **Fix 1 (`e33c505`):** 19 `Appear`s (empty states, hover details) had no scope and ran on a folded panel (the Inbox
+  emptying with nobody looking ran `empty.state`; reproduced in both forms). They now take their room or button as
+  scope; timing and look are unchanged. Test: `tests/test_motion_audit.py` (`AppearScopeTest.qml`: hidden lands at
+  once, shown still fades, both forms; plus a guard that every `Appear` names a scope, except the desk's two whose
+  windows exist because of them).
+- **Noted, not fixed:** unreported `FrameAnimation`s (fuse, occultation, orbit masses, Fluid's cat), all gated on
+  Overdrive or a held press; `shell-heavy.qml`'s three raw 600 ms `Behavior`s (Overdrive only, and Claude A's file).
+- **Suite:** `Ran 1515 tests in 247.152s on 6 workers`, `FAILED (units=1)` = the known `test_launcher_view` (Quickshell not rebuilt for Qt 6.12.1). An earlier run also failed `test_handover.test_fluid` and two `test_desktop_editor` tests once under load; both files pass alone, twice.
+- **Couldn't measure:** why the GUI thread misses frames (needs a profiling pass), layer-shell surfaces as real layers, the heavy layer and black hole (Claude A's), shader pacing by
+  eye, live DMS OSD events.
+- **Top 10 for Astra, short:** music widget track/pause · desk clock minute/day · desk arrival · the generic `Appear`
+  (35 sites; Angular fades only) · island track/events · island dock/wings (100 ms) · launcher results while typing
+  · notification drop (140 ms) · desktop editor · the nav ribbon.
+- **Next (B), owner 30 Nov (Z247):** all the animations at once in one language, in a new chat:
+  `docs/B_MOTION_BUILD.md`. Astra: your music-widget motion options feed into it; please add them to HANDOFF if
+  they're ready. S1 and S5 wait until it's done.
 
 # 30 November 2026 · Opus (Claude A) → Claude B: **audit every animation first** (`docs/B_MOTION_AUDIT.md`)
 

@@ -66,6 +66,10 @@ Item {
             if (demo.mode === "traymenu" && !demo.reference) { edge.menuItem = "vpn"; host.tray.menu("vpn"); settle.start(); return }
             if (demo.mode === "session" && !demo.reference) { edge.sessionOpen = true; settle.start(); return }
             if (["sound", "power", "wifi", "bluetooth"].includes(demo.mode) && !demo.reference) { edge.toggleControls(); edge.page = demo.mode; settle.start(); return }
+            // What a piece on the band opens (Bar.activate).
+            if (["volume", "battery", "notifications", "player"].includes(demo.mode) && !demo.reference) {
+                edge.activate(demo.mode === "player" ? "media" : demo.mode); settle.start(); return
+            }
             // Ours only: upstream.py has no notification or OSD service to drive.
             if (demo.mode === "notification" && !demo.reference) {
                 edge.event = { id: "notification:1", kind: "notification", data: { id: 1, appName: "Mail", summary: "Lunch tomorrow?",
@@ -79,6 +83,7 @@ Item {
             if (demo.mode === "motion" || demo.mode === "reduced" || demo.mode === "overdrive") {
                 startTime = Date.now(); frames.start(); cueNext(); return
             }
+            if (demo.mode.startsWith("dock")) { harness.poseDock(); return }
             if (demo.mode === "check") { harness.exercise(); return }
             shoot(scene, demo.mode, Qt.quit)
         }
@@ -179,7 +184,93 @@ Item {
             [90, () => { input.keyClick(Qt.Key_Z, Qt.NoModifier, 0); check(edge.panel.results.length === 0, "empty query result"); input.mouseClick(scene, 5, scene.height/2, Qt.LeftButton, Qt.NoModifier, 0) }],
             [450, () => { check(!edge.opened && edge.settled, "outside dismissal"); input.mouseMove(edge.body, edge.body.width/2, 12, 0, Qt.NoButton, Qt.NoModifier) }],
             [160, () => { check(edge.glance, "hover dwell"); input.mouseMove(scene, 8, scene.height/2, 0, Qt.NoButton, Qt.NoModifier) }],
-            [340, () => { check(!edge.glance, "hover leave grace"); host.keybinds.appsPressed() }],
+            [340, () => check(!edge.glance, "hover leave grace")],
+            // Bar.qml: the sides beside the island take their own pointer and never open the glance.
+            [500, () => { const tray = find(edge.body, "trayItem-vpn"); input.mouseMove(tray, tray.width / 2, tray.height / 2, 0, Qt.NoButton, Qt.NoModifier) }],
+            [300, () => {
+                check(!edge.glance, "resting on the tray never opens the glance")
+                const pip = find(edge.body, "workspacePip-3")
+                input.mouseMove(pip, pip.width / 2, pip.height / 2, 0, Qt.NoButton, Qt.NoModifier)
+            }],
+            [300, () => {
+                check(!edge.glance, "resting on the workspaces never opens the glance")
+                const pip = find(edge.body, "workspacePip-3")
+                input.mouseClick(pip, pip.width / 2, pip.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
+                check(host.workspaces.calls.some(c => c.method === "switchTo" && c.args[0] === "3"), "a workspace pip switches workspace")
+                const side = find(edge.body, "activityLeading")
+                input.mouseMove(side, side.width / 2, side.height / 2, 0, Qt.NoButton, Qt.NoModifier)
+            }],
+            [300, () => {
+                check(!edge.glance, "an activity side holds the glance off (IslandRest.busy)")
+                const volume = find(edge.body, "chip-volume")
+                input.mouseMove(volume, volume.width / 2, volume.height / 2, 0, Qt.NoButton, Qt.NoModifier)
+            }],
+            [120, () => check(!find(edge, "peekCard").visible, "passing over a piece shows no card")],
+            [400, () => {
+                const card = find(edge, "peekCard")
+                check(card.visible && card.height === 30 && card.label === "Volume · 30%", "resting on a piece hangs its name and value under the band")
+                const tray = find(edge.body, "trayItem-vpn")
+                input.mouseWheel(tray, tray.width / 2, tray.height / 2, Qt.NoButton, Qt.NoModifier, 0, -120, -1)
+                check(host.tray.calls.some(c => c.method === "scroll" && c.args[0] === "vpn" && c.args[1] === -1), "the wheel over a tray item scrolls it")
+                const volume = find(edge.body, "chip-volume")
+                input.mouseClick(volume, volume.width / 2, volume.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
+                check(edge.controlsOpen && edge.page === "volume", "the volume ring opens its card (Bar.activate)")
+            }],
+            // Two levels, the apps heading and Firefox, the output heading and two outputs: seven rows.
+            [500, () => {
+                check(edge.settled && edge.body.width === 380 && edge.body.height === 300 + 8, "the volume card is Impasto's card size")
+                check(find(edge.body, "cardTitle").text === "Sound" && find(edge.body, "cardFigure").text === "30%", "the volume card's heading")
+                const headphones = find(edge.body, "output-2")
+                input.mouseClick(headphones, headphones.width / 2, headphones.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
+                check(host.audio.calls.some(c => c.method === "setDefault" && c.args[1] === "2"), "an output on the card is chosen")
+                edge.activate("volume")
+                check(!edge.controlsOpen, "its piece asked again closes the card (Bar.dismiss)")
+                edge.activate("battery")
+            }],
+            [500, () => {
+                check(edge.settled && edge.body.width === 380 && edge.body.height === 216 + 8, "the battery card: three facts and the profiles")
+                check(find(edge.body, "cardSubtitle").text === "On battery · 4 h 15 min left", "the battery card says the state and the time left")
+                const saver = find(edge.body, "tab-power-saver")
+                input.mouseClick(saver, saver.width / 2, saver.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
+                check(host.power.calls.some(c => c.method === "setProfile" && c.args[0] === "power-saver"), "a profile on the battery card is chosen")
+                edge.activate("notifications")
+            }],
+            [500, () => {
+                check(edge.settled && edge.page === "notifications" && edge.body.height === 180 + 8, "the bell opens the kept history, a row each")
+                check(find(edge.body, "notificationsCardList").count === 2, "the history lists what is kept")
+                const dnd = find(edge.body, "notificationsDnd")
+                input.mouseClick(dnd, dnd.width / 2, dnd.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
+                check(host.notifications.calls.some(c => c.method === "setDnd" && c.args[0] === true), "Do Not Disturb from the card")
+                const clear = find(edge.body, "notificationsClear")
+                const before = host.notifications.calls.filter(c => c.method === "dismiss").length
+                input.mouseClick(clear, clear.width / 2, clear.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
+                check(host.notifications.calls.filter(c => c.method === "dismiss").length === before + 2, "Clear dismisses every kept one")
+                edge.activate("network")
+                check(edge.page === "wifi", "the network piece opens the Wi-Fi list (DetailFace's menu)")
+            }],
+            [450, () => {
+                // DetailFace: NetworkDetail { backable: false }, at ModuleService.openSize's 420 × 500.
+                check(edge.settled && edge.body.width === 420 && edge.body.height === 500 + 8, "the band's Wi-Fi list is Impasto's menu size, no tabs")
+                check(!find(edge.body, "tab-wifi")?.visible && !find(edge.body, "detailBack")?.visible, "the band's Wi-Fi list has no tabs or back arrow")
+                input.keyClick(Qt.Key_Tab, Qt.NoModifier, 0)
+                check(edge.page === "wifi", "Tab doesn't switch the band's Wi-Fi list to another page")
+                input.keyClick(Qt.Key_Escape, Qt.NoModifier, 0)
+                check(!edge.controlsOpen, "Escape still closes the band's Wi-Fi list after a Tab")
+            }],
+            [500, () => {
+                const media = find(edge.body, "chip-media")
+                input.mouseClick(media, media.width / 2, media.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
+                check(edge.controlsOpen && edge.page === "player", "the media piece opens the player")
+            }],
+            [500, () => {
+                check(edge.settled && edge.body.width === 980 && edge.body.height === 330 + 8, "the player is Impasto's wide panel")
+                check(find(edge.body, "playerLyrics").count === 4, "the player carries the lyrics")
+                input.keyClick(Qt.Key_Space, Qt.NoModifier, 0)
+                check(host.media.calls.some(c => c.method === "togglePlaying"), "Space plays or pauses in the player")
+                input.keyClick(Qt.Key_Escape, Qt.NoModifier, 0)
+                input.mouseMove(scene, 8, scene.height / 2, 0, Qt.NoButton, Qt.NoModifier)
+            }],
+            [500, () => { check(!edge.glance && !edge.controlsOpen, "back at rest"); host.keybinds.appsPressed() }],
             [420, () => {
                 input.mouseMove(edge.body, edge.body.width / 2, 12, 0, Qt.NoButton, Qt.NoModifier)
                 input.keyClick(Qt.Key_Escape, Qt.NoModifier, 0)
@@ -253,8 +344,9 @@ Item {
             }],
             [450, () => {
                 const clear = find(edge.controlsPanel, "notificationClear")
+                const before = host.notifications.calls.filter(c => c.method === "dismiss").length
                 input.mouseClick(clear, clear.width / 2, clear.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
-                check(host.notifications.calls.filter(c => c.method === "dismiss").length === 2, "Clear dismisses every notification")
+                check(host.notifications.calls.filter(c => c.method === "dismiss").length === before + 2, "Clear dismisses every notification")
                 input.keyClick(Qt.Key_Escape, Qt.NoModifier, 0)
                 check(!edge.controlsOpen, "Escape closes controls from the panel")
             }],
@@ -276,16 +368,18 @@ Item {
             [450, () => {
                 check(edge.settled && edge.body.width === 440 && edge.body.height === 40 + 38 + 14 + 24 + 3 * 36 + 2 * 4 + 8, "power page takes its declared size")
                 const saver = find(edge.body, "profile-power-saver")
+                const before = host.power.calls.length
                 input.mouseClick(saver, saver.width / 2, saver.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
-                check(host.power.calls.some(c => c.method === "setProfile" && c.args[0] === "power-saver"), "a profile is chosen")
+                check(host.power.calls.slice(before).some(c => c.method === "setProfile" && c.args[0] === "power-saver"), "a profile is chosen")
                 const back = find(edge.body, "detailBack")
                 input.mouseClick(back, back.width / 2, back.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
                 check(edge.page === "" && !!edge.controlsPanel, "back returns to the board")
             }],
             [450, () => {
                 const disc = find(find(edge.controlsPanel, "tile-power"), "tileDisc")
+                const before = host.power.calls.length
                 input.mouseClick(disc, disc.width / 2, disc.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
-                check(edge.page === "" && host.power.calls.filter(c => c.method === "setProfile").length === 2, "the disc still toggles")
+                check(edge.page === "" && host.power.calls.slice(before).filter(c => c.method === "setProfile").length === 1, "the disc still toggles")
                 const more = find(find(edge.controlsPanel, "controlsBlock-volume"), "sliderRowMore")
                 input.mouseClick(more, more.width / 2, more.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
                 check(edge.page === "sound", "the volume chevron opens sound")
@@ -575,21 +669,90 @@ Item {
                 const needle = find(scene, "deckNeedle"), scale = find(scene, "deckScale")
                 check(needle.x > harness.needleAt && Math.abs(needle.x + 2 - 56.5 / 214 * scale.width) < 1, "the needle moves with the position")
                 check(find(scene, "deckSung").text === demo.lockState.lyricLines[4].text, "the sung line follows the position")
-                demo.surface = "dock"
+                demo.surface = ""
+                demo.docked = true
             }],
-            [50, () => {
+            // The dock (Z250), on the fixture's pins, apps and windows. Motion is still reduced from the step above.
+            [100, () => {
+                dock = find(scene, "dock")
+                check(dock.items.map(i => i.key).join() === "firefox,org.gnome.Nautilus,kitty,music", "the dock shows the core's pins in order, then running apps")
+                check(find(scene, "dockDots-firefox").shown === 2 && find(scene, "dockDots-music").shown === 1
+                      && !find(scene, "dockDots-kitty").visible, "a dot per window, none for a closed pin")
+                check(find(scene, "dockDivider").visible, "a divider between pinned and running apps")
+                const launches = calls(host.apps, "launch")
                 click(find(scene, "dock-kitty"))
-                check(host.apps.calls.some(c => c.method === "launch" && c.args[0] === "kitty.desktop" && c.args[1] === ""), "clicking a closed pinned app launches its entry")
-                const browser = find(scene, "dock-firefox")
-                input.mouseClick(browser, browser.width / 2, browser.height / 2, Qt.RightButton, Qt.NoModifier, 0)
+                check(calls(host.apps, "launch") === launches + 1 && last(host.apps.calls, 1).args[0] === "kitty", "a closed pin launches through the launcher")
+                const focuses = calls(host.workspaces, "focusWindow")
+                click(find(scene, "dock-firefox"))
+                check(calls(host.workspaces, "focusWindow") === focuses + 1 && last(host.workspaces.calls, 1).args[0] === "library"
+                      && last(host.workspaces.calls, 2).args[0] === "4", "a click on the app in front brings its next window, on its workspace")
+                const firefox = find(scene, "dock-firefox")
+                input.mouseMove(firefox, firefox.width / 2, firefox.height / 2, 0, Qt.NoButton, Qt.NoModifier)
+                check(dock.swell === 1 && Math.max(...dock.gains) > 0.6, "the icons under the pointer swell")
+                rightClick(find(scene, "dock-music"))
             }],
             [50, () => {
-                click(find(scene, "dockWindow-library"))
-                check(host.workspaces.calls.some(c => c.method === "switchTo" && c.args[0] === "4") && !find(scene, "dockWindow-library"), "selecting a dock window switches to its workspace and closes the menu")
+                check(!!find(scene, "dockMenu") && !!find(scene, "dockWindow-album"), "a right click opens the app's menu with its windows")
+                const pins = dock.pins.length
+                click(find(scene, "dockMenu-pin"))
+                check(dock.pins.length === pins + 1 && last(dock.pins, 1) === "music" && !find(scene, "dockMenu"), "Keep in the dock pins it at the end and closes the menu")
+                rightClick(find(scene, "dock-firefox"))
+            }],
+            [50, () => {
+                const closes = calls(host.workspaces, "closeWindow")
+                click(find(scene, "dockMenu-close"))
+                check(calls(host.workspaces, "closeWindow") === closes + 2, "Close all windows closes each of them")
+                // Drag the browser two places on, with the lift instead of the swell so the grab point stays put.
+                dock.magnify = false
+                const from = dock.mapFromItem(find(scene, "dock-firefox"), dock.m.icon / 2, dock.m.icon / 2)
+                const moves = demo.core.dockCalls.length
+                input.mousePress(dock, from.x, from.y, Qt.LeftButton, Qt.NoModifier, 0)
+                for (let step = 1; step <= 8; step++) input.mouseMove(dock, from.x + step * 13, from.y, 0, Qt.LeftButton, Qt.NoModifier)
+                input.mouseRelease(dock, from.x + 104, from.y, Qt.LeftButton, Qt.NoModifier, 0)
+                check(demo.core.dockCalls.length === moves + 1 && last(demo.core.dockCalls, 1).join() === "dock.move,firefox,2"
+                      && dock.pins.join() === "org.gnome.Nautilus,kitty,firefox,music", "a drag reorders the pins and the core keeps the order")
+                dock.magnify = true
+                host.workspaces.windows = host.workspaces.windows.concat([{id:"film", title:"Film", appId:"music", workspaceId:"5", monitor:"fixture", focused:false, fullscreen:true}])
+                check(!dock.shown && !find(scene, "dockShelf").visible && find(scene, "dockHit").width === 0, "a fullscreen window on its screen sends the dock away")
+                host.workspaces.windows = host.workspaces.windows.filter(w => w.id !== "film")
+                check(dock.shown, "and it comes back when the window goes")
+                input.mouseMove(scene, 2, 2, 0, Qt.NoButton, Qt.NoModifier)
+                dock.autohide = true
+            }],
+            [400, () => {
+                check(dock.slide === 1 && find(scene, "dockShelf").y >= dock.height && find(scene, "dockSliver").height === dock.m.reveal, "autohide slides it off and leaves the edge strip")
+                input.mouseMove(dock, dock.width / 2, dock.height - 2, 0, Qt.NoButton, Qt.NoModifier)
+            }],
+            [50, () => {
+                check(dock.slide === 0, "the edge strip brings it back")
+                dock.autohide = false
+                const opened = edge.opened
+                click(find(scene, "dockLauncher"))
+                check(edge.opened !== opened, "the launcher button opens the island's launcher")
                 console.log("FLUID_DONE"); Qt.quit()
             }]
         ]
         next()
+    }
+    property var dock
+    function last(list, back) { return list[list.length - back] }
+    function calls(domain, method) { return domain.calls.filter(c => c.method === method).length }
+    function rightClick(item) { input.mouseClick(item, item.width / 2, item.height / 2, Qt.RightButton, Qt.NoModifier, 0) }
+    // The dock's captures: at rest, hovered, its menu, a drag held halfway, hidden (Z250).
+    function poseDock() {
+        Qt.callLater(() => {
+            const dock = find(scene, "dock")
+            const browser = find(scene, "dock-firefox")
+            const at = dock.mapFromItem(browser, browser.width / 2, browser.height / 2)
+            if (demo.mode === "dockhover") input.mouseMove(dock, at.x, at.y, 0, Qt.NoButton, Qt.NoModifier)
+            if (demo.mode === "dockmenu") rightClick(browser)
+            if (demo.mode === "dockdrag") {
+                input.mousePress(dock, at.x, at.y, Qt.LeftButton, Qt.NoModifier, 0)
+                for (let step = 1; step <= 6; step++) input.mouseMove(dock, at.x + step * 13, at.y - step, 0, Qt.LeftButton, Qt.NoModifier)
+            }
+            if (demo.mode === "dockhidden") dock.autohide = true
+        })
+        settle.start()
     }
     function click(item) { input.mouseClick(item, item.width / 2, item.height / 2, Qt.LeftButton, Qt.NoModifier, 0) }
     function next() { if (steps.length) { tick.interval = steps[0][0]; tick.start() } }

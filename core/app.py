@@ -20,11 +20,12 @@ from core.hostcalls import HostCalls
 from core.island import Island
 from core.lock import Lock
 from core.widgets import Widgets
+from core.dock import Dock
 from core.launcher import Launcher
 from core.palette import MADE as MADE_PALETTE, Palette
 from core.wallpaper import Wallpaper, kind_of
 from core.typeset import face_of, layers_for as plate_layers, typeset_targets
-from core.presets import Presets
+from core.presets import FIELDS as PRESET_FIELDS, Presets
 from core.ignite import LOST, Ignite
 from core.notification_mirror import Mirror
 from core.notifications import Inbox
@@ -36,7 +37,7 @@ from core.orrery import Orrery
 from core.quiet import Quiet
 from core.overdrive import Overdrive
 from core.protocol import PROTOCOL, Server
-from core.sessions import Sessions
+from core.sessions import LOOKS as SESSION_LOOKS, Sessions
 from core.skywatch import SkyWatch
 from core.sfx import Sfx
 from core.tasks import Tasks
@@ -102,6 +103,7 @@ class Core:
         self.launcher = Launcher(clock, state_dir, imported=getattr(host.profile, "launch_history", lambda: None),
                                  session_active=self.sessions.active, verb=lambda text: self.commands.inline(text))
         self.wallpaper = Wallpaper(state_dir)
+        self.dock = Dock(state_dir, known=lambda app_id: app_id in self.launcher.apps)  # Fluid's pins (Z250)
         # Typeset plates follow the saved palette's accent (Z213): one lock, so a palette change, a choice and a
         # preset never apply wallpapers over each other.
         self.wallpaper_lock = asyncio.Lock()
@@ -118,13 +120,15 @@ class Core:
         # The session lock (S7, docs/LOCK.md): its state outlives a core or view restart in the core's runtime folder.
         # The `lock` verb uses it only with FART_LOCK=own (the switch-over); until then the host's lock stays.
         self.lock_own = os.environ.get("FART_LOCK") == "own"
-        # FART_FRONTEND=dms (tools/frontend, Z240): DMS's own frontend runs, so the core never wakes our view by itself
-        # (26 Nov: a track satellite woke it over DMS's bar, and its island showed notifications on top of DMS's).
-        self.frontend_dms = os.environ.get("FART_FRONTEND") == "dms"
+        # FART_FRONTEND=dms or impasto (tools/frontend, Z240, Z249): another shell's own frontend runs, so the core never
+        # wakes our view by itself (26 Nov: a track satellite woke it over DMS's bar, and its island showed
+        # notifications on top of DMS's). Its name, or "" on ours.
+        self.foreign_frontend = {"dms": "DMS", "impasto": "Impasto"}.get(os.environ.get("FART_FRONTEND", ""), "")
         self.lock = Lock(Path(os.environ.get("FART_RUNTIME_DIR") or Path(os.environ.get("XDG_RUNTIME_DIR") or state_dir) / "zaetherion"),
                          unlocked=lambda: host.run(getattr(host.profile, "unlock_session_command", lambda: None)()))
         self.sessions.tasks_done = self.tasks.done_between
         self.sessions.music = self._session_music
+        self.sessions.look = self._session_look
         self.discovery = Discovery(state_dir, clock)
         self.sky = SkyWatch(clock, scheduler, getattr(host.profile, "location", lambda: None), self.discovery)
         self.inbox = Inbox(clock, scheduler, state_dir)
@@ -155,7 +159,7 @@ class Core:
             self.sessions.on_guard = session_guard.changed
 
         for name, owner in (("timers", self.timers), ("tasks", self.tasks), ("notifications", self.inbox),
-                            ("overdrive", self.overdrive), ("session", self.sessions), ("island", self.island), ("widgets", self.widgets), ("lock", self.lock), ("clips", self.clips), ("palette", self.palette),
+                            ("overdrive", self.overdrive), ("session", self.sessions), ("island", self.island), ("widgets", self.widgets), ("dock", self.dock), ("lock", self.lock), ("clips", self.clips), ("palette", self.palette),
                             ("wallpaper", self.wallpaper),
                             ("equalizer", self.equalizer), ("launcher", self.launcher), ("capture", self.capture), ("view", self.view)):
             server.topic(name, owner.snapshot)
@@ -309,6 +313,9 @@ class Core:
         op("widgets.reset", lambda peer: dw.reset_face())
         op("widgets.show", lambda peer, on: dw.show(on))
         op("widgets.board", lambda peer, blocks=None: dw.set_board(blocks))
+        op("dock.pin", lambda peer, id: self.dock.pin(id))
+        op("dock.unpin", lambda peer, id: self.dock.unpin(id))
+        op("dock.move", lambda peer, id, to: self.dock.move(id, to))
         op("lock.engage", lambda peer, reason="command": self.lock.engage(reason))
         op("lock.release", lambda peer: self.lock.release(peer.kind))
         op("exhibit.prepare", lambda peer, reduced=True, metadata=None: self.exhibit.prepare(reduced, metadata))
@@ -461,8 +468,8 @@ class Core:
         """The view, spawned closed when absent. The normal closed-idle reap still applies."""
         if self.view.state != "absent":
             return
-        if self.frontend_dms:
-            log.info("no satellite (%s): DMS's own frontend runs", why)
+        if self.foreign_frontend:
+            log.info("no satellite (%s): %s's own frontend runs", why, self.foreign_frontend)
             return
         log.info("spawning the view closed for a satellite (%s)", why)
         task = asyncio.get_running_loop().create_task(self.view.ensure())
@@ -653,6 +660,12 @@ class Core:
 
     async def presets_apply(self, name) -> dict:
         look = dict(self.presets.resolve(name))
+        applied, skipped = await self._apply_look(look)
+        self.server.publish("presets")
+        return dict(name=look["name"], applied=applied, skipped=skipped)
+
+    async def _apply_look(self, look: dict) -> tuple[list, list]:
+        """Each part of a look that isn't empty, where the host can take it: (applied, skipped)."""
         applied, skipped = [], []
         self.presets.cancel()
         self.island.cancel()
@@ -678,8 +691,55 @@ class Core:
                 applied.append("hostTheme")
             else:
                 skipped.append("hostTheme")
+        return applied, skipped
+
+    # Study mode (docs/S6_STUDY_MODE.md): a session in sessions.LOOKS wears that saved look while it runs.
+
+    def _look_now(self) -> dict:
+        look = self.current_look()
+        look["wallpaper"] = face_of(look["wallpaper"]) if look["wallpaper"] else ""  # a plate, not its tinted copy
+        return look
+
+    def _session_look(self, phase: str, value):
+        if phase == "start":
+            name = SESSION_LOOKS.get(value)
+            study = self.presets._find_exact(name) if name else None  # exact: "Physics study" is not "Study"
+            if not study:
+                return None
+            record = {"before": self._look_now(), "applied": {k: study[k] for k in PRESET_FIELDS if study[k]}}
+            self._later(self._apply_look(dict(study)), "study look")
+            return record
+        self._later(self._restore_look(value), "look before the session")
+
+    async def _restore_look(self, record: dict):
+        """A part comes back only while it is still what the session put there (a change by hand wins)."""
+        wanted = record["applied"]
+        # A session that ran out while the core was down ends at start-up, before the view reports the host's wallpaper
+        # and theme, so they can't be compared yet.
+        # shortcut: waits a minute for the host; a second restart inside that minute loses the restore.
+        for _ in range(60):
+            if ("wallpaper" not in wanted or self.wallpaper.host["available"]) and ("hostTheme" not in wanted or self.host_theme["available"]):
+                break
+            await asyncio.sleep(1)
+        now = self._look_now()
+        back = {k: record["before"].get(k, "") if now[k] == v else "" for k, v in wanted.items()}
+        if not any(back.values()):
+            return
+        applied, skipped = await self._apply_look({k: back.get(k, "") for k in PRESET_FIELDS})
+        if skipped:
+            log.warning("the look before the session: %s not put back (the host can't take it)", ", ".join(skipped))
         self.server.publish("presets")
-        return dict(name=look["name"], applied=applied, skipped=skipped)
+
+    def _later(self, coroutine, what: str):
+        try:
+            task = asyncio.get_running_loop().create_task(coroutine)
+        except RuntimeError:  # no loop (a test building the core): nothing to apply on
+            coroutine.close()
+            return
+        self.tasks_running = getattr(self, "tasks_running", set())
+        self.tasks_running.add(task)
+        task.add_done_callback(self.tasks_running.discard)
+        task.add_done_callback(lambda t: t.cancelled() or not t.exception() or log.warning("%s: %s", what, t.exception()))
 
     async def _wallpaper_palette(self, path: str, peer=None):
         """With colours on: a palette from the image, previewed with it (peer) or saved with it (Z179)."""

@@ -259,24 +259,49 @@ Item {
         }
     }
 
-    // The bodies.
+    // The bodies, one per result identity (Z247's list motion): while typing, a result that stays keeps its body and
+    // glides to its new spot, a new one arrives (in "carry" it travels out from the centre), a dropped one shrinks
+    // away. With no language ("") every result set is made again and pops in by rank, as before.
+    Roster {
+        id: roster
+        rows: root.results
+        keyOf: r => (r.kind ?? "") + "\u0001" + (r.id ?? "") + "\u0001" + (r.name ?? "")
+        rebuild: Motion.language === ""
+        exit: Motion.language === "" ? 0 : Motion.verbDuration(Layout.orbitRx, 0, true, Design.fluid)
+    }
     Repeater {
-        model: root.results
+        model: roster.model
         delegate: LauncherBody {
+            id: body
             objectName: "launcherBody"
-            required property var modelData
-            required property int index
-            readonly property real angle: root.angleOf(index)
+            required property string key
+            required property bool gone
+            readonly property var modelData: roster.row(key) ?? ({})
+            readonly property int target: key in roster.places ? roster.places[key] : -1
+            property int place: 0
+            onTargetChanged: if (target >= 0) place = target
+            Component.onCompleted: place = Math.max(0, target)
+            Glide {
+                id: spot
+                target: body.place
+                pixels: 2 * Math.PI * Layout.orbitRx / Math.max(1, root.count)
+                fluid: Design.fluid
+                name: "launcher.reflow"
+                scope: body
+            }
+            readonly property real angle: root.angleOf(spot.value)
+            readonly property real reach: Motion.language === "carry" ? born : 1
+            leaving: gone
             row: modelData
-            rank: index
-            tint: root.tint(modelData, index)
-            x: root.cx + Layout.orbitRx * Math.cos(angle)
-            y: root.cy + Layout.orbitRy * Math.sin(angle)
+            rank: Motion.language === "" ? place : 0
+            tint: root.tint(modelData, place)
+            x: root.cx + Layout.orbitRx * reach * Math.cos(angle)
+            y: root.cy + Layout.orbitRy * reach * Math.sin(angle)
             depth: (Math.sin(angle) + 1) / 2
-            eclipse: root.nearness(index)
+            eclipse: root.nearness(spot.value)
             outward: Math.cos(angle) >= 0
             lit: Math.abs(Math.cos(angle))
-            onChosen: root.chosen(index)
+            onChosen: root.chosen(place)
         }
     }
 

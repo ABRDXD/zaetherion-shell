@@ -1,15 +1,22 @@
 #!/usr/bin/env python3
-"""Switch the session's frontend between ZÆTHERION and DMS (Z240). An accessibility fallback, not a feature: the
-owner, 26 Nov 2026, "since this is not a feature, only an accessibility, that i need rn because ZAETHERION still
-isnt reliable enough".
+"""Switch the session's frontend between ZÆTHERION, DMS (Z240) and Impasto (Z249). An accessibility fallback, not a
+feature: the owner, 26 Nov 2026, "since this is not a feature, only an accessibility, that i need rn because
+ZAETHERION still isnt reliable enough"; Impasto, 4 Dec, "add an impasto switch, like how we have a dms and
+ZAETHERION frontend switch".
 
     tools/frontend status       what runs now and what's saved for the next login
     tools/frontend dms          DMS's own UI: its bar, notifications, lock and launcher. Our view stops and the core
                                 never wakes it by itself (FART_FRONTEND=dms); it keeps running (it supervises DMS,
                                 and timers and alarms go on). Our panel opens only when asked (Super+Tab).
+    tools/frontend impasto      Impasto's own shell (~/.config/quickshell, run as its own session runs it: `qs -d` and
+                                awww-daemon): its bar, island, notifications, lock and dock. DMS and our view stop; the
+                                core keeps running without them (FART_FRONTEND=impasto, FART_SUPERVISE=none). Hyprland
+                                reloads, and ~/.config/hypr/zaetherion.lua then loads Impasto's own keys and window
+                                rules (~/.config/hypr/modules) and keeps Super+Ctrl+Shift+Z, which comes back here.
     tools/frontend zaetherion   back: our view and island, DMS's quiet copy, our notifications, and our lock if it was
                                 ours before the switch
-    tools/frontend toggle       whichever isn't running
+    tools/frontend toggle       ZÆTHERION ⇄ DMS; from Impasto, back to ZÆTHERION
+    tools/frontend start-impasto  starts Impasto's shell and wallpaper (tools/session-start, at a login on Impasto)
     tools/frontend saved        prints the saved choice (tools/session-start reads it at login)
 
 The choice is saved in $XDG_STATE_HOME/zaetherion/frontend.json, so a login keeps it. The switch is a
@@ -29,7 +36,14 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-FRONTENDS = ("zaetherion", "dms")
+FRONTENDS = ("zaetherion", "dms", "impasto")
+NAMES = {"zaetherion": "ZÆTHERION", "dms": "DMS", "impasto": "Impasto"}
+# Impasto's own processes, started through Hyprland so they get the session's environment, as its autostart.lua does
+# (`qs -d` and awww-daemon); stopped by config, so `qs kill` never reaches DMS's instance or ours.
+IMPASTO_UP = [["hyprctl", "dispatch", 'hl.dsp.exec_cmd("qs -d")'], ["hyprctl", "dispatch", 'hl.dsp.exec_cmd("awww-daemon")']]
+IMPASTO_DOWN = [["sh", "-c", "qs kill >/dev/null 2>&1; pkill -x awww-daemon; true"]]
+# The keys follow the saved choice when Hyprland reads its config (~/.config/hypr/zaetherion.lua).
+RELOAD = [["hyprctl", "reload"]]
 # The core's settings that make the ZÆTHERION frontend (tools/session-start sets them at login). FART_LOCK is
 # handled with the lock switch. The rest (host, launcher shortcut, state dirs, supervision) stay as they are.
 OURS = ("FART_VIEW_ENTRY", "FART_RESIDENT_VIEW", "FART_RESIDENT_DIR", "FART_NOTIFICATION_SERVER")
@@ -40,7 +54,7 @@ def state_dir(environ=os.environ) -> Path:
 
 
 def saved(environ=os.environ) -> dict:
-    """{"frontend": "zaetherion" | "dms", "lock": "own" | ""}; a missing or broken file is ZÆTHERION's."""
+    """{"frontend": "zaetherion" | "dms" | "impasto", "lock": "own" | ""}; a missing or broken file is ZÆTHERION's."""
     try:
         data = json.loads((state_dir(environ) / "frontend.json").read_text())
     except (OSError, ValueError):
@@ -60,9 +74,12 @@ def save(choice: dict, environ=os.environ):
 
 
 def running(core_env: dict | None) -> str | None:
-    """Which frontend the running core serves: ours while the view is resident (tools/session-start's setting)."""
+    """Which frontend the running core serves: Impasto's by its setting, ours while the view is resident
+    (tools/session-start's setting), else DMS's."""
     if core_env is None:
         return None
+    if core_env.get("FART_FRONTEND") == "impasto":
+        return "impasto"
     return "zaetherion" if core_env.get("FART_RESIDENT_VIEW") == "1" else "dms"
 
 
@@ -72,19 +89,38 @@ def plan(target: str, core_env: dict | None, lock_on: bool, previous: dict, quie
     "save"}. Pure, so tests/test_frontend.py checks every case. `before`/`after` are argv lists; `restart` is
     live-restart's arguments. Whose lock it is counts both the lock switch now and the one saved at the last switch."""
     if target not in FRONTENDS:
-        return {"refused": f"unknown frontend {target!r} (zaetherion or dms)"}
+        return {"refused": f"unknown frontend {target!r} (zaetherion, dms or impasto)"}
     if core_env is None:
         return {"refused": "no ZÆTHERION core is running from this checkout; log in to the ZÆTHERION session"}
     if running(core_env) == target:
         return {"already": target}  # nothing to restart; never touches the lock
+    choice = _plan(target, core_env, lock_on, previous, quiet, quiet_fits, stock_notifications)
+    if running(core_env) == "impasto" and "refused" not in choice:
+        # Leaving Impasto: its shell stops before ours or DMS's comes up (one notification server, one bar), and the
+        # keys go back to ours after.
+        choice = dict(choice, before=IMPASTO_DOWN + choice["before"], after=RELOAD + choice["after"])
+    return choice
+
+
+def _plan(target, core_env, lock_on, previous, quiet, quiet_fits, stock_notifications) -> dict:
     lock = ROOT / "tools/lock_switch.py"
+    own = lock_on or previous.get("lock") == "own"
+    if target == "impasto":
+        # DMS doesn't run (Impasto's shell is the notification server, polkit agent and locker), nor does our view;
+        # the core does (timers, alarms, notes). Our lock setting is left as it is and kept for the way back.
+        return {"before": [],
+                "restart": [f"FART_VIEW_ENTRY={ROOT / 'shell-dms.qml'}"]
+                           + [f"{name}=" for name in OURS if name != "FART_VIEW_ENTRY"]
+                           + ["FART_LOCK=", "FART_FRONTEND=impasto", "FART_SUPERVISE=none"],
+                "after": RELOAD + IMPASTO_UP,
+                "save": {"frontend": "impasto", "lock": "own" if own else ""}}
     if target == "dms":
-        own = lock_on or previous.get("lock") == "own"
         # The entry stays shell-dms.qml: unset, the core falls back to shell.qml, whose Serpantinum adapter's
         # `serpantinum` calls start Serpantinum's whole shell (26 Nov, the first real switch).
         return {"before": [[sys.executable, str(lock), "off"]] if lock_on else [],
                 "restart": [f"FART_VIEW_ENTRY={ROOT / 'shell-dms.qml'}"]
-                           + [f"{name}=" for name in OURS if name != "FART_VIEW_ENTRY"] + ["FART_LOCK=", "FART_FRONTEND=dms"],
+                           + [f"{name}=" for name in OURS if name != "FART_VIEW_ENTRY"]
+                           + ["FART_LOCK=", "FART_FRONTEND=dms", "FART_SUPERVISE="],
                 "after": [],
                 "save": {"frontend": "dms", "lock": "own" if own else ""}}
     # Back to ZÆTHERION, by the rules tools/session-start uses at login.
@@ -95,10 +131,10 @@ def plan(target: str, core_env: dict | None, lock_on: bool, previous: dict, quie
     if not fits:
         return {"refused": f"DMS's quiet copy doesn't fit the installed dms ({why}); rebuild it with "
                            "tools/dms_quiet.py, then switch"}
-    own = lock_on or previous.get("lock") == "own"
     return {"before": [],
             "restart": [f"FART_VIEW_ENTRY={ROOT / 'shell-dms.qml'}", "FART_RESIDENT_VIEW=1", f"FART_RESIDENT_DIR={quiet}",
-                        "FART_NOTIFICATION_SERVER=1", "FART_LOCK=own" if own else "FART_LOCK=", "FART_FRONTEND="],
+                        "FART_NOTIFICATION_SERVER=1", "FART_LOCK=own" if own else "FART_LOCK=", "FART_FRONTEND=",
+                        "FART_SUPERVISE="],
             "after": [[sys.executable, str(lock), "on"]] if own else [],
             "save": {"frontend": "zaetherion", "lock": "own" if own else ""}}
 
@@ -159,11 +195,12 @@ def switch(target: str, dry: bool) -> int:
         result = subprocess.run(argv)
         if result.returncode != 0:
             print(f"failed: {' '.join(argv)} (exit {result.returncode})")
-            notify(f"Switching to {'DMS' if target == 'dms' else 'ZÆTHERION'} failed at {Path(argv[0]).name}; "
+            notify(f"Switching to {NAMES[target]} failed at {Path(argv[0]).name}; "
                    "see $XDG_RUNTIME_DIR/zaetherion/frontend.log")
             return 1
-    notify("DMS's own desktop. Switch back from the launcher: “Switch to ZÆTHERION”." if target == "dms"
-           else "ZÆTHERION is back.")
+    notify({"dms": "DMS's own desktop. Switch back from the launcher: “Switch to ZÆTHERION”.",
+            "impasto": "Impasto's own desktop. Super+Ctrl+Shift+Z, or “Switch to ZÆTHERION” in its launcher, comes back.",
+            "zaetherion": "ZÆTHERION is back."}[target])
     return 0
 
 
@@ -185,11 +222,13 @@ def main(argv: list[str]) -> int:
     if action == "saved":
         print(saved()["frontend"])
         return 0
+    if action == "start-impasto":
+        return max(subprocess.run(argv).returncode for argv in IMPASTO_UP)
     if action == "status":
         print(f"running: {running(core_environ()) or 'no core'}; saved for login: {saved()['frontend']}")
         return 0
     if action == "toggle":
-        action = "zaetherion" if running(core_environ()) == "dms" else "dms"
+        action = "dms" if running(core_environ()) == "zaetherion" else "zaetherion"
     if action not in FRONTENDS:
         print(__doc__.strip())
         return 2

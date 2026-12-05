@@ -62,6 +62,9 @@ CUES = {cue.name: cue for cue in (
     Cue("hold.confirm", "ui", False, "a hold-to-confirm completed (session card)"),
     Cue("hold.charge", "ui", False, "a hold-to-confirm is charging (session card); stops if released early"),
     Cue("osd.tick", "ui", False, "volume, mic or brightness changed (the island's OSD)"),
+    # The motion language (Z247): what moves sounds like it has weight.
+    Cue("motion.land", "ui", False, "something landed: a card, the alert, the desk (the motion language's impact)"),
+    Cue("motion.tick", "ui", False, "a clock digit rolled over"),
     Cue("power.plug", "ui", False, "the charger was plugged in"),
     Cue("power.unplug", "ui", False, "the charger was unplugged"),
     Cue("battery.low", "notice", True, "the battery crossed 20, 10 or 5 %"),
@@ -73,7 +76,7 @@ CUES = {cue.name: cue for cue in (
 VIEW_CUES = ("ui.click", "ui.key", "ui.switch", "ui.error", "orbit.out", "orbit.land", "orbit.hover",
              "foley.pin", "foley.relay", "foley.paper", "foley.ruler", "foley.splice",
              *(f"chord.{n}.{pan}" for n in range(10) for pan in "lcr"),
-             "hold.confirm", "hold.charge", "osd.tick", "power.plug", "power.unplug", "battery.low", "net.up", "net.down")
+             "hold.confirm", "hold.charge", "osd.tick", "motion.land", "motion.tick", "power.plug", "power.unplug", "battery.low", "net.up", "net.down")
 # Cues that run long enough for the view to cut short (`sfx.stop`): the core keeps the player of the last one.
 STOPPABLE = frozenset({"hold.charge"})
 # cmd.run, the alerts, the notification sounds and dnd.on/off are the core's own.
@@ -132,7 +135,9 @@ class Sfx:
         muted, volume = self.host.profile.sfx()
         if muted or volume <= 0:
             return False, "muted", 0.0
-        if self.host.profile.dnd():
+        # A session turns Do Not Disturb on, so its own cues (cue.session) must get through it, or a pomodoro's phase
+        # end is never heard in a session (3 Dec). Do Not Disturb with no session still quiets every cue.
+        if self.host.profile.dnd() and not (cue.session and self.session_active()):
             return False, "dnd", 0.0
         return True, None, volume
 

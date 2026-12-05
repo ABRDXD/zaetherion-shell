@@ -18,10 +18,7 @@ ColumnLayout {
     id: root
     required property PowerDomain power
     signal back()
-    // SystemService.powerProfiles: the daemon's names with Impasto's labels and glyphs.
-    readonly property var names: ({ "power-saver": ["󰌪", qsTr("Saver")], balanced: ["󰗑", qsTr("Balanced")],
-                                    performance: ["󰓅", qsTr("Performance")] })
-    function labelOf(id: string): string { return names[id]?.[1] ?? id; }
+    function labelOf(id: string): string { return qsTr(Detail.profiles[id]?.[1] ?? id); }
     spacing: Detail.gap
     DetailHeading { title: qsTr("Power"); detail: root.labelOf(root.power.profile); onBack: root.back() }
     DetailSection {
@@ -31,7 +28,7 @@ ColumnLayout {
             DetailChoice {
                 required property string modelData
                 objectName: "profile-" + modelData
-                text: (root.names[modelData]?.[0] ?? "") + "   " + root.labelOf(modelData)
+                text: (Detail.profiles[modelData]?.[0] ?? "") + "   " + root.labelOf(modelData)
                 chosen: root.power.profile === modelData
                 onPicked: root.power.setProfile(modelData)
             }

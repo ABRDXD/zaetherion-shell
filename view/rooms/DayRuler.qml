@@ -83,7 +83,7 @@ Item {
             HoverHandler { id: windowHover; margin: 3 }
             FText {
                 // A hover detail fades on the feedback beat instead of popping (quality-of-life pass).
-                Appear { id: windowLabelIn; shown: windowHover.hovered; enter: Motion.feedback; name: "hover.detail" }
+                Appear { id: windowLabelIn; shown: windowHover.hovered; enter: Motion.feedback; scope: root; name: "hover.detail" }
                 visible: windowLabelIn.present
                 opacity: windowLabelIn.value
                 x: 0
@@ -145,7 +145,7 @@ Item {
             HoverHandler { id: hover; margin: 4 }
             FText {
                 // A hover detail fades on the feedback beat instead of popping (quality-of-life pass).
-                Appear { id: frameLabelIn; shown: hover.hovered; enter: Motion.feedback; name: "hover.detail" }
+                Appear { id: frameLabelIn; shown: hover.hovered; enter: Motion.feedback; scope: root; name: "hover.detail" }
                 visible: frameLabelIn.present
                 opacity: frameLabelIn.value
                 x: 4

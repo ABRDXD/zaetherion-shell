@@ -34,7 +34,7 @@ ColumnLayout {
         title: qsTr("Volume")
         LevelRow {
             objectName: "soundLevel"
-            glyph: !root.output || root.output.muted ? "󰝟" : root.volume === 0 ? "󰕿" : root.volume < 50 ? "󰖀" : "󰕾"
+            glyph: Detail.volumeGlyph(root.output)
             name: root.output?.name ?? ""
             value: root.volume
             available: !!root.output

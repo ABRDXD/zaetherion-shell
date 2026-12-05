@@ -1365,7 +1365,11 @@ Item {
                     && field.flight.kind !== "frame" && field.ft >= (field.flight.b ?? 0)
                 readonly property bool wanted: !(root.orbitOpen || field.orbitFree) && (!field.flying || landing)
                     && Math.abs(standX - field.ribbonX) < 0.5
-                Appear { id: ribbonIn; shown: navigation.wanted; scope: root; name: "shell.ribbon" }
+                // Z247: it comes in from the edge it stands on, across its own width.
+                Appear {
+                    id: ribbonIn; shown: navigation.wanted; scope: root; name: "shell.ribbon"
+                    fromX: navigation.standX < field.width / 2 ? -1 : 1; fromY: 0; distance: navigation.width
+                }
                 function restand() { if (ribbonIn.value === 0) standX = field.ribbonX; }
                 // A tick later: while the panel is hidden the fade settles at once, and moving here in the same
                 // breath re-decided `wanted`, which settled the fade again (a binding loop on `value` and `wanted`).
@@ -1377,6 +1381,7 @@ Item {
                 width: field.ribbon
                 height: field.ch - 16
                 opacity: ribbonIn.value * Math.min(1, root.headerReveal)
+                transform: ribbonIn.shift
                 visible: opacity > 0
                 Column {
                     width: parent.width

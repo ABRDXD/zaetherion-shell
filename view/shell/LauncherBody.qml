@@ -16,6 +16,8 @@ Item {
     property color tint: Design.ink
     property real depth: 0
     property real eclipse: 0
+    // Its result left the set (Z247): it shrinks away instead of vanishing.
+    property bool leaving: false
     property bool outward: true   // on the right half: a comet's tail and a pulsar's beam lean away from the centre
     property real lit: 1          // a planet's crescent: full beside the star, none straight behind or in front
     signal chosen()
@@ -41,6 +43,23 @@ Item {
         easing.type: Motion.roles.arrival.easing   // D5 (A62): arrives without overshoot
     }
     Activity { name: "launcher.birth"; running: birth.running }
+    NumberAnimation {
+        id: death
+        target: root
+        property: "born"
+        to: 0
+        duration: Motion.verbDuration(root.core * 4, 0, true, Design.fluid)
+        easing.type: Motion.cutOut
+    }
+    Activity { name: "launcher.death"; running: death.running }
+    onLeavingChanged: {
+        if (!leaving) return;
+        birth.stop();
+        stagger.stop();
+        if (!Motion.live(root.parent)) { born = 0; return; }
+        death.from = born;
+        death.start();
+    }
     Timer {
         id: stagger
         interval: root.rank * Layout.birthStagger

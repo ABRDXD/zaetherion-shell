@@ -25,17 +25,32 @@ class HeadTrackTests(unittest.TestCase):
         self.assertEqual(headtrack.eye_of((0.9, -0.9), (0.0, 0.0)), (1.0, -1.0))
 
     def test_the_filter_holds_a_still_head_still(self):
-        f = headtrack.OneEuro()
-        values = [f(0.2 + (0.01 if i % 2 else -0.01), 1 / 25) for i in range(50)]
-        self.assertLess(max(values[25:]) - min(values[25:]), 0.008)
+        f = headtrack.DoubleExponential()
+        values = [f(0.2 + (0.01 if i % 2 else -0.01)) for i in range(50)]
+        self.assertLess(max(values[25:]) - min(values[25:]), 0.02)
 
-    def test_the_filter_follows_a_move(self):
-        f = headtrack.OneEuro()
+    def test_the_filter_follows_a_move_without_lagging_far(self):
+        f = headtrack.DoubleExponential()
         for _ in range(10):
-            f(0.0, 1 / 25)
-        for _ in range(12):
-            v = f(0.8, 1 / 25)
+            f(0.0)
+        for _ in range(8):
+            v = f(0.8)
         self.assertGreater(v, 0.7)
+
+    def test_a_single_far_jump_is_ignored_and_a_repeated_one_believed(self):
+        gate = headtrack.Gate()
+        self.assertTrue(gate((0.1, 0.0), (0.0, 0.0)))
+        self.assertFalse(gate((0.9, 0.0), (0.0, 0.0)))
+        self.assertTrue(gate((0.05, 0.0), (0.0, 0.0)))
+        self.assertFalse(gate((0.9, 0.0), (0.0, 0.0)))
+        self.assertFalse(gate((0.9, 0.0), (0.0, 0.0)))
+        self.assertTrue(gate((0.9, 0.0), (0.0, 0.0)))
+
+    def test_the_face_nearest_the_head_is_followed(self):
+        faces = [(20, 100, 80, 80), (200, 100, 30, 30)]
+        self.assertEqual(headtrack.nearest(faces, None, 320, 240), faces[0])
+        near = headtrack.face_position(faces[1], 320, 240)
+        self.assertEqual(headtrack.nearest(faces, near, 320, 240), faces[1])
 
     def test_switched_off_it_never_opens_the_camera(self):
         with tempfile.TemporaryDirectory() as tmp:

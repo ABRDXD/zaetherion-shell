@@ -45,3 +45,46 @@ var menuMax = 560;
 function menu(count) {
     return Math.min(menuMax, 2 * padding + menuHeader + 1 + 2 * menuRowGap + Math.max(0, count * (menuRow + menuRowGap) - menuRowGap));
 }
+// Theme.card*: a module's detail (ModuleCard) opened from the bar. The island's rim round it, its own padding,
+// a heading on a mark, then rows of one height, so a card's height is known from its count of rows.
+var cardInset = 4;
+var cardPadding = 16;
+var cardGap = 14;
+var cardRow = 22;
+var cardRowGap = 8;
+var cardLabel = 84;
+var cardWidth = 380;
+var cardFigure = 24;
+// Theme.cardHeight: a card with `rows` rows under its heading and `extra` pixels of anything taller.
+function cardHeight(rows, extra) {
+    var body = rows * cardRow + Math.max(0, rows - 1) * cardRowGap + (extra || 0);
+    return 2 * (cardInset + cardPadding) + mark + (body > 0 ? cardGap + body : 0);
+}
+// A track's time as m:ss (MediaPanel.clock).
+function clock(seconds) {
+    var whole = Math.max(0, Math.floor(seconds || 0));
+    var rest = whole % 60;
+    return Math.floor(whole / 60) + ":" + (rest < 10 ? "0" : "") + rest;
+}
+// The lyrics for the track playing now, else none (LyricsDomain answers for the track it last looked up).
+function lyricLines(lyrics) {
+    return lyrics && lyrics.status === "ok" && lyrics.trackKey === lyrics.currentKey ? lyrics.lines : [];
+}
+// The line being sung at `position` seconds: the last that has started, -1 before the first.
+function sungLine(lines, position) {
+    return lines.reduce(function (last, line, i) { return line.time <= position ? i : last; }, -1);
+}
+// AudioService.icon: an endpoint's glyph by its level, crossed out when muted or missing.
+function volumeGlyph(endpoint) {
+    if (!endpoint || endpoint.muted) return "󰝟";
+    var level = Math.round(endpoint.volume * 100);
+    return level === 0 ? "󰕿" : level < 50 ? "󰖀" : "󰕾";
+}
+// Clear: every kept notification dismissed through the host.
+function dismissAll(notifications) {
+    notifications.items.forEach(function (item) { notifications.dismiss(String(item.id)); });
+}
+// SystemService.powerProfiles: power-profiles-daemon's names with Impasto's glyphs and labels.
+var profiles = { "power-saver": ["󰌪", "Saver"], balanced: ["󰗑", "Balanced"], performance: ["󰓅", "Performance"] };
+// The notifications card's rows before its list scrolls.
+var cardListRows = 6;

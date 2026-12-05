@@ -16,6 +16,7 @@ import qs.view.shell
 import qs.view.lock
 import qs.view.ui
 import qs.view.widgets
+import qs.view.fluid.impasto.dock
 ShellRoot {
     id: root
     // The live view never reloads itself when files change (several agents edit and merge in this checkout; a reload
@@ -103,6 +104,16 @@ ShellRoot {
             root.showPanel(panel.currentPage || "home");
             Host.openSettings(section);
         })
+    }
+
+    // Impasto's dock on every screen, Fluid only (Z250); its launcher button opens the island's launcher.
+    Docks {
+        wanted: root.islandWanted
+        host: adapter
+        core: client
+        editing: desktop.sheets.length > 0
+        islandBottom: root.islandSettings.edge === "bottom" ? (root.islandScreen?.name ?? "") : ""
+        onLauncherRequested: root.island?.toggleLauncher()
     }
 
     LazyLoader {

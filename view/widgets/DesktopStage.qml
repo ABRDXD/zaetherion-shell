@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import qs.view.cues
 import qs.view.ui
 import qs.view.widgets.music
 import qs.view.widgets.notes
@@ -62,6 +63,8 @@ Item {
     property bool clockHidden: false
     // How far the desk's own arrival or leaving has come (DesktopWidgets: 0 gone … 1 here).
     property real presence: 1
+    // …and where it has travelled to (DesktopWidgets: the desk's Appear shift, Z247).
+    property Translate arrival: Translate {}
     // Hide / Show widgets fades through the appear part (P4.3; audit F1: a `visible:` flip).
     Appear { id: widgetsIn; shown: root.widgets?.shown !== false; scope: root; name: "desktop.widgets" }
     // The applied wallpaper (the core's `wallpaper.applied`), measured under the clock only while Offcut (Fluid)
@@ -86,6 +89,9 @@ Item {
         onPressed: event => root.menuRequested(Qt.point(event.x, event.y))
     }
 
+    // Carry's impact (Z247): the desk's widgets feel what lands or is pushed near them.
+    Felt { id: clockFelt; item: clockItem; fluid: Design.fluid; name: "desktop.clock.felt" }
+    Felt { id: musicFelt; item: musicLoader; fluid: Design.fluid; name: "desktop.music.felt" }
     DesktopClock {
         id: clockItem
         objectName: "desktopClock"
@@ -97,7 +103,7 @@ Item {
         // The login's hand-over (clockHidden) stays instant: the login draws the clock until then.
         visible: !root.clockHidden && widgetsIn.present && !root.impasto
         opacity: widgetsIn.value * root.presence
-        transform: widgetsIn.shift
+        transform: [widgetsIn.shift, root.arrival, clockFelt.shift]
         face: root.widgets?.face ?? ({})
         wallpaperTone: root.wallpaperTone
     }
@@ -115,6 +121,7 @@ Item {
         rotation: root.musicPose.angle
         visible: widgetsIn.present
         opacity: widgetsIn.value * root.presence
+        transform: [widgetsIn.shift, root.arrival, musicFelt.shift]
         // The Loader sizes its item to the pose, so the face (drawn at 684 × 285) is scaled inside a plain holder.
         sourceComponent: Item {
             readonly property alias music: music

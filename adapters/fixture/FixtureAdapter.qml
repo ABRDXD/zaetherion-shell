@@ -128,7 +128,7 @@ HostAdapter {
     power: PowerDomain {
         recordCalls: true
         available: true
-        battery: ({ available: true, level: 0.64, charging: false, pluggedIn: false })
+        battery: ({ available: true, level: 0.64, charging: false, pluggedIn: false, full: false, watts: 9.4, energy: 30.1, capacity: 47, health: 88, secondsLeft: 11700 })
         profile: "balanced"
         profiles: ["power-saver", "balanced", "performance"]
         brightness: ({ available: true, level: 0.5 })

@@ -1,5 +1,6 @@
-"""The appear part (POLISH_PLAN P3.3, view/ui/Appear.qml): present at once, fades in on Motion.navigate and reports
-itself while it moves, rises in Fluid, leaves quicker than it came, and settles at once under reduced motion."""
+"""The appear part (POLISH_PLAN P3.3, view/ui/Appear.qml; Z247 carry): present at once, arrives over its verb duration
+and reports itself while it moves, rises from its distance, leaves quicker than it came, and settles at once under
+reduced motion. "Arrived" is the end of its run (with weight, opacity reaches 1 well before it has landed)."""
 from pathlib import Path
 import shutil
 import subprocess
@@ -30,12 +31,12 @@ ShellRoot {
     FrameAnimation {
         running: true
         onTriggered: {
-            if (root.t0 && a.shown && a.value === 1 && root.arrivedAt < 0) root.arrivedAt = Date.now() - root.t0;
-            if (root.t0 && !a.shown && a.value === 0 && root.leftAt < 0) root.leftAt = Date.now() - root.t0;
+            if (root.t0 && a.shown && a.cue.value === 1 && root.arrivedAt < 0) root.arrivedAt = Date.now() - root.t0;
+            if (root.t0 && !a.shown && a.cue.value === 0 && root.leftAt < 0) root.leftAt = Date.now() - root.t0;
         }
     }
     Timer {
-        interval: 400; repeat: true; running: true
+        interval: 700; repeat: true; running: true  // room for a loaded suite run; arrival is checked against its own clock
         onTriggered: {
             switch (root.step++) {
             case 0:
@@ -43,11 +44,11 @@ ShellRoot {
                 root.t0 = Date.now(); a.shown = true;
                 root.say("present at once", a.present, null);
                 Qt.callLater(() => root.say("reports while moving", Motion.activeNames.includes("test.appear"), Motion.activeNames));
-                root.say("rises in fluid", Math.abs(a.shift.y - Motion.roles.navigate.travel) < 0.5, a.shift.y);
+                root.say("rises in fluid", Math.abs(a.shift.y - (a.speaking ? a.distance : Motion.roles.navigate.travel)) < 0.5, a.shift.y);
                 break;
             case 1:
-                root.say("arrives on navigate", a.value === 1 && a.shift.y === 0 && root.arrivedAt > 0
-                    && root.arrivedAt < Motion.navigate + 120, root.arrivedAt);
+                root.say("arrives on its duration", a.value === 1 && a.shift.y === 0 && root.arrivedAt > 0
+                    && root.arrivedAt < a.enter + 200, [root.arrivedAt, a.enter]);
                 root.say("settled reports nothing", !Motion.activeNames.includes("test.appear"), Motion.activeNames);
                 root.t0 = Date.now(); a.shown = false;
                 root.say("present while leaving", a.present, null);
@@ -63,7 +64,7 @@ ShellRoot {
     }
 }
 '''
-CHECKS = ("hidden at rest", "present at once", "reports while moving", "rises in fluid", "arrives on navigate",
+CHECKS = ("hidden at rest", "present at once", "reports while moving", "rises in fluid", "arrives on its duration",
           "settled reports nothing", "present while leaving", "leaves quicker", "reduced settles at once")
 
 

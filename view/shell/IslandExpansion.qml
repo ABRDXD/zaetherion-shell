@@ -243,7 +243,7 @@ Item {
                 radius: Design.fluid ? Design.roundSmall : 0
                 color: Design.hover
                 // A hover detail fades on the feedback beat instead of popping (quality-of-life pass).
-                Appear { id: actHoverIn; shown: act.hovered || act.activeFocus; enter: Motion.feedback; name: "hover.detail" }
+                Appear { id: actHoverIn; shown: act.hovered || act.activeFocus; enter: Motion.feedback; scope: act; name: "hover.detail" }
                 visible: actHoverIn.present
                 opacity: actHoverIn.value
             }
@@ -363,169 +363,181 @@ Item {
                     root.dismiss();
                 }
             }
-            Column {
-                id: column
-                width: parent.width
-                spacing: Design.baseline
+            // The card comes from the island's edge and asks for attention once it has arrived (Z247).
+            Arrive {
+                anchors.fill: parent
+                shown: true
+                entering: true
+                stressOnArrival: true
+                fromY: root.bottomEdge ? 1 : -1
+                distance: Design.baseline * 4
+                fluid: Design.fluid
+                name: "island.notice"
+                scope: card
+                Column {
+                    id: column
+                    width: parent.width
+                    spacing: Design.baseline
 
-                Item {
-                    width: parent.width
-                    height: appTag.height
-                    // The app's own name, inverted (Z144; SURFACES §1 "app tag").
-                    FTag {
-                        id: appTag
-                        width: Math.min(implicitWidth, parent.width - voiceLine.implicitWidth - 3 * Design.baseline)
-                        symbol: card.critical ? "priority_high" : "notifications"
-                        text: root.payload.appName || "NOTICE"
-                        role: card.critical ? "signal" : "ink"
-                    }
-                    FText {
-                        id: voiceLine
-                        anchors.right: parent.right
-                        anchors.verticalCenter: parent.verticalCenter
-                        technical: true
-                        color: card.critical ? Design.accent : Design.muted
-                        font.capitalization: root.systemVoice ? Font.AllUppercase : Font.MixedCase
-                        text: root.voice(card.critical ? "> INBOX · URGENT" : "> INBOX")
-                    }
-                }
-                Item {
-                    width: parent.width
-                    height: Math.max(copy.implicitHeight, illustration.visible ? illustration.height : 0)
-                    Column {
-                        id: copy
-                        anchors.left: parent.left
-                        anchors.right: illustration.visible ? illustration.left : parent.right
-                        anchors.rightMargin: illustration.visible ? 3 * Design.baseline : 0
-                        spacing: 2
-                        FText {
-                            width: parent.width
-                            font.pixelSize: Design.control
-                            text: root.payload.summary ?? ""
+                    Item {
+                        width: parent.width
+                        height: appTag.height
+                        // The app's own name, inverted (Z144; SURFACES §1 "app tag").
+                        FTag {
+                            id: appTag
+                            width: Math.min(implicitWidth, parent.width - voiceLine.implicitWidth - 3 * Design.baseline)
+                            symbol: card.critical ? "priority_high" : "notifications"
+                            text: root.payload.appName || "NOTICE"
+                            role: card.critical ? "signal" : "ink"
                         }
                         FText {
-                            width: parent.width
-                            visible: text !== ""
-                            wrapMode: Text.WordWrap
-                            maximumLineCount: 2
-                            color: Design.muted
-                            font.capitalization: Font.MixedCase
-                            text: root.payload.body ?? ""
-                        }
-                    }
-                    Image {
-                        id: illustration
-                        visible: source.toString() !== ""
-                        anchors.right: parent.right
-                        width: 40
-                        height: width
-                        source: root.payload.image ?? ""
-                        sourceSize.width: width
-                        sourceSize.height: height
-                        fillMode: Image.PreserveAspectFit
-                        asynchronous: true
-                        onStatusChanged: if (status === Image.Ready) root.pictureShown(String(root.payload.id), illustration)
-                    }
-                }
-                // The sheet's notched rule in Angular; a plain hairline in Fluid.
-                FRule {
-                    visible: actionRow.visible && !Design.fluid
-                    width: parent.width
-                    color: card.critical ? Design.accent : Design.line
-                }
-                Rectangle {
-                    visible: actionRow.visible && Design.fluid
-                    width: parent.width
-                    height: 1
-                    color: card.critical ? Design.accent : Design.line
-                }
-                Row {
-                    id: actionRow
-                    visible: card.actions.length > 0 || card.replies
-                    width: parent.width
-                    height: Design.minHit
-                    spacing: 2 * Design.baseline
-
-                    Repeater {
-                        model: card.actions.slice(0, 1)
-                        TagAction {
-                            required property var modelData
-                            label: modelData.label
-                            onClicked: root.notificationAction(String(root.payload.id), modelData.id, "")
-                        }
-                    }
-                    Repeater {
-                        model: card.actions.slice(1, 3)
-                        FButton {
-                            required property var modelData
-                            height: Design.minHit
-                            label: modelData.label
-                            onClicked: root.notificationAction(String(root.payload.id), modelData.id, "")
+                            id: voiceLine
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            technical: true
+                            color: card.critical ? Design.accent : Design.muted
+                            font.capitalization: root.systemVoice ? Font.AllUppercase : Font.MixedCase
+                            text: root.voice(card.critical ? "> INBOX · URGENT" : "> INBOX")
                         }
                     }
                     Item {
-                        visible: card.replies
-                        height: Design.minHit
-                        width: actionRow.width - x
-                        FField {
-                            id: reply
-                            anchors.fill: parent
-                            implicitHeight: Design.minHit
-                            rightPadding: send.width + 2 * Design.baseline
-                            font.pixelSize: Design.body
-                            placeholderText: root.systemVoice ? "REPLY…" : "Reply…"
-                            // The sheet's cut-corner field in Angular; a rounded one in Fluid.
-                            background: Item {
-                                FFrame {
-                                    anchors.fill: parent
-                                    visible: !Design.fluid
-                                    fillColor: Design.surface
-                                    lineColor: reply.activeFocus ? Design.accent : Design.line
-                                }
-                                Rectangle {
-                                    anchors.fill: parent
-                                    visible: Design.fluid
-                                    radius: height / 2
-                                    color: Design.surface
-                                    border.width: 1
-                                    border.color: reply.activeFocus ? Design.accent : Design.line
-                                }
+                        width: parent.width
+                        height: Math.max(copy.implicitHeight, illustration.visible ? illustration.height : 0)
+                        Column {
+                            id: copy
+                            anchors.left: parent.left
+                            anchors.right: illustration.visible ? illustration.left : parent.right
+                            anchors.rightMargin: illustration.visible ? 3 * Design.baseline : 0
+                            spacing: 2
+                            FText {
+                                width: parent.width
+                                font.pixelSize: Design.control
+                                text: root.payload.summary ?? ""
                             }
-                            text: root.replyDraft
-                            onTextEdited: root.replyEdited(text)
-                            onAccepted: send.submit()
-                            onActiveFocusChanged: root.replyFocused(activeFocus)
-                            Component.onCompleted: {
-                                // The field returns from a pre-emption with the caret where the owner left it.
-                                if (root.restoreReplyFocus)
-                                    Qt.callLater(() => { if (reply.visible) reply.forceActiveFocus(); });
+                            FText {
+                                width: parent.width
+                                visible: text !== ""
+                                wrapMode: Text.WordWrap
+                                maximumLineCount: 2
+                                color: Design.muted
+                                font.capitalization: Font.MixedCase
+                                text: root.payload.body ?? ""
                             }
                         }
-                        AbstractButton {
-                            id: send
+                        Image {
+                            id: illustration
+                            visible: source.toString() !== ""
                             anchors.right: parent.right
-                            anchors.verticalCenter: parent.verticalCenter
-                            height: parent.height
-                            width: sendLabel.implicitWidth + 4 * Design.baseline
-                            enabled: reply.text.trim() !== ""
-                            hoverEnabled: true
-                            focusPolicy: Qt.NoFocus
-                            Accessible.name: "Send reply"
-                            function submit(): void {
-                                if (!enabled) return;
-                                root.notificationAction(String(root.payload.id), String(root.payload.reply), reply.text);
-                                root.replyEdited("");
-                                root.dismiss();
+                            width: 40
+                            height: width
+                            source: root.payload.image ?? ""
+                            sourceSize.width: width
+                            sourceSize.height: height
+                            fillMode: Image.PreserveAspectFit
+                            asynchronous: true
+                            onStatusChanged: if (status === Image.Ready) root.pictureShown(String(root.payload.id), illustration)
+                        }
+                    }
+                    // The sheet's notched rule in Angular; a plain hairline in Fluid.
+                    FRule {
+                        visible: actionRow.visible && !Design.fluid
+                        width: parent.width
+                        color: card.critical ? Design.accent : Design.line
+                    }
+                    Rectangle {
+                        visible: actionRow.visible && Design.fluid
+                        width: parent.width
+                        height: 1
+                        color: card.critical ? Design.accent : Design.line
+                    }
+                    Row {
+                        id: actionRow
+                        visible: card.actions.length > 0 || card.replies
+                        width: parent.width
+                        height: Design.minHit
+                        spacing: 2 * Design.baseline
+
+                        Repeater {
+                            model: card.actions.slice(0, 1)
+                            TagAction {
+                                required property var modelData
+                                label: modelData.label
+                                onClicked: root.notificationAction(String(root.payload.id), modelData.id, "")
                             }
-                            onClicked: submit()
-                            contentItem: FText {
-                                id: sendLabel
-                                horizontalAlignment: Text.AlignHCenter
-                                verticalAlignment: Text.AlignVCenter
-                                technical: true
-                                text: "SEND"
-                                color: send.enabled && send.hovered ? Design.accent : send.enabled ? Design.ink : Design.faint
-                                opacity: send.enabled ? 1 : 0.6
+                        }
+                        Repeater {
+                            model: card.actions.slice(1, 3)
+                            FButton {
+                                required property var modelData
+                                height: Design.minHit
+                                label: modelData.label
+                                onClicked: root.notificationAction(String(root.payload.id), modelData.id, "")
+                            }
+                        }
+                        Item {
+                            visible: card.replies
+                            height: Design.minHit
+                            width: actionRow.width - x
+                            FField {
+                                id: reply
+                                anchors.fill: parent
+                                implicitHeight: Design.minHit
+                                rightPadding: send.width + 2 * Design.baseline
+                                font.pixelSize: Design.body
+                                placeholderText: root.systemVoice ? "REPLY…" : "Reply…"
+                                // The sheet's cut-corner field in Angular; a rounded one in Fluid.
+                                background: Item {
+                                    FFrame {
+                                        anchors.fill: parent
+                                        visible: !Design.fluid
+                                        fillColor: Design.surface
+                                        lineColor: reply.activeFocus ? Design.accent : Design.line
+                                    }
+                                    Rectangle {
+                                        anchors.fill: parent
+                                        visible: Design.fluid
+                                        radius: height / 2
+                                        color: Design.surface
+                                        border.width: 1
+                                        border.color: reply.activeFocus ? Design.accent : Design.line
+                                    }
+                                }
+                                text: root.replyDraft
+                                onTextEdited: root.replyEdited(text)
+                                onAccepted: send.submit()
+                                onActiveFocusChanged: root.replyFocused(activeFocus)
+                                Component.onCompleted: {
+                                    // The field returns from a pre-emption with the caret where the owner left it.
+                                    if (root.restoreReplyFocus)
+                                        Qt.callLater(() => { if (reply.visible) reply.forceActiveFocus(); });
+                                }
+                            }
+                            AbstractButton {
+                                id: send
+                                anchors.right: parent.right
+                                anchors.verticalCenter: parent.verticalCenter
+                                height: parent.height
+                                width: sendLabel.implicitWidth + 4 * Design.baseline
+                                enabled: reply.text.trim() !== ""
+                                hoverEnabled: true
+                                focusPolicy: Qt.NoFocus
+                                Accessible.name: "Send reply"
+                                function submit(): void {
+                                    if (!enabled) return;
+                                    root.notificationAction(String(root.payload.id), String(root.payload.reply), reply.text);
+                                    root.replyEdited("");
+                                    root.dismiss();
+                                }
+                                onClicked: submit()
+                                contentItem: FText {
+                                    id: sendLabel
+                                    horizontalAlignment: Text.AlignHCenter
+                                    verticalAlignment: Text.AlignVCenter
+                                    technical: true
+                                    text: "SEND"
+                                    color: send.enabled && send.hovered ? Design.accent : send.enabled ? Design.ink : Design.faint
+                                    opacity: send.enabled ? 1 : 0.6
+                                }
                             }
                         }
                     }
@@ -536,8 +548,8 @@ Item {
             Column {
                 id: stack
                 objectName: "noticeStack"
-                anchors.top: column.bottom
-                anchors.topMargin: root.waiting.length ? Design.baseline : 0
+                // Placed by height: `column` sits inside the card's Arrive (Z247), which an anchor can't reach.
+                y: column.height + (root.waiting.length ? Design.baseline : 0)
                 width: parent.width
                 height: root.waiting.length ? implicitHeight + Design.baseline : 0
                 spacing: Design.baseline / 2

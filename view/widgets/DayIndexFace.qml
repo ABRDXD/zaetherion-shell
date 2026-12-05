@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import qs.view.ui
+import qs.view.cues
 import "ClockWords.js" as Words
 
 // The Angular desktop clock: Astra's Day index (tools/widget-study/DayIndex.qml, owner's pick 23 Nov), drawn on a
@@ -65,7 +66,13 @@ Item {
             amount: clock.leftPull
             x: -24 * (1 - amount)
             Plate { fill: clock.paper; points: [42,50, 511,50, 491,144, 474,144, 463,196, 11,196] }
-            Day { objectName: "weekdayHead"; x: 56 - Math.max(0, clock.trackingOffset) * 2; y: 51; text: Words.weekdayHead(clock.now); color: clock.ink }
+            // Measured and read here; drawn by its Replace, so a new day carries in at midnight (Z247).
+            Day { id: weekdayHead; objectName: "weekdayHead"; x: 56 - Math.max(0, clock.trackingOffset) * 2; y: 51; text: Words.weekdayHead(clock.now); color: clock.ink; opacity: 0 }
+            Replace {
+                x: weekdayHead.x; y: weekdayHead.y; width: 440; height: weekdayHead.height
+                value: weekdayHead.text; axis: "y"; sense: 1; fluid: false; name: "clock.day"
+                delegate: Day { property var value; text: value ?? ""; color: clock.ink }
+            }
             // FART's index ribbon as the week (Monday to Sunday); the inverted tab is today, with the date.
             Row {
                 x: 40; y: 150
@@ -122,12 +129,19 @@ Item {
             Plate { fill: clock.ink; points: [43,16, 222,16, 216,44, 275,44, 253,147, 15,147] }
             Day { x: 34; y: 51; text: "DAY"; color: clock.paper }
             Text {
+                id: timeLabel
                 objectName: "timeLabel"
                 x: 61; y: 17
                 text: Words.timeLabel(clock.now, clock.face.hours === 12 ? 12 : 24)
                 font.family: clock.detailFamily
                 font.pixelSize: clock.timeSize
                 color: clock.paper
+                opacity: 0   // measured and read here; drawn by its figures, which replace each minute (Z247)
+            }
+            Figures {
+                anchors.right: timeLabel.right; y: timeLabel.y
+                text: timeLabel.text; fluid: false; name: "clock.minute"
+                delegate: Text { property var value; text: value ?? ""; font: timeLabel.font; color: clock.paper }
             }
         }
         // The Æ stamp on the shoulder, where the login's wedge settles (tools/login-clock-study, 59c34af).

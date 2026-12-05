@@ -22,15 +22,26 @@ Item {
             flash.fire();
         }
     }
+    // The motion language (Z247, carry): the card drops over its own height, lands with weight and jolts the desk.
+    readonly property bool carrying: Motion.language === "carry"
+    readonly property real landed: !carrying ? drop.value
+        : drop.on ? Motion.ease(Design.fluid, false, drop.value, Motion.weight) : 1 - Motion.ease(Design.fluid, true, 1 - drop.value, false)
     Cue {
         id: drop
         on: !!root.event
         scope: root
         name: "fart.alert"
-        // Fluid through its timing rule (P3.2); Angular keeps the room entrance's beat until its own pick.
-        enter: Design.fluid ? Motion.flowDuration(well.height, 0, false, "notice") : Motion.navigate
-        exit: Design.fluid ? Motion.flowDuration(well.height, 0, true, "notice") : Motion.feedback
-        onSettled: if (!on) root.shown = null
+        // Fluid through its timing rule (P3.2); Angular kept the room entrance's beat until the language (Z247).
+        enter: root.carrying ? Motion.verbDuration(well.height, 0, false, Design.fluid)
+             : Design.fluid ? Motion.flowDuration(well.height, 0, false, "notice") : Motion.navigate
+        exit: root.carrying ? Motion.verbDuration(well.height, 0, true, Design.fluid)
+            : Design.fluid ? Motion.flowDuration(well.height, 0, true, "notice") : Motion.feedback
+        easing: root.carrying ? Motion.linear : Motion.standard
+        exitEasing: root.carrying ? Motion.linear : Motion.standard
+        onSettled: {
+            if (!on) root.shown = null;
+            else if (root.carrying) Motion.strike(card, Motion.mass(card), 0, 1);
+        }
     }
     CriticalFlash {
         id: flash
@@ -59,7 +70,7 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             width: face.item?.implicitWidth ?? 0
             height: face.item?.implicitHeight ?? 0
-            y: (drop.value - 1) * (height + 16)
+            y: (root.landed - 1) * (height + 16)
             IslandFrame {
                 anchors.fill: parent
                 fill: Design.islandFill

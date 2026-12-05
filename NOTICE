@@ -166,8 +166,10 @@ ZÆTHERION, <date>: <what changed>" line (GPL-3.0 section 5a).
   docs/design/lock-deck), not Impasto's LockMedia. The covers in the fixture
   (tools/fluid-impasto/lock-cover.png, deck-cover.png from docs/design/lock-deck/sun.svg)
   are original synthetic artwork.
-- view/fluid/impasto/dock/ adapts dock/Dock, DockItem and DockMenu. The review
-  capture resolves its application icons from the installed Papirus theme.
+- view/fluid/impasto/dock/ adapts dock/Dock, DockItem and DockMenu; Shelf.js
+  adapts services/DockService.qml and Dock.qml's arithmetic (Z250). DockWindow
+  and Docks are ZÆTHERION's own. The review captures resolve their application
+  icons from the installed Papirus theme.
 - view/cues/Motion.qml impasto* timings and view/fluid/FluidTokens.qml sizes:
   values from theme/Theme.qml.
 - tools/fluid-impasto/upstream.py renders the unmodified upstream files from a
@@ -278,3 +280,7 @@ from tools/password-lock-study/Sky.qml.
 Desktop sky widget study (tools/sky-widget-study): the sunrise terrain, solar print, faceted ridge and reflected water study are original procedural artwork. Offscreen references use the existing password-lock sky fixture as their desktop backdrop.
 
 Desktop notes widget (view/widgets/notes, extracted from tools/notes-widget-study): original procedural stationery, binding and paper-fold artwork. The desktop backdrop is the existing password-lock sky fixture.
+
+YuNet face detector (core/models/face_detection_yunet_2023mar.onnx), from OpenCV Zoo
+(https://huggingface.co/opencv/face_detection_yunet), Copyright (c) 2020 Shiqi Yu, MIT License
+(licenses/YuNet-MIT.txt). Used unmodified by core/headtrack.py.

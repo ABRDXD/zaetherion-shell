@@ -1,4 +1,5 @@
 import QtQuick
+import qs.view.cues
 import Quickshell
 import qs.view.contract
 import qs.view.ui
@@ -242,15 +243,31 @@ Item {
                 sourceSize.height: Design.statusIcon
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
+                opacity: 0   // loads and reports; drawn by the replace below, so a new track's cover arrives (Z247)
+            }
+            Replace {
+                anchors.fill: parent
+                value: cover.status === Image.Ready ? cover.source : ""
+                axis: "x"; fluid: Design.fluid; name: "island.cover"; scope: root
+                delegate: Image { property var value; source: value ?? ""; fillMode: Image.PreserveAspectCrop
+                    sourceSize.width: Design.statusIcon; sourceSize.height: Design.statusIcon }
             }
         }
         FText {
+            id: restTitle
             anchors.left: art.right
             anchors.leftMargin: Design.baseline
             anchors.right: parent.right
             y: root.visualising && !root.compact ? 0 : (parent.height - height) / 2
             technical: true
             text: root.player?.title ?? ""
+            opacity: 0   // measured here; drawn by the replace below (Z247)
+        }
+        Replace {
+            x: restTitle.x; y: restTitle.y; width: restTitle.width; height: restTitle.height
+            value: restTitle.text
+            axis: "x"; fluid: Design.fluid; name: "island.title"; order: 1; scope: root
+            delegate: FText { property var value; width: parent?.width ?? 0; technical: true; text: value ?? "" }
         }
         Loader {
             anchors.left: art.right
@@ -292,6 +309,14 @@ Item {
                 sourceSize.height: Design.statusIcon
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
+                opacity: 0   // loads and reports; drawn by the replace below (Z247)
+            }
+            Replace {
+                anchors.fill: parent
+                value: mediaCover.status === Image.Ready ? mediaCover.source : ""
+                axis: "x"; fluid: Design.fluid; name: "island.cover"; scope: root
+                delegate: Image { property var value; source: value ?? ""; fillMode: Image.PreserveAspectCrop
+                    sourceSize.width: Design.statusIcon; sourceSize.height: Design.statusIcon }
             }
         }
         Loader {
@@ -302,10 +327,18 @@ Item {
             sourceComponent: LineWaveform { levels: root.host.media.spectrum }
         }
         FText {
+            id: mediaTitle
             anchors.verticalCenter: parent.verticalCenter
             width: Math.min(implicitWidth, 240)
             font.capitalization: Font.MixedCase
             text: root.player?.title ?? ""
+            color: Qt.alpha(Design.ink, 0)   // measured here; drawn by the replace inside it (Z247)
+            Replace {
+                width: parent.width; height: parent.height
+                value: mediaTitle.text
+                axis: "x"; fluid: Design.fluid; name: "island.title"; order: 1; scope: root
+                delegate: FText { property var value; width: parent?.width ?? 0; font.capitalization: Font.MixedCase; text: value ?? "" }
+            }
         }
     }
 

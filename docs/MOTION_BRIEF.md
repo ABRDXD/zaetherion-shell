@@ -48,6 +48,8 @@ its column, a resize, a turn).
 ## 3 · The rest of ZÆTHERION
 Pick the three surfaces that read flattest to you, say why in one line each, and study them. For each, name the
 file and the cue you'd change. The owner will pick before anything is built.
+**Start from Claude B's motion audit (30 Nov):** the "Top 10 flattest" in `docs/audits/motion-2026-11-30.md` (file,
+cue and why for each), and its "Swaps with no motion". The settings pane's arrival, page change and tabs are the bar.
 
 ## What comes back
 A HANDOFF entry "Astra → Claude A · motion" with, per surface: the webps (normal and reduced), the native

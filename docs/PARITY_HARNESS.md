@@ -60,6 +60,7 @@ fartd-cpp has to honour these, exactly as `core/fartd.py` does, or the harness c
 ## The view over the socket (Claude A, 27 Nov)
 On a stand-in Quickshell (`tests/parity/fakebin/qs`). Written to give the port's stage 2a a target; kept as tests.
 - `satellite_spawn_frontend_zaetherion`: a countdown's DONE spawns the view once, closed (no command): the control.
+- `satellite_spawn_frontend_impasto` (Z249): the same under `FART_FRONTEND=impasto`.
 - `satellite_spawn_frontend_dms` (Z240): under `FART_FRONTEND=dms` the same DONE spawns nothing and `view.state`
   stays `absent`.
 - `view_command_via_key` (Z233): `view.open` from the CLI sends no `via`; `go media` typed in the view sends

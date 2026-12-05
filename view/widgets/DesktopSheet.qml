@@ -5,7 +5,8 @@ import qs.view.ui
 // Over one screen while the desktop menu or the widget editor is open (Z86). The menu sits at the right-click,
 // kept inside the screen; a click outside it or Escape dismisses it. Edit widgets opens the placement the form
 // was picked with (Angular: Chase, Fluid: Margin); Wallpaper, Theme and Settings open FART's Settings there.
-// Switch to DMS hands the desktop to DMS's own frontend (tools/frontend, Z240: the owner's fallback).
+// Switch to DMS and Switch to Impasto hand the desktop to that shell's own frontend (tools/frontend, Z240, Z249: the
+// owner's fallbacks).
 FocusScope {
     id: root
     property string mode: "menu"  // "menu" or "edit"
@@ -20,7 +21,8 @@ FocusScope {
     signal openSettings(string section)
     signal placed(string widget, var pose)
     signal showWidgets(bool on)
-    signal switchFrontend()
+    signal switchFrontend(string target)
+    readonly property var frontends: ({ "Switch to DMS": "dms", "Switch to Impasto": "impasto" })
     readonly property bool shown: widgets?.shown !== false
     readonly property string toggleLabel: shown ? "Hide widgets" : "Show widgets"
     readonly property Item menu: menuLoader.item
@@ -34,8 +36,8 @@ FocusScope {
             mode = "edit";
             return;
         }
-        if (label === "Switch to DMS") {
-            root.switchFrontend();
+        if (label in root.frontends) {
+            root.switchFrontend(root.frontends[label]);
             root.dismissed();
             return;
         }
@@ -75,7 +77,8 @@ FocusScope {
             objectName: "desktopMenu"
             fluid: root.fluid
             fontFamily: root.look.sans
-            labels: ["Edit widgets", "Wallpaper", "Theme", "Settings", root.toggleLabel, "Switch to DMS"]
+            unfold: root.presence
+            labels: ["Edit widgets", "Wallpaper", "Theme", "Settings", root.toggleLabel, "Switch to DMS", "Switch to Impasto"]
             onDismissed: root.dismissed()
             onChosen: label => root.choose(label)
         }

@@ -105,12 +105,13 @@ Scope {
                 spaces.workspaces = [{ id: "1", monitor: harness.mon, active: true, windowCount: 1 }];
                 desktop.arrival = Quickshell.screens[0];
                 break;
-            case 11:
+            case 11: break;  // the clock leaves over Motion.settle (180 ms, Z232): look after it, not 20 ms past it
+            case 12:
                 harness.say("occupiedPlays", [!!harness.seq(), desktop.stages.length]);
                 harness.seq().skip();
                 break;
-            case 12: break;
-            case 13:
+            case 13: break;
+            case 14:
                 harness.say("occupiedLanded", [desktop.arrival, desktop.stages.length]);
                 harness.say("done", true);
                 Qt.quit();

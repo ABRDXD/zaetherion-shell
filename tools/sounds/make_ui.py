@@ -226,6 +226,11 @@ def sounds() -> dict[str, tuple[np.ndarray, float, float]]:
     return {
         # UI: under 80 ms, felt rather than heard.
         "osd-tick": (blip(note(19), 0.03, 0.005, 5, 0.2), 10 ** (-20 / 20), 0.0),
+        # The motion language (Z247, owner: "sound with the motion"): something lands (a low, soft thud of a felt
+        # mallet over a sub, the weight of a card set down), and a clock digit rolls (a dry mechanical tick).
+        "motion-land": (space(seq([(0, thump(note(-19), 0.16, 0.045)), (0.004, 0.45 * felt(note(-7), 0.12, 0.03))], 0.2), 0.12),
+                        10 ** (-19 / 20), 0.0),
+        "motion-tick": (tick(note(26), 0.025, 0.004, 81, noise=0.5), 10 ** (-24 / 20), 0.0),
         # Hold to confirm (session card, 1 s): a servo rising for the hold, then a lock-in.
         "hold-charge": (seq([(0, servo(300, 2400, 1.0, 0.9, 11, q=8) * np.linspace(0.3, 1, int(RATE)))], 1.0)
                         + 0.25 * sweep(note(-12), note(0), 1.0, 0.9), 10 ** (-17 / 20), 0.5),

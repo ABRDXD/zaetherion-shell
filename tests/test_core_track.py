@@ -124,7 +124,7 @@ class Spawn(unittest.IsolatedAsyncioTestCase):
 
     async def test_no_satellite_while_dms_frontend_runs(self):
         # Z240, 26 Nov: in DMS mode a track satellite woke our view over DMS's bar (and, through it, Serpantinum).
-        self.core.frontend_dms = True
+        self.core.foreign_frontend = "DMS"
         with self.assertLogs("fart.core", "INFO") as heard:
             await self.play()
         self.assertEqual(self.spawns, 0)

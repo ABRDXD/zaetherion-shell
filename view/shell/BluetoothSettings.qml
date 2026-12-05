@@ -193,7 +193,7 @@ ColumnLayout {
             }
             SettingsText {
                 // An empty list's message comes and goes through the appear part (it popped as lists emptied and filled).
-                Appear { id: devicesEmptyIn; shown: root.bluetooth.devices.length === 0; name: "empty.state" }
+                Appear { id: devicesEmptyIn; shown: root.bluetooth.devices.length === 0; scope: root; name: "empty.state" }
                 visible: devicesEmptyIn.present
                 opacity: devicesEmptyIn.value
                 width: parent.width
@@ -267,7 +267,7 @@ ColumnLayout {
             }
             SettingsText {
                 // An empty list's message comes and goes through the appear part (it popped as lists emptied and filled).
-                Appear { id: nearbyEmptyIn; shown: !root.scanning || root.bluetooth.nearby.length === 0; name: "empty.state" }
+                Appear { id: nearbyEmptyIn; shown: !root.scanning || root.bluetooth.nearby.length === 0; scope: root; name: "empty.state" }
                 visible: nearbyEmptyIn.present
                 opacity: nearbyEmptyIn.value
                 width: parent.width

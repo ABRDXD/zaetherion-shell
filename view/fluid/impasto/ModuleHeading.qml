@@ -21,11 +21,13 @@ RowLayout {
     property string detail: ""
     // The page's own controls (rescan, the switch) after the title.
     default property alias trailing: tail.data
+    // No back arrow when opened from the band, where there is nothing to go back to (NetworkDetail.backable).
+    property bool backable: true
     signal back()
     Layout.fillWidth: true
     Layout.preferredHeight: Detail.mark
     spacing: 12 // scale: upstream ModuleCard heading gap
-    TransportKey { objectName: "detailBack"; label: qsTr("Back"); text: "󰅁"; font.pixelSize: 14; onClicked: root.back() } // scale: upstream back glyph
+    TransportKey { objectName: "detailBack"; visible: root.backable; label: qsTr("Back"); text: "󰅁"; font.pixelSize: 14; onClicked: root.back() } // scale: upstream back glyph
     RingIndicator {
         Layout.preferredWidth: Detail.mark; Layout.preferredHeight: Detail.mark
         thickness: 3 // scale: upstream RingIndicator

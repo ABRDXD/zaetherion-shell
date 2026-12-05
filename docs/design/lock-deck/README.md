@@ -103,3 +103,86 @@ All sizes are at 1920×1080. Scale with the screen, as the lock does now (`unit`
   - `lock.media("previous" | "next" | "toggle")`.
 - **ZÆTHERION has no Japanese title.** In the vertical column and the obi, use `track.title` as it is. Latin
   titles set vertically are fine.
+
+---
+
+# No music playing: "a Japanese editorial poster that happens to be interactive" (owner, 3 Dec)
+
+- **Reference:** `no-music.dc.html`, the canvas board "No music", which you can click through. `wall.svg` is
+  placeholder wallpaper.
+- **The owner's ask:** the poster at rest, and "SOME EPIC ANIMATION TRANSITION" into the password screen.
+- **Status:** first design, waiting for the owner's verdict. Build it only after they approve it.
+
+## At rest
+
+The same family as the music screen: monochrome, grain, crop marks, and frost behind the type only.
+
+- **The ground is the wallpaper**, blurred only 10 px and dimmed to 0.85, with a 0.28 black scrim.
+- **Hours, as on the music screen, filled with the sharp wallpaper:** the same image, in the same place, as the
+  ground, so the glyphs are a clear window in the softened picture. They're brightened 1.7 so they read.
+- **Minutes, the 14 px date caption and the seconds line:** as on the music screen.
+- **The headline: today's micro-season (七十二候).**
+  - It comes from `view/fluid/Seasons.js` (`Seasons.at(month, day)`: kanji, reading, term, meaning), tested in
+    `tests/test_fluid_seasons.py`.
+  - It's set top to bottom at the right, 72 from the top and 96 from the right edge:
+    - the kanji in Shippori Mincho 800, 168 px;
+    - beside it, the reading at 22 px;
+    - then the term (e.g. 小雪　末候) at 16 px.
+  - **Click it** and its English meaning fades in at the bottom right (22 px, 360 wide, right aligned), with the
+    dates and "One of the 72 seasons of the old calendar" under it in 14 px. Click again to hide it.
+- **Small print at the foot:** "Click to wake. Click the season for its meaning" on the left, "Battery 82%" on
+  the right.
+
+## The wake transition (forward on a key or click; Escape plays it backwards)
+
+One curve for everything: `cubic-bezier(.76, 0, .18, 1)`, a hard start and a long settle. Times are from the key
+press. Resting runs the same steps in reverse, with the delays dropped, so it closes fast.
+
+| From | Over | What happens |
+|---|---|---|
+| 0 | 1.1 s | The ground blurs from 10 to 30 px, dims from 0.85 to 0.55 and scales to 1.06. The scrim goes from 0.28 to 0.45. |
+| 0 | 1.0 s | The hours shrink to 0.34 into the top-left corner (origin 40,40; nudged 28,6). |
+| 0.06 s | 1.0 s | The minutes scale to 0.5 and slide beside the hours on the same baseline (−512, −322). |
+| 0.04 s | 0.9 s | The season column slides 70% to the right and fades. The date caption and battery fade out. |
+| 0.25 s | 1.3 s | A giant outlined **鍵** (key) is brushed in from the top: Mincho 800 at 980 px, a 1.5 px stroke at 0.42 white, no fill, at the right; the reveal goes from fully clipped at the bottom to open. |
+| 0.30 s | 0.8 s | A 1 px rule at y 640 draws from the left margin to the right one (scaleX 0 → 1). |
+| 0.62 s | 0.7 s | The password strip rises out of the rule, revealed from the top: 760×84 at (120, 656), #050505 with a hairline. |
+| 0.70 s | 0.6 s | Above it, the user's name (26 px) and 合言葉を ("the password", 16 px Mincho) rise 16 px into place. |
+| 0.85 s | 0.6 s | The power deck rises 24 px into place at the bottom right. |
+
+## Awake
+
+- **Each typed character is a 22 px white square,** popping in with a slight overshoot. No round dots.
+- **The unlock key** is a deck piano key printed 解錠 with a square arrow.
+- **Wrong password:** the strip shakes −14, +12, −8, +4, 0 over 0.42 s, the field clears, and "That wasn't it. Try
+  again" shows under the strip.
+- **Power:** two joined keys, 再起動 (Restart) and 電源 (Shut down). The first press latches the key down, lights
+  its lamp and reads "Press again". The second press within `Session.ARM_MS` runs it.
+- **Unlock:** the whole sheet scales to 1.12 and fades to black over 0.8 s, from (30%, 40%), then the session
+  opens.
+- **Reduced motion:** every step lasts 0.01 s with no delays, and there's no shake.
+
+## QML notes
+
+- Run every step as a Tween with this curve: a `Motion` easing curve, so add one if Motion has none like it.
+- Use `clip` plus an animated height for the brushed 鍵 and the strip.
+- Use `MultiEffect` for the ground blur and for the hours window.
+
+---
+
+# Music playing, awake (Claude A, 4 Dec): the password over the deck
+
+- **Reference:** `music-awake.dc.html`, the canvas board "Music: click to wake". It's the approved music board with
+  the no-music board's wake added. **Waiting for the owner's verdict, with the no-music design.**
+- **Why:** Astra's round password pill and power chips landed on the deck (the pill over the tuning scale, the chips
+  over the sleeve), and the owner wants no round objects.
+- **Above the deck rule, the wake is the no-music one** (same curve, times and table above):
+  - the hours to the corner, the minutes beside them;
+  - the title column slides right and fades; the date caption and seconds line fade;
+  - 鍵 brushed in, the rule at y 640, the strip, the name and 合言葉を, the notice;
+  - the ground blurs 10 → 30 px, dims .78 → .5 and scales 1.06; the scrim rises by 0.17 (at most 0.75).
+- **The lyric steps down 60 px and fades** over 0.7 s, out of the strip's way.
+- **The deck doesn't move.** Its keys still work while awake, so you can change songs while typing.
+- **鍵 fades out over its bottom 30%** (it is masked off by y 920), so it never crosses the deck rule with a hard edge.
+- **Power:** the two joined keys (再起動 / 電源) stand on the deck rule at the right, at y 846 (66 tall, 24 above
+  the rule), rising 24 px into place at 0.85 s.

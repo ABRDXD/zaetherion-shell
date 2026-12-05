@@ -22,7 +22,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 STILLS = ("clock", "playing", "paused", "launcher")
 MOTIONS = ("motion", "reduced")
-OURS_ONLY = ("lock", "lock-deck", "dock", "notification", "osd", "controls", "arrange", "inspect", "session", "traymenu", "clipboard", "sound", "power", "wifi", "bluetooth")  # upstream.py can't drive these services
+OURS_ONLY = ("lock", "lock-deck", "dock", "dockhover", "dockmenu", "dockdrag", "dockhidden", "notification", "osd", "controls", "arrange", "inspect", "session", "traymenu", "clipboard", "sound", "power", "wifi", "bluetooth")  # upstream.py can't drive these services
 # Close views of the owner's screenshot: the island, both widget columns and the floor spectrum.
 CLOSE = {"island": (640, 0, 1280, 46), "left": (30, 320, 460, 1050), "right": (1460, 70, 1890, 720),
          "bands": (1020, 930, 1900, 1060)}
@@ -130,7 +130,7 @@ def main():
             for mode in OURS_ONLY:
                 render(size, mode, work / size / mode, None)
                 ours = Image.open(work / size / mode / f"{mode}.png").convert("RGB")
-                if mode in ("lock", "lock-deck", "dock"):
+                if mode in ("lock", "lock-deck") or mode.startswith("dock"):  # whole screens: the lock, or the dock at the bottom, under nothing upstream draws
                     ours.save(args.output / f"{size}-{mode}.png", optimize=True)
                     continue
                 centre = ours.size[0] // 2

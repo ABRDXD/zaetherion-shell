@@ -27,6 +27,7 @@ TrayDomain {
     function menu(id: string): void { menuItemId = id; }
     function activate(id: string): void { raw.find(i => i.id === id)?.activate(); }
     function secondary(id: string): void { raw.find(i => i.id === id)?.secondaryActivate(); }
+    function scroll(id: string, steps: real): void { raw.find(i => i.id === id)?.scroll(steps, false); }
     function triggerMenuItem(id: string, entryId: string): void {
         if (id !== menuItemId || !menuNode.item) return;
         menuNode.item.triggerAt(entryId);

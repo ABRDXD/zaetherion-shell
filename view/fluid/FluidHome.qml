@@ -96,7 +96,7 @@ GridLayout {
                 Layout.fillWidth: true
                 Layout.preferredHeight: FluidTokens.controlHeight
                 // An empty list's message comes and goes through the appear part (it popped as lists emptied and filled).
-                Appear { id: upcomingEmptyIn; shown: root.session.upcoming.length === 0; name: "empty.state" }
+                Appear { id: upcomingEmptyIn; shown: root.session.upcoming.length === 0; scope: root; name: "empty.state" }
                 visible: upcomingEmptyIn.present
                 opacity: upcomingEmptyIn.value
                 text: root.session.tasksAvailable ? "Nothing waiting. Space for what comes next." : "Tasks will return when the core reconnects."

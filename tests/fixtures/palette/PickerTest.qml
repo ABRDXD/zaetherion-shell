@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Window
 import Quickshell
 import qs.core.client
+import qs.view.cues
 import qs.view.ui
 import qs.view.shell
 
@@ -64,6 +65,7 @@ ShellRoot {
                 // The test saved ATGCL on in preferences.json: the view loads it, then turns it off for what follows.
                 root.check(ViewState.loaded && ViewState.generatedColours && Design.generated, "ATGCL loads from the view's preferences");
                 ViewState.generatedColours = false;
+                Motion.reduced = true;  // which palette lands, not how it blends in (Z247: tools/cuetest/SurfacesTest.qml)
                 picker.active = true; break;
             case 1:
                 root.check(Design.accent.toString() === "#ffffff", "initial stored palette");

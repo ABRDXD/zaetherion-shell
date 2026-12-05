@@ -66,7 +66,7 @@ class IslandFrameTests(unittest.TestCase):
     def test_notice_stack_fan_and_flick(self):
         """After Sonner: waiting notices as card edges, fanned on hover; a flick sends a card off, a nudge springs back."""
         self.run_fixture("StackTest.qml", ("two wait behind the shown notice", "card edges say +2 waiting",
-            "hover fans out who is waiting", "the count gives way to the list", "a hard flick sends it off",
+            "the edges sit under the card", "hover fans out who is waiting", "the count gives way to the list", "a hard flick sends it off",
             "the Inbox keeps a flicked notice", "a small flick springs back", "one left waiting"))
 
     def test_fluid_island_springs_without_a_snap(self):

@@ -1,6 +1,7 @@
 // Menu stack adapted from Dux Shell's TrayMenuContent.qml (MIT).
 // Copyright (c) 2025 Avenge Media LLC. See licenses/DUX-SHELL-MIT.
 import QtQuick
+import qs.view.cues
 import qs.view.ui
 
 FocusScope {
@@ -14,10 +15,13 @@ FocusScope {
     property real maximumHeight: 340
     implicitWidth: 248
     implicitHeight: Math.min(maximumHeight, Math.max(Design.minHit, rows.contentHeight))
+    clip: true
     readonly property var topMenu: topEntry()
     readonly property var model: topMenu?.children ?? entries
 
     property var entryStack: []
+    // Z247: a submenu carries in from the side it opens to; going back, the parent comes in from the other side.
+    Glide { id: depth; target: root.entryStack.length; pixels: root.width; fluid: Design.fluid; name: "tray.depth"; scope: root }
     function topEntry() {
         return entryStack.length ? entryStack[entryStack.length - 1] : null;
     }
@@ -53,7 +57,9 @@ FocusScope {
     }
     ListView {
         id: rows
-        anchors.fill: parent
+        width: parent.width
+        height: parent.height
+        x: (depth.target - depth.value) * root.width
         model: root.model
         focus: true
         clip: true

@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import qs.view.cues
 import qs.view.ui
 
 FocusScope {
@@ -19,6 +20,11 @@ FocusScope {
     readonly property int labelSize: look.menuLabelSize
     readonly property color paper: look.menuPaper
     property int current: 0
+    // How far the sheet has come in (0…1, DesktopSheet's presence). With carry's follow-through (Z247) the rows
+    // unfold after it from the top, each a step behind the one above; at 1 every row is at rest.
+    property real unfold: 1
+    readonly property bool following: Motion.language === "carry" && Motion.follow
+    readonly property real lag: 0.15  // scale: each row's delay as a share of the sheet's arrival, open for Astra
     // Angular's amber band and Fluid's lilac highlight follow the theme's accent (owner, 24 Nov).
     property color accent: Design.accent
     readonly property color onAccent: look.readable(accent)
@@ -85,7 +91,11 @@ FocusScope {
             required property string modelData
             required property int index
             readonly property bool selected: menu.current === index
+            readonly property real arrived: !menu.following ? 1
+                : Math.max(0, Math.min(1, menu.unfold * (1 + menu.lag * menu.last) - menu.lag * index))
             y: menu.inset + index * menu.rowHeight
+            opacity: arrived
+            transform: Translate { y: (row.arrived - 1) * menu.rowHeight / 2 }
             width: menu.width
             height: menu.rowHeight
             objectName: "desktopAction" + index

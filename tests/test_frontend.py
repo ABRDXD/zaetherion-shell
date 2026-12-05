@@ -1,4 +1,5 @@
-"""tools/frontend (Z240): the switch between ZÆTHERION's frontend and DMS's own, planned without running anything.
+"""tools/frontend (Z240, Z249): the switch between ZÆTHERION's frontend, DMS's own and Impasto's own, planned without
+running anything.
 
 The plan is pure, so every case is checked here: which settings the core restarts with, the lock's order (DMS's own
 lock before the restart; ours after it), refusals, and the saved choice that tools/session-start reads at login.
@@ -23,6 +24,8 @@ QUIET = Path("/state/zaetherion/dms-quiet")
 OURS_ENV = {"FART_RESIDENT_VIEW": "1", "FART_RESIDENT_DIR": str(QUIET), "FART_NOTIFICATION_SERVER": "1",
             "FART_VIEW_ENTRY": str(ROOT / "shell-dms.qml"), "FART_HOST": "serpantinum", "FART_SUPERVISE": "dms"}
 DMS_ENV = {"FART_HOST": "serpantinum", "FART_SUPERVISE": "dms"}
+IMPASTO_ENV = {"FART_HOST": "serpantinum", "FART_SUPERVISE": "none", "FART_FRONTEND": "impasto",
+               "FART_VIEW_ENTRY": str(ROOT / "shell-dms.qml")}
 NOTHING = {"frontend": "zaetherion", "lock": ""}
 
 
@@ -36,7 +39,7 @@ class Plan(unittest.TestCase):
         self.assertEqual(p["before"], [[sys.executable, str(ROOT / "tools/lock_switch.py"), "off"]])
         self.assertEqual(sorted(p["restart"]), sorted([f"FART_VIEW_ENTRY={ROOT / 'shell-dms.qml'}", "FART_RESIDENT_VIEW=",
                                                        "FART_RESIDENT_DIR=", "FART_NOTIFICATION_SERVER=", "FART_LOCK=",
-                                                       "FART_FRONTEND=dms"]))
+                                                       "FART_FRONTEND=dms", "FART_SUPERVISE="]))
         self.assertEqual(p["after"], [])
         self.assertEqual(p["save"], {"frontend": "dms", "lock": "own"})
 
@@ -50,7 +53,7 @@ class Plan(unittest.TestCase):
         self.assertEqual(p["before"], [])
         self.assertEqual(p["restart"], [f"FART_VIEW_ENTRY={ROOT / 'shell-dms.qml'}", "FART_RESIDENT_VIEW=1",
                                         f"FART_RESIDENT_DIR={QUIET}", "FART_NOTIFICATION_SERVER=1", "FART_LOCK=own",
-                                        "FART_FRONTEND="])
+                                        "FART_FRONTEND=", "FART_SUPERVISE="])
         self.assertEqual(p["after"], [[sys.executable, str(ROOT / "tools/lock_switch.py"), "on"]])
         self.assertEqual(p["save"], {"frontend": "zaetherion", "lock": "own"})
 
@@ -68,7 +71,11 @@ class Plan(unittest.TestCase):
         self.assertIn('export FART_VIEW_ENTRY="$ROOT/shell-dms.qml"\n', start)  # every branch, before the choice
         self.assertIn("    export FART_FRONTEND=dms\n", start)
         back = plan("zaetherion", DMS_ENV)["restart"]
-        self.assertEqual(sorted(a.split("=", 1)[0] for a in back), sorted(frontend.OURS + ("FART_LOCK", "FART_FRONTEND")))
+        self.assertEqual(sorted(a.split("=", 1)[0] for a in back),
+                         sorted(frontend.OURS + ("FART_LOCK", "FART_FRONTEND", "FART_SUPERVISE")))
+        self.assertIn("    export FART_FRONTEND=impasto FART_SUPERVISE=none\n", start)
+        self.assertIn('[ "$FRONTEND" != impasto ] && python3 "$ROOT/tools/lock_switch.py" is-on', start)
+        self.assertIn('python3 -I "$ROOT/tools/frontend" start-impasto', start)
 
     def test_dms_mode_never_falls_back_to_the_serpantinum_shell(self):
         # 26 Nov: with the entry cleared, the core started shell.qml; its Serpantinum adapter started Serpantinum.
@@ -87,7 +94,36 @@ class Plan(unittest.TestCase):
         self.assertIn("quiet copy", plan("zaetherion", DMS_ENV, fits=(False, "dms 1.5 changed"))["refused"])
         self.assertIn("stock-notifications", plan("zaetherion", DMS_ENV, stock=True)["refused"])
 
+    def test_to_impasto_stops_dms_and_our_view_then_starts_impasto_on_its_keys(self):
+        p = plan("impasto", dict(OURS_ENV, FART_LOCK="own"), lock_on=True)
+        self.assertEqual(p["before"], [])  # DMS won't run, so its lock command doesn't matter
+        self.assertEqual(sorted(p["restart"]), sorted([f"FART_VIEW_ENTRY={ROOT / 'shell-dms.qml'}", "FART_RESIDENT_VIEW=",
+                                                       "FART_RESIDENT_DIR=", "FART_NOTIFICATION_SERVER=", "FART_LOCK=",
+                                                       "FART_FRONTEND=impasto", "FART_SUPERVISE=none"]))
+        self.assertEqual(p["after"], frontend.RELOAD + frontend.IMPASTO_UP)  # keys first, then the shell
+        self.assertEqual(p["save"], {"frontend": "impasto", "lock": "own"})  # kept for the way back
+        self.assertEqual(plan("impasto", DMS_ENV)["after"], frontend.RELOAD + frontend.IMPASTO_UP)
+
+    def test_leaving_impasto_stops_it_first_and_gives_the_keys_back(self):
+        for target, env in (("zaetherion", IMPASTO_ENV), ("dms", IMPASTO_ENV)):
+            p = plan(target, env, previous={"frontend": "impasto", "lock": "own"})
+            self.assertEqual(p["before"][0], frontend.IMPASTO_DOWN[0], target)
+            self.assertEqual(p["after"][0], frontend.RELOAD[0], target)
+            self.assertIn("FART_SUPERVISE=", p["restart"])  # DMS supervised again
+        back = plan("zaetherion", IMPASTO_ENV, previous={"frontend": "impasto", "lock": "own"})
+        self.assertEqual(back["after"][-1], [sys.executable, str(ROOT / "tools/lock_switch.py"), "on"])
+        # A refusal stops nothing: Impasto stays up.
+        self.assertEqual(set(plan("zaetherion", IMPASTO_ENV, fits=(False, "x"))), {"refused"})
+        self.assertEqual(plan("impasto", IMPASTO_ENV), {"already": "impasto"})
+
+    def test_impasto_is_stopped_by_its_config_only(self):
+        # `qs kill` with no config selects the default one (~/.config/quickshell): never DMS's or ours.
+        self.assertIn("qs kill ", frontend.IMPASTO_DOWN[0][-1])
+        self.assertNotIn("pkill -x qs", frontend.IMPASTO_DOWN[0][-1])
+        self.assertNotIn("pkill -x quickshell", frontend.IMPASTO_DOWN[0][-1])
+
     def test_running_reads_the_resident_view(self):
+        self.assertEqual(frontend.running(IMPASTO_ENV), "impasto")
         self.assertEqual(frontend.running(OURS_ENV), "zaetherion")
         self.assertEqual(frontend.running(DMS_ENV), "dms")
         self.assertIsNone(frontend.running(None))
@@ -106,14 +142,17 @@ class Saved(unittest.TestCase):
     def test_round_trip_and_what_session_start_reads(self):
         with tempfile.TemporaryDirectory() as tmp:
             env = {"XDG_STATE_HOME": tmp}
+            frontend.save({"frontend": "impasto", "lock": ""}, env)
+            self.assertEqual(frontend.saved(env), {"frontend": "impasto", "lock": ""})
             frontend.save({"frontend": "dms", "lock": "own"}, env)
             self.assertEqual(frontend.saved(env), {"frontend": "dms", "lock": "own"})
-            # tools/session-start runs exactly this and compares the output with "dms".
+            # tools/session-start runs exactly this and compares the output with "impasto" and "dms".
             out = subprocess.run([sys.executable, "-I", str(ROOT / "tools/frontend"), "saved"], capture_output=True,
                                  text=True, env=dict(os.environ, XDG_STATE_HOME=tmp))
             self.assertEqual((out.returncode, out.stdout), (0, "dms\n"))
-            self.assertIn('"$(python3 -I "$ROOT/tools/frontend" saved 2>/dev/null)" = dms',
-                          (ROOT / "tools/session-start").read_text())
+            start = (ROOT / "tools/session-start").read_text()
+            self.assertIn('FRONTEND=$(python3 -I "$ROOT/tools/frontend" saved 2>/dev/null)', start)
+            self.assertIn('elif [ "$FRONTEND" = dms ]; then', start)
 
 
 if __name__ == "__main__":

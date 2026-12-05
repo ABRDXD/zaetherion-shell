@@ -40,9 +40,13 @@ FocusScope {
     signal menuChosen(string entryId)
     signal menuClosed()
     readonly property bool expanded: opened || controlsOpen || sessionOpen || menuOpen
-    // A page opened from the controls (power, sound, microphone, wifi, bluetooth) in the panel's place; "" is the board.
+    // A page in the panel's place; "" is the board. From the controls: power, sound, microphone, wifi, bluetooth.
+    // From a piece on the band (activate): a module's card (volume, battery, notifications), wifi, or the player.
     property string page: ""
-    onControlsOpenChanged: if (!controlsOpen) page = ""
+    readonly property bool card: ["volume", "battery", "notifications"].includes(page)
+    // The page came from a piece on the band (activate), not the board: the Wi-Fi list then has no tabs or back.
+    property bool fromBand: false
+    onControlsOpenChanged: if (!controlsOpen) { page = ""; fromBand = false }
     // The board's sliders and the pages read leased data (as Devices does), held for as long as the controls are.
     HostLease { domain: island.host.audio; feature: "mixer"; active: island.controlsOpen }
     HostLease { domain: island.host.power; feature: "brightness"; active: island.controlsOpen }
@@ -52,10 +56,20 @@ FocusScope {
         if (page === "power") return Detail.page([host.power.profiles.length]);
         if (page === "sound") return Detail.tabs + Detail.page([1, audio.streams.length, audio.outputs.length, audio.inputs.length]);
         if (page === "microphone") return Detail.page([1, Math.max(1, audio.inputs.length)]);
-        if (page === "wifi" || page === "bluetooth") return Detail.listHeight + Detail.tabs;
+        if (page === "wifi" || page === "bluetooth") return Detail.listHeight + (fromBand ? 0 : Detail.tabs);
+        // ModuleService.openSize: a card is as tall as its rows (AudioService.cardRows for the volume).
+        if (page === "volume") return Detail.cardHeight(2 + (audio.streams.length > 0 ? 1 + audio.streams.length : 0)
+                                                        + (audio.outputs.length > 1 ? 1 + audio.outputs.length : 0), 0);
+        if (page === "battery") return Detail.cardHeight((host.power.battery.health ?? -1) >= 0 ? 3 : 2,
+                                                         host.power.profiles.length > 0 ? Detail.cardRowGap + Detail.segment : 0);
+        if (page === "notifications") return Detail.cardHeight(Math.min(Detail.cardListRows, host.notifications.items.length) + 1, 0);
+        if (page === "player") return playerHeight;
         return 0;
     }
-    readonly property int pageWidth: page === "wifi" || page === "bluetooth" ? Detail.listWidth : Detail.width
+    readonly property int playerWidth: 980 // scale: DynamicIsland layerSizes.player
+    readonly property int playerHeight: 330 // scale: DynamicIsland layerSizes.player
+    readonly property int pageWidth: page === "wifi" || page === "bluetooth" ? Detail.listWidth
+        : card ? Detail.cardWidth : page === "player" ? playerWidth : Detail.width
     property bool glance: false
     property bool held: false
     property bool landing: false
@@ -100,6 +114,24 @@ FocusScope {
         else { opened = true; controlsOpen = false }
     }
     function toggleControls() { controlsOpen = !controlsOpen; if (controlsOpen) opened = false }
+    // Bar.activate: a piece on the band opens its module in the island: its card, the Wi-Fi list for the network
+    // (DetailFace's menu), the player for the media. Asked for again while it shows, it closes (Bar.dismiss).
+    readonly property var modulePages: ({ volume: "volume", battery: "battery", notifications: "notifications",
+                                          network: "wifi", media: "player" })
+    function activate(id) {
+        const target = modulePages[id] ?? ""
+        if (controlsOpen && page === target) { controlsOpen = false; return }
+        opened = false; controlsOpen = true; page = target; fromBand = true
+    }
+    // DynamicIsland's hover is the island's own: at rest the time and its activity sides (RestBand.middleHovered),
+    // never the sides beside it; once the glance is open, the glance.
+    readonly property bool islandHovered: glance ? pointer.hovered : restBand.middleHovered
+    readonly property bool restBusy: restBand.busy
+    onIslandHoveredChanged: {
+        if (islandHovered) { grace.stop(); if (!glance && !held) dwell.restart() }
+        else { dwell.stop(); grace.restart(); held = false }
+    }
+    onRestBusyChanged: if (restBusy) dwell.stop(); else if (islandHovered && !glance && !held) dwell.restart()
     onExpandedChanged: {
         glance = false; landing = !expanded
         dwell.stop(); grace.stop()
@@ -111,7 +143,7 @@ FocusScope {
     function checkLanded() {
         if (!landing || !settled || expanded) return
         landing = false
-        if (pointer.hovered && !held) dwell.restart()
+        if (islandHovered && !held) dwell.restart()
     }
     onSettledChanged: checkLanded()
     Connections {
@@ -125,8 +157,8 @@ FocusScope {
     }
     Activity { name: "island.morph"; running: widthRun.running || heightRun.running || radiusRun.running }
     Activity { name: "island.fade"; running: restRun.running || fieldRun.running || controlsRun.running || sessionRun.running || menuRun.running }
-    Timer { id: dwell; interval: 80; onTriggered: if (!island.held && !island.expanded && !island.landing && island.shows === "" && pointer.hovered) island.glance = true }
-    Timer { id: grace; interval: 260; onTriggered: if (!pointer.hovered) island.glance = false }
+    Timer { id: dwell; interval: 80; onTriggered: if (!island.held && !island.expanded && !island.landing && island.shows === "" && island.islandHovered && !island.restBusy) island.glance = true }
+    Timer { id: grace; interval: 260; onTriggered: if (!island.islandHovered) island.glance = false }
 
     // Soft, small shadow cast straight down from the attached black band.
     Repeater {
@@ -171,18 +203,13 @@ FocusScope {
         width: Motion.reduced ? Math.max(0, goalWidth) : animatedWidth
         height: Motion.reduced ? goalHeight : animatedHeight
         color: Design.islandFill
-        radius: island.expanded ? FluidTokens.imageRadius : Math.min(height / 2, FluidTokens.cardRadius)
+        // A module's card keeps the capsule's rounder corner (DynamicIsland: radiusLarge + 4 for a module).
+        radius: island.expanded && !island.card ? FluidTokens.imageRadius : Math.min(height / 2, FluidTokens.cardRadius)
         topLeftRadius: 0; topRightRadius: 0
         Tween on animatedWidth { NumberAnimation { id: widthRun; duration: Motion.impastoMorph; easing.type: Motion.impastoEasing } }
         Tween on animatedHeight { NumberAnimation { id: heightRun; duration: Motion.impastoMorph; easing.type: Motion.impastoEasing } }
         Tween on radius { NumberAnimation { id: radiusRun; duration: Motion.impastoMedium; easing.type: Motion.impastoEasing } }
-        HoverHandler {
-            id: pointer
-            onHoveredChanged: {
-                if (hovered) { grace.stop(); if (!island.held) dwell.restart() }
-                else { dwell.stop(); grace.restart(); island.held = false }
-            }
-        }
+        HoverHandler { id: pointer }
         Repeater {
             model: 2
             NotchFillet {
@@ -201,7 +228,8 @@ FocusScope {
             background: Item {}
             onClicked: island.toggleControls()
             TapHandler {
-                onTapped: { island.held = true; island.toggleControls() }
+                // DynamicIsland.summaryHeld: a click on the island itself holds the glance off until the pointer leaves it.
+                onTapped: { island.held = restBand.middleHovered; island.toggleControls() }
                 gesturePolicy: TapHandler.ReleaseWithinBounds
                 cursorShape: Qt.PointingHandCursor
             }
@@ -220,7 +248,12 @@ FocusScope {
                 opacity: island.expanded || island.glance || island.shows !== "" ? 0 : 1
                 visible: opacity > 0
                 Tween on opacity { NumberAnimation { id: restRun; duration: Motion.impastoRestFade; easing.type: Motion.impastoEasing } }
-                RestBand { anchors.fill: parent; host: island.host; now: island.now; onTrayMenu: id => island.trayMenuRequested(id) }
+                RestBand {
+                    id: restBand
+                    anchors.fill: parent; host: island.host; now: island.now
+                    onTrayMenu: id => island.trayMenuRequested(id)
+                    onOpen: what => island.activate(what)
+                }
             }
             Loader {
                 id: noticeLayer
@@ -252,7 +285,9 @@ FocusScope {
                 width: Math.max(0, parent.width - 2 * Detail.padding); height: Math.max(0, parent.height - 2 * Detail.padding - 8)
                 sourceComponent: island.page === "power" ? powerPage : island.page === "sound" ? soundPage
                     : island.page === "microphone" ? microphonePage : island.page === "wifi" ? wifiPage
-                    : island.page === "bluetooth" ? bluetoothPage : null
+                    : island.page === "bluetooth" ? bluetoothPage : island.page === "volume" ? volumeCard
+                    : island.page === "battery" ? batteryCard : island.page === "notifications" ? notificationsCard
+                    : island.page === "player" ? playerPanel : null
                 // Escape leaves the island from a page too, as upstream (the back arrow returns to the board).
                 Keys.onEscapePressed: island.controlsOpen = false
                 onLoaded: item.forceActiveFocus()
@@ -263,10 +298,15 @@ FocusScope {
             Component {
                 id: wifiPage
                 NetworkDetail {
-                    network: island.host.network; onBack: island.page = ""; onPageRequested: page => island.page = page
+                    network: island.host.network; backable: !island.fromBand; onBack: island.page = ""; onPageRequested: page => island.page = page
                     onSettingsRequested: section => { island.controlsOpen = false; island.settingsRequested(section) }
                 }
             }
+            // A card brings no margins of its own: the page's are DynamicIsland's cardInset + the card's cardPadding.
+            Component { id: volumeCard; VolumeCard { audio: island.host.audio } }
+            Component { id: batteryCard; BatteryCard { power: island.host.power } }
+            Component { id: notificationsCard; NotificationsCard { notifications: island.host.notifications; onOpened: island.controlsOpen = false } }
+            Component { id: playerPanel; MediaPanel { media: island.host.media; lyrics: island.host.lyrics } }
             Component { id: bluetoothPage; BluetoothDetail { bluetooth: island.host.bluetooth; onBack: island.page = ""; onPageRequested: page => island.page = page } }
             Loader {
                 id: controls
@@ -321,6 +361,58 @@ FocusScope {
             topLeftRadius: 0; topRightRadius: 0
             border.color: FluidTokens.widgetMuted
             border.width: key.enabled && Design.focused(key) ? 1 : 0
+        }
+    }
+    // Bar.qml's hover card: a piece's name and value in a tab that grows down out of the band's lower edge, in its
+    // colour, joined by two fillets and kept on its straight part. Only at rest, and no input of its own.
+    Item {
+        id: peek
+        objectName: "peekCard"
+        readonly property Item source: restBand.peekSource
+        readonly property bool mine: !!source && !island.expanded && !island.glance && island.shows === ""
+        readonly property int fillet: 10 // scale: Bar.qml peek.fillet
+        readonly property real fullHeight: 30 // scale: Bar.qml peek.fullHeight
+        property real anchorX: 0
+        property string label: ""
+        onMineChanged: if (mine) { anchorX = source.mapToItem(island, source.width / 2, 0).x; label = restBand.peekText }
+        readonly property string liveText: restBand.peekText
+        onLiveTextChanged: if (mine && liveText !== "") label = liveText
+        readonly property real minX: ground.x + ground.radius + fillet
+        readonly property real maxX: ground.x + ground.width - ground.radius - fillet - width
+        x: maxX < minX ? anchorX - width / 2 : Math.max(minX, Math.min(maxX, anchorX - width / 2))
+        y: ground.y + ground.height
+        width: peekText.implicitWidth + 28 // scale: Bar.qml's 14 px either side
+        height: mine ? fullHeight : 0
+        visible: height > 0.5
+        clip: true
+        Tween on height { NumberAnimation { duration: Motion.impastoFast; easing.type: Motion.impastoEasing } }
+        Rectangle {
+            width: parent.width; height: peek.fullHeight
+            color: ground.color
+            topLeftRadius: 0; topRightRadius: 0
+            bottomLeftRadius: 12; bottomRightRadius: 12 // scale: Bar.qml's tab corners
+        }
+        Text {
+            id: peekText
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: (peek.fullHeight - height) / 2 - 1
+            opacity: Math.min(1, peek.height / peek.fullHeight)
+            text: peek.label
+            font.family: FluidTokens.sans; font.pixelSize: 11; font.weight: Font.DemiBold // scale: Theme.fontSizeSmall
+            font.features: { "tnum": 1 } // scale: tabular figures
+            color: FluidTokens.widgetText
+        }
+    }
+    Repeater {
+        model: 2
+        NotchFillet {
+            required property int index
+            mirrored: index === 0
+            x: mirrored ? peek.x - width : peek.x + peek.width
+            y: peek.y
+            width: peek.fillet; height: Math.min(peek.fillet, peek.height)
+            visible: peek.visible
+            color: ground.color
         }
     }
 }
