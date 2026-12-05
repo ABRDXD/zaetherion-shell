@@ -26,6 +26,8 @@ Singleton {
     // island; the palette's own accent is a dark surface tint and sinks into the black. `onMark`: ink on top of it.
     readonly property color mark: Design.readable(Design.selected, Design.islandFill)
     readonly property color onMark: Design.inkOn(mark)
+    // The dock's running dots: Impasto's fixed accent blue (Theme.accent), the owner's pick over the mark (5 Dec).
+    readonly property color dockDot: "#0a84ff"
     readonly property var widgetInk: ({
         text: widgetText,
         muted: widgetMuted,

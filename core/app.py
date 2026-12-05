@@ -20,6 +20,7 @@ from core.hostcalls import HostCalls
 from core.island import Island
 from core.lock import Lock
 from core.widgets import Widgets
+from core.dock import Dock
 from core.launcher import Launcher
 from core.palette import MADE as MADE_PALETTE, Palette
 from core.wallpaper import Wallpaper, kind_of
@@ -102,6 +103,7 @@ class Core:
         self.launcher = Launcher(clock, state_dir, imported=getattr(host.profile, "launch_history", lambda: None),
                                  session_active=self.sessions.active, verb=lambda text: self.commands.inline(text))
         self.wallpaper = Wallpaper(state_dir)
+        self.dock = Dock(state_dir, known=lambda app_id: app_id in self.launcher.apps)  # Fluid's pins (Z250)
         # Typeset plates follow the saved palette's accent (Z213): one lock, so a palette change, a choice and a
         # preset never apply wallpapers over each other.
         self.wallpaper_lock = asyncio.Lock()
@@ -157,7 +159,7 @@ class Core:
             self.sessions.on_guard = session_guard.changed
 
         for name, owner in (("timers", self.timers), ("tasks", self.tasks), ("notifications", self.inbox),
-                            ("overdrive", self.overdrive), ("session", self.sessions), ("island", self.island), ("widgets", self.widgets), ("lock", self.lock), ("clips", self.clips), ("palette", self.palette),
+                            ("overdrive", self.overdrive), ("session", self.sessions), ("island", self.island), ("widgets", self.widgets), ("dock", self.dock), ("lock", self.lock), ("clips", self.clips), ("palette", self.palette),
                             ("wallpaper", self.wallpaper),
                             ("equalizer", self.equalizer), ("launcher", self.launcher), ("capture", self.capture), ("view", self.view)):
             server.topic(name, owner.snapshot)
@@ -311,6 +313,9 @@ class Core:
         op("widgets.reset", lambda peer: dw.reset_face())
         op("widgets.show", lambda peer, on: dw.show(on))
         op("widgets.board", lambda peer, blocks=None: dw.set_board(blocks))
+        op("dock.pin", lambda peer, id: self.dock.pin(id))
+        op("dock.unpin", lambda peer, id: self.dock.unpin(id))
+        op("dock.move", lambda peer, id, to: self.dock.move(id, to))
         op("lock.engage", lambda peer, reason="command": self.lock.engage(reason))
         op("lock.release", lambda peer: self.lock.release(peer.kind))
         op("exhibit.prepare", lambda peer, reduced=True, metadata=None: self.exhibit.prepare(reduced, metadata))

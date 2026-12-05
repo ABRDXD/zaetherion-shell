@@ -34,5 +34,7 @@ WorkspacesDomain {
         const address = windowId.startsWith("0x") ? windowId : "0x" + windowId;
         Hyprland.dispatch('hl.dsp.window.move({ workspace = "' + workspaceId + '", follow = false, window = "address:' + address + '" })');
     }
+    // Serpantinum has no Fluid dock to close windows from; the contract's record only.
+    function closeWindow(windowId: string) { record("closeWindow", [windowId]); }
     function thumbnailSource(windowId: string) { return Hyprland.toplevels.values.find(t => t.address === windowId)?.wayland ?? null; }
 }

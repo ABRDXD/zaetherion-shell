@@ -161,6 +161,10 @@ ZÆTHERION, <date>: <what changed>" line (GPL-3.0 section 5a).
   (components/), PowerDetail, SoundDetail, MicrophoneDetail, DetailHeading,
   DetailSection, DetailChoice, LevelRow (bar/island/), Detail.js (theme/Theme.qml
   detail metrics).
+- view/fluid/impasto/dock/ adapts dock/Dock, DockItem and DockMenu; Shelf.js
+  adapts services/DockService.qml and Dock.qml's arithmetic (Z250). DockWindow
+  and Docks are ZÆTHERION's own. The review captures resolve their application
+  icons from the installed Papirus theme.
 - view/cues/Motion.qml impasto* timings and view/fluid/FluidTokens.qml sizes:
   values from theme/Theme.qml.
 - tools/fluid-impasto/upstream.py renders the unmodified upstream files from a

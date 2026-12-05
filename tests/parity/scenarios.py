@@ -116,7 +116,7 @@ def ms(*parts) -> int:
     return round(epoch(*parts) * 1000)
 
 
-TOPICS = ("genealogy", "timers", "tasks", "notifications", "overdrive", "session", "island", "widgets", "lock", "clips", "palette",
+TOPICS = ("genealogy", "timers", "tasks", "notifications", "overdrive", "session", "island", "widgets", "dock", "lock", "clips", "palette",
           "wallpaper", "equalizer", "launcher", "capture", "view", "presets", "core", "supervisor", "sfx", "journey",
           "discovery", "track", "ignite")
 
@@ -623,6 +623,47 @@ def widgets_nested_too_deep(core, rec):
 def widgets_invalid_file(core, rec):
     rec.see("defaults", core.client().subscribe("widgets")["snapshots"]["widgets"])
     rec.equal("left as it is", core.state_bytes("widgets.json"), b"{not json")
+
+
+
+@scenario("1b", ops=("dock.pin", "dock.unpin", "dock.move"), topics=("dock",))
+def dock_pins(core, rec):
+    peer = core.client()
+    rec.see("first run: the default pins", peer.subscribe("dock")["snapshots"]["dock"])
+    rec.equal("nothing written yet", core.state_bytes("dock.json"), None)
+    for label, value in (("id not text", 5), ("id empty", ""), ("id with a space", "a b"), ("id with a slash", "a/b"),
+                         ("id 129 characters", "a" * 129), ("id null", None)):
+        rec.see(f"pin {label}", _reply(peer, "dock.pin", id=value))
+        rec.see(f"unpin {label}", _reply(peer, "dock.unpin", id=value))
+    rec.see("pin an app the list doesn't hold", _reply(peer, "dock.pin", id="nowhere"))
+    rec.see("pin a pinned app is no change", peer.request("dock.pin", id="kitty"))
+    rec.see("move an unpinned app", _reply(peer, "dock.move", id="nowhere", to=0))
+    for label, to in (("to -1", -1), ("to past the end", 3), ("to bool", True), ("to float", 1.0), ("to text", "1")):
+        rec.see(f"move {label}", _reply(peer, "dock.move", id="kitty", to=to))
+    rec.see("the terminal first", peer.request("dock.move", id="kitty", to=0))
+    rec.equal("an event", peer.event("dock")["data"]["pins"], ["kitty", "firefox", "org.gnome.Nautilus"])
+    peer.request("dock.move", id="kitty", to=0)
+    peer.request("dock.unpin", id="nowhere")
+    rec.equal("the same place and an unpinned app are no change", [m for m in peer.drain(0.3) if "event" in m], [])
+    rec.see("the file manager unpinned", peer.request("dock.unpin", id="org.gnome.Nautilus"))
+    peer.close()
+    before = core.state_bytes("dock.json")
+    rec.file("dock.json", before)
+    core.restart()
+    rec.see("after a restart", core.client().subscribe("dock")["snapshots"]["dock"])
+    rec.same("a restart rewrites nothing", core.state_bytes("dock.json"), before)
+
+
+@scenario("1b", topics=("dock",), seed={"dock.json": {"version": 1, "pins": ["kitty", "kitty", 5, "a b", "gone"]}})
+def dock_saved_pins_cleaned(core, rec):
+    # Repeats and bad ids go; an app that has gone keeps its place.
+    rec.see("cleaned", core.client().subscribe("dock")["snapshots"]["dock"])
+
+
+@scenario("1b", topics=("dock",), seed={"dock.json": "{not json"})
+def dock_invalid_file(core, rec):
+    rec.see("defaults", core.client().subscribe("dock")["snapshots"]["dock"])
+    rec.equal("left as it is", core.state_bytes("dock.json"), b"{not json")
 
 
 # Lines that never open the view (a bare room verb would try to spawn it). Each reply is compared whole.

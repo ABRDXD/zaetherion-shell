@@ -28,6 +28,8 @@ Scope {
     property var clipsData: null
     // Desktop widgets' layout (core/widgets.py): the current layout's poses per monitor, defaults and the face.
     property var widgetsData: null
+    // The Fluid dock's pins (core/dock.py, Z250): {pins: [app id, …]} in the dock's order.
+    property var dockData: null
     // The session lock (core/lock.py, docs/LOCK.md): {locked, since, reason}.
     property var lockData: null
     // Capture's state (core/capture.py, Z221): busy, the running recording {active, startedAt, file, mode, sound, mic}, tools.
@@ -43,7 +45,7 @@ Scope {
     // The HostAdapter that core host calls act through (`vol` and friends). Null in harnesses without one.
     property var host: null
     readonly property CoreHostCalls hostCalls: CoreHostCalls { core: root; host: root.host }
-    readonly property var topics: ["timers", "tasks", "notifications", "overdrive", "session", "sfx", "ignite", "track", "journey", "discovery", "island", "widgets", "lock", "clips", "capture", "palette", "wallpaper", "presets", "equalizer", "launcher", "supervisor"]
+    readonly property var topics: ["timers", "tasks", "notifications", "overdrive", "session", "sfx", "ignite", "track", "journey", "discovery", "island", "widgets", "dock", "lock", "clips", "capture", "palette", "wallpaper", "presets", "equalizer", "launcher", "supervisor"]
     property int nextId: 1
     property var pending: ({})
     property int backoff: 250

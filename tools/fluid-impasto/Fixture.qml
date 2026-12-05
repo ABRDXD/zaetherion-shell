@@ -1,3 +1,4 @@
+//@ pragma IconTheme Papirus
 pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
@@ -5,6 +6,7 @@ import qs.view.contract
 import qs.core.client
 import qs.view.cues
 import qs.view.ui
+import qs.view.fluid.impasto.dock as Shelf
 import qs.view.fluid.impasto as Impasto
 
 ShellRoot {
@@ -12,6 +14,9 @@ ShellRoot {
     readonly property string output: Quickshell.env("FLUID_OUTPUT") || ""
     readonly property string mode: Quickshell.env("FLUID_MODE") || "playing"
     property bool playing: mode !== "paused"
+    // The dock's modes draw the dock over the desktop (Z250); `check` turns it on at its step.
+    property bool docked: mode.startsWith("dock")
+    readonly property var core: fixtureCore
     readonly property bool reference: Quickshell.env("FLUID_UPSTREAM") === "1"
     readonly property var rows: [
         {name:"Browser", description:"Web browser", kind:"app", id:"browser"},
@@ -31,12 +36,22 @@ ShellRoot {
     CoreClient {
         id: fixtureCore
         path: ""
+        dockData: ({pins: ["firefox", "org.gnome.Nautilus", "kitty"]})
+        property var dockCalls: []
         function request(op, args, callback) {
             if (op === "launcher.query") {
                 const line = args.text.toLowerCase()
                 callback(true, {rows:demo.rows.filter(row => row.name.toLowerCase().includes(line))})
             } else if (op === "launcher.launch") callback(true, {id:args.id})
-            else callback(false, {message:"Unavailable in fixture"})
+            else if (op.startsWith("dock.")) {
+                // core/dock.py's rules, enough for the preview: the topic's event first, then the reply.
+                let pins = dockData.pins.filter(pin => pin !== args.id)
+                if (op === "dock.pin") pins = dockData.pins.includes(args.id) ? dockData.pins : dockData.pins.concat([args.id])
+                if (op === "dock.move") pins.splice(args.to, 0, args.id)
+                dockCalls = dockCalls.concat([[op, args.id, args.to ?? -1]])
+                dockData = {pins: pins}
+                callback(true, dockData)
+            } else callback(false, {message:"Unavailable in fixture"})
         }
     }
     HostAdapter {
@@ -73,7 +88,19 @@ ShellRoot {
         power.profiles: ["power-saver", "balanced", "performance"]; power.profile: "balanced"
         notifications.available: true
         weather.available: true; weather.current: ({icon:"cloud", tempC:24})
-        workspaces.workspaces: [1,2,3,4,5].map(i => ({id:i, active:i===5})); workspaces.recordCalls: true
+        workspaces.workspaces: [1,2,3,4,5].map(i => ({id:String(i), monitor:"fixture", active:i===5})); workspaces.recordCalls: true
+        // The dock's apps and windows (Z250), in the adapters' shapes: ids as Quickshell's DesktopEntries give them.
+        apps.entries: [
+            {id:"firefox", name:"Browser", icon:Quickshell.iconPath("web-browser", true), exec:"firefox %u"},
+            {id:"org.gnome.Nautilus", name:"Files", icon:Quickshell.iconPath("system-file-manager", true), exec:"nautilus --new-window"},
+            {id:"kitty", name:"Terminal", icon:Quickshell.iconPath("utilities-terminal", true), exec:"kitty"},
+            {id:"music", name:"Music", icon:Quickshell.iconPath("multimedia-player", true), exec:"music"}
+        ]
+        workspaces.windows: [
+            {id:"manual", title:"Reference manual", appId:"firefox", workspaceId:"2", monitor:"fixture", focused:true, fullscreen:false},
+            {id:"library", title:"Library", appId:"firefox", workspaceId:"4", monitor:"fixture", focused:false, fullscreen:false},
+            {id:"album", title:"Album queue", appId:"music", workspaceId:"3", monitor:"fixture", focused:false, fullscreen:false}
+        ]
         tray.items: [{id:"vpn", title:"VPN", glyph:"󰌾", hasMenu:true}, {id:"steam", title:"Steam", glyph:"󰓓", hasMenu:true}]
         tray.recordCalls: true
         clipboard.available: true; clipboard.recordCalls: true; clipboard.loaded: true
@@ -123,6 +150,12 @@ ShellRoot {
                 onClicked: mouse => { if (inside(edge.body, mouse) || inside(edge.tray, mouse)) return; edge.opened = false; edge.controlsOpen = false; edge.sessionClosed(); edge.menuClosed() }
             }
             Impasto.Island { id: edge; width: parent.width; height: implicitHeight; core: fixtureCore; host: fixture; now: desktop.now }
+            Loader {
+                id: dockLoader
+                active: demo.docked
+                anchors.fill: parent
+                sourceComponent: Shelf.Dock { objectName: "dock"; host: fixture; core: fixtureCore; screenName: "fixture"; onLauncherRequested: edge.toggle() }
+            }
             // Upstream's wrapper (upstream.py) toggles its own island from the same key.
             Connections { target: fixture.keybinds; enabled: !demo.reference; function onAppsPressed() { edge.toggle() } }
             Shortcut { sequence: "Ctrl+Space"; onActivated: fixture.keybinds.appsPressed() }
