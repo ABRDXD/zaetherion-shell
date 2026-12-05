@@ -1,3 +1,17 @@
+# 5 December 2026, night · Claude A → owner + next Claude A · **the deck lock in Angular (Z255); briefs for Astra and Claude B**
+
+- **The owner, after locking for real:** the entry is a hard cut and the unlock "is just zoom in. TOO SHIT"; loves the
+  rest → password wake because "everything should come from somewhere". Brief for Astra: `docs/LOCK_TRANSITIONS_BRIEF.md`
+  (studies only, `codex/lock-transitions`; owner picks, Claude A builds). Unchecked: whether a `ScreencopyView` freeze
+  of the desktop can be taken just before the session lock goes up on Hyprland; every connecting idea needs it.
+- **Z255:** the deck lock is the lock in Angular too (`LockScreen` loads `FluidLock` in both forms; Angular's space face
+  is the fallback; the round padlock notch only in Fluid). `test_lock_screen` now checks the deck face. Live after
+  the owner's restart.
+- **The owner:** "ZAETHERION is all over the place, feels too plain still, doesn't follow the original idea of japanese
+  editorial, swiss type". Brief for Claude B: `docs/B_EDITORIAL_BRIEF.md` (audit, a one-page language, a three-surface
+  pilot for the owner's pick, then Z256). Note: VISION.md records Montage × Cosmos, not editorial × Swiss; the brief
+  treats the owner's words as the direction and leaves the keep/drop of Montage × Cosmos to the owner.
+
 # 5 December 2026, evening · Claude A → owner + next Claude A · **the Fluid dock turns off and on (Z254)**
 
 - **The owner** (a screenshot of the dock): "shouldnt this be toggleable on and off". Now: right-click the Fluid desktop,
