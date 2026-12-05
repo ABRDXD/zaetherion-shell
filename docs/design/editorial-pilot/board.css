@@ -1,0 +1,56 @@
+/* Editorial pilot boards (docs/EDITORIAL_LANGUAGE.md). 1920x1080 each, scaled to the window by board.js. */
+@import url("https://fonts.googleapis.com/css2?family=Inter+Tight:wght@100..900&family=Shippori+Mincho:wght@500;800&family=JetBrains+Mono:wght@400&display=swap");
+:root{--ink:#fff;--ink2:rgba(255,255,255,.6);--ink3:rgba(255,255,255,.45);--mark:rgba(255,255,255,.4);--hair:rgba(255,255,255,.15);
+  --paper:#efefec;--signal:#ff4d2e;--curve:cubic-bezier(.76,0,.18,1);--sans:'Inter Tight',sans-serif;--min:'Shippori Mincho',serif}
+*{box-sizing:border-box}
+body{margin:0;background:#0b0b0b;color:var(--ink);font:500 14px var(--sans)}
+header.page{padding:32px 40px 8px;max-width:1500px}
+header.page h1{font:700 40px/1 var(--sans);letter-spacing:-.03em;margin:0 0 8px}
+header.page p{color:var(--ink2);margin:0;font-size:16px;line-height:1.5}
+.slot{margin:24px 40px 56px}
+.label{display:flex;gap:24px;align-items:baseline;margin-bottom:12px}
+.label b{font:700 22px var(--sans);white-space:nowrap}.label span{color:var(--ink2);font-size:15px}
+.label button{margin-left:auto;white-space:nowrap;font:500 14px var(--sans);color:#e8e8e8;background:linear-gradient(180deg,#3d3d3d,#1b1b1b);border:0;border-radius:1px;
+  padding:10px 16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 3px 0 #000;cursor:pointer}
+.label button:active{transform:translateY(3px);box-shadow:inset 0 2px 5px rgba(0,0,0,.75)}
+.frame{position:relative;overflow:hidden;background:#000}
+.board{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:#000}
+.wall{position:absolute;inset:0;background:url(wall.svg) 0 0/1920px 1080px;filter:grayscale(1) blur(10px) brightness(.85)}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+.lens{background:url(wall.svg) 0 0/1920px 1080px;-webkit-background-clip:text;background-clip:text;color:transparent;filter:grayscale(1) brightness(1.7)}
+.grain{position:absolute;inset:0;background:url(grain.svg) 0 0/300px 300px;opacity:.09;mix-blend-mode:overlay;pointer-events:none}
+.crop{position:absolute;width:24px;height:24px;border-color:var(--mark);border-style:solid;border-width:0}
+.crop.tl{left:24px;top:24px;border-left-width:1px;border-top-width:1px}.crop.tr{right:24px;top:24px;border-right-width:1px;border-top-width:1px}
+.crop.bl{left:24px;bottom:24px;border-left-width:1px;border-bottom-width:1px}.crop.br{right:24px;bottom:24px;border-right-width:1px;border-bottom-width:1px}
+.cross{position:absolute;left:948px;top:528px;width:24px;height:24px}
+.cross:before,.cross:after{content:"";position:absolute;background:var(--mark)}.cross:before{left:11.5px;top:0;width:1px;height:24px}.cross:after{top:11.5px;left:0;height:1px;width:24px}
+.abs{position:absolute}
+.cap{font:500 14px var(--sans);color:var(--ink2)}
+.min{font-family:var(--min);font-weight:800}
+.tate{writing-mode:vertical-rl;text-orientation:upright}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+.rule{position:absolute;height:1px;background:var(--ink);transform-origin:0 0}
+.hair{position:absolute;height:1px;background:var(--hair)}
+/* Real objects (the lock's deck) */
+.deckframe{display:flex;gap:2px;padding:3px;background:#070707;box-shadow:inset 0 2px 6px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.06)}
+.key{position:relative;width:72px;height:60px;border-radius:1px;background:linear-gradient(180deg,#3d3d3d,#1b1b1b);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -2px 0 rgba(0,0,0,.6),0 3px 0 #000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#e8e8e8}
+.key .g{font:600 16px var(--sans)}.key .jp{font:800 12px var(--min);letter-spacing:.16em;color:rgba(255,255,255,.8)}
+.key.down{transform:translateY(3px);box-shadow:inset 0 2px 5px rgba(0,0,0,.75);background:linear-gradient(180deg,#262626,#141414)}
+.key .lamp{position:absolute;top:6px;right:8px;width:14px;height:3px;background:#2a2a2a}.key.down .lamp{background:#f4f4f4}
+.key.signal .lamp{background:var(--signal)}
+.win{display:inline-flex;width:20px;height:30px;align-items:center;justify-content:center;background:#050505;box-shadow:inset 0 2px 4px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.08);font:500 18px var(--sans);margin-right:2px}
+.obi{background:var(--paper);color:#111;writing-mode:vertical-rl;text-orientation:upright;font:800 9px var(--min);letter-spacing:.2em;display:flex;align-items:center;justify-content:center}
+.scale{position:absolute;height:40px}
+.scale i{position:absolute;bottom:14px;width:1px;background:rgba(255,255,255,.55)}
+.scale .needle{position:absolute;bottom:6px;width:2px;height:34px;background:#fff}
+/* Motion: one curve, everything from a source. `.play` on the board runs it; board.js restarts it. */
+.mv{transition:transform 1s var(--curve),opacity 1s var(--curve),clip-path 1s var(--curve)}
+.board:not(.play) .from-rule{clip-path:inset(0 0 100% 0);transform:translateY(-12px)}
+.board:not(.play) .rise{transform:translateY(24px);opacity:0}
+.board:not(.play) .draw{transform:scaleX(0)}
+.board:not(.play) .brush{clip-path:inset(0 0 100% 0)}
+.board:not(.play) .unroll{clip-path:inset(0 0 100% 0)}
+.board:not(.play) .slide-r{transform:translateX(40px);opacity:0}
+.board:not(.play) .travel{transform:var(--from)}
+.board.reset .mv{transition:none!important}

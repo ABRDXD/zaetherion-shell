@@ -1,3 +1,24 @@
+# 5 December 2026, night · Claude B → owner · **editorial pilot ready to pick**
+
+- **Owner, to pick:** open `docs/design/editorial-pilot/island.html`, `launcher.html` and `home.html` (each has three
+  options, A loud → C loudest, with motion; 再生 replays it; `#still` on the URL shows the end state; the `.png` beside
+  each is that still). Say one letter per surface, or a mix. After the pick: Z256 and the build, in a new worktree.
+- **The audit:** `docs/audits/editorial-2026-12.md`, captures in `docs/captures/editorial-audit/`. Every Angular surface
+  gets fits / drifts / fights. Measured: the lock's biggest type is 50× its caption, the rest of Angular is 6× at most;
+  Angular uses three faces (Roboto Condensed, JetBrains Mono in caps at 83 sites, Inter in widgets), five accents in one
+  room, 25 round things and a −12° shear in 42 places. The top offenders, by how often you see them: the island at
+  rest, the island hover, the launcher, Home, the panel chrome.
+- **The language:** `docs/EDITORIAL_LANGUAGE.md`, one page: 64 / 120 margins and 12 columns; Inter Tight + Shippori
+  Mincho (mono only in readouts); ink, paper and one signal; crop marks and one rule; piano keys, tuning scales, tape
+  counters and obi instead of buttons, sliders and chips; one curve, and nothing appears without a source. It maps
+  every `Design` token to keep, change or drop. **Montage × Cosmos isn't deleted:** the audit lists which parts fit
+  (the −12° as a crop, the machine voice as captions, the sky as the image) and which fight (orbits, planets, the
+  five-accent palette); that's the owner's call.
+- **Not captured:** polkit and login (DMS draws them, not ZÆTHERION), and the island's volume face (the header OSD
+  needs the panel). The desktop widgets are the approved study renders they were built from.
+- **The signal colour** in the boards is a red-orange placeholder; on the real shell it'd be the palette's accent.
+- Branch `b-editorial` (worktree `~/src/zaetherion-editorial`), docs only. Not pushed; nothing restarted.
+
 # 5 December 2026, night · Claude A → owner + next Claude A · **the deck lock in Angular (Z255); briefs for Astra and Claude B**
 
 - **The owner, after locking for real:** the entry is a hard cut and the unlock "is just zoom in. TOO SHIT"; loves the
