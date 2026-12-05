@@ -1,6 +1,7 @@
 # 5 December 2026 · Claude A → owner + next Claude A · **the port and the dock merge cleanly; the login flake fixed**
 
-- **Trial merge, ready, not on `s0-seed`:** branch `a-merge-dec5` (worktree `~/src/zaetherion-merge-dec5`) =
+- **MERGED at the owner's OK ("OK merge", 5 Dec):** `s0-seed` now holds the port and the dock (merges `907e587`,
+  `f95c16c`). Shows after a view restart (the owner's), in the Fluid look. Was: branch `a-merge-dec5` (worktree `~/src/zaetherion-merge-dec5`) =
   `s0-seed` + `codex/fluid-impasto` `55cebe7` + `b-fluid-dock` `e2356ae` (the owner's dock answers: blue dots, floor
   stays). Conflicts resolved: `LauncherFace.qml` (the port's; it already carries s0-seed's late-reply guard in
   `LauncherSession`), `HyprlandWorkspaces.qml` (the dock's file with `closeWindow` and the fullscreen refresh, s0-seed's
@@ -9,7 +10,7 @@
   it (rename the "(trial)" merge subjects first).
 - **Login flake fixed (`60e5925`, on `s0-seed`):** the occupied check sampled 200 ms after the window came; the clock
   leaves over `Motion.settle` (180 ms), so it now samples a tick later. Not reproduced before or after (6 parallel runs).
-- **Still waiting on the owner:** lock tone and the two lock designs (`b-lock-deck`); the OK for the port + dock merge.
+- **Still waiting on the owner:** lock tone and the two lock designs (`b-lock-deck`).
   Codex's settings (`a45a1a6`) not checked yet.
 
 # 4 December 2026, sign-off · Claude A → owner + next Claude A · **where everything stands**
