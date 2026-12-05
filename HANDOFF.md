@@ -10,7 +10,12 @@
   it (rename the "(trial)" merge subjects first).
 - **Login flake fixed (`60e5925`, on `s0-seed`):** the occupied check sampled 200 ms after the window came; the clock
   leaves over `Motion.settle` (180 ms), so it now samples a tick later. Not reproduced before or after (6 parallel runs).
-- **Still waiting on the owner:** lock tone and the two lock designs (`b-lock-deck`).
+- **Lock tone picked: `toned`** (owner, "the toned ones"): default on `b-lock-deck` `ea24d48`, capture redone. Still
+  waiting: the "No music" and "Music: click to wake" verdicts before merging it.
+- **Impasto's capture starts on Copy, not Save** (owner, 5 Dec): live `~/.config/quickshell/services/CaptureService.qml`
+  (outside the repo; backup `.pre-copy-default-2026-12-05`), the fallback destination `file` → `clipboard`; asked-for
+  destinations (Annotate, Read text, the `file` command) unchanged. Impasto reloaded itself, no new warnings. When the
+  Fluid port takes the capture surface, port it with this default.
   Codex's settings (`a45a1a6`) not checked yet.
 
 # 4 December 2026, sign-off · Claude A → owner + next Claude A · **where everything stands**
