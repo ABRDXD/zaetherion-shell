@@ -634,6 +634,7 @@ Item {
                 host.keybinds.appsPressed()
                 check(edge.settled && !edge.panel, "reduced returns at once")
                 check(!host.media.holds("spectrum"), "reduced releases spectrum")
+                demo.lockState.deckPlaying = true  // the steps above may have paused the fixture's music
                 demo.surface = "lock"
             }],
             [50, () => {

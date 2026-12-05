@@ -129,18 +129,6 @@ ShellRoot {
             {id:"n2", appName:"Disk", summary:"Almost full", body:"12 GB left", urgency:"critical"}]
         lyrics.status: "ok"; lyrics.trackKey: "fixture"; lyrics.currentKey: "fixture"
         lyrics.lines: [{time:0,text:"Through the quiet"}, {time:8,text:"Across the water"}, {time:16,text:"Turn toward the light"}, {time:24,text:"Over the horizon"}]
-        apps.entries: [
-            {id:"firefox.desktop", name:"Browser", icon:"web-browser"},
-            {id:"org.gnome.Nautilus.desktop", name:"Files", icon:"system-file-manager"},
-            {id:"kitty.desktop", name:"Terminal", icon:"utilities-terminal"},
-            {id:"music.desktop", name:"Music", icon:"multimedia-player"}
-        ]
-        workspaces.windows: [
-            {id:"manual", title:"Reference manual", appId:"firefox", workspaceId:2, focused:true},
-            {id:"library", title:"Library", appId:"firefox", workspaceId:4, focused:false},
-            {id:"album", title:"Album queue", appId:"music", workspaceId:3, focused:false}
-        ]
-        workspaces.recordCalls: true
         apps.recordCalls: true
     }
     // Only shared display state and inert actions. There is no session lock or PAM in this fixture.
