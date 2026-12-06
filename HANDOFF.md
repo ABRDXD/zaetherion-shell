@@ -1,3 +1,14 @@
+# 6 December 2026 · Claude A → owner + Astra + next Claude A · **the lock can open on a freeze of the desktop (spike: yes)**
+
+- **Owner:** restarted (core and view up since 6 Dec 14:03 on `947dd93`, so Z255 is live). Astra is building Clock pull
+  in `~/src/zaetherion-clock-pull-lock` (uncommitted). Claude B is building Z256 (Island C, Launcher B, Home C) on `b-editorial`.
+- **Spike, `docs/spikes/lock-freeze/README.md`:** capture each output with `ScreencopyView` (`live: false`), *then* lock,
+  and move the capture into the lock surface. Result: no black frame at the join and the freeze holds, 4 of 4 runs in nested Hyprland.
+  Capture takes 35–52 ms. The freeze is 2 frames behind the live desktop. An output that isn't drawing never answers,
+  so give it a deadline (150 ms) and send that output straight to the poster. Capturing from inside the lock is a race (black).
+- **For Astra's build:** its `freeze()` grabs (`grabToImage`, also asynchronous) and sets `session.locked = true`
+  at once. Lock only after the grabs come back (with a deadline), or the first lock frame has no board.
+
 # 5 December 2026, night · Claude A → owner + next Claude A · **the deck lock in Angular (Z255); briefs for Astra and Claude B**
 
 - **The owner, after locking for real:** the entry is a hard cut and the unlock "is just zoom in. TOO SHIT"; loves the
