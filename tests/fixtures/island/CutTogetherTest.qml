@@ -56,7 +56,7 @@ ShellRoot {
         onTriggered: {
             switch (root.step++) {
             case 0:
-                root.check(island.cutGeometry && island.width === 420 && island.height === 36, "angular cut at rest");
+                root.check(island.cutGeometry && island.width === 800 && island.height === 56, "angular cut at rest");
                 root.record();
                 fixture.notifications.items = [{ id: "a", time: 1, appName: "DEMO APP", summary: "Synthetic a",
                     body: "Synthetic line", urgency: "critical" }];
@@ -74,7 +74,7 @@ ShellRoot {
                 root.recording = false;
                 const land = root.landings();
                 console.log("departure lands", JSON.stringify(land));
-                root.check(island.height === 36 && land.w > 0 && Math.abs(land.w - land.h) <= 20, "departure lands in one piece");
+                root.check(island.height === 56 && land.w > 0 && Math.abs(land.w - land.h) <= 20, "departure lands in one piece");
                 running = false;
                 scene.grabToImage(result => {
                     root.check(result.saveToFile(Quickshell.env("ISLAND_FRAME_SHOT")), "offscreen capture");

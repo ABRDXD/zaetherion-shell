@@ -73,7 +73,7 @@ ShellRoot {
         onTriggered: {
             switch (root.step++) {
             case 0:
-                root.check(island.width === 420 && island.height === 36 && !island.wings, "rest frame");
+                root.check(island.width === 800 && island.height === 56 && !island.wings, "rest frame (the masthead, Z256)");
                 root.check(!fixture.media.holds("spectrum") && !fixture.audio.holds("mixer"), "idle has no leases");
                 fixture.media.active = Object.assign({}, fixture.media.active, { playing: true });
                 island.pointerInside = true;

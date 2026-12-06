@@ -218,11 +218,12 @@ FocusScope {
     // when the clock gains seconds; the wings sit outside it.
     // Fluid rests compact (Z145): the clock alone, or the media row while a player plays.
     readonly property bool playing: !!host.media.active?.playing
-    readonly property int hoverCentre: 500
+    // Angular is a masthead (Z256): 800 × 56 at rest, never narrower hovered.
+    readonly property int hoverCentre: Design.fluid ? 500 : 800
     // Fluid at rest shows the clock or, while a player plays, the media (right-click switches).
     property bool preferClock: false
-    readonly property int centreWidth: wings && !expansion ? hoverCentre : Design.fluid ? (restPane.item?.compactWidth ?? 100) : 420
-    readonly property int restHeight: 36
+    readonly property int centreWidth: wings && !expansion ? hoverCentre : Design.fluid ? (restPane.item?.compactWidth ?? 100) : 800
+    readonly property int restHeight: Design.fluid ? 36 : 56
     // Wide enough for the fuller side of the hovered row, actions at the shoulders included (IslandRest.sideNeed),
     // past half the hovered centre.
     readonly property int wingSpan: Math.max(Design.minHit, Math.ceil((restPane.item?.sideNeed ?? 0) - hoverCentre / 2))
@@ -410,6 +411,7 @@ FocusScope {
     IslandFrame {
         anchors.fill: parent
         bottomEdge: root.bottomEdge
+        rule: true
     }
     IslandFrame {
         anchors.fill: parent

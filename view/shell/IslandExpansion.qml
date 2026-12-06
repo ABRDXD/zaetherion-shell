@@ -3,6 +3,7 @@ import QtQuick.Controls
 import Quickshell
 import qs.view.cues
 import qs.view.ui
+import qs.view.fluid
 import qs.core.client
 import qs.view.contract
 import "LauncherLayout.js" as LauncherLayout
@@ -382,9 +383,22 @@ Item {
                     Item {
                         width: parent.width
                         height: appTag.height
-                        // The app's own name, inverted (Z144; SURFACES §1 "app tag").
+                        // The app's own name, inverted (Z144; SURFACES §1 "app tag"). Angular's masthead sets it as the
+                        // headline's kicker instead (Z256): a caption, the headline under it.
+                        Text {
+                            visible: !Design.fluid
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: parent.width - voiceLine.implicitWidth - 3 * Design.baseline
+                            text: (root.payload.appName || qsTr("Notice")) + (card.critical ? " — " + qsTr("urgent") : " — " + qsTr("now"))
+                            textFormat: Text.PlainText
+                            elide: Text.ElideRight
+                            font.family: FluidTokens.deckSans
+                            font.pixelSize: 14 // scale: the language's caption
+                            color: card.critical ? Design.accent : Qt.alpha(Design.ink, 0.6) // scale: second ink
+                        }
                         FTag {
                             id: appTag
+                            visible: Design.fluid
                             width: Math.min(implicitWidth, parent.width - voiceLine.implicitWidth - 3 * Design.baseline)
                             symbol: card.critical ? "priority_high" : "notifications"
                             text: root.payload.appName || "NOTICE"
@@ -411,12 +425,37 @@ Item {
                             spacing: 2
                             FText {
                                 width: parent.width
+                                visible: Design.fluid
                                 font.pixelSize: Design.control
                                 text: root.payload.summary ?? ""
                             }
+                            // Angular: the summary is the headline, the body its standfirst (Z256).
+                            Text {
+                                width: parent.width
+                                visible: !Design.fluid
+                                text: root.payload.summary ?? ""
+                                textFormat: Text.PlainText
+                                elide: Text.ElideRight
+                                font.family: FluidTokens.deckSans
+                                font.pixelSize: 28; font.weight: Font.Bold // scale: the notice's headline
+                                font.letterSpacing: -0.8 // scale: −0.03em
+                                color: Design.ink
+                            }
+                            Text {
+                                width: parent.width
+                                visible: !Design.fluid && text !== ""
+                                text: root.payload.body ?? ""
+                                textFormat: Text.PlainText
+                                wrapMode: Text.WordWrap
+                                maximumLineCount: 2
+                                elide: Text.ElideRight
+                                font.family: FluidTokens.deckSans
+                                font.pixelSize: 16 // scale: the language's body
+                                color: Qt.alpha(Design.ink, 0.6) // scale: second ink
+                            }
                             FText {
                                 width: parent.width
-                                visible: text !== ""
+                                visible: Design.fluid && text !== ""
                                 wrapMode: Text.WordWrap
                                 maximumLineCount: 2
                                 color: Design.muted
