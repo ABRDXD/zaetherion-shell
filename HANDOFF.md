@@ -1,3 +1,10 @@
+# 6 December 2026, night · Claude B → owner · **Sumi's grain**
+
+- **Owner:** "add a grain texture to really sell it". The lock's grain (same shader, same 0.14) now lies over the whole
+  panel and the bare desktop when the palette asks for it; Sumi does. GPU and Angular only. Captures on `sumi.html`.
+- Fixed on the way: `Design.darkestIslandRole` read every palette value as a colour; it skips non-colours now.
+- Checks: `tests/test_palette_grain.py` (+ `tools/cuetest/GrainTest.qml`).
+
 # 6 December 2026, night · Claude B → owner · **Sumi in full colour; the boards redrawn in it**
 
 - **Owner:** "it still looks like a normal AMOLED black, i want more colors to be used from the palette". Sumi is now the

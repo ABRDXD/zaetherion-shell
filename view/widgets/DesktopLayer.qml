@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
+import qs.view.strata
 
 // One screen's desktop widgets (SURFACES §7, layer Bottom: over the wallpaper, under every window). DesktopWidgets
 // makes this window only while the screen's workspace is empty, so an occupied workspace has no widget, no surface
@@ -27,4 +28,6 @@ PanelWindow {
         widgets: root.widgets
         monitor: root.screen?.name ?? ""
     }
+    // The palette's grain over the bare desktop: the wallpaper and the widgets in the same print as the panel.
+    PaletteGrain { objectName: "desktop.grain"; anchors.fill: parent }
 }

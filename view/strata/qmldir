@@ -17,6 +17,7 @@ LockGrain 1.0 LockGrain.qml
 LockGround 1.0 LockGround.qml
 LockGroundFocus 1.0 LockGroundFocus.qml
 Medium 1.0 Medium.qml
+PaletteGrain 1.0 PaletteGrain.qml
 SheetField 1.0 SheetField.qml
 Shockwave 1.0 Shockwave.qml
 SpaceFabric 1.0 SpaceFabric.qml

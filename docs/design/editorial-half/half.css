@@ -83,3 +83,5 @@ body,.frame,.board{background:#0e0c0a}
 /* Sumi: what is chosen is sepia (the palette's accent): pressed keys, needles. */
 .key.down{background:linear-gradient(180deg,#e3c697,#b8976a)!important;color:#1c1814}.key.down .jp{color:rgba(28,24,20,.75)}
 .key.down .lamp{background:#1c1814}.scale .needle{background:#d9b98a}
+/* Sumi lays the lock's grain (0.14) over the panel and the desktop: the boards carry it as strongly. */
+.grain{opacity:.28;mix-blend-mode:overlay}

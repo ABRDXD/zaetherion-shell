@@ -187,6 +187,7 @@ Singleton {
         let low = Infinity;
         let lowBlue = Infinity;
         for (const value of Object.values(colors)) {
+            if (!colourish(value)) continue; // a palette may carry a texture too (grain)
             const candidate = Qt.color(value);
             if (Contrast.contrast(candidate, ink) < Contrast.TEXT_CONTRAST) continue;
             const luminance = 0.2126 * linearChannel(candidate.r)
@@ -207,6 +208,8 @@ Singleton {
     }
 
     readonly property real panelOpacity: theme.opacity ?? 0.94
+    // The palette's grain (Sumi: the lock's toned 0.14), laid over the panel and the bare desktop by PaletteGrain.
+    readonly property real grain: Math.max(0, Math.min(0.3, Number(shown.grain ?? 0) || 0)) // scale: palette_catalog's MAX_GRAIN
     readonly property int radiusPanel: theme.radius ?? 24
     readonly property bool blur: theme.blur ?? false
     readonly property int radiusSmall: 0

@@ -459,14 +459,14 @@ SURFACES = [("orbit", "The Orbit (Ctrl+M)", "Colours only, as you asked: the til
             ("clipboard", "07 Clips", "The cards keep their own cream and green: the Clips board fixes that."),
             ("notifications", "08 Inbox", ""), ("codex", "09 Codex", "Held keys in sepia."),
             ("launcher", "The launcher", "The island's poster."), ("notice", "A notice", "The island's headline."),
-            ("desk", "The desktop", "The clock and the music widget. The clock had its own slate and cream; it now takes the lock's key grey and paper, whatever the palette. Fixture: no wallpaper.")]
+            ("desk", "The desktop", "The clock and the music widget over a stand-in wallpaper, with the grain. The clock had its own slate and cream; it now takes the lock's key grey and paper, whatever the palette.")]
 (OUT / "sumi.html").write_text(
     '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>Half redesign · Sumi</title>\n'
     '<link rel="stylesheet" href="../editorial-pilot/board.css"><link rel="stylesheet" href="half.css">'
     '<script src="../editorial-pilot/board.js"></script></head><body>\n'
     "<header class=\"page\"><h1>Sumi 墨 · the lock's print, in full colour</h1><p>Not black and white any more: the whole "
     "desktop as a toned silver print. A warm black ground, umber tiles and cards, paper-white ink, sepia for what is "
-    "chosen, amber and rust for warnings and alarms, sage for what went well: the colours an old print turns. Every "
+    "chosen, amber and rust for warnings and alarms, sage for what went well: the colours an old print turns. And the lock's grain over the panel and the bare desktop, the same noise at the same strength. Every "
     "room, the Orbit, the island and the desktop widgets read them, so choosing Sumi in Settings → Palette turns all of "
     "them at once. Real captures, fixture data; left the fixture palette (Mocha), right Sumi, both the same build.</p></header>\n"
     + swatch_row + lock_ref + "\n".join(colour_slot(r, n, d) for r, n, d in SURFACES) + "\n</body></html>\n")
