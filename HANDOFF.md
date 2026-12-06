@@ -1,3 +1,10 @@
+# 6 December 2026, night · Claude B → owner · **Sumi's depth**
+
+- **Owner:** "yess" (the grain), then "now i want more depth in the UIs". Palette texture `relief` (Sumi 1): every
+  opaque `Plane` (tiles, cards, tabs, the Orbit's tiles) and `FFrame` (keys, fields) stands up like the lock's keys,
+  lit top, dark foot, lit edge, hard shadow; `PaletteFinish` adds the lock's vignette under the grain over the panel and
+  the desktop. Other palettes unchanged. Captures on `sumi.html`. Checks: `tests/test_palette_grain.py`.
+
 # 6 December 2026, night · Claude B → owner · **Sumi's grain**
 
 - **Owner:** "add a grain texture to really sell it". The lock's grain (same shader, same 0.14) now lies over the whole

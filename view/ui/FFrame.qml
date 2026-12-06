@@ -6,4 +6,5 @@ CutCornerFrame {
     radius: Design.radiusControl
     fillColor: Design.surface
     lineColor: Design.line
+    relief: Design.relief
 }

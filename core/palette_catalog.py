@@ -15,8 +15,9 @@ DEFAULT_COLORS = dict(background="#000000", surface="#000000", surfaceRaised="#0
 # The lock is a silver print on warm paper (view/lock/Deck.js, tone "toned"); Sumi is that print in full: a warm black
 # ground (not true black), umber surfaces, paper-white ink, sepia for what is chosen, amber and rust for warnings and
 # alarms, and a sage for what went well, the toner colours of an old print; and the lock's grain over it all
-# ("add a grain texture to really sell it"): `grain` is the noise's strength, the lock's toned 0.14 (Deck.js).
-SUMI = dict(grain=0.14, background="#0e0c0a", surface="#1c1814", surfaceRaised="#2b251e", text="#f2ebde", textMuted="#b9ab94",
+# ("add a grain texture to really sell it"): `grain` is the noise's strength, the lock's toned 0.14 (Deck.js); and
+# depth ("now i want more depth in the UIs"): `relief` 1 raises surfaces as the lock's keys stand, and vignettes the edges.
+SUMI = dict(grain=0.14, relief=1.0, background="#0e0c0a", surface="#1c1814", surfaceRaised="#2b251e", text="#f2ebde", textMuted="#b9ab94",
             textFaint="#8c7f6c", line="#4a4136", accent="#d9b98a", warm="#d08f4a", danger="#c86448", success="#9fae7e",
             highlight="#efe4cf")
 # Original studies, not a new default. The owner selects which to keep (OPEN 20).
@@ -51,7 +52,9 @@ def readable(color: str, backgrounds: tuple[str, ...]) -> str:
     return target
 
 
-MAX_GRAIN = 0.3  # past this the noise hides small type
+# Textures a palette may carry besides colours, each with its ceiling: `grain`, the noise over the panel and the desktop
+# (past 0.3 it hides small type); `relief`, how far surfaces stand up (lit tops, shadowed feet, the vignette), 0–1.
+TEXTURES = dict(grain=0.3, relief=1.0)
 
 
 def normalize(colors: dict) -> dict:
@@ -62,10 +65,11 @@ def normalize(colors: dict) -> dict:
         result[role] = readable(result[role], backgrounds)
     # A chosen palette keeps the island on its base: blue accents must not become its background.
     result["islandBackground"] = result["background"]
-    # A texture, not a colour: the strength of the grain laid over the panel and the desktop (0 or absent: none).
-    grain = colors.get("grain")
-    if isinstance(grain, (int, float)) and not isinstance(grain, bool) and 0 < grain <= MAX_GRAIN:
-        result["grain"] = float(grain)
+    # Textures, not colours (0 or absent: none).
+    for texture, ceiling in TEXTURES.items():
+        value = colors.get(texture)
+        if isinstance(value, (int, float)) and not isinstance(value, bool) and 0 < value <= ceiling:
+            result[texture] = float(value)
     return result
 
 

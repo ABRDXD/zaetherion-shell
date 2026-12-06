@@ -53,7 +53,7 @@ Scope {
             anchors.fill: parent
             Rectangle { anchors.fill: parent; color: Fart.Design.background; opacity: Fart.Design.panelOpacity }
             Shell { id: dashboard; anchors.fill: parent; host: fixture; shell: context; core: core }
-            PaletteGrain { anchors.fill: parent } // as PanelBody lays it over the panel
+            PaletteFinish { anchors.fill: parent } // as PanelBody lays it over the panel
         }
     }
     Timer {

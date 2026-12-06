@@ -24,6 +24,13 @@ Item {
     readonly property color textColor: effectiveRole === "ink" ? (Design.onInk ?? Design.background)
         : effectiveRole === "signal" ? (Design.onSignal ?? Design.background) : Design.ink
 
+    // Relief (Design.relief, Sumi's depth): an opaque plane stands up as the lock's keys do: lit at the top, dark at the
+    // foot, a hard shadow under it and a lit top edge.
+    readonly property bool raised: Design.relief > 0 && fillColor.a > 0.99
+    // The 78° lean of a plane with both slants, about the top-left (the face and its shadow share it).
+    readonly property matrix4x4 lean: Qt.matrix4x4(1, slant === 3 ? -shear : 0, 0, slant === 3 ? run : 0,
+        0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
+
     readonly property var polygon: cutCorners([
         Qt.point(slant & 1 ? run : 0, 0),
         Qt.point(width, 0),
@@ -53,7 +60,31 @@ Item {
         return Qt.point(p.x + dx * t, p.y + dy * t);
     }
 
+    // The shadow under a raised plane: its own shape, dropped.
     Rectangle {
+        visible: root.sheared && root.raised
+        transformOrigin: Item.TopLeft
+        y: Design.shadowDrop
+        width: face.width
+        height: root.height
+        color: Design.shadowInk
+        transform: Matrix4x4 { matrix: root.lean }
+    }
+    Shape {
+        visible: !root.sheared && root.raised
+        y: Design.shadowDrop
+        width: root.width
+        height: root.height
+        antialiasing: true
+        preferredRendererType: Shape.CurveRenderer
+        ShapePath {
+            strokeColor: "transparent"
+            fillColor: Design.shadowInk
+            PathPolyline { path: root.polygon }
+        }
+    }
+    Rectangle {
+        id: face
         // Shear about the top-left: the top edge moves right by `run`, the bottom stays on the origin.
         visible: root.sheared
         transformOrigin: Item.TopLeft
@@ -62,9 +93,19 @@ Item {
         width: root.width - (root.slant === 3 ? root.run : 0)
         height: root.height
         color: root.fillColor
-        transform: Matrix4x4 {
-            matrix: Qt.matrix4x4(1, root.slant === 3 ? -root.shear : 0, 0, root.slant === 3 ? root.run : 0,
-                0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
+        gradient: root.raised ? faceLight : undefined
+        transform: Matrix4x4 { matrix: root.lean }
+        Gradient {
+            id: faceLight
+            GradientStop { position: 0; color: Design.raisedTop(root.fillColor) }
+            GradientStop { position: 1; color: Design.raisedFoot(root.fillColor) }
+        }
+        // The lit top edge.
+        Rectangle {
+            visible: root.raised
+            width: parent.width
+            height: 1
+            color: Qt.alpha("#ffffff", 0.3 * Design.relief) // scale: the key's lit edge
         }
     }
     Shape {
@@ -75,7 +116,14 @@ Item {
         ShapePath {
             strokeColor: "transparent"
             fillColor: root.fillColor
+            fillGradient: root.raised ? shapeLight : null
             PathPolyline { path: root.polygon }
+        }
+        LinearGradient {
+            id: shapeLight
+            x1: 0; y1: 0; x2: 0; y2: root.height
+            GradientStop { position: 0; color: Design.raisedTop(root.fillColor) }
+            GradientStop { position: 1; color: Design.raisedFoot(root.fillColor) }
         }
     }
 }

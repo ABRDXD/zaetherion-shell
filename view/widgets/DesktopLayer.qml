@@ -28,6 +28,6 @@ PanelWindow {
         widgets: root.widgets
         monitor: root.screen?.name ?? ""
     }
-    // The palette's grain over the bare desktop: the wallpaper and the widgets in the same print as the panel.
-    PaletteGrain { objectName: "desktop.grain"; anchors.fill: parent }
+    // The palette's vignette and grain over the bare desktop: the wallpaper and the widgets in the same print as the panel.
+    PaletteFinish { objectName: "desktop.finish"; anchors.fill: parent }
 }

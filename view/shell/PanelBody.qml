@@ -147,8 +147,8 @@ Item {
                 root.loaded();
             }
         }
-        // The palette's grain over the whole panel, rooms included, as the lock lays its grain over the deck.
-        PaletteGrain { objectName: "panel.grain"; anchors.fill: parent; visible: hardware && Fart.Design.grain > 0 && !Fart.Design.fluid && !root.islandMorph }
+        // The palette's vignette and grain over the whole panel, rooms included, as the lock lays them over the deck.
+        PaletteFinish { objectName: "panel.finish"; anchors.fill: parent; visible: !root.islandMorph }
     }
     // The event horizon: a ring at the clock that flares while the panel falls through it (Overdrive only).
     Rectangle {

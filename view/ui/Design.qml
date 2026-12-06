@@ -187,7 +187,7 @@ Singleton {
         let low = Infinity;
         let lowBlue = Infinity;
         for (const value of Object.values(colors)) {
-            if (!colourish(value)) continue; // a palette may carry a texture too (grain)
+            if (!colourish(value)) continue; // a palette may carry textures too (grain, relief)
             const candidate = Qt.color(value);
             if (Contrast.contrast(candidate, ink) < Contrast.TEXT_CONTRAST) continue;
             const luminance = 0.2126 * linearChannel(candidate.r)
@@ -209,7 +209,15 @@ Singleton {
 
     readonly property real panelOpacity: theme.opacity ?? 0.94
     // The palette's grain (Sumi: the lock's toned 0.14), laid over the panel and the bare desktop by PaletteGrain.
-    readonly property real grain: Math.max(0, Math.min(0.3, Number(shown.grain ?? 0) || 0)) // scale: palette_catalog's MAX_GRAIN
+    readonly property real grain: Math.max(0, Math.min(0.3, Number(shown.grain ?? 0) || 0)) // scale: palette_catalog's grain ceiling
+    // The palette's relief (Sumi: 1): surfaces stand up as the lock's keys do, lit at the top and dark at the foot, with
+    // a hard shadow under them (Plane, FFrame), and the edges darken as the lock's vignette (PaletteFinish).
+    readonly property real relief: Math.max(0, Math.min(1, Number(shown.relief ?? 0) || 0))
+    // A raised surface's top and foot: the key's 3d3d3d → 1b1b1b, as a tint of any fill.
+    function raisedTop(fill: color): color { return Qt.tint(fill, Qt.alpha("#ffffff", 0.18 * relief)); } // scale: the key's lit top
+    function raisedFoot(fill: color): color { return Qt.tint(fill, Qt.alpha("#000000", 0.38 * relief)); } // scale: the key's dark foot
+    readonly property real shadowDrop: 3 * relief // scale: the key's 0 3px 0 shadow
+    readonly property color shadowInk: Qt.alpha("#000000", 0.85) // scale: the key's shadow, nearly black
     readonly property int radiusPanel: theme.radius ?? 24
     readonly property bool blur: theme.blur ?? false
     readonly property int radiusSmall: 0
