@@ -4,7 +4,7 @@ import qs.view.ui
 import QtQuick
 import QtQuick.Layouts
 
-// What is playing (Z258, kept from Home before Z256): an open band between two rules, not a card. A hatched edge marks
+// What is playing (Z259, kept from Home before Z256): an open band between two rules, not a card. A hatched edge marks
 // it; the cover is round inside a thin ring that carries the track's position; previous, play, next and the Media room
 // on the right. Shapes as they were; colours are the lock's.
 Item {

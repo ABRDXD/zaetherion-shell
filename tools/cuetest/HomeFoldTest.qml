@@ -64,7 +64,7 @@ Scope {
         return row ? row.children.filter(c => c.modelData?.room !== undefined).sort((a, b) => a.y - b.y || a.x - b.x) : [];
     }
     function sheet() { return find(stage, i => i.folds !== undefined && i.nowX !== undefined); }
-    // The resident and the media strip, kept from Home before Z256 (Z258): the portrait and its plate, edit asks for the
+    // The resident and the media strip, kept from Home before Z256 (Z259): the portrait and its plate, edit asks for the
     // profile, the strip's keys reach the player, and its title is the track's.
     function named(name) { return find(room, i => i.objectName === name); }
     function resident() {

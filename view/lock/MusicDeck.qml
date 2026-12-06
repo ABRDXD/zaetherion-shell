@@ -10,7 +10,7 @@ import "Deck.js" as Deck
 
 // The deck (docs/design/lock-deck): on a 12-column grid, the sleeve wearing its obi (columns 1–4), the tuning scale
 // (5–8), three joined piano keys with play latching down while playing (9–10), the tape counter (11–12). The lock's
-// deck as a part, for the lock (LockDeck; Home had it until Z258 brought back its media strip). It only shows and
+// deck as a part, for the lock (LockDeck; Home had it until Z259 brought back its media strip). It only shows and
 // asks: `media(action)` with "previous", "toggle", "next".
 Item {
     id: root
@@ -109,7 +109,8 @@ Item {
     Item {
         id: tuning
         objectName: "deckScale"
-        x: root.at(4); y: (root.height - 50) / 2 + 6; width: root.span(4); height: 44 // scale: centred, 6 px top padding, 44 tall
+        // Narrow (Home on a small screen), the scale gives way to the keys.
+        x: root.at(4); y: (root.height - 50) / 2 + 6; width: Math.max(0, Math.min(root.span(4), transport.x - 24 - x)); height: 44 // scale: centred, 6 px top padding, 44 tall; a gutter
         visible: root.length > 0
         Accessible.role: Accessible.ProgressBar
         Accessible.name: Clock.formatSeconds(root.position) + " of " + Clock.formatSeconds(root.length)
@@ -143,7 +144,9 @@ Item {
 
     // Transport, columns 9–10: three joined piano keys in one bezel. Play latches down while playing.
     DeckBezel {
-        x: root.at(8) + (root.span(2) - width) / 2; anchors.verticalCenter: parent.verticalCenter // scale: centred in its columns
+        id: transport
+        // Centred in its columns; when they are narrower than the keys, the keys stop a gutter short of the counter.
+        x: Math.min(root.at(8) + (root.span(2) - width) / 2, root.width - counterRow.width - 24 - width); anchors.verticalCenter: parent.verticalCenter // scale: centred in its columns; a gutter
         Repeater {
             model: [
                 { id: "previous", label: "前曲", name: qsTr("Previous"), cap: "canPrevious", glyph: "M19 5.5v13L9.5 12zM5 5.5h2.6v13H5z" },
@@ -196,6 +199,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         spacing: 8 // scale: the design's counter gap
         Row {
+            id: counterRow
             anchors.right: parent.right
             spacing: 3 // scale: the design's window gap
             Repeater {
@@ -226,7 +230,8 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 leftPadding: 8 // scale: the design's gap before the length
                 text: "/ " + Clock.formatSeconds(root.length)
-                visible: root.length > 0
+                // Hidden, it still holds its place: the keys clear the counter by its full width and don't jump when a length arrives.
+                opacity: root.length > 0 ? 1 : 0
             }
         }
         Small {

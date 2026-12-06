@@ -50,29 +50,39 @@ wave 1; no separate handover.
 
 ## The surfaces
 
-Everything Angular that Z256 didn't touch, in two waves, by how often the owner sees them (your audit's ranking).
-"Keep" is a first guess: pick better ones if you see them, and say why on the board. "Change" is everything your
-audit lists against the surface.
+Everything Angular that Z256 and Z258 (Home) didn't touch, in two waves. "Keep" is a first guess: pick better ones if
+you see them, and say why on the board. "Change" is everything your audit lists against the surface.
 
-**Wave 1 · seen every day**
+> Owner, 6 Dec, after Home: **"move on to the other tabs, but dont mess with the overview, only change its colors,
+> since that is my beloved"**. The tabs are the panel's rooms; the overview is the **Orbit** (Ctrl+M, every room as a
+> tilted tile on its rings).
+
+**Orbit: colours only.** Layout, tiles, rings, tilt, motion and type stay exactly as they are. Bring its colours into
+the language (ink, paper, one signal; no navy, lavender or purple), and nothing else. One board: before | after.
+
+**Wave 1 · the tabs** (the rooms after Home, and the panel chrome that frames every one of them)
 
 | Surface | Keep (first guess) | Change |
 |---|---|---|
 | Panel chrome (every room's header, footer, room name) | the vertical room name, kept, restyled to straight tate | the HUD toolbar of icon buttons, 12 px mono caps, the key-hint footer; now the loudest clash with Home |
-| Media room | look for one on the current room; if none, "nothing kept", and bring in the lock's deck (`MusicDeck`), marked 移植 / IMPORTED | the round disc, purple play key, lavender bar |
-| Settings | the numbered tabs | lavender slanted fills, three type voices, the swatch list |
-| Session card | the row of five actions, as keys (like the lock's power keys) | flat icons, mono caps |
-| Clips quick paste | probably nothing (the audit calls it plain) | the plain list, the lavender row |
-| Desktop music widget | look for one | the round cover in a ring, the coloured bar |
+| Media | look for one; if none, "nothing kept", and bring in the lock's deck (`MusicDeck`), marked 移植 / IMPORTED | the round disc, purple play key, lavender bar |
+| Performance | the big % | the orbit of pills |
+| Workspaces | look for one (the desks are planets today) | the planet metaphor, slanted italic window cards |
+| Devices | look for one | the blue slanted tiles, rounded sliders with a dot, dropdowns, the ringed planet |
+| Tasks | the big numeral | the plain checkbox list |
+| Timers | the diagonal and the big reading | the empty field, pill presets |
+| Clips | the paper cards | cream and green paper, slanted corners |
+| Inbox | the timeline | the lavender slanted card |
+| Codex | the keyboard of real keys | mono caps everywhere |
 
-**Wave 2 · seen sometimes:** Tasks (the big numeral), Workspaces, Orbit, Devices, Performance (the big %), Timers,
-Inbox (the timeline), Clips room (paper cards), Codex (the keyboard of real keys), Idle settings (the big 00:07),
-Widget editor (the ruler grid), desktop Notes (the big numeral) and Sky (the print and its scale), Boot (the spaced
-wordmark and rule). **Orbit:** keep the tilted room tiles (the owner has liked them) and redesign only the rings and
-the ground behind them; if the tiles can't stand without the rings, leave Orbit as it is and say so. Day index
+Use the rooms' own order in the panel (01–09) for the boards and the index.
+
+**Wave 2 · the rest:** Settings (the numbered tabs), the session card (its five actions as keys), Clips quick paste
+(probably nothing kept), the desktop music widget, Idle settings (the big 00:07), Widget editor (the ruler grid),
+desktop Notes (the big numeral) and Sky (the print and its scale), Boot (the spaced wordmark and rule). Day index
 already fits: leave it.
 
-Notifications were done in Z256 (headlines). The lock is Z257's: leave it, apart from step 0.
+Not here: Home (Z258: the owner's portrait block is kept), notifications (Z256, headlines), the lock (Z257; only step 0).
 
 ## Boards
 
@@ -99,10 +109,10 @@ Notifications were done in Z256 (headlines). The lock is Z257's: leave it, apart
 2. Wave 1 boards. **Stop:** HANDOFF entry "Claude B → owner · half redesign, wave 1 ready to pick". The owner answers
    per surface: **yes**, **no**, or **keep something else**.
    - "keep something else": redraw that board with the owner's part kept, and stop again for that surface only.
-   - "no": leave that surface as it is, and note it in Z258.
-3. Record the yeses as **Z258**, build them in your worktree, test, hand over: "Claude B → Claude A · <branch> ready
+   - "no": leave that surface as it is, and note it in Z259.
+3. Record the yeses as **Z259**, build them in your worktree, test, hand over: "Claude B → Claude A · <branch> ready
    to merge".
-4. Then wave 2 the same way (**Z259**).
+4. Then wave 2 the same way (**Z260**).
 
 ## Repo rules
 

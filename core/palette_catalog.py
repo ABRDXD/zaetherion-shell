@@ -10,7 +10,7 @@ DEFAULT = "dms:amoledBlack"
 DEFAULT_COLORS = dict(background="#000000", surface="#000000", surfaceRaised="#000000", text="#e6f0ff",
                       textMuted="#999999", textFaint="#999999", line="#555555", accent="#ffffff",
                       warm="#ffcc00", danger="#dd0000", success="#ffffff", highlight="#ffffff")
-# Sumi (墨, ink): the lock's inks as a palette (Z258, the owner: "follow the lock screen type"; FluidTokens.deck):
+# Sumi (墨, ink): the lock's inks as a palette (Z259, the owner: "follow the lock screen type"; FluidTokens.deck):
 # black ground, white ink at 1 · 0.6 · 0.45, paper (the obi) for what is chosen, one signal for what needs you now.
 SUMI = dict(background="#000000", surface="#000000", surfaceRaised="#0c0c0c", text="#ffffff", textMuted="#999999",
             textFaint="#737373", line="#3d3d3d", accent="#efefec", warm="#ff4d2e", danger="#ff4d2e", success="#efefec",

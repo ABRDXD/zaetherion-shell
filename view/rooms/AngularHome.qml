@@ -20,7 +20,7 @@ import "../fluid/Seasons.js" as Seasons
 // the language is docs/EDITORIAL_LANGUAGE.md). Folded at the centre: the left page is the day's lead story set huge
 // (Lead.js picks it: a finished or running timer, late tasks, the inbox, open tasks, else the hour); the right page is
 // the index of the day (the clock over the day ruler, the week, the rooms' live facts in the edition's order, upkeep);
-// the media strip runs along the foot. The resident's portrait and the strip are kept from Home before Z256 (Z258, the
+// the media strip runs along the foot. The resident's portrait and the strip are kept from Home before Z256 (Z259, the
 // owner: "the PFP and mini spotify media controls are essential"), in the lock's inks. Monochrome, one signal (the
 // palette's accent, for an alarm only).
 // Shared state belongs to HomeSession; the object names are Home's contract with Fluid Home and the tests.
@@ -30,12 +30,14 @@ Item {
     readonly property bool active: session.active && visible
     readonly property var ink: FluidTokens.deck
     // A spread needs room for two pages; narrower, the lead stands over the index.
-    readonly property bool spread: width >= 1100 // scale: two pages of at least 530
+    // Narrower, the lead page can't hold the figure beside the resident and 本日 (Z258), so the pages stack.
+    readonly property bool spread: width >= 1400 // scale: two pages of at least 660
     readonly property real gutter: 40 // scale: the crease's gutter
     readonly property real deckTop: height - deck.height
     readonly property real pageHeight: deckTop - 33 // scale: the rule and its 16 px air either side
     readonly property real pageWidth: spread ? (width - 2 * gutter) / 2 : width
-    implicitHeight: 820 // scale: the panel's room at 1920 × 1080
+    // A spread fits the panel's room at 1920 × 1080; stacked, Home is as tall as its pages and the deck, and scrolls.
+    implicitHeight: spread ? 820 : rightPage.y + rightPage.height + 33 + deck.height // scale: the room at 1920 × 1080; the deck's rule and air
 
     component Caption: Text {
         textFormat: Text.PlainText
@@ -171,7 +173,8 @@ Item {
         id: leftPage
         x: 0; y: 0
         width: root.pageWidth
-        height: root.spread ? root.pageHeight : root.pageHeight * 0.45 // scale: the lead's share when stacked
+        // Stacked, the lead keeps a fixed sheet and the index flows under it (the room scrolls): nothing is squeezed.
+        height: root.spread ? root.pageHeight : 460 // scale: the lead sheet when stacked
         opacity: leftIn.value
         transform: leftIn.shift
         // The sky, as the image the lead is set over (HomeSky: the astronomical clock, M10).
@@ -187,6 +190,7 @@ Item {
         // The resident: the portrait, edit and lock, the plate (kept from Home before Z256).
         HomePortrait {
             id: portrait
+            objectName: "home.resident"
             session: root.session
             side: root.spread ? 200 : 160 // scale: the portrait, full and narrow (as before Z256)
         }
@@ -213,8 +217,9 @@ Item {
             x: kicker.x - 8; y: 40 // scale: the figure's optical inset; under the kicker
             width: tate.x - 24 - x // scale: clear of the column
             height: headline.y - y - 8 // scale: air over the headline
-            // Digits run about 0.6 em wide and stand about 0.74 em tall in Inter.
-            readonly property real size: Math.max(72, Math.min(height / 0.76, width / (Math.max(1, root.lead.figure.length) * 0.56))) // scale: the face's figure metrics
+            // Digits run about 0.6 em wide and stand about 0.74 em tall in Inter; bottom-aligned, the line's descent
+            // (about 0.24 em) sits under them, so a figure fitted by height needs a whole em.
+            readonly property real size: Math.max(72, Math.min(height / 1.0, width / (Math.max(1, root.lead.figure.length) * 0.6))) // scale: the face's figure metrics (measured 0.58 em a digit at −0.07 em)
             enabled: root.lead.room !== ""
             focusPolicy: Qt.TabFocus
             Accessible.name: root.lead.headline
@@ -263,7 +268,7 @@ Item {
         x: root.spread ? root.width / 2 + root.gutter : 0
         y: root.spread ? 0 : leftPage.height + 24 // scale: a gutter when stacked
         width: root.pageWidth
-        height: root.pageHeight - y
+        height: root.spread ? root.pageHeight - y : contents.y + contents.height + 24 + upkeep.height // scale: air over upkeep
         opacity: rightIn.value
         transform: rightIn.shift
 
@@ -374,7 +379,7 @@ Item {
                     width: contents.width
                     // Rows share what's left; in an edition the front page's lead row stands half again as tall.
                     readonly property bool lead: root.session.overdrive && index === 0 && root.session.frontPage.length === root.cards.length
-                    height: Math.max(56, Math.min(84, (rightPage.height - contents.y - 420) / 4.5)) * (lead ? 1.5 : 1) // scale: four rows and a half
+                    height: (root.spread ? Math.max(56, Math.min(84, (rightPage.height - contents.y - 420) / 4.5)) : 64) * (lead ? 1.5 : 1) // scale: four rows and a half; a fixed row when stacked
                     
                     visible: !!face
                     focusPolicy: Qt.TabFocus
@@ -434,6 +439,7 @@ Item {
         // Upkeep and the desk: words on one rule at the page's foot.
         Item {
             id: upkeep
+            objectName: "home.upkeep"
             readonly property var updates: root.session.host.hostActions.updates
             anchors.bottom: parent.bottom
             width: parent.width
@@ -466,6 +472,7 @@ Item {
     Appear { id: signalIn; shown: root.active; scope: root; name: "home.page"; distance: 16 } // scale: a line's rise
     HomeSignal {
         id: deck
+        objectName: "home.signal"
         y: root.height - height
         width: root.width
         session: root.session

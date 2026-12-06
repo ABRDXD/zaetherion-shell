@@ -4,7 +4,7 @@ import qs.view.ui
 import QtQuick
 import QtQuick.Controls
 
-// A square key in the lock's inks (Z258): the shape of Home's keys before Z256 (FButton's square), black with a white
+// A square key in the lock's inks (Z259): the shape of Home's keys before Z256 (FButton's square), black with a white
 // rule; hover, press, focus and `on` invert it to white. FButton reads the palette, and Home follows the lock's colours.
 AbstractButton {
     id: root

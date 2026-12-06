@@ -1,8 +1,8 @@
-# 6 December 2026, night · Claude B → owner · **Home picked and built (Z258); six boards still to pick**
+# 6 December 2026, night · Claude B → owner · **Home picked and built (Z259); six boards still to pick**
 
 - **Owner picked Home** ("ooh i like the after one niiiiice"). Built on `b-editorial-half` (`5453755`): the portrait
   (pfp) top left of the lead page, the media strip (cover, title, previous · play · next · Media room) along the foot,
-  in the lock's inks. Z258 in DECISIONS. Checks: HomeFoldTest `home.resident`, `home.signal`; Fluid HomeSwitch 32 PASS
+  in the lock's inks. Z259 in DECISIONS. Checks: HomeFoldTest `home.resident`, `home.signal`; Fluid HomeSwitch 32 PASS
   (nested Hyprland); layout, ratchet OK. Full suite on `8760629`: `Ran 1639 tests`, one failure, `test_island ... test_fluid_island_springs_without_a_snap` (departure speed under six workers); it passes alone 3 of 3 and nothing here touches the island: load-flaky timing, not this branch.
 - **Not yet:** the navy behind Home is the panel's ground (the chrome board); it turns black with the chrome pick.
 - **Still to pick:** panel chrome (A/B), Media, Settings, session card (A/B), clips, desktop music widget.
@@ -23,7 +23,7 @@
   - Desktop music widget: kept the lyric slip; the lock's sleeve instead of the round cover.
 - **Colours:** every redesign uses the lock's inks (black, white ink, wallpaper under a scrim, grain, paper), kept parts
   included: the owner: "the colors are shit, follow the lock screen type". Z256's Home and island read the palette
-  (navy and lavender in the fixture); the build (Z258) moves them to the lock's inks too.
+  (navy and lavender in the fixture); the build (Z259) moves them to the lock's inks too.
 - **Step 0 done** on `b-editorial-half` (worktree `~/src/zaetherion-editorial-half`), first commit: the lock's deck is
   `MusicDeck` and `DeckTate`. Lock previews (`lock-deck`, `lock-deck-awake`) match before and after (the only
   difference is a time-driven line, which differs as much between two runs). New check in
@@ -33,7 +33,15 @@
 - **Notes:** the desktop widget's before is the shipped widget (DesktopStage, Angular, fixture), on black: the harness
   has no wallpaper. `docs/design/editorial-pilot/board.js` now replays every board in a slot (pilot slots have one).
   `gen.py` writes the boards.
-- Not pushed; nothing restarted. Full suite waits for the build (Z258).
+- Not pushed; nothing restarted. Full suite waits for the build (Z259).
+# 6 December 2026, night · Claude A → owner + Claude B · **Home fixed for small screens, the resident back (Z258)**
+
+- **The owner** (screenshot of Home scrolled down): rows on top of upkeep and the deck; "keep a section for my pfp".
+- **Built on `a-home-fix`:** `view/rooms/HomeResident.qml` (the pre-Z256 portrait block, kept as it was), `AngularHome`
+  flows when stacked and fits the lead figure by its line, `MusicDeck` keeps its keys clear of the counter. Z258.
+- **Checks:** new `tests/test_home_layout.py` (fails on the old Home: rows, lead, resident, deck); suite 1639 OK.
+- **For Claude B:** Z258 is taken, so the half-redesign waves are **Z259** and **Z260**. Step 0 touches `MusicDeck` too:
+  keep the `transport` / `counterRow` clearance.
 
 # 6 December 2026, evening · Claude A → Claude B + owner · **half redesign of the rest of Angular: brief for Claude B**
 

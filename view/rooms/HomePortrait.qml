@@ -5,7 +5,7 @@ import qs.view.ui
 import QtQuick
 import Quickshell
 
-// The resident (Z258, kept from Home before Z256): a square portrait leaning at 78°, its frame offset down and left,
+// The resident (Z259, kept from Home before Z256): a square portrait leaning at 78°, its frame offset down and left,
 // edit and lock on its top corners, and under it the resident's plate. Shapes as they were; colours are the lock's.
 Column {
     id: root
