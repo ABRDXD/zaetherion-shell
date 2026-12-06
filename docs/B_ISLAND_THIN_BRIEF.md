@@ -10,17 +10,14 @@ The Angular island hangs from the top edge. Today most of what it grows into get
 and grows **sideways** instead. Same branch habits as the half redesign (`docs/B_EDITORIAL_2_BRIEF.md`): boards
 first, the owner picks per board, build only the yeses.
 
-## What "thin" means: ask first
+## What "thin" means: decided
 
-Ask the owner one question before drawing anything, in plain words, with the rest band beside the session card
-(`docs/design/island-thin/now/`):
+The owner, asked "one band, or two lines at most": **"as thin as the existing island"**. Every face is the rest
+band's height, **56 px** (`IslandSurface.restHeight`, Angular). Nothing is taller, not even a notification with
+actions or the launcher. What doesn't fit in one line is elided, scrolled sideways, or left to its room. The "thin
+form" column below already assumes this.
 
-- **A · one band:** every face is the rest height, 56 px. Anything that doesn't fit is cut, scrolled sideways, or left
-  to its room.
-- **B · two lines at most:** about 96 px. This is for a notification's body and its actions, or a launcher result's detail line.
-
-Recommend A. It is what "not eat vertical space" says. Fall back to B only for the faces that can't work in one
-line, and name them.
+Still to ask (one line, before drawing): does Fluid's island (Impasto) change too, or stay as it is?
 
 ## Today's faces (measured 6 Dec, Sumi, fixture; `tools/island_shots.py`)
 
@@ -40,8 +37,7 @@ Sizes are from `IslandExpansion.shape()` and the captures. **Grows** = taller th
 | clips (quick paste) | 678 × 252 | +196 | filter line over rows over a key hint | a filmstrip: filter on the left, clips as short tiles to the right, ← → move, the hint dropped (the room has it) |
 | launcher | 1600 × 546 | **+490** | the poster: input, a 96 px headline, kanji, 5 more results under a rule | input on the left, the ranked results in a row to its right, the pick inverted, its detail line in the band's right end; the poster headline goes |
 
-Fluid (Impasto) has its own island: **leave it** ("Fluid stays as it is"), unless the owner says otherwise. Ask in
-the same message.
+Fluid (Impasto) has its own island: **leave it** ("Fluid stays as it is"), unless the owner says otherwise (the question above).
 
 ## Where the code is
 
@@ -77,13 +73,13 @@ the same message.
 
 - `tests/test_island.py` (16 tests), `tests/test_core_island.py` (5), `tests/test_island_settings.py` (3); grep
   `tests/` for `shape(`, `deepest`, `LauncherLayout`, `posterWidth`, `WorkspaceLayout.depth`.
-- New: one check that **no Angular face is taller than the band** (every kind through `shape()` plus the
+- New: one check that **no Angular face is taller than 56 px** (every kind through `shape()` plus the
   content-sized ones with fixture data: long notification body, 3 waiting, 20 clips, 12 tray entries, 9 launcher
   results). That check is the owner's ask in one line.
 
 ## Order for tomorrow
 
-1. Ask the A/B question (and Fluid yes/no). Don't draw before the answer.
+1. Ask whether Fluid's island changes too. The height is decided: 56 px.
 2. Boards, `docs/design/island-thin/`: one per growing face, before (`now/*.png`) | after, at 1920 wide, in Sumi. Add
    an index like `index-wave1.html`. Capture with `tools/island_shots.py OUT --preset zaetherion:sumi --steps …`
    (run steps one at a time if a batch drops one).
