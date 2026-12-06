@@ -78,11 +78,19 @@ class PaletteTests(unittest.TestCase):
             self.assertEqual(Palette(self.path, self.entries).name, DEFAULT)
 
     def test_missing_install_is_silent_and_studies_are_true_black(self):
-        self.assertEqual(Counter(x["source"] for x in self.entries.values()), {"DMS": 1, "AMOLED studies": 10})
+        self.assertEqual(Counter(x["source"] for x in self.entries.values()), {"DMS": 1, "ZÆTHERION": 1, "AMOLED studies": 10})
         for entry in self.entries.values():
             self.assertEqual(entry["colors"]["background"], "#000000")
             self.assertEqual(entry["colors"]["surface"], "#000000")
         self.assertEqual(len(STUDIES), 10)
+
+    def test_sumi_is_the_locks_inks(self):
+        sumi = self.entries["zaetherion:sumi"]["colors"]
+        # White ink on black, paper for what is chosen, one signal for warnings and alarms; every ink stays readable.
+        self.assertEqual((sumi["background"], sumi["text"], sumi["accent"]), ("#000000", "#ffffff", "#efefec"))
+        self.assertEqual(sumi["warm"], sumi["danger"])
+        for role in ("text", "textMuted", "textFaint", "accent", "danger"):
+            self.assertGreaterEqual(contrast(sumi[role], sumi["background"]), 4.5, role)
 
     def test_runtime_files_are_mapped_not_changed(self):
         presets, themes = self.path / "presets", self.path / "themes"

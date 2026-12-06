@@ -428,8 +428,42 @@ page("desk.html", "Desktop music widget, half redesigned",
           before("desk.png", mark(836, 781, 420, 42, KEPT), "Fixture: no wallpaper. The study render isn't used: this is "
                  "the shipped widget (DesktopStage, Angular)."), after(desk_a)))
 
+# ---- Sumi: the lock's inks as a palette, for the whole UI -----------------------------------------------------------
+def capture(path, note=""):
+    n = f'<div class="abs shotnote">{note}</div>' if note else ""
+    return f'<div class="frame"><div class="board"><img class="shot" src="{path}">{n}</div></div>'
+
+
+def colour_slot(room, name, desc):
+    return (f'<section class="slot"><div class="label"><b>{name}</b><span>{desc}</span></div><div class="pair">'
+            f'<div><div class="side"><b>Now</b> · the fixture palette (Mocha)</div>{capture(f"before/rooms/{room}.png")}</div>'
+            f'<div><div class="side"><b>Sumi</b> · the lock\'s inks</div>{capture(f"sumi/{room}.png")}</div></div></section>')
+
+
+SWATCHES = [("Ground", "#000000"), ("Raised", "#0c0c0c"), ("Line", "#3d3d3d"), ("Faint ink", "#737373"), ("Muted ink", "#999999"),
+            ("Ink", "#ffffff"), ("Paper (accent)", "#efefec"), ("Signal", "#ff4d2e")]
+swatch_row = ('<div style="display:flex;gap:2px;margin:24px 40px 8px">' + "".join(
+    f'<div style="flex:1"><div style="height:96px;background:{c};box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)"></div>'
+    f'<div class="cap" style="margin-top:8px;color:#fff">{n}</div><div class="cap num" style="font-size:11px">{c}</div></div>'
+    for n, c in SWATCHES) + '</div>')
+(OUT / "sumi.html").write_text(
+    '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>Half redesign · Sumi</title>\n'
+    '<link rel="stylesheet" href="../editorial-pilot/board.css"><link rel="stylesheet" href="half.css">'
+    '<script src="../editorial-pilot/board.js"></script></head><body>\n'
+    '<header class="page"><h1>Sumi 墨 · the lock\'s colours for the whole UI</h1><p>A palette made from the lock screen: '
+    'black ground, white ink at three strengths, paper for what is chosen (tabs, toggles, today), and one red for what '
+    'needs you now (power, warnings). Every room reads its colours from the palette, so choosing Sumi in Settings → Palette '
+    'turns the whole UI to it at once. Real captures, fixture data, both sides the same build.</p></header>\n'
+    + swatch_row + "\n".join(colour_slot(r, n, d) for r, n, d in [
+        ("home", "Home", "The portrait plate and today turn paper; the rest is white on black."),
+        ("media", "Media room", "The lavender play key and bar become white."),
+        ("settings", "Settings", "The selected tab is a paper slip."),
+        ("tasks", "Tasks", ""), ("timers", "Timers", ""), ("devices", "Devices", "Wi-Fi and Bluetooth on paper; the muted mic in red."),
+        ("notifications", "Inbox", ""), ("performance", "Performance", ""), ("codex", "Codex", "Held keys on paper.")])
+    + "\n</body></html>\n")
+
 # ---- index -------------------------------------------------------------------------------------------------------
-BOARDS = [("home", "Home", "the portrait and the media strip, back"), ("chrome", "Panel chrome", "the room name, set straight (A, B)"), ("media", "Media room", "the huge title; the lock's deck brought in"),
+BOARDS = [("sumi", "Sumi 墨 · a palette", "the lock's colours for the whole UI, every room"), ("home", "Home", "the portrait and the media strip, back"), ("chrome", "Panel chrome", "the room name, set straight (A, B)"), ("media", "Media room", "the huge title; the lock's deck brought in"),
           ("settings", "Settings", "the numbered tabs"), ("session", "Session card", "the row of five, as keys (A, B)"),
           ("clips", "Clips quick paste", "nothing kept; one new loud part"), ("desk", "Desktop music widget", "the lyric slip")]
 (OUT / "index-wave1.html").write_text(

@@ -1,3 +1,13 @@
+# 6 December 2026, night · Claude B → owner · **Home picked and built (Z258); six boards still to pick**
+
+- **Owner picked Home** ("ooh i like the after one niiiiice"). Built on `b-editorial-half` (`5453755`): the portrait
+  (pfp) top left of the lead page, the media strip (cover, title, previous · play · next · Media room) along the foot,
+  in the lock's inks. Z258 in DECISIONS. Checks: HomeFoldTest `home.resident`, `home.signal`; Fluid HomeSwitch 32 PASS
+  (nested Hyprland); layout, ratchet OK. Full suite: see below once run.
+- **Not yet:** the navy behind Home is the panel's ground (the chrome board); it turns black with the chrome pick.
+- **Still to pick:** panel chrome (A/B), Media, Settings, session card (A/B), clips, desktop music widget.
+- **Sumi (墨), a palette in the lock's colours** (owner asked for one): `zaetherion:sumi`, in Settings → Palette after the merge. Board: `docs/design/editorial-half/sumi.html` (every room, now vs Sumi). Not the default; the owner picks it.
+
 # 6 December 2026, night · Claude B → owner · **half redesign, wave 1 ready to pick**
 
 - **Owner, to pick:** open `docs/design/editorial-half/index-wave1.html`. Each board shows the shell now (left, a

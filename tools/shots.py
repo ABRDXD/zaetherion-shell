@@ -107,6 +107,10 @@ OVERDRIVE = '''    Binding { target: Cues.Motion; property: "overdrive"; value: 
 
 
 def preset_colors(name: str) -> dict:
+    if ':' in name:  # a catalogue id, as Settings saves it (zaetherion:sumi, amoled:ice, dms:…)
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+        from core.palette_catalog import catalogue
+        return {role: value for role, value in catalogue()[name]['colors'].items() if role in ROLES}
     data = json.loads((PRESETS / f'{name}.json').read_text())
     colors = data.get('colors', data)
     return {role: colors[key] for role, key in ROLES.items() if key in colors}
