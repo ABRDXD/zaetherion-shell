@@ -1,3 +1,16 @@
+# 6 December 2026, afternoon · Claude A → owner + next Claude A · **Clock pull built (Z257), ready to merge**
+
+- **Astra hit its limit mid-build.** Its draft is saved as `c2ab045` (WIP) on `codex/clock-pull-lock`
+  (worktree `~/src/zaetherion-clock-pull-lock`); Claude A finished it on top.
+- **The fix:** the draft locked first and grabbed after, and a recording of the nested lock showed two near-blank frames
+  before the desktop came back. `LockHost.engage()` now locks once the grabs are back (150 ms at most). Re-recorded:
+  live desktop → lock with the freeze on the next frame, no gap. Behaviour in Z257.
+- **Checks:** `tools/lock_nested_check.py` ALL PASS, with a new check that the freeze is ready when the lock is asked
+  for (it fails on the draft's order). `test_fluid_impasto` now checks the Fluid board's clock origin (digits = now,
+  hours left of minutes, both inside the tile). Suite 1632 OK, ratchet OK.
+- **Not checked:** the owner's real screens (two monitors, the Fluid board under a real wallpaper). The nested
+  check uses the Angular clock. An idle lock (core `reason` other than `command`) takes the same path.
+
 # 5 December 2026, night · Claude A → owner + next Claude A · **the deck lock in Angular (Z255); briefs for Astra and Claude B**
 
 - **The owner, after locking for real:** the entry is a hard cut and the unlock "is just zoom in. TOO SHIT"; loves the

@@ -33,6 +33,8 @@ Scope {
     readonly property bool locked: coreKnows ? root.core.lockData.locked === true : markerLocked
     // The compositor's own word that the session is locked (docs/LOCK.md checks read it).
     readonly property bool secure: session.secure
+    // Asked of the compositor; its first frame goes up from here (a check reads it).
+    readonly property bool engaged: session.locked
 
     // What every screen shows (LockScreen reads these).
     property int maskLength: 0
@@ -163,15 +165,36 @@ Scope {
         const old = frames
         frames = ({})
         ++generation
+        pendingGrabs = 0
         for (const frame of Object.values(old)) frame.destroy()
     }
+    // The compositor shows the lock surface's first frame as soon as it locks, so lock only once the grabs are back:
+    // otherwise that frame has no desktop in it (docs/spikes/lock-freeze). A grab that misses the deadline drops its
+    // output's frame and that output goes straight to the poster (owner, 6 Dec).
+    property int pendingGrabs: 0
+    function engage() {
+        grabDeadline.stop()
+        pendingGrabs = 0
+        const kept = ({})
+        for (const [name, frame] of Object.entries(frames)) {
+            if (frame.board) kept[name] = frame
+            else frame.destroy()
+        }
+        frames = kept
+        if (root.locked) session.locked = true
+    }
+    // Not Motion.scaled: how long the desktop stays usable after a lock request is security, not motion.
+    Timer { id: grabDeadline; interval: 150; onTriggered: root.engage() } // scale: a drawing window grabs in ~50 ms
     function freeze() {
         const next = ({})
         const ticket = generation
         function grab(item, frame, key) {
-            item.grabToImage(result => {
-                if (ticket === root.generation) frame[key] = result
+            const asked = item.grabToImage(result => {
+                if (ticket !== root.generation || !Object.values(root.frames).includes(frame)) return
+                frame[key] = result
+                if (root.pendingGrabs > 0 && --root.pendingGrabs === 0) root.engage()
             })
+            if (asked) ++root.pendingGrabs
         }
         for (const stage of desktop?.lockStages() ?? []) {
             if (coveredOutput && coveredOutput === stage.monitor) continue
@@ -199,6 +222,8 @@ Scope {
             }
         }
         frames = next
+        if (pendingGrabs === 0) engage()
+        else grabDeadline.restart()
     }
     function finishLeave() {
         leave.stop()
@@ -226,11 +251,11 @@ Scope {
     onLockedChanged: {
         if (locked) {
             const fresh = sawUnlocked && !session.locked
-            session.locked = true
             leave.stop()
             leaving = false
             forgetFrames()
             if (fresh && coreKnows && core.lockData.reason !== "sleep" && !Motion.reduced) freeze()
+            else session.locked = true
         } else {
             sawUnlocked = coreKnows
             if (session.locked && !Motion.reduced && Object.values(frames).some(frame => frame.board)) {

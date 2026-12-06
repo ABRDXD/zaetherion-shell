@@ -55,6 +55,9 @@ Scope {
     }
     LockHost { id: lock; core: client; auth: auth; desktop: desktops }
     property bool pulled: false
+    // The lock's first frame goes up as soon as the compositor is asked: the freeze must be there by then.
+    property bool frozenAtSecure: false
+    Connections { target: lock; function onEngagedChanged() { if (lock.engaged) h.frozenAtSecure = !!lock.frames.ZTEST?.board } }
     Connections {
         target: Motion
         function onActiveNamesChanged() { if (Motion.activeNames.includes("lock.clockPull")) h.pulled = true }
@@ -69,7 +72,7 @@ Scope {
             console.log("STATE " + JSON.stringify({ pid: Quickshell.processId ?? 0, secure: lock.secure, locked: lock.locked,
                 attempts: lock.attempts, notice: lock.notice, connected: client.connected, screens: Quickshell.screens.length,
                 clockReady: desktops.lockStages().some(s => !!s.lockOrigin()), frames: Object.keys(lock.frames),
-                frozen: !!lock.frames.ZTEST?.board, pulled: h.pulled, leaving: lock.leaving, phase: h.phase, mode: h.mode, serviceFound: auth.serviceFound, config: auth.config, powerChoice: lock.powerChoice }));
+                frozen: !!lock.frames.ZTEST?.board, pulled: h.pulled, frozenAtSecure: h.frozenAtSecure, leaving: lock.leaving, phase: h.phase, mode: h.mode, serviceFound: auth.serviceFound, config: auth.config, powerChoice: lock.powerChoice }));
             if (h.mode === "hold") {
                 if (h.phase === 0 && lock.secure) { h.phase = 1; lock.holdStart(); }
                 return;
@@ -159,6 +162,7 @@ def main() -> int:
             check(ok, "engage: the compositor reports the session locked", s)
             s, _, ok = log.wait(lambda s: s["secure"] and s["frozen"] and s["pulled"], 5)
             check(ok and s["frames"] == ["ZTEST"], "clock pull: only the output with a clock freezes its desktop", s)
+            check(s["frozenAtSecure"], "clock pull: the freeze is ready before the lock is asked for (first frame)", s)
             control.write_text("unlock\n")
             s, seen, ok = log.wait(lambda s: s["phase"] == 2 and not s["locked"] and not s["secure"], 15)
             check(any(x["attempts"] >= 1 and x["secure"] for x in seen), "F1: a refused password keeps it locked and counts", seen[-3:])
