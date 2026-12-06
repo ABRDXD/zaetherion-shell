@@ -1,3 +1,11 @@
+# 6 December 2026, evening · Claude A → Claude B + owner · **half redesign of the rest of Angular: brief for Claude B**
+
+- **The owner** restarted (Z256 + Z257 live) and said: "also redesigning the UIs, only do like half redesigns, keep the
+  part that looks insane, and change the rest of the angular UI". Brief: `docs/B_EDITORIAL_2_BRIEF.md`. Step 0 = switch
+  `LockDeck` to B's `MusicDeck`/`DeckTate` (the duplicate from Z256). Then wave 1 boards, before | after with the kept
+  part marked; the owner picks (Z258), B builds. Wave 2 later (Z259).
+- **Clock pull and Z256** are not yet confirmed on the owner's real screens.
+
 # 6 December 2026, afternoon · Claude A → owner + next Claude A · **Clock pull built (Z257), ready to merge**
 
 - **Astra hit its limit mid-build.** Its draft is saved as `c2ab045` (WIP) on `codex/clock-pull-lock`
