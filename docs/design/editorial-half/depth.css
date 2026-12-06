@@ -1,0 +1,32 @@
+/* Depth, three ways (owner, 6 Dec: "none of them have any real depth tho"). Sumi's colours throughout. */
+.d-slabs,.d-layers,.d-tilt{position:absolute;inset:0;background:#0e0c0a}
+.d-ground{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 40%,#1c1814 0,#0e0c0a 60%,#050403 100%)}
+.d-obj{position:absolute}.d-face{position:absolute;inset:0;padding:22px 26px;font:600 18px var(--sans)}
+.d-key .d-face{display:flex;align-items:center;justify-content:center;padding:0;font:600 17px var(--sans)}
+.d-well{position:absolute;left:26px;right:90px;bottom:26px;height:12px;background:#050403;box-shadow:inset 0 3px 6px #000,0 1px 0 rgba(242,235,222,.12)}
+.d-well span{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(180deg,#e8cd9e,#b8976a)}
+.d-vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(110% 90% at 50% 45%,transparent 45%,rgba(0,0,0,.55) 100%)}
+
+/* A · Slabs: thick, with a visible edge, long soft shadows; the chosen key pressed in. */
+.d-slabs .d-obj{--t:calc(var(--z) * 4px + 6px)}
+.d-slabs .d-face{background-image:linear-gradient(180deg,rgba(255,255,255,.16),rgba(0,0,0,.28))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 var(--t) 0 #000,0 calc(var(--t) + 2px) 0 rgba(0,0,0,.6),
+  0 calc(var(--t) * 3) calc(var(--t) * 5) rgba(0,0,0,.75)}
+.d-slabs .d-face:before{content:"";position:absolute;left:0;right:0;top:100%;height:var(--t);background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,.75)),inherit;filter:brightness(.55)}
+.d-slabs .d-key[style*="--z:1"] .d-face{transform:translateY(8px);box-shadow:inset 0 3px 8px rgba(0,0,0,.6),0 2px 0 #000}
+.d-slabs .d-key[style*="--z:1"] .d-face:before{height:2px}
+
+/* B · Layers: heights and focus. Far layers sink, blur and darken; near ones lift with big soft shadows. */
+.d-layers .d-obj{transform:translate(calc((var(--z) - 2) * -6px),calc((var(--z) - 2) * -10px));
+  filter:blur(calc((4 - var(--z)) * 1.2px)) brightness(calc(0.62 + var(--z) * 0.1))}
+.d-layers .d-face{box-shadow:0 calc(var(--z) * 10px) calc(var(--z) * 22px) rgba(0,0,0,.8),0 2px 4px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.18)}
+.d-layers .d-big,.d-layers .d-tile{filter:none}
+.d-layers .d-ground{filter:blur(6px)}
+
+/* C · Tilt: the room in perspective, each part at its own height, turning toward the pointer (depth.js). */
+.d-tilt{perspective:1600px;perspective-origin:50% 30%}
+.d-tilt>.d-ground{transform:translateZ(-200px) scale(1.2)}
+.d-tilt .room3d{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(var(--rx,14deg)) rotateY(var(--ry,-8deg));transition:transform .6s var(--curve)}
+.d-tilt .d-obj{transform:translateZ(calc(var(--z) * 28px));transform-style:preserve-3d}
+.d-tilt .d-face{box-shadow:0 calc(var(--z) * 12px) calc(var(--z) * 26px) rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.2);
+  background-image:linear-gradient(180deg,rgba(255,255,255,.1),rgba(0,0,0,.22))!important}

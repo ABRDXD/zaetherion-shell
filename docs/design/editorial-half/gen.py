@@ -734,3 +734,43 @@ index("index-wave1.html", "wave 1 · the tabs",
       "shown in Sumi: the room now on the left, the half redesign on the right; the kept part is marked 残す / KEPT on "
       "both. Answer per board: yes, no, or keep something else.", PICKED + TABS)
 index("index-wave2.html", "wave 2 · the rest", "Drawn early, before the brief moved them to wave 2; they wait their turn.", WAVE2)
+
+
+# ---- Depth: three kinds, the same room (owner: "none of them have any real depth tho") ------------------------------
+def depth_room(kind):
+    """Devices in Sumi, drawn three ways: slabs (thick objects), layers (heights and focus), tilt (a 3D room)."""
+    tiles = [("Wi-Fi", "fixture-net · 192.0.2.10", 236, 150, 700, 170, True), ("Bluetooth", "fixture headset · 70%", 980, 150, 700, 170, True)]
+    keys = [("Saver", 236), ("Balanced", 366), ("Performance", 496)]
+    rows = [("Output", 40, 380), ("Microphone", 60, 500), ("Display", 50, 620)]
+    out = [f'<div class="d-{kind}">', '<div class="d-ground"></div>']
+    for n, c, x, y, w, h, on in tiles:
+        out.append(f'<div class="d-obj d-tile mv rise" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px;--z:3">'
+                   f'<div class="d-face" style="background:#d9b98a;color:#1c1814"><b style="font:800 56px/1 var(--sans);letter-spacing:-.03em">{n}</b>'
+                   f'<span class="cap" style="color:#1c1814;display:block;margin-top:8px">{c}</span><span class="cap" style="position:absolute;right:24px;top:20px;color:#1c1814">ON</span></div></div>')
+    for n, x in keys:
+        on = n == "Balanced"
+        out.append(f'<div class="d-obj d-key mv rise" style="left:{x}px;top:{350 if False else 345}px;width:124px;height:64px;--z:{1 if on else 2}">'
+                   f'<div class="d-face" style="background:{"#d9b98a;color:#1c1814" if on else "#2b251e;color:#f2ebde"}">{n}</div></div>')
+    for n, v, y in rows:
+        out.append(f'<div class="d-obj d-card mv rise" style="left:236px;top:{y + 60}px;width:560px;height:100px;--z:2">'
+                   f'<div class="d-face" style="background:#1c1814;color:#f2ebde"><b style="font:600 22px var(--sans)">{n}</b>'
+                   f'<span class="d-well"><span style="width:{v}%"></span></span><span class="cap num" style="position:absolute;right:20px;top:16px">{v}%</span></div></div>')
+    out.append('<div class="d-obj d-big mv rise" style="left:900px;top:420px;width:760px;height:420px;--z:4">'
+               '<div class="d-face" style="background:#1c1814;color:#f2ebde"><div class="cap">Battery · on battery · about 3 h 10 m</div>'
+               '<div style="font:800 300px/1 var(--sans);letter-spacing:-.07em;margin-top:6px">64<span style="font-size:80px;color:#d9b98a">%</span></div></div></div>')
+    out.append('<div class="grain"></div><div class="d-vig"></div></div>')
+    return "".join(out)
+
+
+DEPTHS = [("slabs", "A · Slabs", "Every tile is a thick object, like the lock's keys and the record sleeve: you see its edge, it throws a long soft shadow, and the chosen key is pressed in. Things you touch feel solid."),
+          ("layers", "B · Layers", "The room is stacked in heights, like paper cut-outs held over each other: the far layer sinks back and goes soft and dark, the near one lifts with a big shadow. Depth of field, as on the lock's frosted poster."),
+          ("tilt", "C · Tilt", "The whole room is a real 3D space, like the Orbit you love: it leans back in perspective, each part floats at its own height, and it turns gently toward the pointer. Move the mouse over it.")]
+(OUT / "depth.html").write_text(
+    '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>Half redesign · depth</title>\n'
+    '<link rel="stylesheet" href="../editorial-pilot/board.css"><link rel="stylesheet" href="half.css"><link rel="stylesheet" href="depth.css">'
+    '<script src="../editorial-pilot/board.js"></script><script src="depth.js"></script></head><body>\n'
+    '<header class="page"><h1>Depth, three ways</h1><p>The same room (Devices, in Sumi) drawn with three different kinds of '
+    'depth. Pick one, or mix them ("A\'s keys with C\'s tilt"); whichever you pick goes into every room.</p></header>\n'
+    + "\n".join(f'<section class="slot"><div class="label"><b>{t}</b><span>{d}</span><button>再生 Replay</button></div>'
+                f'<div class="frame"><div class="board">{depth_room(k)}</div></div></section>' for k, t, d in DEPTHS)
+    + "\n</body></html>\n")
