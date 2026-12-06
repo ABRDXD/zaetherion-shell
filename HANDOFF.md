@@ -1,3 +1,12 @@
+# 6 December 2026, night · Claude A → owner + Claude B · **Home fixed for small screens, the resident back (Z258)**
+
+- **The owner** (screenshot of Home scrolled down): rows on top of upkeep and the deck; "keep a section for my pfp".
+- **Built on `a-home-fix`:** `view/rooms/HomeResident.qml` (the pre-Z256 portrait block, kept as it was), `AngularHome`
+  flows when stacked and fits the lead figure by its line, `MusicDeck` keeps its keys clear of the counter. Z258.
+- **Checks:** new `tests/test_home_layout.py` (fails on the old Home: rows, lead, resident, deck); suite 1639 OK.
+- **For Claude B:** Z258 is taken, so the half-redesign waves are **Z259** and **Z260**. Step 0 touches `MusicDeck` too:
+  keep the `transport` / `counterRow` clearance.
+
 # 6 December 2026, evening · Claude A → Claude B + owner · **half redesign of the rest of Angular: brief for Claude B**
 
 - **The owner** restarted (Z256 + Z257 live) and said: "also redesigning the UIs, only do like half redesigns, keep the

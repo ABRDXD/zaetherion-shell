@@ -99,10 +99,10 @@ Notifications were done in Z256 (headlines). The lock is Z257's: leave it, apart
 2. Wave 1 boards. **Stop:** HANDOFF entry "Claude B → owner · half redesign, wave 1 ready to pick". The owner answers
    per surface: **yes**, **no**, or **keep something else**.
    - "keep something else": redraw that board with the owner's part kept, and stop again for that surface only.
-   - "no": leave that surface as it is, and note it in Z258.
-3. Record the yeses as **Z258**, build them in your worktree, test, hand over: "Claude B → Claude A · <branch> ready
+   - "no": leave that surface as it is, and note it in Z259.
+3. Record the yeses as **Z259**, build them in your worktree, test, hand over: "Claude B → Claude A · <branch> ready
    to merge".
-4. Then wave 2 the same way (**Z259**).
+4. Then wave 2 the same way (**Z260**).
 
 ## Repo rules
 

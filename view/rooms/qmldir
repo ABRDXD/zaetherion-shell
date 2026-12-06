@@ -28,6 +28,7 @@ GpuRecorder 1.0 GpuRecorder.qml
 GrooveLine 1.0 GrooveLine.qml
 HarmonicType 1.0 HarmonicType.qml
 Home 1.0 Home.qml
+HomeResident 1.0 HomeResident.qml
 HomeSession 1.0 HomeSession.qml
 HomeSky 1.0 HomeSky.qml
 Inbox 1.0 Inbox.qml

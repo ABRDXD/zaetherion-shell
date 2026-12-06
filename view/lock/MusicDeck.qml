@@ -104,7 +104,8 @@ Item {
     Item {
         id: tuning
         objectName: "deckScale"
-        x: root.at(4); y: (root.height - 50) / 2 + 6; width: root.span(4); height: 44 // scale: centred, 6 px top padding, 44 tall
+        // Narrow (Home on a small screen), the scale gives way to the keys.
+        x: root.at(4); y: (root.height - 50) / 2 + 6; width: Math.min(root.span(4), transport.x - 24 - x); height: 44 // scale: centred, 6 px top padding, 44 tall; a gutter
         visible: root.length > 0
         Accessible.role: Accessible.ProgressBar
         Accessible.name: Clock.formatSeconds(root.position) + " of " + Clock.formatSeconds(root.length)
@@ -138,7 +139,9 @@ Item {
 
     // Transport, columns 9–10: three joined piano keys in one bezel. Play latches down while playing.
     DeckBezel {
-        x: root.at(8) + (root.span(2) - width) / 2; anchors.verticalCenter: parent.verticalCenter // scale: centred in its columns
+        id: transport
+        // Centred in its columns; when they are narrower than the keys, the keys stop a gutter short of the counter.
+        x: Math.min(root.at(8) + (root.span(2) - width) / 2, root.width - counterRow.width - 24 - width); anchors.verticalCenter: parent.verticalCenter // scale: centred in its columns; a gutter
         Repeater {
             model: [
                 { id: "previous", label: "前曲", name: qsTr("Previous"), cap: "canPrevious", glyph: "M19 5.5v13L9.5 12zM5 5.5h2.6v13H5z" },
@@ -191,6 +194,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         spacing: 8 // scale: the design's counter gap
         Row {
+            id: counterRow
             anchors.right: parent.right
             spacing: 3 // scale: the design's window gap
             Repeater {

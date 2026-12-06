@@ -33,7 +33,8 @@ Item {
     readonly property real deckTop: height - deck.height
     readonly property real pageHeight: deckTop - 33 // scale: the rule and its 16 px air either side
     readonly property real pageWidth: spread ? (width - 2 * gutter) / 2 : width
-    implicitHeight: 820 // scale: the panel's room at 1920 × 1080
+    // A spread fits the panel's room at 1920 × 1080; stacked, Home is as tall as its pages and the deck, and scrolls.
+    implicitHeight: spread ? 820 : rightPage.y + rightPage.height + 33 + deck.height // scale: the room at 1920 × 1080; the deck's rule and air
 
     component Caption: Text {
         textFormat: Text.PlainText
@@ -169,7 +170,8 @@ Item {
         id: leftPage
         x: 0; y: 0
         width: root.pageWidth
-        height: root.spread ? root.pageHeight : root.pageHeight * 0.45 // scale: the lead's share when stacked
+        // Stacked, the lead keeps a fixed sheet and the index flows under it (the room scrolls): nothing is squeezed.
+        height: root.spread ? root.pageHeight : 460 // scale: the lead sheet when stacked
         opacity: leftIn.value
         transform: leftIn.shift
         // The sky, as the image the lead is set over (HomeSky: the astronomical clock, M10).
@@ -192,31 +194,15 @@ Item {
             text: (Config.options.profile.displayName || root.session.host.system.user)
                   + " · " + qsTr("up %1 h %2 m").arg(Math.floor(root.session.uptimeMinutes / 60)).arg(root.session.uptimeMinutes % 60)
         }
-        // Edit the profile and lock the session: two joined keys, Mincho on the caps.
-        DeckBezel {
+        // The resident (owner, 6 Dec: "keep a section for my pfp"): the portrait block from before Z256, kept as it was,
+        // with edit and lock on its corners, beside 本日.
+        HomeResident {
+            id: resident
+            objectName: "home.resident"
+            session: root.session
+            narrow: !root.spread
             anchors.top: parent.top
             anchors.right: tate.left; anchors.rightMargin: 24 // scale: a gutter
-            Repeater {
-                model: [
-                    { name: "home.profile", label: "編集", hint: qsTr("Edit profile") },
-                    { name: "home.lock", label: "施錠", hint: qsTr("Lock session") }
-                ]
-                DeckKey {
-                    id: smallKey
-                    required property var modelData
-                    objectName: modelData.name
-                    implicitWidth: 56; implicitHeight: 40 // scale: a small key
-                    text: modelData.hint
-                    onClicked: modelData.name === "home.lock" ? root.session.lock() : root.session.editProfile()
-                    Text {
-                        text: smallKey.modelData.label
-                        textFormat: Text.PlainText
-                        color: Qt.alpha(root.ink.white, 0.8) // scale: the key's print
-                        font.family: FluidTokens.deckMincho
-                        font.pixelSize: 13; font.letterSpacing: 2 // scale: 13 px Mincho, 0.16em
-                    }
-                }
-            }
         }
         // 本日 (today), set down the page's inner edge, its reading beside it.
         Row {
@@ -233,10 +219,11 @@ Item {
             id: leadFigure
             objectName: "home.lead"
             x: -8; y: 64 // scale: the figure's optical inset; under the kicker
-            width: tate.x - 24 - x // scale: clear of the column
+            width: resident.x - 24 - x // scale: clear of the resident
             height: headline.y - y - 8 // scale: air over the headline
-            // Digits run about 0.6 em wide and stand about 0.74 em tall in Inter.
-            readonly property real size: Math.max(72, Math.min(height / 0.76, width / (Math.max(1, root.lead.figure.length) * 0.56))) // scale: the face's figure metrics
+            // Digits run about 0.6 em wide and stand about 0.74 em tall in Inter; bottom-aligned, the line's descent
+            // (about 0.24 em) sits under them, so a figure fitted by height needs a whole em.
+            readonly property real size: Math.max(72, Math.min(height / 1.0, width / (Math.max(1, root.lead.figure.length) * 0.56))) // scale: the face's figure metrics
             enabled: root.lead.room !== ""
             focusPolicy: Qt.TabFocus
             Accessible.name: root.lead.headline
@@ -285,7 +272,7 @@ Item {
         x: root.spread ? root.width / 2 + root.gutter : 0
         y: root.spread ? 0 : leftPage.height + 24 // scale: a gutter when stacked
         width: root.pageWidth
-        height: root.pageHeight - y
+        height: root.spread ? root.pageHeight - y : contents.y + contents.height + 24 + upkeep.height // scale: air over upkeep
         opacity: rightIn.value
         transform: rightIn.shift
 
@@ -396,7 +383,7 @@ Item {
                     width: contents.width
                     // Rows share what's left; in an edition the front page's lead row stands half again as tall.
                     readonly property bool lead: root.session.overdrive && index === 0 && root.session.frontPage.length === root.cards.length
-                    height: Math.max(56, Math.min(84, (rightPage.height - contents.y - 420) / 4.5)) * (lead ? 1.5 : 1) // scale: four rows and a half
+                    height: (root.spread ? Math.max(56, Math.min(84, (rightPage.height - contents.y - 420) / 4.5)) : 64) * (lead ? 1.5 : 1) // scale: four rows and a half; a fixed row when stacked
                     
                     visible: !!face
                     focusPolicy: Qt.TabFocus
@@ -456,6 +443,7 @@ Item {
         // Upkeep and the desk: words on one rule at the page's foot.
         Item {
             id: upkeep
+            objectName: "home.upkeep"
             readonly property var updates: root.session.host.hostActions.updates
             anchors.bottom: parent.bottom
             width: parent.width
