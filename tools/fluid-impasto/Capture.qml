@@ -677,8 +677,13 @@ Item {
                 check(!!find(scene, "lockDeck") && play.sunk, "with music the deck shows, play latched down")
                 check(find(scene, "deckSung").text === demo.lockState.lyricLines[3].text, "the large line is the one being sung")
                 harness.needleAt = find(scene, "deckNeedle").x
+                let asked = 0
+                const ask = () => asked++
+                find(scene, "fluidLock").fieldRequested.connect(ask)
                 click(play)
+                find(scene, "fluidLock").fieldRequested.disconnect(ask)
                 check(demo.lockState.mediaCalls.join() === "toggle" && !play.sunk, "a press on 再生 toggles and releases the latch")
+                check(asked === 1, "a deck key puts the cursor back in the password field")
             }],
             [50, () => {
                 const play = find(scene, "deckKey-toggle")

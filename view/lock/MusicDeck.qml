@@ -10,9 +10,8 @@ import "Deck.js" as Deck
 
 // The deck (docs/design/lock-deck): on a 12-column grid, the sleeve wearing its obi (columns 1–4), the tuning scale
 // (5–8), three joined piano keys with play latching down while playing (9–10), the tape counter (11–12). The lock's
-// deck as a part, for Home's spread (Z256). It only shows and asks: `media(action)` with "previous", "toggle", "next".
-// shortcut: LockDeck still draws its own copy (the lock is left alone while its transitions are studied); switch it to
-// this part when that work merges.
+// deck as a part, for the lock (LockDeck) and Home's spread (Z256). It only shows and asks: `media(action)` with
+// "previous", "toggle", "next".
 Item {
     id: root
     // A MediaDomain player: { title, artist, artUrl, length, playing, canPrevious, canToggle, canNext }, or null.
@@ -48,31 +47,36 @@ Item {
         Item {
             width: 124; height: 96 // scale: sleeve and its two steps
             layer.enabled: root.gpu
-            layer.effect: LockDeckShadow { shadowVerticalOffset: 16; blurMax: 32; shadowOpacity: 0.6 } // scale: the sleeve's 0 16 32 shadow
-            Rectangle { x: 28; width: 96; height: 96; color: root.ink.sleeveFar } // scale: the far inner sleeve
-            Rectangle { x: 14; width: 96; height: 96; color: root.ink.sleeveNear } // scale: the near inner sleeve
-            Rectangle {
-                width: 96; height: 96 // scale: the design's sleeve
-                color: root.ink.sleeveNear
-                Image {
-                    objectName: "deckSleeve"
-                    anchors.fill: parent
-                    source: root.cover
-                    sourceSize: Qt.size(192, 192) // scale: twice the sleeve
-                    fillMode: Image.PreserveAspectCrop
-                    asynchronous: true
-                }
-                Rectangle { width: parent.width; height: 1; color: Qt.alpha(root.ink.white, 0.25) } // scale: the sleeve's top light
+            layer.effect: LockDeckShadow { shadowVerticalOffset: 2; blurMax: 4; shadowOpacity: 0.5 } // scale: the sleeve's near 0 2 4 shadow
+            Item {
+                anchors.fill: parent
+                layer.enabled: root.gpu
+                layer.effect: LockDeckShadow { shadowVerticalOffset: 16; blurMax: 32; shadowOpacity: 0.6 } // scale: the sleeve's 0 16 32 shadow
+                Rectangle { x: 28; width: 96; height: 96; color: root.ink.sleeveFar } // scale: the far inner sleeve
+                Rectangle { x: 14; width: 96; height: 96; color: root.ink.sleeveNear } // scale: the near inner sleeve
                 Rectangle {
-                    x: 8; width: 17; height: parent.height // scale: the obi, 17 px, 8 px in
-                    color: root.ink.obi
-                    clip: true
-                    Rectangle { anchors.left: parent.right; width: 1; height: parent.height; color: Qt.alpha(root.ink.shade, 0.35) } // scale: the obi's edge
-                    DeckTate {
-                        anchors.centerIn: parent
-                        text: (root.track?.title ?? "") + "　" + (root.track?.artist ?? "")
-                        size: 9; tracking: 1.8 // scale: 9 px Mincho, 0.2em
-                        tint: root.ink.obiInk
+                    width: 96; height: 96 // scale: the design's sleeve
+                    color: root.ink.sleeveNear
+                    Image {
+                        objectName: "deckSleeve"
+                        anchors.fill: parent
+                        source: root.cover
+                        sourceSize: Qt.size(192, 192) // scale: twice the sleeve
+                        fillMode: Image.PreserveAspectCrop
+                        asynchronous: true
+                    }
+                    Rectangle { width: parent.width; height: 1; color: Qt.alpha(root.ink.white, 0.25) } // scale: the sleeve's top light
+                    Rectangle {
+                        x: 8; width: 17; height: parent.height // scale: the obi, 17 px, 8 px in
+                        color: root.ink.obi
+                        clip: true
+                        Rectangle { anchors.left: parent.right; width: 1; height: parent.height; color: Qt.alpha(root.ink.shade, 0.35) } // scale: the obi's edge
+                        DeckTate {
+                            anchors.centerIn: parent
+                            text: (root.track?.title ?? "") + "　" + (root.track?.artist ?? "")
+                            size: 9; tracking: 1.8 // scale: 9 px Mincho, 0.2em
+                            tint: root.ink.obiInk
+                        }
                     }
                 }
             }
@@ -88,6 +92,7 @@ Item {
                 color: root.track ? root.ink.white : Qt.alpha(root.ink.white, 0.45) // scale: the design's quiet ink
                 font.family: FluidTokens.deckSans
                 font.pixelSize: 20; font.weight: 650; font.letterSpacing: -0.2 // scale: the design's deck title
+                style: Text.Raised; styleColor: Qt.alpha(root.ink.shade, 0.5) // scale: the title's text shadow
             }
             Text {
                 width: parent.width

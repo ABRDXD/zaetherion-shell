@@ -4,9 +4,7 @@ import qs.view.fluid
 import "Deck.js" as Deck
 
 // Type set top to bottom (tate), as vertical-rl does: CJK upright in vertical forms, Latin runs on their side.
-// The lock deck's own column (LockDeck's inline Tate) as a part, for Home's spread and the island (Z256).
-// shortcut: LockDeck still has its inline copy (the lock is left alone while its transitions are studied); switch it
-// to this part when that work merges.
+// The lock deck's column as a part: the lock (LockDeck), Home's spread and the launcher (Z256).
 Column {
     id: tate
     property string text

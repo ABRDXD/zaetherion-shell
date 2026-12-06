@@ -335,41 +335,6 @@ Item {
             color: Qt.alpha(root.ink.white, 0.7) // scale: the design's date line
         }
 
-        // The vertical column at the right edge: the title in Mincho, the kanji date beside it.
-        component Tate: Column {
-            id: tate
-            property string text
-            property int size
-            property real tracking
-            property color tint: root.ink.white
-            property int weight: Font.Medium
-            property string family: FluidTokens.deckMincho
-            spacing: tracking
-            Repeater {
-                model: Deck.runs(tate.text)
-                Item {
-                    id: run
-                    required property var modelData
-                    width: run.modelData.upright ? tate.size : face.height
-                    height: run.modelData.upright ? tate.size : face.width
-                    anchors.horizontalCenter: parent?.horizontalCenter
-                    Text {
-                        id: face
-                        anchors.centerIn: parent
-                        rotation: run.modelData.upright ? 0 : 90 // scale: vertical-rl lays Latin on its side
-                        text: run.modelData.text
-                        textFormat: Text.PlainText
-                        color: tate.tint
-                        font.family: tate.family
-                        font.pixelSize: tate.size
-                        font.weight: tate.weight
-                        font.letterSpacing: run.modelData.upright ? 0 : tate.tracking
-                        // Vertical forms for upright glyphs (ー stands up, 、。 move to the top right), as vertical-rl does.
-                        font.features: run.modelData.upright ? { "vert": 1 } : {} // scale: OpenType on/off
-                    }
-                }
-            }
-        }
         // Awake, the right column slides 70% of its width to the right and fades.
         Row {
             visible: root.music
@@ -379,8 +344,8 @@ Item {
             spacing: 22 // scale: the design's column gap
             opacity: 1 - wake.column
             transform: Translate { x: 0.7 * width * wake.column } // scale: the design's 70%
-            Tate { objectName: "deckTateTitle"; text: root.track?.title ?? ""; size: 64; tracking: 9; weight: 800 } // scale: Mincho 800, 64 px, 0.14em
-            Tate {
+            DeckTate { objectName: "deckTateTitle"; text: root.track?.title ?? ""; size: 64; tracking: 9; weight: 800 } // scale: Mincho 800, 64 px, 0.14em
+            DeckTate {
                 topPadding: 6 // scale: the design's date drop
                 text: Deck.tateDate(root.now); size: 18; tracking: 6 // scale: 18 px, 0.34em
                 tint: Qt.alpha(root.ink.white, 0.75) // scale: the design's date column
@@ -413,13 +378,13 @@ Item {
                 id: seasonRow
                 layoutDirection: Qt.RightToLeft
                 spacing: 26 // scale: the design's headline gap
-                Tate { text: root.season.kanji; size: 168; tracking: 10; weight: 800 } // scale: Mincho 800, 168 px, 0.06em
-                Tate {
+                DeckTate { text: root.season.kanji; size: 168; tracking: 10; weight: 800 } // scale: Mincho 800, 168 px, 0.06em
+                DeckTate {
                     topPadding: 8 // scale: the design's drop
                     text: root.season.reading; size: 22; tracking: 6.6; weight: Font.Medium // scale: 22 px, 0.3em
                     tint: Qt.alpha(root.ink.white, 0.85) // scale: the design's reading
                 }
-                Tate {
+                DeckTate {
                     topPadding: 8 // scale: the design's drop
                     text: root.season.term; size: 16; tracking: 6.4; weight: Font.Medium // scale: 16 px, 0.4em
                     tint: Qt.alpha(root.ink.white, 0.6) // scale: the design's term
@@ -552,214 +517,14 @@ Item {
             }
         }
         Rectangle { visible: root.music; x: 64; y: 936; width: 1792; height: 1; color: Qt.alpha(root.ink.white, 0.22) } // scale: the design's rule
-        Item {
-            id: grid
+        MusicDeck {
             visible: root.music
             x: 64; y: 952; width: 1792; height: 104 // scale: the design's deck
-            readonly property real column: (width - 11 * 24) / 12 // scale: 12 columns, 24 px gutters
-            function at(n) { return (column + 24) * n } // scale: gutter
-            function span(n) { return column * n + 24 * (n - 1) } // scale: gutter
-
-            component Small: Text {
-                textFormat: Text.PlainText
-                font.family: FluidTokens.deckSans
-                font.pixelSize: 13 // scale: the design's small deck type
-                font.features: { "tnum": 1 } // scale: tabular figures
-                color: Qt.alpha(root.ink.white, 0.55) // scale: the design's small deck type
-            }
-
-            // Cover, columns 1–4: the sleeve wearing its obi, two inner sleeves behind, then title and artist.
-            Row {
-                anchors.verticalCenter: parent.verticalCenter
-                width: grid.span(4)
-                spacing: 24 // scale: the design's sleeve gap
-                Item {
-                    width: 124; height: 96 // scale: sleeve and its two steps
-                    layer.enabled: root.gpu
-                    layer.effect: LockDeckShadow { shadowVerticalOffset: 2; blurMax: 4; shadowOpacity: 0.5 } // scale: the sleeve's near 0 2 4 shadow
-                    Item {
-                        anchors.fill: parent
-                        layer.enabled: root.gpu
-                        layer.effect: LockDeckShadow { shadowVerticalOffset: 16; blurMax: 32; shadowOpacity: 0.6 } // scale: the sleeve's 0 16 32 shadow
-                        Rectangle { x: 28; width: 96; height: 96; color: root.ink.sleeveFar } // scale: the far inner sleeve
-                        Rectangle { x: 14; width: 96; height: 96; color: root.ink.sleeveNear } // scale: the near inner sleeve
-                        Image {
-                            objectName: "deckSleeve"
-                            width: 96; height: 96 // scale: the design's sleeve
-                            source: root.cover
-                            sourceSize: Qt.size(192, 192) // scale: twice the sleeve
-                            fillMode: Image.PreserveAspectCrop
-                            asynchronous: true
-                            Rectangle { width: parent.width; height: 1; color: Qt.alpha(root.ink.white, 0.25) } // scale: the sleeve's top light
-                            Rectangle {
-                                x: 8; width: 17; height: parent.height // scale: the obi, 17 px, 8 px in
-                                color: root.ink.obi
-                                clip: true
-                                Rectangle { anchors.left: parent.right; width: 1; height: parent.height; color: Qt.alpha(root.ink.shade, 0.35) } // scale: the obi's edge
-                                Tate {
-                                    anchors.centerIn: parent
-                                    text: (root.track?.title ?? "") + "　" + (root.track?.artist ?? "")
-                                    size: 9; tracking: 1.8 // scale: 9 px Mincho, 0.2em
-                                    tint: root.ink.obiInk
-                                }
-                            }
-                        }
-                    }
-                }
-                Column {
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: grid.span(4) - 148 // scale: after the sleeve and its gap
-                    spacing: 4 // scale: the design's title gap
-                    Text {
-                        width: parent.width
-                        text: root.track?.title ?? ""
-                        textFormat: Text.PlainText; elide: Text.ElideRight
-                        color: root.ink.white
-                        font.family: FluidTokens.deckSans
-                        font.pixelSize: 20; font.weight: 650; font.letterSpacing: -0.2 // scale: the design's deck title
-                        style: Text.Raised; styleColor: Qt.alpha(root.ink.shade, 0.5) // scale: the title's text shadow
-                    }
-                    Text {
-                        width: parent.width
-                        text: root.track?.artist ?? ""
-                        textFormat: Text.PlainText; elide: Text.ElideRight
-                        color: Qt.alpha(root.ink.white, 0.75) // scale: the design's deck type
-                        font.family: FluidTokens.deckSans
-                        font.pixelSize: 14 // scale: the design's artist
-                    }
-                }
-            }
-
-            // Progress, columns 5–8: a radio tuning scale and one needle.
-            Item {
-                id: tuning
-                objectName: "deckScale"
-                x: grid.at(4); y: (grid.height - 50) / 2 + 6; width: grid.span(4); height: 44 // scale: centred, 6 px top padding, 44 tall
-                visible: root.length > 0
-                Accessible.role: Accessible.ProgressBar
-                Accessible.name: Clock.formatSeconds(root.position) + " of " + Clock.formatSeconds(root.length)
-                Repeater {
-                    model: Deck.ticks(root.length)
-                    Rectangle {
-                        required property var modelData
-                        x: Math.round(modelData.at * tuning.width); y: tuning.height - 18 - height // scale: ticks stand 18 px up
-                        width: 1; height: modelData.h // scale: hairline ticks
-                        color: Qt.alpha(root.ink.white, 0.4) // scale: the design's ticks
-                    }
-                }
-                Repeater {
-                    model: Deck.figures(root.length)
-                    Small {
-                        required property var modelData
-                        x: modelData.at * tuning.width - width / 2; y: tuning.height - height // scale: centred under the tick
-                        text: modelData.label
-                        font.pixelSize: 11 // scale: the design's minute figures
-                    }
-                }
-                Rectangle {
-                    objectName: "deckNeedle"
-                    readonly property real at: Deck.needle(root.position, root.length)
-                    x: at * tuning.width - 2; y: tuning.height - 12 - height - 1 // scale: 2 px needle with a 1 px dark rim
-                    width: 4; height: 36 // scale: the needle and its rim
-                    color: Qt.alpha(root.ink.shade, 0.4) // scale: the needle's rim
-                    Rectangle { x: 1; y: 1; width: 2; height: 34; color: root.ink.white } // scale: the design's needle
-                }
-            }
-
-            // Transport, columns 9–10: three joined piano keys in one bezel. Play latches down while playing.
-            DeckBezel {
-                x: grid.at(8) + (grid.span(2) - width) / 2; anchors.verticalCenter: parent.verticalCenter // scale: centred in its columns
-                Repeater {
-                    model: [
-                        { id: "previous", label: "前曲", name: qsTr("Previous"), cap: "canPrevious", glyph: "M19 5.5v13L9.5 12zM5 5.5h2.6v13H5z" },
-                        { id: "toggle", label: "再生", name: qsTr("Play"), cap: "canToggle", glyph: "M7 4.5v15l12-7.5z" },
-                        { id: "next", label: "次曲", name: qsTr("Next"), cap: "canNext", glyph: "M5 5.5v13l9.5-6.5zM16.4 5.5h2.6v13h-2.6z" }
-                    ]
-                    DeckKey {
-                        id: key
-                        required property var modelData
-                        readonly property bool latch: modelData.id === "toggle"
-                        objectName: "deckKey-" + modelData.id
-                        width: 72 // scale: the design's key
-                        latched: latch && root.playing
-                        lamp: latch ? "centre" : ""
-                        enabled: root.track?.[modelData.cap] !== false
-                        text: latch && root.playing ? qsTr("Pause") : modelData.name
-                        Accessible.checkable: latch
-                        Accessible.checked: latch && root.playing
-                        onClicked: { root.lock.media(modelData.id); root.fieldRequested() }
-                        Column {
-                            spacing: 5 // scale: the design's glyph-to-label gap
-                            Shape {
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                width: 16; height: 16 // scale: the design's glyph
-                                preferredRendererType: Shape.CurveRenderer
-                                ShapePath {
-                                    scale: Qt.size(16 / 24, 16 / 24) // scale: the glyph's 24 px drawing
-                                    strokeColor: "transparent"
-                                    fillColor: Qt.alpha(root.ink.white, key.enabled ? 0.91 : 0.35) // scale: #e8e8e8, dim when unavailable
-                                    PathSvg { path: key.modelData.glyph }
-                                }
-                            }
-                            Text {
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                text: key.modelData.label
-                                textFormat: Text.PlainText
-                                color: Qt.alpha(root.ink.white, 0.72) // scale: the design's key print
-                                font.family: FluidTokens.deckMincho
-                                font.pixelSize: 12; font.letterSpacing: 2.16 // scale: 12 px Mincho, 0.18em
-                                font.weight: Font.Medium
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Counter, columns 11–12: mm ss in sunken windows, the length, the battery.
-            Column {
-                x: grid.at(10); width: grid.span(2)
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: 8 // scale: the design's counter gap
-                Row {
-                    anchors.right: parent.right
-                    spacing: 3 // scale: the design's window gap
-                    Repeater {
-                        model: Deck.counter(root.position)
-                        Rectangle {
-                            required property string modelData
-                            width: 20; height: 30; radius: 1 // scale: the design's counter window
-                            color: root.ink.window
-                            Rectangle { anchors.top: parent.bottom; width: parent.width; height: 1; color: Qt.alpha(root.ink.white, 0.12) } // scale: the window's lower light
-                            Rectangle {
-                                width: parent.width; height: 4 // scale: the window's sunken top
-                                gradient: Gradient {
-                                    GradientStop { position: 0; color: Qt.alpha(root.ink.shade, 0.9) } // scale: sunk
-                                    GradientStop { position: 1; color: "transparent" }
-                                }
-                            }
-                            Text {
-                                anchors.centerIn: parent
-                                text: parent.modelData
-                                textFormat: Text.PlainText
-                                color: root.ink.lampOn
-                                font.family: FluidTokens.deckSans
-                                font.pixelSize: 18; font.weight: Font.Medium // scale: the design's counter figures
-                            }
-                        }
-                    }
-                    Small {
-                        anchors.verticalCenter: parent.verticalCenter
-                        leftPadding: 8 // scale: the design's gap before the length
-                        text: "/ " + Clock.formatSeconds(root.length)
-                        visible: root.length > 0
-                    }
-                }
-                Small {
-                    anchors.right: parent.right
-                    visible: root.lock.batteryFraction >= 0
-                    text: qsTr("Battery %1%").arg(Math.round(root.lock.batteryFraction * 100)) // scale: a percentage
-                }
-            }
+            track: root.track
+            position: root.position
+            battery: root.lock.batteryFraction
+            gpu: root.gpu
+            onMedia: action => { root.lock.media(action); root.fieldRequested() }
         }
 
         LockWake {
