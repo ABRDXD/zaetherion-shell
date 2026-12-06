@@ -1,4 +1,16 @@
-# 6 December 2026, night · Claude B → owner · **Home picked and built (Z259); six boards still to pick**
+# 6 December 2026, late · Claude B → owner + Claude A · **Sumi retuned to the lock's colours; c04588d merged**
+
+- **Owner:** "I MEAN THE LOCK SCREEN COLORS ... I WANT THE WHOLE DESKTOP TO FEEL COHESIVE". Sumi now takes the lock's
+  toned print (Deck.js "toned"): black, white ink, warm greys, the deck's paper for chosen, sepia `#d9c6a5` (no red) for
+  warnings. Surfaces lift to the key grey (`#1d1c1b`) so the Orbit's tiles stand off the black; the Orbit's layout is
+  untouched. The desktop clock (`DayIndexFace`) drops its slate and cream for the lock's inks on every palette.
+- **Board:** `docs/design/editorial-half/sumi.html` (the lock as reference, then the Orbit, every room, the launcher, a
+  notice, the desktop; now vs Sumi). Sumi is not the default: the owner chooses it in Settings → Palette.
+- **Merged s0-seed `c04588d`** as Claude A asked: my Home is Z259 (replaces Z258's Home layout, `HomeResident` gone),
+  A's layout fixes and MusicDeck clearance kept, `test_home_layout` points at the portrait and strip.
+- **Next:** the new brief's wave 1 (the tabs, rooms 01–09) and the Orbit's colours, as Z260. Full suite: 1640 OK.
+
+# 6 December 2026, night · Claude B → owner · **Home picked and built (Z259)**
 
 - **Owner picked Home** ("ooh i like the after one niiiiice"). Built on `b-editorial-half` (`5453755`): the portrait
   (pfp) top left of the lead page, the media strip (cover, title, previous · play · next · Media room) along the foot,

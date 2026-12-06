@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.view.ui
 import qs.view.cues
+import qs.view.fluid
 import "ClockWords.js" as Words
 
 // The Angular desktop clock: Astra's Day index (tools/widget-study/DayIndex.qml, owner's pick 23 Nov), drawn on a
@@ -24,8 +25,10 @@ Item {
     readonly property int trackingOffset: Words.tracking(face.spacing)
     readonly property bool briefDate: face.date === "short"
     readonly property color signal: Words.ink(face.ink, false, Design.accent)
-    readonly property color paper: "#20232a"
-    readonly property color ink: "#f2efdf"
+    // The lock's inks (Z259, the owner: "I want the whole desktop to feel cohesive"): its key grey and the obi's paper,
+    // in place of the study's slate and cream.
+    readonly property color paper: FluidTokens.deck.sleeveNear
+    readonly property color ink: FluidTokens.deck.obi
     readonly property var week: Words.week(now)
     // The sheet's own type sizes (the study's), at the sheet's 780 px; the caller's scale applies on top.
     readonly property int daySize: 76

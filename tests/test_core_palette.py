@@ -81,13 +81,19 @@ class PaletteTests(unittest.TestCase):
         self.assertEqual(Counter(x["source"] for x in self.entries.values()), {"DMS": 1, "ZÆTHERION": 1, "AMOLED studies": 10})
         for entry in self.entries.values():
             self.assertEqual(entry["colors"]["background"], "#000000")
-            self.assertEqual(entry["colors"]["surface"], "#000000")
+            # Sumi lifts its surfaces to the lock's key grey, so the Orbit's tiles and the cards stand off the black.
+            if entry["source"] != "ZÆTHERION":
+                self.assertEqual(entry["colors"]["surface"], "#000000")
         self.assertEqual(len(STUDIES), 10)
 
     def test_sumi_is_the_locks_inks(self):
         sumi = self.entries["zaetherion:sumi"]["colors"]
-        # White ink on black, paper for what is chosen, one signal for warnings and alarms; every ink stays readable.
-        self.assertEqual((sumi["background"], sumi["text"], sumi["accent"]), ("#000000", "#ffffff", "#efefec"))
+        # The lock's colours: white ink on black, the deck's paper for what is chosen, the print's sepia for warnings and
+        # alarms, warm greys (tinted as Deck.js tones the lock); every ink stays readable.
+        self.assertEqual((sumi["background"], sumi["text"], sumi["accent"]), ("#000000", "#ffffff", "#f4f4f2"))
+        for role in ("textMuted", "textFaint", "line"):
+            red, green, blue = (int(sumi[role][i:i + 2], 16) for i in (1, 3, 5))
+            self.assertTrue(red > green > blue, role)
         self.assertEqual(sumi["warm"], sumi["danger"])
         for role in ("text", "textMuted", "textFaint", "accent", "danger"):
             self.assertGreaterEqual(contrast(sumi[role], sumi["background"]), 4.5, role)

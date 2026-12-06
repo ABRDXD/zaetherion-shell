@@ -440,30 +440,38 @@ def colour_slot(room, name, desc):
             f'<div><div class="side"><b>Sumi</b> · the lock\'s inks</div>{capture(f"sumi/{room}.png")}</div></div></section>')
 
 
-SWATCHES = [("Ground", "#000000"), ("Raised", "#0c0c0c"), ("Line", "#3d3d3d"), ("Faint ink", "#737373"), ("Muted ink", "#999999"),
-            ("Ink", "#ffffff"), ("Paper (accent)", "#efefec"), ("Signal", "#ff4d2e")]
+SWATCHES = [("Ground", "#000000"), ("Surface · tiles, cards", "#1d1c1b"), ("Raised · hover", "#2f2d2a"), ("Rule", "#42403c"), ("Faint ink", "#7a766e"), ("Muted ink", "#a39e94"),
+            ("Ink", "#ffffff"), ("Paper · chosen", "#f4f4f2"), ("Sepia · needs you", "#d9c6a5")]
 swatch_row = ('<div style="display:flex;gap:2px;margin:24px 40px 8px">' + "".join(
     f'<div style="flex:1"><div style="height:96px;background:{c};box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)"></div>'
     f'<div class="cap" style="margin-top:8px;color:#fff">{n}</div><div class="cap num" style="font-size:11px">{c}</div></div>'
     for n, c in SWATCHES) + '</div>')
+lock_ref = ('<section class="slot"><div class="label"><b>The reference · the lock</b><span>A silver print on warm paper: the '
+            "wallpaper toned, white type, warm greys, the deck's paper. Sumi takes its colours from here.</span></div>"
+            '<div style="max-width:960px">' + capture("sumi/lock.png") + '</div></section>')
+SURFACES = [("orbit", "The Orbit (Ctrl+M)", "Colours only, as you asked: tiles, rings, tilt and motion untouched."),
+            ("home", "00 Home", "Your portrait plate and today on paper; the rest white on black."),
+            ("media", "01 Media", "The lavender play key and bar become white."),
+            ("performance", "02 Performance", ""), ("workspaces", "03 Workspaces", ""),
+            ("devices", "04 Devices", "Wi-Fi and Bluetooth on paper; the muted mic in sepia."),
+            ("tasks", "05 Tasks", ""), ("timers", "06 Timers", ""),
+            ("clipboard", "07 Clips", "The cards keep their own cream and green: that is fixed in the Clips board (wave 1)."),
+            ("notifications", "08 Inbox", ""), ("codex", "09 Codex", "Held keys on paper."),
+            ("launcher", "The launcher", "The island's poster."), ("notice", "A notice", "The island's headline."),
+            ("desk", "The desktop", "The clock and the music widget. The clock had its own slate and cream; it now takes the lock's key grey and paper, whatever the palette. Fixture: no wallpaper.")]
 (OUT / "sumi.html").write_text(
     '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>Half redesign · Sumi</title>\n'
     '<link rel="stylesheet" href="../editorial-pilot/board.css"><link rel="stylesheet" href="half.css">'
     '<script src="../editorial-pilot/board.js"></script></head><body>\n'
-    '<header class="page"><h1>Sumi 墨 · the lock\'s colours for the whole UI</h1><p>A palette made from the lock screen: '
-    'black ground, white ink at three strengths, paper for what is chosen (tabs, toggles, today), and one red for what '
-    'needs you now (power, warnings). Every room reads its colours from the palette, so choosing Sumi in Settings → Palette '
-    'turns the whole UI to it at once. Real captures, fixture data, both sides the same build.</p></header>\n'
-    + swatch_row + "\n".join(colour_slot(r, n, d) for r, n, d in [
-        ("home", "Home", "The portrait plate and today turn paper; the rest is white on black."),
-        ("media", "Media room", "The lavender play key and bar become white."),
-        ("settings", "Settings", "The selected tab is a paper slip."),
-        ("tasks", "Tasks", ""), ("timers", "Timers", ""), ("devices", "Devices", "Wi-Fi and Bluetooth on paper; the muted mic in red."),
-        ("notifications", "Inbox", ""), ("performance", "Performance", ""), ("codex", "Codex", "Held keys on paper.")])
-    + "\n</body></html>\n")
+    "<header class=\"page\"><h1>Sumi 墨 · the lock's colours for the whole desktop</h1><p>One palette taken from the lock "
+    "screen: black, white ink, warm silver-print greys, the deck's paper for what is chosen, and the print's sepia (not "
+    "red) for what needs you now. Every room, the Orbit, the island and the desktop widgets read their colours from the "
+    "palette, so choosing Sumi in Settings → Palette turns all of them at once. Real captures, fixture data; left the "
+    "fixture palette (Mocha), right Sumi, both the same build.</p></header>\n"
+    + swatch_row + lock_ref + "\n".join(colour_slot(r, n, d) for r, n, d in SURFACES) + "\n</body></html>\n")
 
 # ---- index -------------------------------------------------------------------------------------------------------
-BOARDS = [("sumi", "Sumi 墨 · a palette", "the lock's colours for the whole UI, every room"), ("home", "Home", "the portrait and the media strip, back"), ("chrome", "Panel chrome", "the room name, set straight (A, B)"), ("media", "Media room", "the huge title; the lock's deck brought in"),
+BOARDS = [("sumi", "Sumi 墨 · the lock's colours", "the whole desktop in one palette: rooms, the Orbit, the island, widgets"), ("home", "Home", "the portrait and the media strip, back"), ("chrome", "Panel chrome", "the room name, set straight (A, B)"), ("media", "Media room", "the huge title; the lock's deck brought in"),
           ("settings", "Settings", "the numbered tabs"), ("session", "Session card", "the row of five, as keys (A, B)"),
           ("clips", "Clips quick paste", "nothing kept; one new loud part"), ("desk", "Desktop music widget", "the lyric slip")]
 (OUT / "index-wave1.html").write_text(
