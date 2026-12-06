@@ -18,6 +18,7 @@ Scope {
     required property CoreClient core
     Fart.PaletteBinding { core: root.core }
     property string currentPage: "home"
+    readonly property string coveredOutput: retained ? (surface.screen?.name ?? "") : ""
     property bool opened: false
     property var companionWindows: []
     // The island shares the panel's focus grab and supplies the gap at its edge.

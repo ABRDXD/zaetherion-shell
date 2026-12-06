@@ -25,16 +25,15 @@
 <label><input type="checkbox" id="slow"> 0.25×</label><label><input type="checkbox" id="loop"> Loop</label></div></div>
 <div class="time"><button id="play">Pause</button><label for="scrub" id="phase">Lock</label><input id="scrub" type="range" min="0" max="1200" value="0" step="1" aria-label="Timeline in milliseconds"><output id="readout" for="scrub"></output></div>
 </section>
-<details><summary>Timing &amp; build notes</summary><p>Times in milliseconds. P = cubic-bezier(.76, 0, .18, 1).</p><p>The two anchors belong to the supplied desktop capture. Its clock tile occupies x 254–456, y 404–606. The launcher dock occupies x 827–1093, y 1006–1062. Positions below refer to this fixture. A shell implementation would need the visible anchors&#x27; bounds on each output. Displays with a hidden or occluded clock need a separate design decision.</p><table><thead><tr><th>From</th><th>Over</th><th>What happens</th><th>Curve</th></tr></thead><tbody>
-<tr><td>Lock 0</td><td>300</td><td>The actual white 15 and 52 pull 24 px left and 96 px right from their seats. The colon compresses between them. The clock card&#x27;s right edge goes with the minutes. Desktop colour drains over the first 72 ms.</td><td>P</td></tr>
-<tr><td>75</td><td>330</td><td>The clock icon, weekday and date travel into the card&#x27;s own upper and lower edges.</td><td>P</td></tr>
-<tr><td>130</td><td>660</td><td>A slit at the digits&#x27; baseline, y 564, opens onto the poster stock. Its two lips stay attached to the clock card.</td><td>P</td></tr>
-<tr><td>155 / 160</td><td>850 / 800</td><td>The left and right edges pull level with the screen margins. The calendar, battery and right-hand widgets remain legible in place until the tile overtakes them.</td><td>P</td></tr>
-<tr><td>165</td><td>910</td><td>Carry the two pairs of digits into the hours lens and minute line. From 255 to 645 ms a left-to-right impression exchanges each strip of captured ink for the matching strip of poster type on the same moving baseline.</td><td>P</td></tr>
-<tr><td>280 / 470</td><td>750 / 810</td><td>The tile&#x27;s top and bottom edges reach the page trims. The season or title clears the right margin at 440–1030. With music, the lyric rises at 590–1070.</td><td>P</td></tr>
-<tr><td>470</td><td>700</td><td>The dock&#x27;s own black bezel widens into the foot. Its icons feed below the lower lip at 490–910. The music deck rises 144 px onto that rail at 490–1060. Without music, the same rail seats the small print.</td><td>P</td></tr>
-<tr><td>Unlock 0</td><td>180</td><td>Resolve the accepted password into the rule. The label starts retracting at 80. At 110, 鍵, the rule and power keys withdraw. The clock keeps its awake position until the return starts.</td><td>P</td></tr>
-<tr><td>135</td><td>725</td><td>Run the entry tracks from 1280 back to zero. Measure from the small awake figures this time. Poster paper closes into the clock card, the hours and minutes settle either side of its colon, and the dock closes around its original icons.</td><td>Reverse P, same tracks</td></tr>
-<tr><td>820</td><td>90</td><td>Return the desktop&#x27;s colour as the tile seats. Geometry is fully home at 860. Hand over the exact capture at 910.</td><td>P</td></tr></tbody></table><p>Two texture samples of the visible time, two transforms on the poster figures and complementary rectangular masks exchange their ink. The remaining crops are the tile furniture and dock icons. The board measures the poster&#x27;s rendered glyph bounds and applies the wake transform before fitting them to the source. This keeps an interrupted entry on the moving figures. No custom shader required.</p></details>
+<details><summary>Timing &amp; build notes</summary>
+<p>The 1160 ms entry follows the time on the desktop. All tracks use the password wake's press curve. An output with no visible clock goes straight to the poster.</p>
+<table><thead><tr><th>Time (ms)</th><th>Movement</th></tr></thead><tbody>
+<tr><td>0–375</td><td>The colon closes. Widget contents lift off the black surfaces while the clock figures separate.</td></tr>
+<tr><td>35–595</td><td>The cards take the same graphite gray. Each peripheral card travels 24 px toward its nearest edge.</td></tr>
+<tr><td>155–925</td><td>The island and dock widen along their own edges. Their contents fade before the two rails join the clock stock.</td></tr>
+<tr><td>165–1075</td><td>The hours and minutes travel into the poster on continuous baselines. Graphite gives way to texture from 535 ms. The Japanese type prints next, followed by metadata and controls.</td></tr>
+<tr><td>1075–1160</td><td>The printed foot settles on the original poster.</td></tr>
+<tr><td>Unlock 0–910</td><td>The accepted field withdraws into the rule. From 135 ms the same stock closes into the tiles, the figures return to the clock, and the rail and tile contents come back last.</td></tr>
+</tbody></table></details>
 </main>
 </body></html>

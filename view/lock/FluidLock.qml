@@ -27,6 +27,7 @@ Rectangle {
     id: root
     objectName: "fluidLock"
     required property var lock
+    property var pull: null
     property date now: Clock.date
     readonly property string userName: lock.userName ?? (Quickshell.env("USER") || "")
     signal fieldRequested()
@@ -63,6 +64,7 @@ Rectangle {
         id: deck
         anchors.fill: parent
         lock: root.lock
+        pull: root.pull
         now: root.now
         awake: root.awake
         armed: root.armed

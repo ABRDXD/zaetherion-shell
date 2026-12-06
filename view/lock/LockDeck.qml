@@ -29,6 +29,7 @@ Item {
     objectName: "lockDeck"
     required property var lock
     property date now: Clock.date
+    property var pull: null
     property bool awake: false
     property string armed: ""
     property bool failed: false
@@ -66,17 +67,9 @@ Item {
         }
     }
 
+    Binding { target: root.pull; property: "hoursFigure"; value: hoursGroup; when: !!root.pull }
+    Binding { target: root.pull; property: "minutesFigure"; value: minutesGroup; when: !!root.pull }
     WakeLine { id: wake; on: root.awake; scope: root }
-    // Unlocking: the whole sheet pushes toward you and goes dark over 0.8 s, from (30%, 40%) (LockHost waits for it).
-    Timeline {
-        id: leave
-        name: "lock.leave"
-        on: root.lock.leaving === true
-        scope: root
-        enter: Motion.scaled(800) // scale: the design's unlock
-        Track { id: leaveTrack; bezier: Motion.wakeCurve }
-    }
-
     // The cover's brightness sets the scrim: 64 samples, averaged once per cover.
     // shortcut: a bilinear 8 × 8 sample, not a true mean; upgrade if a cover with fine bright detail reads wrong.
     property real luma: NaN
@@ -116,8 +109,6 @@ Item {
         width: 1920; height: 1080 // scale: the design's frame
         anchors.centerIn: parent
         scale: root.fit
-        opacity: 1 - leaveTrack.value
-        transform: Scale { origin.x: 576; origin.y: 432; xScale: 1 + 0.12 * leaveTrack.value; yScale: xScale } // scale: 1.12 from (30%, 40%)
 
         // 1–2. Ground and scrim: what the frost blurs.
         Item {
@@ -258,62 +249,75 @@ Item {
             // No tabular figures: Inter's tabular 1 grows a foot the design doesn't have (Inter Tight's doesn't), and
             // these sit at fixed left edges, so equal widths buy nothing.
         }
-        Item {
-            anchors.fill: parent
-            visible: root.gpu && !!root.lensSource.toString()
-            layer.enabled: visible
-            layer.effect: LockDeckShadow {}
-            transform: [hoursScale, hoursMove]
+        PullFigure {
+            id: hoursGroup
+            width: sheet.width; height: sheet.height
+            pull: root.pull; output: root; fit: root.fit
+            label: hoursText; wakeProgress: wake.hours
             Item {
                 anchors.fill: parent
+                visible: root.gpu && !!root.lensSource.toString()
+                layer.enabled: visible
+                layer.effect: LockDeckShadow {}
+                transform: [hoursScale, hoursMove]
+                Item {
+                    anchors.fill: parent
+                    layer.enabled: root.gpu
+                    layer.effect: LockDeckMask { maskSource: hoursMask }
+                    Image {
+                        id: lens
+                        readonly property real side: Math.max(820, sheet.hoursRight + 40) // scale: the design's lens, or past the hours
+                        readonly property var curve: root.music ? root.tone.lens : Deck.WALL_LENS
+                        // The cover in the design's lens; the wallpaper where the ground has it, so the hours are a clear window.
+                        x: root.music ? -20 : 0; y: root.music ? -40 : 0 // scale: the design's lens corner
+                        width: root.music ? side : 1920; height: root.music ? side : 1080 // scale: the lens, or the frame
+                        source: root.lensSource
+                        sourceSize: Qt.size(width, height) // scale: sharp at its size
+                        fillMode: Image.PreserveAspectCrop
+                        asynchronous: true
+                        layer.enabled: root.gpu && !!curve
+                        layer.effect: LockDeckTone { tone: ({ curve: lens.curve, steps: false, ink: [0, 0, 0], paper: [1, 1, 1] }) }
+                    }
+                }
+            }
+            Item {
+                id: hoursMask
+                anchors.fill: parent
+                visible: !root.gpu || !root.lensSource.toString() // without shaders or a picture, plain white hours
                 layer.enabled: root.gpu
-                layer.effect: LockDeckMask { maskSource: hoursMask }
-                Image {
-                    id: lens
-                    readonly property real side: Math.max(820, sheet.hoursRight + 40) // scale: the design's lens, or past the hours
-                    readonly property var curve: root.music ? root.tone.lens : Deck.WALL_LENS
-                    // The cover in the design's lens; the wallpaper where the ground has it, so the hours are a clear window.
-                    x: root.music ? -20 : 0; y: root.music ? -40 : 0 // scale: the design's lens corner
-                    width: root.music ? side : 1920; height: root.music ? side : 1080 // scale: the lens, or the frame
-                    source: root.lensSource
-                    sourceSize: Qt.size(width, height) // scale: sharp at its size
-                    fillMode: Image.PreserveAspectCrop
-                    asynchronous: true
-                    layer.enabled: root.gpu && !!curve
-                    layer.effect: LockDeckTone { tone: ({ curve: lens.curve, steps: false, ink: [0, 0, 0], paper: [1, 1, 1] }) }
+                transform: [hoursScale, hoursMove]
+                Figures {
+                    id: hoursText
+                    objectName: "deckHours"
+                    x: 40; y: sheet.hoursBaseline - baselineOffset // scale: the design's padding
+                    text: Qt.formatTime(root.now, "HH")
+                    font.pixelSize: 700 // scale: the design's hours
+                    font.letterSpacing: -49 // scale: −0.07em
+                    font.variableAxes: { "wght": sheet.hoursWeight }
+                    font.weight: Deck.stepped(sheet.hoursWeight)
                 }
             }
         }
-        Item {
-            id: hoursMask
-            anchors.fill: parent
-            visible: !root.gpu || !root.lensSource.toString() // without shaders or a picture, plain white hours
-            layer.enabled: root.gpu
-            transform: [hoursScale, hoursMove]
+        PullFigure {
+            id: minutesGroup
+            width: sheet.width; height: sheet.height
+            pull: root.pull; output: root; fit: root.fit
+            label: minutesText; wakeProgress: wake.minutes
+            minutes: true
             Figures {
-                id: hoursText
-                objectName: "deckHours"
-                x: 40; y: sheet.hoursBaseline - baselineOffset // scale: the design's padding
-                text: Qt.formatTime(root.now, "HH")
-                font.pixelSize: 700 // scale: the design's hours
-                font.letterSpacing: -49 // scale: −0.07em
-                font.variableAxes: { "wght": sheet.hoursWeight }
-                font.weight: Deck.stepped(sheet.hoursWeight)
+                id: minutesText
+                objectName: "deckMinutes"
+                x: 812 + sheet.besideShift; y: sheet.hoursBaseline - baselineOffset // scale: the design's minutes
+                transform: [
+                    Scale { origin.y: minutesText.baselineOffset; xScale: 1 - 0.5 * wake.minutes; yScale: xScale }, // scale: halved, about the baseline's start
+                    Translate { x: -512 * wake.minutes; y: (sheet.awakeBaseline - sheet.hoursBaseline) * wake.minutes } // scale: the design's slide
+                ]
+                text: Qt.formatTime(root.now, "mm")
+                font.pixelSize: 260 // scale: the design's minutes
+                font.letterSpacing: -15.6 // scale: −0.06em
+                font.weight: 200 // scale: the design's thin minutes
+                font.variableAxes: { "wght": 200 } // scale: the design's thin minutes
             }
-        }
-        Figures {
-            id: minutesText
-            objectName: "deckMinutes"
-            x: 812 + sheet.besideShift; y: sheet.hoursBaseline - baselineOffset // scale: the design's minutes
-            transform: [
-                Scale { origin.y: minutesText.baselineOffset; xScale: 1 - 0.5 * wake.minutes; yScale: xScale }, // scale: halved, about the baseline's start
-                Translate { x: -512 * wake.minutes; y: (sheet.awakeBaseline - sheet.hoursBaseline) * wake.minutes } // scale: the design's slide
-            ]
-            text: Qt.formatTime(root.now, "mm")
-            font.pixelSize: 260 // scale: the design's minutes
-            font.letterSpacing: -15.6 // scale: −0.06em
-            font.weight: 200 // scale: the design's thin minutes
-            font.variableAxes: { "wght": 200 } // scale: the design's thin minutes
         }
         Rectangle {
             objectName: "deckSeconds"
@@ -760,6 +764,8 @@ Item {
 
         LockWake {
             lock: root.lock
+            release: root.pull?.release ?? 0
+            support: root.pull?.support ?? 0
             line: wake
             awake: root.awake
             music: root.music

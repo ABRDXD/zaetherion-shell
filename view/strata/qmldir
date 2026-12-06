@@ -12,6 +12,7 @@ LockDeckFrost 1.0 LockDeckFrost.qml
 LockDeckMask 1.0 LockDeckMask.qml
 LockDeckShadow 1.0 LockDeckShadow.qml
 LockDeckTone 1.0 LockDeckTone.qml
+LockFoot 1.0 LockFoot.qml
 LockGrain 1.0 LockGrain.qml
 LockGround 1.0 LockGround.qml
 LockGroundFocus 1.0 LockGroundFocus.qml

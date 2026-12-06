@@ -15,6 +15,8 @@ Item {
     id: root
     required property var lock
     required property QtObject line
+    property real release: 0
+    property real support: 0
     property bool awake: false
     property bool music: false
     property bool failed: false
@@ -49,7 +51,7 @@ Item {
             x: root.width - 40 - keyProbe.width // scale: 40 px from the right
             y: 10 + (980 - keyProbe.height) / 2 // scale: 10 px down, line-height 1
             width: keyProbe.width
-            height: keyProbe.height * root.line.brush
+            height: keyProbe.height * root.line.brush * (1 - root.support)
             clip: true
             Shape {
                 width: keyProbe.width; height: keyProbe.height
@@ -78,13 +80,13 @@ Item {
     Rectangle {
         x: 120; y: 640; width: 1680; height: 1 // scale: the design's rule, 120 px in each side
         color: Qt.alpha(root.ink.white, 0.6) // scale: the design's rule
-        transform: Scale { xScale: root.line.rule }
+        transform: Scale { xScale: root.line.rule * (1 - root.support) }
     }
 
     // The name and 合言葉を ("the password"), rising 16 px into place.
     Item {
-        x: 120; y: 560 + 16 * (1 - root.line.label) // scale: the design's label, rising 16 px
-        opacity: root.line.label
+        x: 120; y: 560 + 16 * (1 - root.line.label + root.support) // scale: the design's label, rising 16 px
+        opacity: root.line.label * (1 - root.support)
         Text {
             id: name
             text: root.userName
@@ -106,12 +108,13 @@ Item {
 
     // The strip, revealed from the top as it rises out of the rule. It shakes when the password is wrong.
     Item {
-        x: 120; y: 656; width: 760 // scale: the design's strip
-        height: 84 * root.line.strip // scale: the strip's height, revealed
+        x: 120; y: 656 - 16 * root.release; width: 760 // scale: the design's strip
+        height: 84 * root.line.strip * (1 - root.release) // scale: the strip's height, revealed
         clip: true
         enabled: root.awake
         Rectangle {
             id: strip
+            y: -height * root.release
             objectName: "lockStrip"
             width: 760; height: 84 // scale: the design's strip
             x: root.lock.rejectionMs >= 0 && !Motion.reduced ? Deck.shake(root.lock.rejectionMs / 320) : 0 // scale: LockHost's 320 ms rejection
@@ -206,8 +209,8 @@ Item {
     DeckBezel {
         id: power
         x: root.width - 64 - width // scale: 64 px from the right
-        y: (root.music ? 846 : root.height - 40 - height) + 24 * (1 - root.line.power) // scale: on the deck's rule, or 40 px up; rising 24 px
-        opacity: root.line.power
+        y: (root.music ? 846 : root.height - 40 - height) + 24 * (1 - root.line.power + root.support) // scale: on the deck's rule, or 40 px up; rising 24 px
+        opacity: root.line.power * (1 - root.support)
         visible: opacity > 0
         enabled: root.awake
         Repeater {

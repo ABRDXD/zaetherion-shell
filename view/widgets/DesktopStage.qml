@@ -19,6 +19,30 @@ Item {
         const r = Grid.rect(pose, width, height);
         return Qt.rect(r.x, r.y, r.width, r.height);
     }
+    // Measure the painted reading in output coordinates, including the clock's configured pose.
+    FontMetrics { id: ruler }
+    function lockOrigin() {
+        const face = clockItem.faceItem
+        const tile = impasto ? board.item?.clockTile : (face?.clockTile ?? clockItem)
+        const label = impasto ? board.item?.clockLabel : face?.clockLabel
+        if (!label || !tile?.visible || clockHidden || widgets?.shown === false || presence < 1) return null
+        const parts = /(\d+):(\d+)/.exec(label.text)
+        if (!parts) return null
+        ruler.font = label.font
+        const factor = label.contentWidth / Math.max(1, ruler.advanceWidth(label.text))
+        function bounds(start, digits) {
+            const left = ruler.advanceWidth(label.text.slice(0, start)) * factor
+            return label.mapToItem(root, Qt.rect(left, 0, ruler.advanceWidth(digits) * factor, label.height))
+        }
+        const localTile = (!impasto && face?.tileBounds) || Qt.rect(0, 0, tile.width, tile.height)
+        const rect = tile.mapToItem(root, localTile)
+        const hours = bounds(parts.index, parts[1])
+        const minutes = bounds(parts.index + parts[1].length + 1, parts[2])
+        if (hours.x < 0 || minutes.x + minutes.width > width || hours.y < 0 || hours.y + hours.height > height) return null
+        return {tile: rect, hours: hours, minutes: minutes, digits: [parts[1], parts[2]],
+                font: label.font, ink: label.color, fill: impasto ? tile.color : (face?.ink ?? Design.islandFill),
+                width: width, height: height, wallpaper: wallpaper}
+    }
     readonly property alias clock: clockItem
     // The music widget: Astra's 684 × 285 face, scaled to its pose's width.
     property var media: null

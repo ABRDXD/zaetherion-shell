@@ -2,7 +2,7 @@
 const width = 1920, height = 1080;
 const rowEdges = [0, 640, 936, 1080];
 const durations = {
-  'clock-pull': { lock: 1280, unlock: 910 },
+  'clock-pull': { lock: 1160, unlock: 910 },
   'rule-press': { lock: 1160, unlock: 800 },
   concertina: { lock: 1220, unlock: 840 },
   galley: { lock: 1180, unlock: 820 }

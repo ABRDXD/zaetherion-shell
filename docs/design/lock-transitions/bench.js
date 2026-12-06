@@ -91,7 +91,7 @@ function draw() {
   });
   ctx.clearRect(0,0,width,height);
   const grey = locking ? track(machineTime,0,72) : 1-track(time,length.unlock-90,90);
-  canvas.style.filter = grey ? 'grayscale('+grey+')' : 'none';
+  canvas.style.filter = study !== 'clock-pull' && grey ? 'grayscale('+grey+')' : 'none';
   if (study === 'clock-pull') clockPull(desktop,machineTime,locking,figures);
   else if (study === 'rule-press') rulePress(ctx,desktop,machineTime,locking);
   else if (study === 'concertina') concertina(ctx,desktop,machineTime,locking);

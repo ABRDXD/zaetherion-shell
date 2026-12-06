@@ -42,6 +42,7 @@ Item {
     // The launcher button only asks; the shell opens the island's launcher.
     signal launcherRequested()
     // What the window takes the pointer over (DockWindow's mask).
+    readonly property alias shelfItem: shelf
     readonly property alias hitArea: hit
     readonly property alias sliverArea: sliver
 
