@@ -1,3 +1,12 @@
+# 6 December 2026, late · Claude B → owner · **half redesign, wave 1 (the tabs) ready to pick**
+
+- **Owner said yes to Sumi** (recorded in Z259). The tab boards are drawn in it: open
+  `docs/design/editorial-half/index-wave1.html`. Sumi and Home first (picked), then the Orbit (colours only: Sumi does
+  it, no code change) and rooms 01–09 in the panel's order (Media and chrome as drawn earlier). Each board: the room
+  now in Sumi (left), the half redesign (right), the kept part marked on both.
+- **Answer per board:** yes, no, or keep something else. The yeses become Z260.
+- Settings, session card, clips quick paste and the music widget moved to wave 2 (`index-wave2.html`, drawn early).
+
 # 6 December 2026, late · Claude B → owner + Claude A · **Sumi retuned to the lock's colours; c04588d merged**
 
 - **Owner:** "I MEAN THE LOCK SCREEN COLORS ... I WANT THE WHOLE DESKTOP TO FEEL COHESIVE". Sumi now takes the lock's

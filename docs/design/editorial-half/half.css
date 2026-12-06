@@ -1,6 +1,7 @@
 /* Half-redesign boards (docs/B_EDITORIAL_2_BRIEF.md), on top of the pilot's board.css: before | after pairs,
    crop marks round the kept part. Kept parts keep their shapes and type; every colour is the lock's (owner, 6 Dec). */
-@import url("https://fonts.googleapis.com/css2?family=Roboto+Condensed:ital,wght@0,500;0,700;0,900;1,400;1,500&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Roboto+Condensed:ital,wght@0,500;0,700;0,900;1,300;1,400;1,500;1,700;1,900&display=swap");
+:root{--signal:#d9c6a5} /* Sumi: the print's sepia, not red (Z259) */
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 .side{font:500 14px var(--sans);color:var(--ink2);margin:0 0 8px}.side b{color:#fff}
 .label em{font:700 15px var(--sans);font-style:normal;color:#ff2bd6;white-space:nowrap}
@@ -68,3 +69,9 @@
 .strip .disc{position:absolute;left:36px;top:8px;width:88px;height:88px;border-radius:50%;background:conic-gradient(#fff 0 21%,rgba(255,255,255,.22) 21%)}
 .strip .disc span{position:absolute;inset:4px;border-radius:50%;background:#1b1b1b;display:flex;align-items:center;justify-content:center;font:600 30px var(--sans)}
 .strip-title{font:900 40px/1.1 'Roboto Condensed',sans-serif;letter-spacing:-.01em}
+/* Wave 1 · the tabs (Z260) */
+.ital{font-family:'Roboto Condensed',sans-serif;font-style:italic;line-height:1;white-space:nowrap}
+.row{position:absolute;border-bottom:1px solid var(--hair)}
+.sheet{position:absolute;background:#f4f4f2;color:#111;box-shadow:0 2px 4px #000,0 16px 32px rgba(0,0,0,.6)}
+.sheet .obi{position:absolute;left:0;top:0;bottom:0;width:28px;background:#111;color:#f4f4f2;font-size:12px}
+.mini{width:auto;min-width:44px;height:34px;padding:0 10px}.mini .g{font-size:13px}.mini .jp{display:none}

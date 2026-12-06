@@ -128,11 +128,11 @@ def chrome(index, content, prev=None, keep_mark=True):
     return "".join(out)
 
 
-def crop_of(image, x, y, w, h, left, top, scale=1.0, cls="", style=""):
+def crop_of(image, x, y, w, h, left, top, scale=1.0, cls="", style="", src="before"):
     """A piece of a capture, placed at (left, top), scaled."""
     return (f'<div class="abs {cls}" style="left:{left}px;top:{top}px;width:{w}px;height:{h}px;overflow:hidden;'
             f'transform-origin:0 0;transform:scale({scale});{style}">'
-            f'<img src="before/{image}" style="position:absolute;left:-{x}px;top:-{y}px;width:1920px;height:1080px"></div>')
+            f'<img src="{src}/{image}" style="position:absolute;left:-{x}px;top:-{y}px;width:1920px;height:1080px"></div>')
 
 
 def portrait(x, y, side=200):
@@ -470,15 +470,266 @@ SURFACES = [("orbit", "The Orbit (Ctrl+M)", "Colours only, as you asked: tiles, 
     "fixture palette (Mocha), right Sumi, both the same build.</p></header>\n"
     + swatch_row + lock_ref + "\n".join(colour_slot(r, n, d) for r, n, d in SURFACES) + "\n</body></html>\n")
 
-# ---- index -------------------------------------------------------------------------------------------------------
-BOARDS = [("sumi", "Sumi 墨 · the lock's colours", "the whole desktop in one palette: rooms, the Orbit, the island, widgets"), ("home", "Home", "the portrait and the media strip, back"), ("chrome", "Panel chrome", "the room name, set straight (A, B)"), ("media", "Media room", "the huge title; the lock's deck brought in"),
-          ("settings", "Settings", "the numbered tabs"), ("session", "Session card", "the row of five, as keys (A, B)"),
-          ("clips", "Clips quick paste", "nothing kept; one new loud part"), ("desk", "Desktop music widget", "the lyric slip")]
-(OUT / "index-wave1.html").write_text(
-    '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>Half redesign · wave 1</title>\n'
-    '<link rel="stylesheet" href="../editorial-pilot/board.css"><link rel="stylesheet" href="half.css"></head><body>\n'
-    '<header class="page"><h1>Half redesign · wave 1</h1><p>Home first: the portrait and the media strip are back. Then six surfaces seen every day, all in the lock\'s colours. On each board: the shell now on '
-    'the left, the redesign on the right; the kept part is marked 残す / KEPT on both. Answer per surface: yes, no, or '
-    'keep something else.</p></header>\n<ol class="index">'
-    + "".join(f'<li><a href="{f}.html"><img src="{f}.png" alt=""><span class="num">{i + 1:02d}</span><b>{n}</b><em>Kept: {k}</em></a></li>'
-              for i, (f, n, k) in enumerate(BOARDS)) + "</ol>\n</body></html>\n")
+# ---- wave 1 · the tabs (Z260): every room after Home, in Sumi; the Orbit gets colours only --------------------------
+# "Before" is the room as it is now in Sumi (the owner said yes to it), so each board shows only the half redesign.
+def now(room, marks="", note=""):
+    n = f'<div class="abs shotnote">{note}</div>' if note else ""
+    return f'<div class="frame"><div class="board"><img class="shot" src="sumi/{room}.png">{marks}{n}</div></div>'
+
+
+def tab_slot(name, desc, kept, room, before_marks, after_html):
+    return (f'<section class="slot"><div class="label"><b>{name}</b><span>{desc}</span><em>{kept}</em>'
+            '<button>再生 Replay</button></div><div class="pair">'
+            f'<div><div class="side"><b>Before</b> · the room now, in Sumi</div>{now(room, before_marks)}</div>'
+            f'<div><div class="side"><b>After</b> · half redesigned</div>{after_html}</div></div></section>')
+
+
+def cap(text, x, y, delay=.4, style=""):
+    return f'<div class="abs cap mv rise" style="left:{x}px;top:{y}px;transition-delay:{delay:.2f}s;{style}">{text}</div>'
+
+
+def line(x, y, w, delay=.4, faint=False):
+    return f'<div class="rule mv draw" style="left:{x}px;top:{y}px;width:{w}px;transition-delay:{delay:.2f}s;{"opacity:.35" if faint else ""}"></div>'
+
+
+def keys_at(x, y, *keys, delay=.5):
+    return f'<div class="abs mv rise" style="left:{x}px;top:{y}px;transition-delay:{delay:.2f}s">' + deck(*keys) + "</div>"
+
+
+def gauge(label, jp, value, x, y, w, delay, unit="%", lamp=None):
+    """A reading as the lock's tuning scale: the name, 0–100 with a needle that swings in from 0, the counter."""
+    out = (f'<div class="abs mv rise" style="left:{x}px;top:{y}px;transition-delay:{delay:.2f}s;display:flex;gap:12px;align-items:baseline">'
+           f'<span style="font:600 20px var(--sans)">{label}</span><span class="min" style="font-size:14px;color:var(--ink2)">{jp}</span>'
+           + (f'<span class="cap" style="color:var(--signal)">{lamp}</span>' if lamp else "") + "</div>"
+           + scale(x, y + 26, w, 5, 4, w * value / 100, delay=f"{delay + .1:.2f}s", needle_from=0)
+           + counter(f"{value:>3}".replace(" ", "0"), unit, f"left:{x + w + 28}px;top:{y + 32}px"))
+    return out
+
+
+def room(index, content, marks, prev):
+    return chrome(index, content, prev=prev, keep_mark=False) + marks + mark(40, 118, 150, 824, RESTYLED + " (chrome board)")
+
+
+SAMPLE = "<span style='color:var(--ink3)'>(sample tasks: the fixture has none)</span>"
+
+# 02 · Performance: the big % kept; the orbit of pills becomes the lock's tuning scales.
+perf = "".join([
+    cap("02 — Processor · fixture CPU · 48°C · every 3.0 s", 236, 136, .3),
+    f'<div class="abs ital mv travel" style="--from:translateY(-160px);left:220px;top:170px;font-size:380px;font-weight:300;transition-delay:.35s">25%</div>',
+    cap("Load, now", 240, 560, .5),
+    line(236, 610, 760, .45),
+    f'<div class="abs mv rise" style="left:236px;top:630px;font:700 44px/1.1 var(--sans);letter-spacing:-.03em;width:740px;transition-delay:.55s">Room to breathe. For now.</div>',
+    *[gauge(n, j, v, 1080, 150 + i * 118, 600, .45 + i * .06) for i, (n, j, v) in enumerate(
+        [("CPU", "演算", 25), ("Memory", "記憶", 50), ("GPU", "描画", 10), ("Disk", "円盤", 50), ("Swap", "交換", 0)])],
+    line(236, 760, 1620, .6, faint=True),
+    cap("Trace · 0–100 · newest → right · 2 of 60 samples", 236, 776, .65),
+    '<svg class="abs mv brush-l" style="left:236px;top:800px;transition-delay:.7s" width="1620" height="140">'
+    '<polyline fill="none" stroke="#fff" stroke-width="2" points="0,120 120,118 240,110 360,112 480,96 600,104 720,88 840,92 960,70 1080,84 1200,60 1320,72 1440,52 1560,58 1620,40"/>'
+    + "".join(f'<line x1="{x}" y1="0" x2="{x}" y2="140" stroke="rgba(255,255,255,.12)"/>' for x in range(0, 1621, 180)) + "</svg>"])
+perf_a = room(2, perf, mark(220, 190, 760, 340, KEPT, under=True), prev=1)
+page("performance.html", "02 Performance, half redesigned",
+     "Kept: the big %, as it is (the light italic), scaled up to a poster. The orbit of pills goes: each reading becomes "
+     "one of the lock's tuning scales, its needle swinging in from zero. The trace keeps its job as a plain ruled line.",
+     tab_slot("A · The figure and five scales", "The % drops in from above; the scales rise one by one and their needles "
+              "swing from 0; the trace is brushed in from the left.", "kept ≈ 30 %", "performance",
+              mark(440, 450, 160, 110, KEPT), perf_a))
+
+# 03 · Workspaces: the desk header kept; planets become a row of keys, window cards a typeset index.
+wins = [("Fixture", "Fixture window", True), ("Fixture-term", "Fixture terminal", False), ("Fixture-notes", "Fixture notes", False)]
+work = "".join([
+    f'<div class="abs ital mv travel" style="--from:translateY(-120px);left:232px;top:126px;font-size:150px;font-weight:700;transition-delay:.3s">01</div>',
+    cap("Desk · here", 420, 150, .35, "color:#fff"),
+    f'<div class="abs mv rise" style="left:420px;top:176px;font:700 40px/1.1 \'Roboto Condensed\',sans-serif;transition-delay:.4s">3 windows · fixture, fixture-term, fixture-notes</div>',
+    cap("4 windows · 2 desks lit · a key goes to its desk", 1500, 270, .4),
+    keys_at(236, 300, *[key(f"{i:02d}", "●" if i in (1, 3) else "·", down=i == 1, lamp=i in (1, 3), w=156, h=96) for i in range(1, 11)], delay=.45),
+    line(236, 450, 1620, .5),
+    *[f'<div class="abs mv rise" style="left:236px;top:{470 + i * 140}px;width:1620px;height:130px;transition-delay:{.55 + i * .07:.2f}s">'
+      f'<div class="abs cap num" style="left:0;top:20px">{i + 1:02d}</div>'
+      f'<div class="abs" style="left:64px;top:4px;font:800 {96 if lit else 72}px/1 var(--sans);letter-spacing:-.04em;color:{"#fff" if lit else "var(--ink2)"}">{n}</div>'
+      f'<div class="abs cap" style="left:66px;top:{106 if lit else 84}px">{d}{" · focused" if lit else ""}</div>'
+      + (f'<div class="abs" style="right:0;top:20px">' + deck(key("集中", "◉", down=True, lamp=True, w=96), key("移動", "→", w=96)) + "</div>" if lit
+         else f'<div class="abs" style="right:0;top:20px">' + deck(key("集中", "◉", w=96), key("移動", "→", w=96)) + "</div>")
+      + '<div class="hair" style="left:0;right:0;bottom:0"></div></div>' for i, (n, d, lit) in enumerate(wins)]])
+work_a = room(3, work, mark(232, 140, 1100, 110, KEPT, side="right") + mark(236, 300, 1600, 102, NEW, "new", under=True), prev=2)
+page("workspaces.html", "03 Workspaces, half redesigned",
+     "Kept: the desk's header, the big numeral and its windows in one line, as it is, scaled up. The planets go: the ten "
+     "desks are a row of keys, lit where windows live, pressed for the one you are on. The slanted italic window cards "
+     "become a typeset index, the focused window set largest.",
+     tab_slot("A · Keys for desks, an index for windows", "The numeral drops in; the keys rise as one deck; the windows "
+              "rise row by row.", "kept ≈ 20 %", "workspaces", mark(100, 125, 580, 95, KEPT), work_a))
+
+# 04 · Devices: nothing striking; the layout stays, everything inside it is the lock's.
+dev = "".join([
+    keys_at(236, 132, key("無線", "Wi-Fi · on · fixture-net · 192.0.2.10", down=True, lamp=True, w=760, h=120, cls="big"), delay=.3),
+    keys_at(1020, 132, key("青歯", "Bluetooth · on · fixture headset · 70%", down=True, lamp=True, w=760, h=120, cls="big"), delay=.35),
+    cap("Power", 236, 290, .4), keys_at(236, 318, key("省電", "Saver", w=110), key("均衡", "Balanced", down=True, lamp=True, w=110), key("性能", "Performance", w=110), delay=.42),
+    gauge("Output", "出力", 40, 236, 420, 420, .45),
+    cap("Fixture speakers ›", 236, 492, .5, "color:#fff"), line(236, 520, 520, .5, faint=True),
+    gauge("Microphone", "入力", 60, 236, 560, 420, .5, lamp="muted"),
+    cap("Fixture microphone ›", 236, 632, .55, "color:#fff"), line(236, 660, 520, .55, faint=True),
+    gauge("Display", "輝度", 50, 236, 700, 420, .55),
+    f'<div class="abs num mv travel" style="--from:translateY(-160px);left:860px;top:300px;font:800 300px/1 var(--sans);letter-spacing:-.07em;transition-delay:.4s">64</div>',
+    cap("% · on battery · about 3 h 10 m", 880, 620, .5),
+    scale(880, 660, 520, 11, 1, 520 * .64, delay=".6s", needle_from=0),
+    cap("Mixer", 1500, 290, .45, "color:#fff"),
+    gauge("Fixture player", "再生", 80, 1500, 330, 240, .5),
+    keys_at(1500, 450, key("夜", "Night", w=86), key("静", "Quiet", w=86), key("覚", "Awake", w=86), delay=.55),
+    line(236, 820, 1620, .6, faint=True),
+    keys_at(236, 846, key("撮影", "Capture", w=110), key("録画", "Record", lamp=True, w=110), delay=.65),
+    counter("192.0.2.10", "· copy", "left:1500px;top:862px")])
+dev_a = room(4, dev, "", prev=3)
+page("devices.html", "04 Devices, half redesigned",
+     "Nothing kept: nothing here is striking, so the layout stays where it is (two switches on top, levels on the left, "
+     "the machine in the middle, the mixer on the right) and everything inside it changes. The blue tiles become two long "
+     "keys with lamps, the round sliders the lock's tuning scales, the dropdowns ruled lines, and the ringed planet the "
+     "battery as a big figure.",
+     tab_slot("A · The same layout, as a deck", "The two switches rise first; the scales' needles swing from 0; the "
+              "battery figure drops in.", "nothing kept · layout kept", "devices", "", dev_a))
+
+# 05 · Tasks: the big numeral kept; the checkbox list becomes numbered rules with a key each.
+tasks = [("Fixture task one", "@inbox · today", False), ("Fixture task two", "@study · Fri", False), ("Fixture task three", "@inbox · done", True)]
+task = "".join([
+    cap("Open · tasks " + SAMPLE, 236, 136, .3),
+    f'<div class="abs mv travel" style="--from:translateY(-200px);left:228px;top:150px;font:italic 300 320px/1 \'JetBrains Mono\',monospace;letter-spacing:-.06em;transition-delay:.35s">02</div>',
+    *[counter(v, n, f"left:{236 + i * 150}px;top:540px") for i, (v, n) in enumerate([("01", "today"), ("00", "late"), ("01", "done")])],
+    f'<div class="abs mv rise" style="left:236px;top:600px;font:italic 400 30px/1.3 \'JetBrains Mono\',monospace;color:var(--ink2);transition-delay:.5s">one thing,<br>then another.</div>',
+    f'<div class="abs mono mv rise" style="left:860px;top:150px;width:996px;padding-bottom:10px;border-bottom:1px solid #fff;font-size:22px;color:var(--ink3);transition-delay:.4s">› new task @list !due</div>',
+    *[f'<div class="abs mv rise" style="left:860px;top:{230 + i * 150}px;width:996px;height:140px;transition-delay:{.45 + i * .07:.2f}s;{"opacity:.45" if done else ""}">'
+      f'<div class="abs cap num" style="left:0;top:18px">{i + 1:02d}</div>'
+      f'<div class="abs" style="left:56px;top:6px;font:700 52px/1.1 var(--sans);letter-spacing:-.035em;{"text-decoration:line-through" if done else ""}">{t}</div>'
+      f'<div class="abs cap" style="left:58px;top:76px">{c}</div>'
+      f'<div class="abs" style="right:0;top:16px">' + deck(key("完了", "✓", down=done, lamp=done, w=86)) + "</div>"
+      '<div class="hair" style="left:0;right:0;bottom:0"></div></div>' for i, (t, c, done) in enumerate(tasks)],
+    keys_at(860, 820, key("進行", "In progress", down=True, lamp=True, w=130), key("完了", "Finished", w=130), key("全部", "Everything", w=130), delay=.6),
+    keys_at(1600, 820, key("集中", "Begin focus", w=150, lamp=True), delay=.65)])
+task_a = room(5, task, mark(228, 170, 470, 310, KEPT, under=True), prev=4)
+page("tasks.html", "05 Tasks, half redesigned",
+     "Kept: the big numeral (the thin italic mono) and its aside, scaled up into the lead. The plain checkbox list becomes "
+     "numbered rules with the task set large and one key to finish it; the filters and Begin focus are keys. Sample tasks, "
+     "since the fixture has none.",
+     tab_slot("A · The count, then the list", "The numeral drops in; the new-task line draws; each task rises out of "
+              "its rule.", "kept ≈ 25 %", "tasks", mark(1420, 265, 100, 90, KEPT), task_a))
+
+# 06 · Timers: the diagonal and the reading kept; the empty field goes, presets become keys.
+tim = "".join([
+    cap("06 — Countdown · focus 25:00 · held", 236, 136, .3),
+    f'<div class="abs ital mv travel" style="--from:translateX(-300px);left:220px;top:300px;font-size:330px;font-weight:700;transition-delay:.35s">25:00</div>',
+    cap("Remaining · countdown", 240, 270, .4, "color:#fff"),
+    '<svg class="abs mv brush" style="left:1100px;top:130px;transition-delay:.3s" width="260" height="810"><line x1="250" y1="0" x2="10" y2="810" stroke="#fff" stroke-width="2"/></svg>',
+    cap("Future / 100%", 1380, 150, .45), cap("Now", 1100, 900, .45),
+    scale(236, 690, 900, 7, 4, 900 * 25 / 60, delay=".6s", needle_from=0, labels=["0", "10", "20", "30", "40", "50", "60"]),
+    cap("Mode", 1420, 300, .45, "color:#fff"),
+    keys_at(1420, 330, key("倒数", "Countdown", down=True, lamp=True, w=104), key("集中", "Focus", w=104), key("計時", "Stopwatch", w=104), delay=.5),
+    keys_at(1420, 410, key("時間", "Session", w=104), delay=.52),
+    cap("Presets", 1420, 520, .55, "color:#fff"),
+    keys_at(1420, 550, *[key(j, g, w=80, down=g == "25") for j, g in [("五", "5"), ("十五", "15"), ("廿五", "25"), ("四五", "45"), ("足す", "+1")]], delay=.55),
+    keys_at(1420, 800, key("戻す", "Reset", w=110), key("開始", "Start", lamp=True, w=200, cls="big"), delay=.6)])
+tim_a = room(6, tim, mark(1100, 130, 260, 810, KEPT, side="right") + mark(220, 300, 860, 330, KEPT, under=True), prev=5)
+page("timers.html", "06 Timers, half redesigned",
+     "Kept: the diagonal and the big reading, as they are (the bold italic), the reading scaled up until it fills the "
+     "left page. The empty grey field goes; the diagonal now cuts the room itself. A dial of minutes sits under the "
+     "reading; the modes and pill presets become keys.",
+     tab_slot("A · The reading and the cut", "The diagonal is drawn top to bottom; the reading slides in from the left "
+              "along its line; the dial's needle swings to 25.", "kept ≈ 35 %", "timers",
+              mark(1050, 215, 170, 700, KEPT, side="right") + mark(220, 375, 160, 95, KEPT, under=True), tim_a))
+
+# 07 · Clips: the paper cards kept, restyled: the deck's paper, square, with an obi.
+clips = [("文字", "Text · 2", "fixture clip text"), ("画像", "Image · 1", "[[ binary data 1 KiB png 8x8 ]]")]
+clip = "".join([
+    f'<div class="abs mono mv rise" style="left:236px;top:140px;width:1000px;padding-bottom:10px;border-bottom:1px solid #fff;font-size:22px;color:var(--ink3);transition-delay:.3s">› search the archive</div>',
+    keys_at(1400, 122, key("全部", "All", down=True, lamp=True, w=110), key("固定", "Pinned", w=110), key("画像", "Images", w=110), delay=.35),
+    cap("2 records · local archive · pins retained", 236, 196, .4),
+    *[f'<div class="sheet mv rise" style="left:{236 + i * 820}px;top:250px;width:780px;height:300px;transition-delay:{.45 + i * .08:.2f}s">'
+      f'<div class="obi">{j}</div>'
+      f'<div class="abs cap" style="left:56px;top:24px;color:#555">{c}</div>'
+      f'<div class="abs" style="left:56px;top:60px;right:32px;font:700 52px/1.1 \'Roboto Condensed\',sans-serif">{t}</div>'
+      '<div class="abs" style="left:56px;right:32px;bottom:22px;display:flex;gap:24px;font:600 16px var(--sans);border-top:1px solid #111;padding-top:12px">'
+      '<span>Copy</span><span>Pin</span><span style="margin-left:auto">Delete</span></div></div>' for i, (j, c, t) in enumerate(clips)],
+    f'<div class="abs min tate mv unroll" style="right:64px;top:600px;font-size:96px;line-height:1;transition-delay:.5s">断片</div>',
+    cap("Fragments, retained.", 236, 600, .55)])
+clip_a = room(7, clip, mark(236, 250, 1600, 300, RESTYLED + " (the deck's paper, square, an obi)", under=True), prev=6)
+page("clips-room.html", "07 Clips, half redesigned",
+     "Kept, restyled: the paper cards. They stay paper, but the deck's white paper, square, with the lock's obi down "
+     "the left naming the kind (文字 text, 画像 image); the cream and green and the cut corners go. The filters become "
+     "keys, the search a ruled line.",
+     tab_slot("A · Paper on the desk", "The search line draws; the cards rise one after another, each with its obi.",
+              "kept ≈ 40 %, restyled", "clipboard", mark(120, 195, 1600, 165, KEPT), clip_a))
+
+# 08 · Inbox: the timeline kept; the slanted card becomes a headline (Z256's notifications).
+inbox = "".join([
+    f'<div class="abs ital mv travel" style="--from:translateY(-120px);left:232px;top:124px;font-size:110px;font-weight:700;transition-delay:.3s">01</div>',
+    cap("Unread · from fixture", 380, 150, .35, "color:#fff"),
+    keys_at(1500, 126, key("静音", "Quiet off", w=110), key("既読", "Mark read", w=110), delay=.35),
+    crop_of("notifications.png", 206, 216, 1600, 474, 236, 250, scale=1.0, cls="mv rise", style="mix-blend-mode:lighten;transition-delay:.4s", src="sumi"),
+    line(236, 790, 1620, .5),
+    cap("Fixture · 05:30", 236, 806, .55),
+    f'<div class="abs mv brush-l" style="left:230px;top:832px;font:800 104px/1 var(--sans);letter-spacing:-.045em;transition-delay:.6s">Calibration notice.</div>',
+    cap("Fixture body text.", 1300, 830, .65, "font-size:20px;color:#fff"),
+    keys_at(1300, 870, key("消去", "Dismiss", w=110), key("開く", "Open center", w=150), delay=.7)])
+inbox_a = room(8, inbox, mark(236, 250, 1600, 474, KEPT, under=True), prev=7)
+page("inbox.html", "08 Inbox, half redesigned",
+     "Kept: the timeline, exactly as it is. The slanted card under it goes: the message is set as a headline across the "
+     "room, the way the island's notices are since Z256; its actions are keys.",
+     tab_slot("A · The day's timeline and a headline", "The timeline rises; the rule draws; the headline is brushed in "
+              "from the left.", "kept ≈ 45 %", "notifications", mark(200, 210, 1610, 480, KEPT), inbox_a))
+
+# 09 · Codex: the keyboard kept; the mono caps become a typeset index.
+binds = [("Utilities", [("Super V", "Clipboard history"), ("Super Shift S", "Screen snip"), ("Ctrl Print", "Screenshot to file")]),
+         ("Window", [("Super Q", "Close")]), ("Apps", [("Super Enter", "Terminal")])]
+codex = "".join([
+    f'<div class="abs mv travel" style="--from:translateY(-120px);left:232px;top:118px;font:800 150px/1 var(--sans);letter-spacing:-.05em;transition-delay:.3s">Keys</div>',
+    f'<div class="abs min mv rise" style="left:640px;top:150px;font-size:72px;transition-delay:.35s">鍵</div>',
+    keys_at(1500, 140, key("鍵", "Keys", down=True, lamp=True, w=110), key("要素", "Elements", w=110), delay=.35),
+    crop_of("codex.png", 150, 195, 870, 330, 236, 300, scale=1.3, cls="mv rise", style="mix-blend-mode:lighten;transition-delay:.4s", src="sumi"),
+    cap("All binds · 5", 1420, 300, .45, "color:#fff"),
+    *[f'<div class="abs mv rise" style="left:1420px;top:{340 + sum(len(b) for _, b in binds[:i]) * 64 + i * 64}px;width:436px;transition-delay:{.5 + i * .06:.2f}s">'
+      f'<div style="font:700 26px var(--sans);letter-spacing:-.02em;border-bottom:1px solid #fff;padding-bottom:6px">{g}</div>'
+      + "".join(f'<div style="display:flex;align-items:center;gap:14px;height:56px;border-bottom:1px solid var(--hair)">'
+                + "".join(f'<span class="key mini" style="height:30px"><span class="g">{k}</span></span>' for k in combo.split())
+                + f'<span style="margin-left:auto;font:500 18px var(--sans)">{what}</span></div>' for combo, what in b)
+      + "</div>" for i, (g, b) in enumerate(binds)]])
+codex_a = room(9, codex, mark(236, 300, 1131, 429, KEPT, under=True), prev=8)
+page("codex.html", "09 Codex, half redesigned",
+     "Kept: the keyboard of real keys, as it is, scaled up. The mono caps everywhere go: the title is set large, and "
+     "the binds are a typeset index whose keys are small keys, the same caps as the board.",
+     tab_slot("A · The board and its index", "The title drops in; the board rises; the index rises group by group.",
+              "kept ≈ 40 %", "codex", mark(140, 185, 890, 350, KEPT), codex_a))
+
+# The Orbit: colours only (the owner: "dont mess with the overview, only change its colors"). Sumi already does it.
+(OUT / "orbit.html").write_text(
+    '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>Half redesign · the Orbit</title>\n'
+    '<link rel="stylesheet" href="../editorial-pilot/board.css"><link rel="stylesheet" href="half.css">'
+    '<script src="../editorial-pilot/board.js"></script></head><body>\n'
+    "<header class=\"page\"><h1>The Orbit, colours only</h1><p>Layout, tiles, rings, tilt, motion and type stay exactly "
+    "as they are. Sumi alone does the rest: the navy ground goes black, the lavender tile becomes the deck's paper, the "
+    "tiles the lock's key grey. No code change to the Orbit. Real captures, the same build.</p></header>\n"
+    '<section class="slot"><div class="label"><b>Before | after</b><span>Left the fixture palette, right Sumi.</span></div><div class="pair">'
+    f'<div><div class="side"><b>Before</b> · the fixture palette (Mocha)</div>{capture("before/rooms/orbit.png")}</div>'
+    f'<div><div class="side"><b>After</b> · Sumi</div>{capture("sumi/orbit.png")}</div></div></section>\n</body></html>\n')
+
+TABS = [("orbit", "The Orbit", "colours only: nothing else changes"), ("chrome", "Panel chrome", "the room name, set straight (A, B)"),
+        ("media", "01 Media", "the huge title; the lock's deck brought in"), ("performance", "02 Performance", "the big %"),
+        ("workspaces", "03 Workspaces", "the desk's header"), ("devices", "04 Devices", "nothing; the layout"),
+        ("tasks", "05 Tasks", "the big numeral"), ("timers", "06 Timers", "the diagonal and the reading"),
+        ("clips-room", "07 Clips", "the paper cards, restyled"), ("inbox", "08 Inbox", "the timeline"), ("codex", "09 Codex", "the keyboard")]
+
+# ---- index ----------------------------------------------------------------------------------------------------------
+PICKED = [("sumi", "Sumi 墨 · the lock's colours", "yes: the whole desktop in one palette"), ("home", "00 Home", "yes: the portrait and the media strip")]
+WAVE2 = [("settings", "Settings", "the numbered tabs"), ("session", "Session card", "the row of five, as keys (A, B)"),
+         ("clips", "Clips quick paste", "nothing kept; one new loud part"), ("desk", "Desktop music widget", "the lyric slip")]
+
+
+def index(file, title, intro, boards):
+    (OUT / file).write_text(
+        '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>Half redesign · ' + title + '</title>\n'
+        '<link rel="stylesheet" href="../editorial-pilot/board.css"><link rel="stylesheet" href="half.css"></head><body>\n'
+        f'<header class="page"><h1>Half redesign · {title}</h1><p>{intro}</p></header>\n<ol class="index">'
+        + "".join(f'<li><a href="{f}.html"><img src="{f}.png" alt=""><span class="num">{i + 1:02d}</span><b>{n}</b><em>Kept: {k}</em></a></li>'
+                  for i, (f, n, k) in enumerate(boards)) + "</ol>\n</body></html>\n")
+
+
+index("index-wave1.html", "wave 1 · the tabs",
+      "Picked already: Sumi and Home (first two). Then the Orbit (colours only) and every tab in the panel's order, each "
+      "shown in Sumi: the room now on the left, the half redesign on the right; the kept part is marked 残す / KEPT on "
+      "both. Answer per board: yes, no, or keep something else.", PICKED + TABS)
+index("index-wave2.html", "wave 2 · the rest", "Drawn early, before the brief moved them to wave 2; they wait their turn.", WAVE2)
