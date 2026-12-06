@@ -28,7 +28,9 @@ GpuRecorder 1.0 GpuRecorder.qml
 GrooveLine 1.0 GrooveLine.qml
 HarmonicType 1.0 HarmonicType.qml
 Home 1.0 Home.qml
+HomePortrait 1.0 HomePortrait.qml
 HomeSession 1.0 HomeSession.qml
+HomeSignal 1.0 HomeSignal.qml
 HomeSky 1.0 HomeSky.qml
 Inbox 1.0 Inbox.qml
 InboxAnswer 1.0 InboxAnswer.qml
@@ -46,6 +48,7 @@ OrreryField 1.0 OrreryField.qml
 Performance 1.0 Performance.qml
 PerformanceSession 1.0 PerformanceSession.qml
 PhotocopyLayer 1.0 PhotocopyLayer.qml
+PrintKey 1.0 PrintKey.qml
 SchedPlates 1.0 SchedPlates.qml
 SessionDebrief 1.0 SessionDebrief.qml
 SheetTab 1.0 SheetTab.qml

@@ -10,8 +10,8 @@ import "Deck.js" as Deck
 
 // The deck (docs/design/lock-deck): on a 12-column grid, the sleeve wearing its obi (columns 1–4), the tuning scale
 // (5–8), three joined piano keys with play latching down while playing (9–10), the tape counter (11–12). The lock's
-// deck as a part, for the lock (LockDeck) and Home's spread (Z256). It only shows and asks: `media(action)` with
-// "previous", "toggle", "next".
+// deck as a part, for the lock (LockDeck; Home had it until Z258 brought back its media strip). It only shows and
+// asks: `media(action)` with "previous", "toggle", "next".
 Item {
     id: root
     // A MediaDomain player: { title, artist, artUrl, length, playing, canPrevious, canToggle, canNext }, or null.

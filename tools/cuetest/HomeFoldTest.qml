@@ -64,6 +64,23 @@ Scope {
         return row ? row.children.filter(c => c.modelData?.room !== undefined).sort((a, b) => a.y - b.y || a.x - b.x) : [];
     }
     function sheet() { return find(stage, i => i.folds !== undefined && i.nowX !== undefined); }
+    // The resident and the media strip, kept from Home before Z256 (Z258): the portrait and its plate, edit asks for the
+    // profile, the strip's keys reach the player, and its title is the track's.
+    function named(name) { return find(room, i => i.objectName === name); }
+    function resident() {
+        let asked = 0;
+        const ask = () => asked++;
+        room.session.editProfile.connect(ask);
+        named("home.profile").clicked();
+        room.session.editProfile.disconnect(ask);
+        const plate = find(room, i => i.text === "RESIDENT 01");
+        check("home.resident", !!named("home.picture") && !!named("home.lock")?.visible && !!plate?.visible && asked === 1, { asked: asked });
+        fixture.media.calls = [];
+        for (const key of ["home.previous", "home.play", "home.next"]) named(key).clicked();
+        const methods = fixture.media.calls.map(c => c.method).join();
+        check("home.signal", methods === "previous,togglePlaying,next" && named("home.signalTitle")?.text === room.session.player?.title
+              && !!named("home.media")?.visible, { methods: methods, title: named("home.signalTitle")?.text });
+    }
     function hour() { const d = new Date(); return d.getHours() + d.getMinutes() / 60; }
     Component.onCompleted: after(400, () => {
         const sky = find(room, i => i.lapse !== undefined && i.traced !== undefined);
@@ -114,6 +131,7 @@ Scope {
                                       && JSON.stringify(order) === JSON.stringify(["tasks", "timers", "notifications", "workspaces"]),
                                       { masthead: masthead()?.text, live: Strata.live, order: order });
                                 console.log("CUE_ACTIVE", Motion.active, JSON.stringify(Motion.activeNames));
+                                resident();
                                 console.log("CUE_DONE");
                                 Qt.exit(0);
                             });

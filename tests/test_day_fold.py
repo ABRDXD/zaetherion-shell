@@ -72,7 +72,8 @@ class HomeFolded(unittest.TestCase):
         output = cuetest.run("HomeFoldTest.qml", timeout=120)
         self.assertIn("CUE_DONE", output, output[-2000:])
         self.assertEqual([line for line in output.splitlines() if "CUE_FAIL" in line], [])
-        for name in ("fold.silent", "fold.pressed", "fold.edition", "fold.again", "week.ledger", "fold.release"):
+        for name in ("fold.silent", "fold.pressed", "fold.edition", "fold.again", "week.ledger", "fold.release", "home.resident",
+                     "home.signal"):
             self.assertIn(f"CUE_PASS {name}", output)
         self.assertTrue(cuetest.settled(output), output[-2000:])
         self.assertFalse([e for e in ("ReferenceError:", "TypeError:", "Cannot assign") if e in output], output[-2000:])

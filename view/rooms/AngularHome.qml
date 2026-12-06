@@ -20,7 +20,9 @@ import "../fluid/Seasons.js" as Seasons
 // the language is docs/EDITORIAL_LANGUAGE.md). Folded at the centre: the left page is the day's lead story set huge
 // (Lead.js picks it: a finished or running timer, late tasks, the inbox, open tasks, else the hour); the right page is
 // the index of the day (the clock over the day ruler, the week, the rooms' live facts in the edition's order, upkeep);
-// the deck runs along the foot. Monochrome, one signal (the palette's accent, for an alarm only), nothing round.
+// the media strip runs along the foot. The resident's portrait and the strip are kept from Home before Z256 (Z258, the
+// owner: "the PFP and mini spotify media controls are essential"), in the lock's inks. Monochrome, one signal (the
+// palette's accent, for an alarm only).
 // Shared state belongs to HomeSession; the object names are Home's contract with Fluid Home and the tests.
 Item {
     id: root
@@ -182,41 +184,17 @@ Item {
             quietTo: 0
             quietFrom: width
         }
+        // The resident: the portrait, edit and lock, the plate (kept from Home before Z256).
+        HomePortrait {
+            id: portrait
+            session: root.session
+            side: root.spread ? 200 : 160 // scale: the portrait, full and narrow (as before Z256)
+        }
         Caption {
             id: kicker
+            x: portrait.width + 24 // scale: a gutter past the portrait
             text: qsTr("Lead · %1").arg(root.lead.kicker)
             color: root.ink.white
-        }
-        Caption {
-            anchors.top: kicker.bottom; anchors.topMargin: 4 // scale: caption leading
-            text: (Config.options.profile.displayName || root.session.host.system.user)
-                  + " · " + qsTr("up %1 h %2 m").arg(Math.floor(root.session.uptimeMinutes / 60)).arg(root.session.uptimeMinutes % 60)
-        }
-        // Edit the profile and lock the session: two joined keys, Mincho on the caps.
-        DeckBezel {
-            anchors.top: parent.top
-            anchors.right: tate.left; anchors.rightMargin: 24 // scale: a gutter
-            Repeater {
-                model: [
-                    { name: "home.profile", label: "編集", hint: qsTr("Edit profile") },
-                    { name: "home.lock", label: "施錠", hint: qsTr("Lock session") }
-                ]
-                DeckKey {
-                    id: smallKey
-                    required property var modelData
-                    objectName: modelData.name
-                    implicitWidth: 56; implicitHeight: 40 // scale: a small key
-                    text: modelData.hint
-                    onClicked: modelData.name === "home.lock" ? root.session.lock() : root.session.editProfile()
-                    Text {
-                        text: smallKey.modelData.label
-                        textFormat: Text.PlainText
-                        color: Qt.alpha(root.ink.white, 0.8) // scale: the key's print
-                        font.family: FluidTokens.deckMincho
-                        font.pixelSize: 13; font.letterSpacing: 2 // scale: 13 px Mincho, 0.16em
-                    }
-                }
-            }
         }
         // 本日 (today), set down the page's inner edge, its reading beside it.
         Row {
@@ -232,7 +210,7 @@ Item {
         AbstractButton {
             id: leadFigure
             objectName: "home.lead"
-            x: -8; y: 64 // scale: the figure's optical inset; under the kicker
+            x: kicker.x - 8; y: 40 // scale: the figure's optical inset; under the kicker
             width: tate.x - 24 - x // scale: clear of the column
             height: headline.y - y - 8 // scale: air over the headline
             // Digits run about 0.6 em wide and stand about 0.74 em tall in Inter.
@@ -480,21 +458,19 @@ Item {
                 Word { objectName: "home.wallpapers"; label: qsTr("Wallpaper"); onClicked: root.session.openHost("wallpapers") }
                 Word { objectName: "home.themes"; label: qsTr("Presets"); onClicked: root.session.openHost("themes") }
                 Word { objectName: "home.settings"; label: qsTr("Settings"); onClicked: root.session.openHost("settings") }
-                Word { objectName: "home.media"; label: qsTr("Media room ›"); onClicked: root.session.navigate("media") }
             }
         }
     }
 
-    // ── The deck along the foot ───────────────────────────────────────────────────────────────────────────────────
-    Rectangle { y: root.deckTop - 16; width: root.width; height: 1; color: Qt.alpha(root.ink.white, 0.22) } // scale: the deck's rule
-    MusicDeck {
+    // ── The media strip along the foot (kept from Home before Z256); it rises out of its rule ─────────────────────
+    Appear { id: signalIn; shown: root.active; scope: root; name: "home.page"; distance: 16 } // scale: a line's rise
+    HomeSignal {
         id: deck
         y: root.height - height
         width: root.width
-        height: implicitHeight
-        track: root.session.player
-        position: root.session.host.media.position
-        keyNames: ({ previous: "home.previous", toggle: "home.play", next: "home.next" })
-        onMedia: action => action === "previous" ? root.session.previous() : action === "next" ? root.session.next() : root.session.togglePlaying()
+        session: root.session
+        narrow: !root.spread
+        opacity: signalIn.value
+        transform: signalIn.shift
     }
 }
