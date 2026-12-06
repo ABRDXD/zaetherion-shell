@@ -105,7 +105,7 @@ Item {
         id: tuning
         objectName: "deckScale"
         // Narrow (Home on a small screen), the scale gives way to the keys.
-        x: root.at(4); y: (root.height - 50) / 2 + 6; width: Math.min(root.span(4), transport.x - 24 - x); height: 44 // scale: centred, 6 px top padding, 44 tall; a gutter
+        x: root.at(4); y: (root.height - 50) / 2 + 6; width: Math.max(0, Math.min(root.span(4), transport.x - 24 - x)); height: 44 // scale: centred, 6 px top padding, 44 tall; a gutter
         visible: root.length > 0
         Accessible.role: Accessible.ProgressBar
         Accessible.name: Clock.formatSeconds(root.position) + " of " + Clock.formatSeconds(root.length)
@@ -225,7 +225,8 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 leftPadding: 8 // scale: the design's gap before the length
                 text: "/ " + Clock.formatSeconds(root.length)
-                visible: root.length > 0
+                // Hidden, it still holds its place: the keys clear the counter by its full width and don't jump when a length arrives.
+                opacity: root.length > 0 ? 1 : 0
             }
         }
         Small {

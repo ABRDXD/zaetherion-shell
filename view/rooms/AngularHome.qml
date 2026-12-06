@@ -28,7 +28,8 @@ Item {
     readonly property bool active: session.active && visible
     readonly property var ink: FluidTokens.deck
     // A spread needs room for two pages; narrower, the lead stands over the index.
-    readonly property bool spread: width >= 1100 // scale: two pages of at least 530
+    // Narrower, the lead page can't hold the figure beside the resident and 本日 (Z258), so the pages stack.
+    readonly property bool spread: width >= 1400 // scale: two pages of at least 660
     readonly property real gutter: 40 // scale: the crease's gutter
     readonly property real deckTop: height - deck.height
     readonly property real pageHeight: deckTop - 33 // scale: the rule and its 16 px air either side
@@ -223,7 +224,7 @@ Item {
             height: headline.y - y - 8 // scale: air over the headline
             // Digits run about 0.6 em wide and stand about 0.74 em tall in Inter; bottom-aligned, the line's descent
             // (about 0.24 em) sits under them, so a figure fitted by height needs a whole em.
-            readonly property real size: Math.max(72, Math.min(height / 1.0, width / (Math.max(1, root.lead.figure.length) * 0.56))) // scale: the face's figure metrics
+            readonly property real size: Math.max(72, Math.min(height / 1.0, width / (Math.max(1, root.lead.figure.length) * 0.6))) // scale: the face's figure metrics (measured 0.58 em a digit at −0.07 em)
             enabled: root.lead.room !== ""
             focusPolicy: Qt.TabFocus
             Accessible.name: root.lead.headline

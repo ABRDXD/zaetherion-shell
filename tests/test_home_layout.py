@@ -16,7 +16,7 @@ class HomeLayout(unittest.TestCase):
         output = cuetest.run("HomeLayoutTest.qml", timeout=120)
         self.assertIn("CUE_DONE", output, output[-2000:])
         self.assertEqual([line for line in output.splitlines() if "CUE_FAIL" in line], [])
-        for form in ("stacked", "spread"):
+        for form in ("stacked", "middle", "spread"):
             for check in ("rows", "lead", "resident", "deck"):
                 self.assertIn(f"CUE_PASS {form}.{check}", output)
         self.assertFalse([e for e in ("ReferenceError:", "TypeError:", "Cannot assign", "Binding loop") if e in output], output[-2000:])

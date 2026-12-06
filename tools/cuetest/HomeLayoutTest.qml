@@ -44,15 +44,16 @@ Scope {
         Home { id: room; x: 24; y: 24; width: root.roomWidth; height: Math.max(window.height - 48, implicitHeight); host: fixture; shell: context; core: client } // scale: margins
     }
     function measure(form) {
-        const rows = ["tasks", "timers", "inbox", "desk"].map(r => named("home.row." + r)).filter(r => !!r).map(box);
+        const rows = ["tasks", "timers", "notifications", "workspaces"].map(r => named("home.row." + r)).filter(r => !!r && r.visible).map(box);
         const lead = named("home.lead"), resident = named("home.resident"), upkeep = named("home.upkeep");
         const deck = find(room, i => i.keyNames !== undefined && i.track !== undefined);
         const next = named("home.next"), length = find(deck, i => typeof i.text === "string" && i.text.startsWith("/ "));
         const order = rows.every((r, i) => i === 0 || rows[i - 1].bottom <= r.y + 0.5);
-        // The fixture has no core, so only the host's rooms (inbox, desk) have rows; their order and what follows them is the check.
-        check(form + ".rows", rows.length >= 2 && order && rows[rows.length - 1].bottom <= box(upkeep).y + 0.5 && box(upkeep).bottom <= box(deck).y - 16,
+        // All four rooms' rows, in order, then upkeep, then the deck.
+        check(form + ".rows", rows.length === 4 && order && rows[3].bottom <= box(upkeep).y + 0.5 && box(upkeep).bottom <= box(deck).y - 16,
               { rows: rows.map(r => [r.y, r.bottom]), upkeep: box(upkeep), deck: box(deck).y });
-        check(form + ".lead", lead.size <= lead.height + 0.5 && (form === "spread" || rows[0].y >= box(lead).bottom), { size: lead.size, height: lead.height });
+        // Fitted by its line, and its painted figure no wider than its box (it would paint over the resident).
+        check(form + ".lead", lead.size <= lead.height + 0.5 && lead.contentItem.contentWidth <= lead.width + 0.5 && (form === "spread" || rows[0].y >= box(lead).bottom), { size: lead.size, height: lead.height, painted: lead.contentItem.contentWidth, width: lead.width });
         check(form + ".resident", !!resident && resident.visible && resident.width > 0 && apart(box(resident), box(lead))
               && !!find(resident, i => i.objectName === "home.profile") && !!find(resident, i => i.objectName === "home.lock"),
               { resident: resident ? box(resident) : null, lead: box(lead) });
@@ -61,11 +62,15 @@ Scope {
     }
     Component.onCompleted: after(600, () => {
         root.measure("stacked");
-        root.roomWidth = 1852; // scale: the panel room at 1920 (spread)
+        root.roomWidth = 1300; // scale: a middle screen, just under the spread
         after(400, () => {
-            root.measure("spread");
-            console.log("CUE_DONE");
-            Qt.quit();
+            root.measure("middle");
+            root.roomWidth = 1852; // scale: the panel room at 1920 (spread)
+            after(400, () => {
+                root.measure("spread");
+                console.log("CUE_DONE");
+                Qt.quit();
+            });
         });
     })
 }
