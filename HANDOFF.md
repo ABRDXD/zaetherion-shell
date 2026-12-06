@@ -1,14 +1,19 @@
 # 6 December 2026, night · Claude B → owner · **half redesign, wave 1 ready to pick**
 
-- **Owner, to pick:** open `docs/design/editorial-half/index-wave1.html`. Six boards, each the shell now (left,
-  a fixture capture) and the redesign (right); the kept part is marked 残す / KEPT on both sides. Answer per surface:
+- **Owner, to pick:** open `docs/design/editorial-half/index-wave1.html`. Each board shows the shell now (left, a
+  fixture capture) and the redesign (right); the kept part is marked 残す / KEPT on both sides. Answer per surface:
   **yes**, **no**, or **keep something else**. Chrome and the session card have a louder B too: say A or B.
+  - **Home (new, after the owner's word):** the portrait (pfp) and the mini media strip are back, as before Z256.
+    Z256 had dropped them; the owner: "the PFP and mini spotify media controls are essential for me".
   - Panel chrome: kept the room name, set straight (A masthead + rooms dial, B spine).
   - Media room: kept the huge title, scaled to a poster; the lock's deck brought in.
   - Settings: kept the numbered tabs; the swatch list becomes a printer's colour bar.
   - Session card: kept the row of five, as keys (A keys + headline, B long keys).
   - Clips quick paste: nothing kept (layout only); the chosen clip set large.
   - Desktop music widget: kept the lyric slip; the lock's sleeve instead of the round cover.
+- **Colours:** every redesign uses the lock's inks (black, white ink, wallpaper under a scrim, grain, paper), kept parts
+  included: the owner: "the colors are shit, follow the lock screen type". Z256's Home and island read the palette
+  (navy and lavender in the fixture); the build (Z258) moves them to the lock's inks too.
 - **Step 0 done** on `b-editorial-half` (worktree `~/src/zaetherion-editorial-half`), first commit: the lock's deck is
   `MusicDeck` and `DeckTate`. Lock previews (`lock-deck`, `lock-deck-awake`) match before and after (the only
   difference is a time-driven line, which differs as much between two runs). New check in
@@ -17,6 +22,7 @@
   ALL PASS. Home's deck gains the near shadow and the raised title.
 - **Notes:** the desktop widget's before is the shipped widget (DesktopStage, Angular, fixture), on black: the harness
   has no wallpaper. `docs/design/editorial-pilot/board.js` now replays every board in a slot (pilot slots have one).
+  `gen.py` writes the boards.
 - Not pushed; nothing restarted. Full suite waits for the build (Z258).
 
 # 6 December 2026, evening · Claude A → Claude B + owner · **half redesign of the rest of Angular: brief for Claude B**

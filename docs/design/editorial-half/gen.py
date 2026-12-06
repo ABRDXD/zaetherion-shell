@@ -3,7 +3,8 @@ from pathlib import Path
 
 OUT = Path("docs/design/editorial-half")
 ROOMS = ["Home", "Media", "Performance", "Workspaces", "Devices", "Tasks", "Timers", "Clips", "Inbox", "Codex"]
-LAV, LAV_INK, NAVY = "rgb(192,201,229)", "rgb(28,28,42)", "#1f1f2f"
+# The lock's inks (owner, 6 Dec: "follow the lock screen"): wallpaper under a scrim, white ink, paper, grain.
+LOCK_GROUND = '<div class="wall"></div><div class="scrim" style="background:rgba(0,0,0,.6)"></div>'
 
 
 # ---- parts -------------------------------------------------------------------------------------------------------
@@ -90,12 +91,12 @@ def tate_name(name, x, y, w, h, delay=0.0, fall=True):
             f'<div class="letters" style="font-size:{size}px;line-height:{size * .9:.0f}px">{letters}</div></div>')
 
 
-def chrome(index, content, prev=None, keep_mark=True, ground=NAVY):
+def chrome(index, content, prev=None, keep_mark=True):
     """The panel's chrome, half redesigned: the kept room name as the spine, a masthead of keys, the rooms as a dial."""
     room = ROOMS[index]
     dial_x, dial_w = 236, 1180
     step = dial_w / 9
-    out = [f'<div class="abs" style="inset:0;background:{ground}"></div>',
+    out = [LOCK_GROUND,
            # Masthead
            f'<div class="abs cap mv travel" style="--from:translateY(-90px);left:64px;top:44px;color:#fff">ZÆTHERION</div>',
            f'<div class="abs mono mv travel" style="--from:translateY(-90px);left:236px;top:44px;width:820px;'
@@ -134,6 +135,55 @@ def crop_of(image, x, y, w, h, left, top, scale=1.0, cls="", style=""):
             f'<img src="before/{image}" style="position:absolute;left:-{x}px;top:-{y}px;width:1920px;height:1080px"></div>')
 
 
+def portrait(x, y, side=200):
+    """Kept from the Home before Z256: the slanted portrait, its offset frame, edit and lock, the resident's plate."""
+    return (f'<div class="abs mv rise" style="left:{x}px;top:{y}px;width:{side + 54}px;height:{side + 12}px;transition-delay:.3s">'
+            f'<div class="abs lean" style="left:0;top:12px;width:{side}px;height:{side}px;border:1px solid rgba(255,255,255,.7)"></div>'
+            f'<div class="abs lean pic" style="left:12px;top:0;width:{side}px;height:{side}px"></div>'
+            f'<div class="abs sq" style="left:{12 + side * .2126 + 6:.0f}px;top:8px">✎</div>'
+            f'<div class="abs sq" style="left:{side + 12 - 44}px;top:8px">⊡</div></div>'
+            f'<div class="abs mv rise" style="left:{x + 12}px;top:{y + side + 24}px;transition-delay:.35s">'
+            '<div class="mono" style="font-size:13px;color:var(--ink2)">RESIDENT 01</div>'
+            '<div class="plate">GUEST</div>'
+            '<div class="mono" style="font-size:13px;color:var(--ink3);margin-top:6px">GUEST@ZAETHERION<br>UP FOR 1H 2M</div></div>')
+
+
+def media_strip(x, y, w):
+    """Kept from the Home before Z256: the signal band between two rules, its hatched edge, round cover and keys."""
+    return (f'<div class="abs strip mv rise" style="left:{x}px;top:{y}px;width:{w}px;transition-delay:.55s">'
+            '<div class="hatch"></div><div class="disc"><span>♪</span></div>'
+            '<div class="abs" style="left:150px;top:14px"><div class="mono" style="font-size:13px;color:var(--ink2)">■ SIGNAL HELD '
+            '<span style="color:var(--ink3)">VIA FIXTURE PLAYER</span></div>'
+            '<div class="strip-title">Fixture Signal</div><div class="mono" style="font-size:15px;color:var(--ink2)">Test Pattern</div></div>'
+            '<div class="abs" style="right:0;top:30px;display:flex;gap:6px"><span class="sq big">⏮</span><span class="sq big on">▶</span>'
+            '<span class="sq big">⏭</span><span class="sq big">→</span></div></div>')
+
+
+INDEX = [("01", "18:32", "Sunday 6 December", "Week 49 · sunset 21:22 · moon 6%"), ("02", "0", "Tasks", "Clear · 1 list · 0 done"),
+         ("03", "25:00", "Timers", "Idle · focus 25 · break 5"), ("04", "1", "Inbox", "Unread · 1 held"),
+         ("05", "01", "Desk", "3 windows · 2 desks in use")]
+
+
+def home_content(dy=0):
+    """Home: the Z256 spread in the lock's inks, with the portrait and the media strip back."""
+    rows = "".join(
+        f'<div class="abs mv rise" style="left:1060px;top:{170 + i * 104 + dy}px;width:796px;height:104px;transition-delay:{.45 + i * .05:.2f}s">'
+        f'<div class="abs cap num" style="left:0;top:16px">{n}</div><div class="abs num" style="left:48px;top:6px;font:700 52px/1 var(--sans);letter-spacing:-.04em">{f}</div>'
+        f'<div class="abs" style="left:300px;top:10px;font:600 22px var(--sans)">{t}</div><div class="abs cap" style="left:300px;top:44px;color:var(--ink3)">{c}</div>'
+        '<div class="hair" style="left:0;right:0;bottom:0"></div></div>' for i, (n, f, t, c) in enumerate(INDEX))
+    return "".join([
+        portrait(236, 132 + dy),
+        f'<div class="abs cap mv rise" style="left:560px;top:140px;transition-delay:.4s;color:#fff;margin-top:{dy}px">Lead · Inbox</div>',
+        f'<div class="abs num lens mv travel" style="--from:translateY(-200px);left:540px;top:{170 + dy}px;font:800 340px/1 var(--sans);letter-spacing:-.07em;transition-delay:.35s">01</div>',
+        f'<div class="abs mv rise" style="left:560px;top:{610 + dy}px;font:700 56px/1.05 var(--sans);letter-spacing:-.035em;transition-delay:.5s">Calibration notice.</div>',
+        f'<div class="abs min tate mv unroll" style="left:950px;top:{140 + dy}px;font-size:64px;line-height:1;transition-delay:.4s">本日</div>',
+        f'<div class="abs" style="left:1020px;top:{140 + dy}px;width:1px;height:640px;background:var(--hair)"></div>',
+        f'<div class="abs cap mv rise" style="left:1060px;top:{140 + dy}px;color:#fff;transition-delay:.4s">Index of the day</div>',
+        f'<div class="abs min mv rise" style="right:64px;top:{132 + dy}px;font-size:22px;transition-delay:.4s">橘始黄 <span style="font:500 13px var(--sans);color:var(--ink2)">たちばなはじめてきばむ</span></div>',
+        rows,
+        media_strip(236, 834 + dy, 1620)])
+
+
 # ---- page --------------------------------------------------------------------------------------------------------
 def before(image, marks="", note=""):
     n = f'<div class="abs shotnote">{note}</div>' if note else ""
@@ -159,15 +209,25 @@ def page(file, title, intro, *slots):
         f'<header class="page"><h1>{title}</h1><p>{intro}</p></header>\n' + "\n".join(slots) + "\n</body></html>\n")
 
 
+# ---- 0 · Home: the portrait and the media strip back ---------------------------------------------------------------
+home_after = chrome(0, home_content(), prev=1, keep_mark=False) + "".join([
+    mark(236, 132, 260, 330, KEPT + " (portrait, as before Z256)"),
+    mark(236, 834, 1620, 104, KEPT + " (media strip, as before Z256)")])
+page("home.html", "Home, with the portrait and the media strip back",
+     "Z256 dropped them; they stay. Kept from the Home before Z256: the slanted portrait with its offset frame, edit and "
+     "lock, the resident's plate, and the media strip (round cover, title, previous · play · next · open). Their shapes "
+     "stay; their colours follow the lock: black, white ink, the wallpaper under a scrim, grain. The rest is the Z256 "
+     "spread in the same inks. Your picture goes where the placeholder texture is.",
+     slot("A · The spread, portrait and strip back", "The portrait rises first, then the lead; the index rises row by row; "
+          "the strip rises out of its rule at the foot.", "kept ≈ 35 %",
+          before("home-before-z256.png", mark(208, 128, 245, 300, KEPT) + mark(208, 447, 1594, 98, KEPT, under=True),
+                 "The Home before Z256 (fixture: no picture, so the halftone)."), after(home_after)))
+
 # ---- 1 · panel chrome --------------------------------------------------------------------------------------------
-home_room = crop_of("home.png", 190, 118, 1625, 824, 236, 124, scale=.96,
-                    cls="mv travel", style="--from:translateX(1700px);transition-delay:.1s")
-chrome_a = chrome(0, home_room, prev=1)
+chrome_a = chrome(0, home_content(), prev=1)
 
 spine_b = "".join([
-    f'<div class="abs" style="inset:0;background:{NAVY}"></div>',
-    crop_of("home.png", 190, 118, 1625, 824, 236, 64, scale=1.0, cls="mv travel",
-            style="--from:translateX(1700px);transition-delay:.1s"),
+    LOCK_GROUND, home_content(dy=-70),
     '<div class="abs" style="left:0;top:0;width:216px;height:1080px;background:#000"></div>',
     '<div class="abs cap mv travel" style="--from:translateX(-220px);left:24px;top:28px;color:#fff">ZÆTHERION</div>',
     '<div class="abs cap mv travel" style="--from:translateX(-220px);left:24px;top:48px;font-size:11px;color:var(--ink3)">18:32 · 64% · Silent</div>',
@@ -187,7 +247,7 @@ spine_b = "".join([
 page("chrome.html", "Panel chrome, half redesigned",
      "Every room's header, footer and name. Kept: the room name, set straight as tate (the one allowed restyle). "
      "The rest follows the editorial language: keys instead of icon buttons, one rule, the rooms as a tuning dial "
-     "instead of the 00–09 ribbon and the key-hint footer. Home is the real Z256 Home, placed in the new chrome.",
+     "instead of the 00–09 ribbon and the key-hint footer. Home is drawn as on the Home board: portrait and media strip back, in the lock\'s colours.",
      slot("A · Masthead and dial", "The toolbar is a row of piano keys hanging from the top edge. The command line is a "
           "ruled line. The ten rooms are stations on a dial at the foot: changing room swings the needle, the new name "
           "drops in letter by letter, the room comes in from the right.", "kept ≈ 25 %",
@@ -236,12 +296,11 @@ chips = "".join(
     f'<div class="abs mv rise" style="left:{520 + i * 72}px;top:600px;transition-delay:{.5 + i * .04:.2f}s">'
     f'<div class="cap num" style="font-size:11px;color:{"#fff" if i == 0 else "var(--ink3)"}">{i + 1:02d}</div>'
     f'<div style="margin-top:6px;width:72px;height:{150 if i == 0 else 120}px;background:{c};{"box-shadow:0 0 0 2px #000,0 0 0 3px #fff" if i == 0 else ""}"></div>'
-    f'<div style="height:{0 if i == 0 else 30}px;background:linear-gradient(90deg,#000 0 33%,{NAVY} 33% 66%,#fff 66%)"></div>'
+    f'<div style="height:{0 if i == 0 else 30}px;background:linear-gradient(90deg,#000 0 33%,#3a3a3a 33% 66%,#fff 66%)"></div>'
     f'<div style="margin-top:10px;writing-mode:vertical-rl;font:500 14px var(--sans);color:{"#fff" if i == 0 else "var(--ink2)"}">{n}</div></div>'
     for i, (n, c, _) in enumerate(PALETTES))
 settings_inner = "".join([
-    f'<div class="abs" style="inset:0;background:{NAVY}"></div>',
-    crop_of("home.png", 0, 0, 1920, 1080, 0, 0, style="opacity:.25"),
+    LOCK_GROUND, '<div class="abs" style="inset:0;opacity:.2">' + home_content() + '</div>',
     '<div class="abs mv travel" style="--from:translateY(720px);left:40px;top:360px;width:1180px;height:660px;background:#0b0b0b;'
     'box-shadow:0 -1px 0 rgba(255,255,255,.5)">' + "</div>",
     '<div class="abs min tate mv unroll" style="left:1100px;top:392px;font-size:64px;line-height:1;transition-delay:.3s">設定</div>',
@@ -370,13 +429,13 @@ page("desk.html", "Desktop music widget, half redesigned",
                  "the shipped widget (DesktopStage, Angular)."), after(desk_a)))
 
 # ---- index -------------------------------------------------------------------------------------------------------
-BOARDS = [("chrome", "Panel chrome", "the room name, set straight (A, B)"), ("media", "Media room", "the huge title; the lock's deck brought in"),
+BOARDS = [("home", "Home", "the portrait and the media strip, back"), ("chrome", "Panel chrome", "the room name, set straight (A, B)"), ("media", "Media room", "the huge title; the lock's deck brought in"),
           ("settings", "Settings", "the numbered tabs"), ("session", "Session card", "the row of five, as keys (A, B)"),
           ("clips", "Clips quick paste", "nothing kept; one new loud part"), ("desk", "Desktop music widget", "the lyric slip")]
 (OUT / "index-wave1.html").write_text(
     '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>Half redesign · wave 1</title>\n'
     '<link rel="stylesheet" href="../editorial-pilot/board.css"><link rel="stylesheet" href="half.css"></head><body>\n'
-    '<header class="page"><h1>Half redesign · wave 1</h1><p>Six surfaces seen every day. On each board: the shell now on '
+    '<header class="page"><h1>Half redesign · wave 1</h1><p>Home first: the portrait and the media strip are back. Then six surfaces seen every day, all in the lock\'s colours. On each board: the shell now on '
     'the left, the redesign on the right; the kept part is marked 残す / KEPT on both. Answer per surface: yes, no, or '
     'keep something else.</p></header>\n<ol class="index">'
     + "".join(f'<li><a href="{f}.html"><img src="{f}.png" alt=""><span class="num">{i + 1:02d}</span><b>{n}</b><em>Kept: {k}</em></a></li>'
