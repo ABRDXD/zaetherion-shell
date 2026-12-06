@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Galley exchange · Fluid lock studies</title>
+<link rel="stylesheet" href="bench.css">
+<script>const plates = {};</script>
+<script defer src="plates/no-music.js"></script>
+<script defer src="plates/music-awake.js"></script>
+<script defer src="mechanisms.js"></script>
+<script defer src="bench.js"></script>
+</head>
+<body data-study="galley">
+<header><div><h1>Galley exchange</h1><p>Clock, password and deck change places with three strips of the desktop.</p></div>
+<nav aria-label="Directions"><a href="clock-pull.dc.html">Clock pull</a><a href="rule-press.dc.html">Rule press</a><a href="concertina.dc.html">Concertina</a><a href="galley.dc.html" aria-current="page">Galley exchange</a></nav></header>
+<main>
+<div id="mount"><button id="screen" type="button" aria-label="Wake the lock from this frame">
+<span id="scene" aria-hidden="true"><span id="paper" inert></span><canvas width="1920" height="1080"></canvas></span>
+</button></div>
+<section aria-label="Playback">
+<div class="transport"><div class="group"><button id="lock">Replay lock</button><button id="unlock">Replay unlock</button><button id="wake">Wake here</button></div>
+<div class="group"><label>Poster <select id="music"><option value="no-music">No music</option><option value="music-awake">Music</option></select></label>
+<label><input type="checkbox" id="slow"> 0.25×</label><label><input type="checkbox" id="loop"> Loop</label></div></div>
+<div class="time"><button id="play">Pause</button><label for="scrub" id="phase">Lock</label><input id="scrub" type="range" min="0" max="1200" value="0" step="1" aria-label="Timeline in milliseconds"><output id="readout" for="scrub"></output></div>
+</section>
+<details><summary>Timing &amp; build notes</summary><p>Milliseconds from lock or password acceptance. P = cubic-bezier(.76, 0, .18, 1).</p>
+<h2>Poster and password</h2><table><thead><tr><th>From</th><th>Over</th><th>What happens</th><th>Curve</th></tr></thead><tbody>
+<tr><td>Lock 0</td><td>72</td><td>Drain the frozen desktop&#x27;s colour. Frame zero carries the original pixels.</td><td>P</td></tr>
+<tr><td>320</td><td>640</td><td>The hours travel 820 px from the left. The minute block, caption and seconds line travel 1150 px from the right into their printed positions.</td><td>P</td></tr>
+<tr><td>440</td><td>590</td><td>The season or vertical title clears the right trim and travels 380 px home.</td><td>P</td></tr>
+<tr><td>590</td><td>480</td><td>The foot comes up 220 px. With music, the lyric travels 460 px from below and the sleeve, scale, transport and counter rise together onto the deck rail.</td><td>P</td></tr>
+<tr><td>Unlock 0</td><td>180</td><td>The accepted strip moves its top 16 px up to the rule. Its contents travel another 84 px behind the slot lip, taking the four squares and 解錠 key with them.</td><td>P</td></tr>
+<tr><td>80</td><td>300</td><td>The name and 合言葉を pull 680 px left beyond the margin.</td><td>P</td></tr>
+<tr><td>110</td><td>360</td><td>鍵 pulls back out through the top, the rule retracts to its left anchor and the power keys slip out to the right. The little hours and minutes clear the left trim. The music deck sinks 220 px into the foot.</td><td>P</td></tr>
+<tr><td>Last 90</td><td>90</td><td>Return colour to the visible desktop. At the endpoint the entire original capture is in register. Release the session here.</td><td>P</td></tr></tbody></table>
+<h2>Galley exchange</h2><table><thead><tr><th>From</th><th>Over</th><th>What happens</th><th>Curve</th></tr></thead><tbody>
+<tr><td>Lock 0</td><td>850</td><td>The middle row (y 640–936) draws its poster from the right and sends the matching desktop strip out through the left.</td><td>P</td></tr>
+<tr><td>110</td><td>980</td><td>The upper row enters from the left. Its steel end displaces the clock and upper desktop widgets toward the right.</td><td>P</td></tr>
+<tr><td>260</td><td>920</td><td>The foot feeds from the left. Watch the dock ride the leading end while the sleeve takes its place at the trailing end.</td><td>P</td></tr>
+<tr><td>Unlock 140</td><td>480</td><td>The emptied password tray runs back to the right. Its desktop strip returns from the left.</td><td>P</td></tr>
+<tr><td>190</td><td>510</td><td>The foot returns to the left. The dock rides back into register from the right.</td><td>P</td></tr>
+<tr><td>230</td><td>510</td><td>The clock tray follows the foot. Its end clears the left trim at 740. Colour returns from 730 to 820.</td><td>P</td></tr></tbody></table><p>Three rectangular clips on a shared poster texture and three matching crops of the desktop. Each pair travels one screen width with a 28 px steel lip at the join. Render the evolving wake into the shared poster so it stays aligned across the rails. No custom shader required.</p></details>
+</main>
+</body></html>

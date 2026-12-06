@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clock pull · Fluid lock studies</title>
+<link rel="stylesheet" href="bench.css">
+<script>const plates = {};</script>
+<script defer src="plates/no-music.js"></script>
+<script defer src="plates/music-awake.js"></script>
+<script defer src="mechanisms.js"></script>
+<script defer src="clock-pull.js"></script>
+<script defer src="bench.js"></script>
+</head>
+<body data-study="clock-pull">
+<header><div><h1>Clock pull</h1><p>Watch 15:52 on the left clock tile. The four figures leave their sockets and set the poster.</p></div>
+<nav aria-label="Directions"><a href="clock-pull.dc.html" aria-current="page">Clock pull</a><a href="rule-press.dc.html">Rule press</a><a href="concertina.dc.html">Concertina</a><a href="galley.dc.html">Galley exchange</a></nav></header>
+<main>
+<div id="mount"><button id="screen" type="button" aria-label="Wake the lock from this frame">
+<span id="scene" aria-hidden="true"><span id="paper" inert></span><canvas width="1920" height="1080"></canvas></span>
+</button></div>
+<section aria-label="Playback">
+<div class="transport"><div class="group"><button id="lock">Replay lock</button><button id="unlock">Replay unlock</button><button id="wake">Wake here</button></div>
+<div class="group"><label>Poster <select id="music"><option value="no-music">No music</option><option value="music-awake">Music</option></select></label>
+<label><input type="checkbox" id="slow"> 0.25×</label><label><input type="checkbox" id="loop"> Loop</label></div></div>
+<div class="time"><button id="play">Pause</button><label for="scrub" id="phase">Lock</label><input id="scrub" type="range" min="0" max="1200" value="0" step="1" aria-label="Timeline in milliseconds"><output id="readout" for="scrub"></output></div>
+</section>
+<details><summary>Timing &amp; build notes</summary>
+<p>The 1160 ms entry follows the time on the desktop. All tracks use the password wake's press curve. An output with no visible clock goes straight to the poster.</p>
+<table><thead><tr><th>Time (ms)</th><th>Movement</th></tr></thead><tbody>
+<tr><td>0–375</td><td>The colon closes. Widget contents lift off the black surfaces while the clock figures separate.</td></tr>
+<tr><td>35–595</td><td>The cards take the same graphite gray. Each peripheral card travels 24 px toward its nearest edge.</td></tr>
+<tr><td>155–925</td><td>The island and dock widen along their own edges. Their contents fade before the two rails join the clock stock.</td></tr>
+<tr><td>165–1075</td><td>The hours and minutes travel into the poster on continuous baselines. Graphite gives way to texture from 535 ms. The Japanese type prints next, followed by metadata and controls.</td></tr>
+<tr><td>1075–1160</td><td>The printed foot settles on the original poster.</td></tr>
+<tr><td>Unlock 0–910</td><td>The accepted field withdraws into the rule. From 135 ms the same stock closes into the tiles, the figures return to the clock, and the rail and tile contents come back last.</td></tr>
+</tbody></table></details>
+</main>
+</body></html>

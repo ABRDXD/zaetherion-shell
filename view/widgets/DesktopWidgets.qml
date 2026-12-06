@@ -85,6 +85,11 @@ Scope {
                            (ok, result) => { if (!ok) console.warn("widgets.place: " + (result?.message ?? "failed")); });
     }
 
+    function lockStages() {
+        return Array.from(variants.instances).filter(slot => slot.empty && !slot.arriving && !slot.sheet && slot.stage)
+            .map(slot => slot.stage)
+    }
+
     function occupied(monitor) {
         const spaces = root.workspaces?.workspaces ?? [];
         const shown = spaces.find(space => space.monitor === monitor && space.active);

@@ -10,6 +10,7 @@ import qs.view.ui
 FocusScope {
     id: root
     required property var lock
+    property var frame: null
     readonly property alias field: field
     // The deck face (Z253); a test points it elsewhere to see the stand-ins.
     property url deckSource: Qt.resolvedUrl("FluidLock.qml")
@@ -21,7 +22,11 @@ FocusScope {
     property real arrival: 0
     readonly property bool leaving: root.lock.leaving === true
     Component.onCompleted: { cut.to = 1; cut.restart(); }
-    onLeavingChanged: if (leaving) { cut.to = 0; cut.restart(); }
+    onLeavingChanged: {
+        cut.to = leaving ? 0 : 1
+        cut.restart()
+        if (!leaving) { field.clear(); fluidFace.item?.rest() }
+    }
     NumberAnimation {
         id: cut
         target: root; property: "arrival"
@@ -30,16 +35,31 @@ FocusScope {
     }
     Activity { name: "lock.arrival"; running: cut.running }
 
-    Loader {
-        id: fluidFace
+    ClockPull {
+        id: pull
         anchors.fill: parent
-        // The deck lock in both forms (owner, 5 Dec, Z255); the space face only stands in if it can't load.
-        active: true
-        function loadFace() {
-            setSource(root.deckSource, { lock: root.lock })
+        frame: root.frame
+        leaving: root.leaving
+        awake: fluidFace.item?.awake ?? false
+        onReturned: root.lock.returned?.(root.frame)
+        onWakeRequested: { fluidFace.item?.wake(); field.forceActiveFocus() }
+        Loader {
+            id: fluidFace
+            anchors.fill: parent
+            // The deck lock in both forms (owner, 5 Dec, Z255); the space face only stands in if it can't load.
+            active: true
+            function loadFace() {
+                setSource(root.deckSource, { lock: root.lock })
+            }
+            Component.onCompleted: if (active) loadFace()
+            onActiveChanged: if (active) loadFace()
         }
-        Component.onCompleted: if (active) loadFace()
-        onActiveChanged: if (active) loadFace()
+    }
+    Binding {
+        target: fluidFace.item
+        property: "pull"
+        value: pull
+        when: fluidFace.item !== null
     }
     Connections {
         target: fluidFace.item

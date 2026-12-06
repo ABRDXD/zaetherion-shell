@@ -16,6 +16,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 HARNESS = '''import QtQuick
 import Quickshell
 import qs.view.lock
+import qs.view.cues
 Scope {
     id: harness
     function say(name, value) { console.log("LOCKS " + JSON.stringify([name, value])); }
@@ -34,6 +35,7 @@ Scope {
     QtObject {
         id: host
         property url faceSource: Qt.resolvedUrl("view/lock/PasswordLockFace.qml")
+        property bool leaving: false
         property int maskLength: 0
         property int attempts: 0
         property real rejectionMs: -1
@@ -116,7 +118,40 @@ Scope {
                 harness.say("powered", host.powered);
                 break;
             }
-            case 6:
+            case 6: {
+                const pull = harness.deep(screen, "clockPull");
+                harness.say("noClock", [pull.usable, pull.traveling]);
+                // A captured tile at a non-default position on this output.
+                screen.frame = { origin: { width: screen.width, height: screen.height,
+                    tile: Qt.rect(130, 80, 100, 100), hours: Qt.rect(138, 142, 20, 19),
+                    minutes: Qt.rect(164, 142, 21, 19), fill: "black" }, board: { url: "" } };
+                Motion.reduced = false;
+                harness.deep(screen, "fluidLock").rest();
+                host.rejectionMs = -1;
+                pull.begin();
+                harness.say("atTile", [pull.traveling, pull.hoursFigure.moving.x, pull.minutesFigure.moving.x]);
+                break;
+            }
+            case 7: {
+                const pull = harness.deep(screen, "clockPull");
+                harness.say("separating", pull.hoursFigure.moving.x < 138 && pull.minutesFigure.moving.x > 164);
+                harness.deep(screen, "fluidLock").wake();
+                break;
+            }
+            case 8: {
+                const pull = harness.deep(screen, "clockPull");
+                harness.say("wakeLanded", [pull.awake, pull.traveling]);
+                host.leaving = true;
+                break;
+            }
+            case 9: {
+                const pull = harness.deep(screen, "clockPull");
+                harness.say("return", [pull.release, pull.traveling, pull.t < 1280]);
+                Motion.reduced = true;
+                harness.say("reduced", pull.traveling);
+                break;
+            }
+            case 10:
                 harness.say("done", true);
                 Qt.quit();
             }
@@ -168,6 +203,14 @@ class LockScreenRun(unittest.TestCase):
     def test_power_runs_on_the_second_press(self):
         self.assertEqual(self.heard("armed"), [[], True])
         self.assertEqual(self.heard("powered"), ["poweroff"])
+
+    def test_clock_origins_interrupt_and_authenticated_return(self):
+        self.assertEqual(self.heard("noClock"), [False, False])
+        self.assertEqual(self.heard("atTile"), [True, 138, 164])
+        self.assertTrue(self.heard("separating"))
+        self.assertEqual(self.heard("wakeLanded"), [True, False])
+        self.assertEqual(self.heard("return"), [1, True, True])
+        self.assertFalse(self.heard("reduced"))
 
     def test_ran_clean(self):
         self.assertTrue(self.heard("done"))

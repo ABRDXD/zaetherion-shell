@@ -19,6 +19,8 @@ import "Detail.js" as Detail
 Item {
     id: desk
     required property HostAdapter host
+    readonly property alias clockTile: timeTile
+    readonly property alias clockLabel: timeFace.readingLabel
     property date now: Clock.date
     // Supplementary readings absent from the host contract stay unavailable.
     property string batteryEstimate: ""
@@ -76,8 +78,10 @@ Item {
         }
     }
     Tile {
+        id: timeTile
         x: desk.inset + 2 * desk.stride; y: desk.floorY - 4 * desk.stride
         WidgetFace {
+            id: timeFace
             anchors.fill: parent
             label: Qt.formatDate(desk.now, "ddd")
             reading: Qt.formatTime(desk.now, "HH:mm")

@@ -44,6 +44,12 @@ ShellRoot {
         interval: 400; running: true
         onTriggered: {
             root.say("fluid", root.state());
+            // Clock pull's origin on the Fluid board: the tile's own digits, hours left of minutes, both inside the tile.
+            const o = desk.lockOrigin();
+            const inside = r => r.x >= o.tile.x && r.x + r.width <= o.tile.x + o.tile.width
+                && r.y >= o.tile.y && r.y + r.height <= o.tile.y + o.tile.height;
+            root.say("origin", o ? [o.digits.join(":") === Qt.formatTime(new Date(), "HH:mm"),
+                                     o.hours.x + o.hours.width <= o.minutes.x, inside(o.hours), inside(o.minutes)] : null);
             root.say("no host", [!!bare.children.find(k => k.objectName === "impastoDesktop")?.item, bare.clock.visible]);
             Design.form = "angular";
             Qt.callLater(() => { root.say("angular", root.state()); Qt.quit(); });
@@ -70,6 +76,7 @@ class FluidDesk(unittest.TestCase):
         said = dict(json.loads(line.split("DESK ", 1)[1]) for line in output.splitlines() if "DESK [" in line)
         self.assertEqual(said.get("fluid"), [True, False, False], output[-3000:])
         self.assertEqual(said.get("no host"), [False, True], output[-3000:])
+        self.assertEqual(said.get("origin"), [True, True, True, True], output[-3000:])
         self.assertEqual(said.get("angular")[:2], [False, True], output[-3000:])
         for problem in ("ReferenceError", "TypeError", "Binding loop", "Unable to assign", "is not a type"):
             self.assertNotIn(problem, output)

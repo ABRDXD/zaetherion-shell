@@ -9,6 +9,7 @@ import "Tone.js" as Tone
 // Anurati weekday over the written date and the time, on a 780 × 209 sheet that the caller scales.
 Item {
     id: face
+    readonly property alias clockLabel: time
     required property string dayFamily
     required property string detailFamily
     required property date now

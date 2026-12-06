@@ -17,6 +17,13 @@ Scope {
     property var host: null   // HostAdapter: media and battery for the band
     // The password check, handed in by the shell (adapters/common/PamLockAuth.qml): submit(secret), busy, and the
     // accepted / rejected signals. Without one nothing can unlock.
+    property string coveredOutput: ""
+    property var desktop: null
+    property var docks: null
+    property var island: null
+    property var frames: ({})
+    property bool sawUnlocked: false
+    property int generation: 0
     property var auth: null
     readonly property url faceSource: Qt.resolvedUrl("PasswordLockFace.qml")
     readonly property string markerPath: (Quickshell.env("FART_RUNTIME_DIR")
@@ -26,6 +33,8 @@ Scope {
     readonly property bool locked: coreKnows ? root.core.lockData.locked === true : markerLocked
     // The compositor's own word that the session is locked (docs/LOCK.md checks read it).
     readonly property bool secure: session.secure
+    // Asked of the compositor; its first frame goes up from here (a check reads it).
+    readonly property bool engaged: session.locked
 
     // What every screen shows (LockScreen reads these).
     property int maskLength: 0
@@ -54,7 +63,12 @@ Scope {
     // Lyrics (and the other late host parts) load when the panel first opens; after a restart the lock can come
     // first (owner, 24 Nov: "I don't see any lyrics"), so music on the lock asks for them too. Asking twice is free.
     onPlayingChanged: if (root.playing) root.host?.loadDeferred?.()
-    Component.onCompleted: if (root.playing) root.host?.loadDeferred?.()   // a view respawned under the lock
+    Component.onCompleted: {
+        if (root.playing) root.host?.loadDeferred?.()
+        if (root.locked) session.locked = true
+        else if (root.coreKnows) root.sawUnlocked = true
+    }
+    onCoreKnowsChanged: if (coreKnows && core.lockData.locked === false) sawUnlocked = true
     LyricsTimeline {
         id: lyricsClock
         active: root.playing && root.lyricsReady
@@ -133,30 +147,141 @@ Scope {
     Activity { name: "lock.shake"; running: shake.running }
     Activity { name: "lock.hold"; running: hold.running }
 
-    // The Fluid face pushes toward you and goes dark over 0.8 s (docs/design/lock-deck); the others need 0.3 s.
-    Timer { id: leave; interval: Math.max(300, Motion.scaled(800)); onTriggered: root.leaving = false } // scale: the faces' leaving
-    onLockedChanged: {
-        if (!locked && session.locked) {
-            leaving = true;
-            leave.restart();
+    // Only shell-owned layers are frozen. The compositor lock never waits for a grab or reads a client window.
+    Component {
+        id: frameType
+        QtObject {
+            required property var origin
+            required property var output
+            property bool returned: false
+            property var board: null
+            property var shelf: null
+            property var notch: null
+            property rect shelfRect
+            property rect notchRect
         }
-        if (!locked) {
-            powerChoice = false;
-            attempts = 0;
-            rejectionMs = -1;
-            maskLength = 0;
-            notice = "";
+    }
+    function forgetFrames() {
+        const old = frames
+        frames = ({})
+        ++generation
+        pendingGrabs = 0
+        for (const frame of Object.values(old)) frame.destroy()
+    }
+    // The compositor shows the lock surface's first frame as soon as it locks, so lock only once the grabs are back:
+    // otherwise that frame has no desktop in it (docs/spikes/lock-freeze). A grab that misses the deadline drops its
+    // output's frame and that output goes straight to the poster (owner, 6 Dec).
+    property int pendingGrabs: 0
+    function engage() {
+        grabDeadline.stop()
+        pendingGrabs = 0
+        const kept = ({})
+        for (const [name, frame] of Object.entries(frames)) {
+            if (frame.board) kept[name] = frame
+            else frame.destroy()
+        }
+        frames = kept
+        if (root.locked) session.locked = true
+    }
+    // Not Motion.scaled: how long the desktop stays usable after a lock request is security, not motion.
+    Timer { id: grabDeadline; interval: 150; onTriggered: root.engage() } // scale: a drawing window grabs in ~50 ms
+    function freeze() {
+        const next = ({})
+        const ticket = generation
+        function grab(item, frame, key) {
+            const asked = item.grabToImage(result => {
+                if (ticket !== root.generation || !Object.values(root.frames).includes(frame)) return
+                frame[key] = result
+                if (root.pendingGrabs > 0 && --root.pendingGrabs === 0) root.engage()
+            })
+            if (asked) ++root.pendingGrabs
+        }
+        for (const stage of desktop?.lockStages() ?? []) {
+            if (coveredOutput && coveredOutput === stage.monitor) continue
+            const origin = stage.lockOrigin()
+            if (!origin) continue
+            const output = Quickshell.screens.find(s => s.name === stage.monitor)
+            if (!output) continue
+            const panel = island?.companionWindow
+            const notch = panel?.screen === output && panel.drawn?.visible ? panel.islandRect : null
+            if (notch && [origin.hours, origin.minutes].some(r =>
+                r.x < notch.x + notch.width && notch.x < r.x + r.width &&
+                r.y < notch.y + notch.height && notch.y < r.y + r.height)) continue
+            const frame = frameType.createObject(root, {origin, output})
+            next[stage.monitor] = frame
+            grab(stage, frame, "board")
+            const dock = docks?.windows.find(w => w.visible && w.screen?.name === stage.monitor)?.dock
+            if (dock?.out) {
+                const shelf = dock.shelfItem
+                frame.shelfRect = shelf.mapToItem(dock, Qt.rect(0, 0, shelf.width, shelf.height))
+                grab(shelf, frame, "shelf")
+            }
+            if (notch) {
+                frame.notchRect = Qt.rect(notch.x, notch.y, notch.width, notch.height)
+                grab(panel.drawn, frame, "notch")
+            }
+        }
+        frames = next
+        if (pendingGrabs === 0) engage()
+        else grabDeadline.restart()
+    }
+    function finishLeave() {
+        leave.stop()
+        leaving = false
+        forgetFrames()
+        if (!locked) session.locked = false
+    }
+    function returned(frame) {
+        if (!leaving || !frame) return
+        frame.returned = true
+        if (Object.values(frames).every(f => !f.board || f.returned)) Qt.callLater(() => {
+            if (leaving) finishLeave()
+        })
+    }
+    Timer { id: leave; interval: Motion.scaled(1100); onTriggered: root.finishLeave() } // scale: bounded handover if an output disappears
+
+    Connections {
+        target: Motion
+        function onReducedChanged() {
+            if (!Motion.reduced) return
+            if (root.leaving) root.finishLeave()
+            else root.forgetFrames()
+        }
+    }
+    onLockedChanged: {
+        if (locked) {
+            const fresh = sawUnlocked && !session.locked
+            leave.stop()
+            leaving = false
+            forgetFrames()
+            if (fresh && coreKnows && core.lockData.reason !== "sleep" && !Motion.reduced) freeze()
+            else session.locked = true
+        } else {
+            sawUnlocked = coreKnows
+            if (session.locked && !Motion.reduced && Object.values(frames).some(frame => frame.board)) {
+                leaving = true
+                leave.restart()
+            } else finishLeave()
+            powerChoice = false
+            attempts = 0
+            rejectionMs = -1
+            maskLength = 0
+            notice = ""
         }
     }
 
     WlSessionLock {
         id: session
-        locked: root.locked || root.leaving
         WlSessionLockSurface {
+            id: surface
             color: "#06070a"
             LockScreen {
                 anchors.fill: parent
                 lock: root
+                frame: {
+                    const frozen = root.frames[surface.screen?.name ?? ""]
+                    return frozen && frozen.output === surface.screen ? frozen : null
+                }
             }
         }
     }

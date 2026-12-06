@@ -38,11 +38,30 @@ import Quickshell.Io
 import qs.adapters.common
 import qs.core.client
 import qs.view.lock
+import qs.view.widgets
+import qs.view.cues
 Scope {
     id: h
     CoreClient { id: client }
     PamLockAuth { id: auth; configDirectory: "PAMDIR"; service: "zt-deny" }
-    LockHost { id: lock; core: client; auth: auth }
+    // One bare desktop with its real clock, all other outputs without a visible clock.
+    DesktopWidgets {
+        id: desktops
+        workspaces: QtObject {
+            readonly property var workspaces: Quickshell.screens.map(s => ({
+                monitor: s.name, active: true, windowCount: s.name === "ZTEST" ? 0 : 1
+            }))
+        }
+    }
+    LockHost { id: lock; core: client; auth: auth; desktop: desktops }
+    property bool pulled: false
+    // The lock's first frame goes up as soon as the compositor is asked: the freeze must be there by then.
+    property bool frozenAtSecure: false
+    Connections { target: lock; function onEngagedChanged() { if (lock.engaged) h.frozenAtSecure = !!lock.frames.ZTEST?.board } }
+    Connections {
+        target: Motion
+        function onActiveNamesChanged() { if (Motion.activeNames.includes("lock.clockPull")) h.pulled = true }
+    }
     property string mode: "watch"
     property int phase: 0
     FileView { id: control; path: "CONTROL"; watchChanges: true; printErrors: false
@@ -52,7 +71,8 @@ Scope {
         onTriggered: {
             console.log("STATE " + JSON.stringify({ pid: Quickshell.processId ?? 0, secure: lock.secure, locked: lock.locked,
                 attempts: lock.attempts, notice: lock.notice, connected: client.connected, screens: Quickshell.screens.length,
-                phase: h.phase, mode: h.mode, serviceFound: auth.serviceFound, config: auth.config, powerChoice: lock.powerChoice }));
+                clockReady: desktops.lockStages().some(s => !!s.lockOrigin()), frames: Object.keys(lock.frames),
+                frozen: !!lock.frames.ZTEST?.board, pulled: h.pulled, frozenAtSecure: h.frozenAtSecure, leaving: lock.leaving, phase: h.phase, mode: h.mode, serviceFound: auth.serviceFound, config: auth.config, powerChoice: lock.powerChoice }));
             if (h.mode === "hold") {
                 if (h.phase === 0 && lock.secure) { h.phase = 1; lock.holdStart(); }
                 return;
@@ -129,7 +149,7 @@ def main() -> int:
     log = ViewLog(view_log)
     try:
         core.start()
-        s, _, ok = log.wait(lambda s: s["connected"], 20)
+        s, _, ok = log.wait(lambda s: s["connected"] and s["clockReady"], 20)
         check(ok, "the core spawned the view and it connected as the view", s)
         if not ok:
             print("  view log: " + (view_log.read_text()[-1500:] if view_log.exists() else "none"))
@@ -140,10 +160,15 @@ def main() -> int:
             cli.request("lock.engage", reason="command")
             s, _, ok = log.wait(lambda s: s["secure"], 10)
             check(ok, "engage: the compositor reports the session locked", s)
+            s, _, ok = log.wait(lambda s: s["secure"] and s["frozen"] and s["pulled"], 5)
+            check(ok and s["frames"] == ["ZTEST"], "clock pull: only the output with a clock freezes its desktop", s)
+            check(s["frozenAtSecure"], "clock pull: the freeze is ready before the lock is asked for (first frame)", s)
             control.write_text("unlock\n")
             s, seen, ok = log.wait(lambda s: s["phase"] == 2 and not s["locked"] and not s["secure"], 15)
             check(any(x["attempts"] >= 1 and x["secure"] for x in seen), "F1: a refused password keeps it locked and counts", seen[-3:])
-            check(ok, "F2: the right password unlocks", s)
+            check(any(x["leaving"] and x["secure"] and x["frozen"] for x in seen),
+                  "clock pull: the compositor holds the authenticated return")
+            check(ok and not s["frames"], "F2: the right password unlocks and drops the frozen frame", s)
             check(["loginctl", "unlock-session"] in core.host_calls(), "F2: logind is told", core.host_calls()[-3:])
             check(not (core.runtime / "locked").exists(), "F2: the marker is gone")
             control.write_text("watch\n")

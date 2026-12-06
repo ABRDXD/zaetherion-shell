@@ -28,6 +28,7 @@ Item {
     property string label: ""
 
     // The main value, as large as the face allows.
+    readonly property alias readingLabel: readingLabel
     property string reading: ""
 
     // Qualifies the reading: time remaining, location, the timer's label. One
@@ -130,6 +131,7 @@ Item {
         // to shrink towards.
         Text {
             width: parent.width
+            id: readingLabel
             text: root.reading
             elide: Text.ElideRight
             fontSizeMode: Text.HorizontalFit

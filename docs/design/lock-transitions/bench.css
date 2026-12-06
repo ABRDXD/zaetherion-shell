@@ -1,0 +1,38 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:16px 'Barlow',system-ui,sans-serif;background:#181816;color:#edece6}
+body{margin:0 auto;padding:14px clamp(12px,2.4vw,46px);max-width:2100px}
+header,.transport,.time,nav,.group{display:flex;align-items:center;gap:12px}
+header,.transport{justify-content:space-between}
+header{padding:0 0 12px}
+h1{font:500 clamp(28px,3.2vw,54px)/1 Georgia,serif;letter-spacing:-.04em;margin:0}
+p{font-size:14px;color:#c3c1b7;margin:6px 0 0}
+nav{gap:0;flex-wrap:wrap}
+a,button,select,label{font:inherit}
+a{color:inherit;text-decoration:none;border-bottom:2px solid #66645c;padding:7px 10px}
+a[aria-current]{border-bottom-color:#f7f5ed}
+button,select{color:inherit;background:#252522;border:1px solid #77766b;border-radius:0;cursor:pointer;padding:7px 12px}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2px}
+button:hover:enabled,select:hover,a:hover{background:#48473f}
+button[aria-pressed=true]{background:#e6e4d8;color:#191918}
+#mount{display:grid;place-items:center;background:#10100f;border-block:1px solid #595852;height:min(72dvh,calc((100vw - 24px)*.5625))}
+#screen{position:relative;display:block;overflow:hidden;box-sizing:content-box;border:0;padding:0;background:#111;text-align:left}
+#scene,#paper,#scene canvas,.row,.plate{position:absolute;top:0;left:0;width:1920px;height:1080px;display:block;transform-origin:0 0}
+.row{overflow:hidden}
+section{padding-top:12px}
+.group{flex-wrap:wrap;gap:8px}
+.group label{display:flex;align-items:center;gap:5px}
+input{accent-color:#dbdacd}
+.time{margin-top:10px;border-top:1px solid #515149;padding-top:9px;font:13px ui-monospace,monospace}
+.time button{min-width:72px}
+#phase{min-width:52px}
+#scrub{flex:1;min-width:35px;cursor:pointer}
+output{min-width:12ch;text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:780px){header,.transport{align-items:flex-start;flex-direction:column;gap:9px}nav a{padding:6px}.time{gap:6px}body{font-size:14px}}
+details{margin:14px 0 20px;border-top:1px solid #515149;padding:10px 0}
+summary{width:fit-content;cursor:pointer}
+details p,table{font-size:14px;line-height:1.5}
+h2{font:500 23px Georgia,serif;margin:18px 0 8px}
+table{border-collapse:collapse;width:100%;max-width:1100px}
+th,td{text-align:left;vertical-align:top;padding:6px 10px 6px 0;border-bottom:1px solid #474741}
+td:first-child{min-width:7em}

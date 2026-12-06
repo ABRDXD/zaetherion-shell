@@ -74,12 +74,18 @@ ShellRoot {
     // DMS's lock is the session's and none of this loads.
     LazyLoader {
         active: Quickshell.env("FART_LOCK") === "own"
-        LockHost { core: client; host: adapter; auth: PamLockAuth {} }
+        LockHost {
+            core: client; host: adapter; auth: PamLockAuth {}
+            desktop: desktopWidgets
+            coveredOutput: panel.coveredOutput
+            docks: dockWindows
+            island: root.island
+        }
     }
 
     // The desktop clock on every screen whose workspace is empty (Z46, Z85).
     DesktopWidgets {
-        id: desktop
+        id: desktopWidgets
         wanted: root.islandWanted
         workspaces: adapter.workspaces
         hostWallpaper: adapter.wallpaper
@@ -98,10 +104,11 @@ ShellRoot {
 
     // Impasto's dock on every screen, Fluid only (Z250); its launcher button opens the island's launcher.
     Docks {
+        id: dockWindows
         wanted: root.islandWanted
         host: adapter
         core: client
-        editing: desktop.sheets.length > 0
+        editing: desktopWidgets.sheets.length > 0
         islandBottom: root.islandSettings.edge === "bottom" ? (root.islandScreen?.name ?? "") : ""
         onLauncherRequested: root.island?.toggleLauncher()
     }

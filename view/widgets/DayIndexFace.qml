@@ -10,6 +10,9 @@ import "ClockWords.js" as Words
 // leftPull, rightPull and dateInFlight; at rest all three are settled. The Æ stamp seats on the shoulder.
 Item {
     id: clock
+    readonly property alias clockTile: upperReturn
+    readonly property rect tileBounds: Qt.rect(15, 16, 260, 131) // scale: the clock's printed upper return
+    readonly property alias clockLabel: timeLabel
     required property string dayFamily
     required property string detailFamily
     required property date now
@@ -123,6 +126,7 @@ Item {
             Plate { fill: clock.signal; points: [23,48, 272,48, 249,156, 0,156] }
         }
         SlantedReveal {
+            id: upperReturn
             x: 492 + 32 * (1 - amount); width: 288; height: sheet.height
             amount: clock.rightPull
             fromRight: true
