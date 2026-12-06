@@ -16,6 +16,8 @@ Scope {
         PaletteGrain { id: grain; anchors.fill: parent }
         Plane { id: paper; width: 80; height: 40; role: "paper" } // scale: a small tile
         Plane { id: clear; width: 80; height: 40; role: "clear" } // scale: a small tile
+        Plane { id: flat; width: 80; height: 40; role: "paper"; standing: false } // scale: an Orbit tile
+        Plane { id: sheet; width: 1040; height: 40; role: "paper" } // scale: a room-wide sheet
         FFrame { id: frame; width: 80; height: 40 } // scale: a small key
     }
     Component.onCompleted: {
@@ -32,6 +34,19 @@ Scope {
         fixture.palette.colors = Object.assign({}, fixture.palette.colors, { relief: 1 });
         Design.refresh();
         check("relief.raised", Design.relief === 1 && paper.raised && !clear.raised && frame.raised, { relief: Design.relief, paper: paper.raised, clear: clear.raised, frame: frame.raised });
+        check("relief.flat", paper.raised && !flat.raised, { flat: flat.raised });
+        // Each panel turns toward the pointer on its own (owner: "each panel tilted differently"); big ones turn less,
+        // the Orbit's don't, and nothing turns while the pointer is away (tilt 0).
+        Design.tilt = 1;
+        Design.pointer = Qt.point(340, 20); // 300 px right of the small tiles' centres
+        const right = paper.turn.x;
+        Design.pointer = Qt.point(-260, 20);
+        check("tilt.toward", right > 0 && paper.turn.x < 0 && Math.abs(paper.turn.y) < 1e-6, { right: right, left: paper.turn.x });
+        Design.pointer = Qt.point(sheet.width / 2 + 300, 20);
+        check("tilt.big", sheet.turn.x > 0 && sheet.turn.x < right, { sheet: sheet.turn.x, small: right });
+        check("tilt.flat", flat.turn.x === 0 && clear.turn.x === 0, { flat: flat.turn.x, clear: clear.turn.x });
+        Design.tilt = 0;
+        check("tilt.rest", paper.turn.x === 0 && sheet.turn.x === 0, { paper: paper.turn.x });
         const mid = Qt.color("#808080"); // a surface with room both ways
         check("relief.lit", Design.raisedTop(mid).hslLightness > mid.hslLightness && Design.raisedFoot(mid).hslLightness < mid.hslLightness, { top: String(Design.raisedTop(mid)), foot: String(Design.raisedFoot(mid)) });
         const plain = Object.assign({}, fixture.palette.colors); delete plain.grain; delete plain.relief;

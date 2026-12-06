@@ -40,6 +40,7 @@ AbstractButton {
             anchors.fill: parent
             fillColor: root.danger ? Qt.alpha(Design.danger, root.hovered ? 0.25 : 0.12) : root.primary ? Design.selected : root.baseColor
             lineColor: Design.focused(root) ? Design.focusColor : root.danger ? Design.danger : root.selected ? Design.ink : root.outlineColor
+            sunk: root.selected || Design.stateOf(root) === "press"
             Tween on fillColor {
                 scope: root
                 ColorAnimation {
@@ -104,7 +105,8 @@ AbstractButton {
         }
     }
     transform: Translate {
-        y: Design.stateOf(root) === "press" ? Design.pressNudge : 0
+        // With relief a key held or chosen sits pressed into its slab (the frame shows only a sliver of edge).
+        y: frame.raised && frame.sunk ? Design.slab * 0.75 : Design.stateOf(root) === "press" ? Design.pressNudge : 0 // scale: the slab less its sliver
         // In quick, out a little slower (Motion.pressIn / pressOut), so the press reads as a press.
         Tween on y {
             scope: root

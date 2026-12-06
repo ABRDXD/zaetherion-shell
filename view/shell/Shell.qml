@@ -1296,6 +1296,28 @@ Item {
             IdleLoop { id: scanLoop; scope: field; name: "field.scan"; enabled: !root.orbitOpen; period: 9000 }
             IdleLoop { id: sheetLoop; scope: field; name: "sheet"; enabled: !root.orbitOpen; period: 16000 }
             HoverHandler { id: fieldHover; enabled: Motion.engaged }
+            // Depth (Design.relief; owner: "COMBINE A B AND C", then "each panel tilted differently"): every raised panel
+            // turns toward the pointer on its own (Plane), and the light in the hand slides every raised surface's
+            // shadow (Design.lean). Not in the Orbit, nor with reduced motion.
+            HoverHandler {
+                id: depthHover
+                enabled: Design.relief > 0 && !Motion.reduced && !root.orbitOpen
+                onPointChanged: if (hovered) { field.pointerX = point.scenePosition.x; field.pointerY = point.scenePosition.y; }
+            }
+            // The pointer for the panels' own turns, eased; they let go when the pointer leaves.
+            property real pointerX: 0
+            property real pointerY: 0
+            property real tiltEngage: depthHover.hovered ? 1 : 0
+            Tween on pointerX { scope: field; NumberAnimation { duration: Motion.settle; easing.type: Motion.roles.settle.easing } }
+            Tween on pointerY { scope: field; NumberAnimation { duration: Motion.settle; easing.type: Motion.roles.settle.easing } }
+            Tween on tiltEngage { scope: field; NumberAnimation { duration: Motion.settle; easing.type: Motion.roles.settle.easing } }
+            Binding { target: Design; property: "pointer"; value: Qt.point(field.pointerX, field.pointerY) }
+            Binding { target: Design; property: "tilt"; value: field.tiltEngage * Design.relief }
+            property real leanX: depthHover.hovered ? Math.max(-1, Math.min(1, depthHover.point.position.x / Math.max(1, width) * 2 - 1)) : 0
+            property real leanY: depthHover.hovered ? Math.max(-1, Math.min(1, depthHover.point.position.y / Math.max(1, height) * 2 - 1)) : 0
+            Tween on leanX { scope: field; NumberAnimation { duration: Motion.settle; easing.type: Motion.roles.settle.easing } }
+            Tween on leanY { scope: field; NumberAnimation { duration: Motion.settle; easing.type: Motion.roles.settle.easing } }
+            Binding { target: Design; property: "lean"; value: Qt.point(field.leanX, field.leanY) }
             IdleLoop { id: moteLoop; scope: field; name: "field.motes"; enabled: !root.orbitOpen; period: 40000 }
             Binding { target: Motion; property: "ambient"; value: ViewState.ambientEnabled }
             Item {

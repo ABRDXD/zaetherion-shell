@@ -17,13 +17,27 @@ Item {
     // Relief (FFrame passes Design.relief): an opaque, unchamfered frame stands up as Plane does (Design's lighting).
     property real relief: 0
     readonly property bool raised: relief > 0 && !chamfered && fillColor.a > 0.99
+    // Pressed in (a key held or chosen): the slab sinks, so only a sliver of its edge shows and its shadow tucks in.
+    property bool sunk: false
+    readonly property real thickness: sunk ? Design.slab * 0.25 : Design.slab // scale: a key pressed home
+    BorderImage {
+        visible: root.raised
+        readonly property real spread: 56 // scale: soft-shadow.png's ramp, half outside the frame
+        x: -spread - Design.lean.x * 8 * Design.relief // scale: how far the light swings it
+        y: -spread + root.thickness + (root.sunk ? 2 : Design.lift / 2) - Design.lean.y * 5 * Design.relief // scale: a key sits lower than a tile
+        width: root.width + 2 * spread
+        height: root.height + 2 * spread
+        source: Qt.resolvedUrl("../../assets/soft-shadow.png")
+        border { left: 80; right: 80; top: 80; bottom: 80 } // scale: the image's ramp
+        opacity: root.sunk ? 0.5 : 0.85 // scale: a pressed key's shadow is close
+    }
     Rectangle {
         visible: root.raised
-        y: Design.shadowDrop
+        y: root.thickness
         width: root.width
         height: root.height
         radius: Math.min(root.radius, width / 2, height / 2)
-        color: Design.shadowInk
+        color: Design.edgeOf(root.fillColor)
     }
     Rectangle {
         anchors.fill: parent

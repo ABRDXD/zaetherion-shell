@@ -1,3 +1,11 @@
+# 6 December 2026, night · Claude B → owner · **depth: slabs, layers and tilt together**
+
+- **Owner:** "none of them have any real depth tho" → `depth.html` (three kinds) → "COMBINE A B AND C". Under Sumi:
+  every tile, card and key is a thick slab with a soft shadow that the pointer's light slides; chosen keys sink; each
+  panel turns toward the pointer on its own (owner: "each panel tilted differently"). The Orbit stays flat. Captures on `sumi.html` (a "tilt" pair at the top).
+- **Found:** `tools/shots.py` dropped `relief`, so the first depth captures (aed6f48) showed none; fixed and tested.
+- Not done from B: blurring the far layer (the rooms aren't split into layers; it would mean a GPU blur per room).
+
 # 6 December 2026, night · Claude B → owner · **Sumi's depth**
 
 - **Owner:** "yess" (the grain), then "now i want more depth in the UIs". Palette texture `relief` (Sumi 1): every

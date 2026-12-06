@@ -21,6 +21,13 @@ class PaletteGrain(unittest.TestCase):
         for bad in (0, 1.5, False, "1"):
             self.assertNotIn("relief", normalize(dict(SUMI, relief=bad)), bad)
 
+    def test_captures_get_the_textures_too(self):
+        # tools/shots.py once dropped `relief`, so the depth was never in the captures the owner judged.
+        sys.path.insert(0, str(ROOT / "tools"))
+        from shots import preset_colors
+        colours = preset_colors("zaetherion:sumi")
+        self.assertEqual((colours.get("grain"), colours.get("relief")), (0.14, 1.0))
+
     def test_the_panel_and_the_desktop_lay_it(self):
         self.assertIn("PaletteFinish", (ROOT / "view/shell/PanelBody.qml").read_text())
         self.assertIn("PaletteFinish", (ROOT / "view/widgets/DesktopLayer.qml").read_text())
@@ -33,7 +40,8 @@ class PaletteGrain(unittest.TestCase):
         output = cuetest.run("GrainTest.qml", timeout=120)
         self.assertIn("CUE_DONE", output, output[-2000:])
         self.assertEqual([line for line in output.splitlines() if "CUE_FAIL" in line], [])
-        for check in ("grain.follows", "grain.software", "grain.clamped", "grain.absent", "relief.raised", "relief.lit", "relief.absent"):
+        for check in ("grain.follows", "grain.software", "grain.clamped", "grain.absent", "relief.raised", "relief.lit", "relief.absent",
+                      "relief.flat", "tilt.toward", "tilt.big", "tilt.flat", "tilt.rest"):
             self.assertIn(f"CUE_PASS {check}", output)
         self.assertFalse([e for e in ("ReferenceError:", "TypeError:", "Cannot assign", "Binding loop") if e in output], output[-2000:])
 

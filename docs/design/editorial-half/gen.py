@@ -466,10 +466,15 @@ SURFACES = [("orbit", "The Orbit (Ctrl+M)", "Colours only, as you asked: the til
     '<script src="../editorial-pilot/board.js"></script></head><body>\n'
     "<header class=\"page\"><h1>Sumi 墨 · the lock's print, in full colour</h1><p>Not black and white any more: the whole "
     "desktop as a toned silver print. A warm black ground, umber tiles and cards, paper-white ink, sepia for what is "
-    "chosen, amber and rust for warnings and alarms, sage for what went well: the colours an old print turns. And depth, as the lock has it: tiles, cards and keys stand up, lit at the top and dark at the foot with a hard shadow under them like the deck's keys, the edges darken in the lock's vignette, and the lock's grain lies over the panel and the bare desktop. Every "
+    "chosen, amber and rust for warnings and alarms, sage for what went well: the colours an old print turns. And depth, all three kinds together: every tile, card and key is a thick slab (its edge shows, the chosen key sits pressed in), floats on a soft shadow that slides away from the pointer as if the light were in your hand, and each panel turns toward the pointer on its own, in perspective; the edges darken in the lock's vignette and the lock's grain lies over it all. The Orbit keeps its look. Every "
     "room, the Orbit, the island and the desktop widgets read them, so choosing Sumi in Settings → Palette turns all of "
     "them at once. Real captures, fixture data; left the fixture palette (Mocha), right Sumi, both the same build.</p></header>\n"
-    + swatch_row + lock_ref + "\n".join(colour_slot(r, n, d) for r, n, d in SURFACES) + "\n</body></html>\n")
+    + swatch_row + lock_ref
+    + ('<section class="slot"><div class="label"><b>The tilt</b><span>The same room at rest, and with the pointer near the '
+       'top right (the pink ring): each panel turns toward it its own way, the shadows slide away from it.</span></div><div class="pair">'
+       f'<div><div class="side"><b>At rest</b></div>{capture("sumi/workspaces.png")}</div>'
+       f'<div><div class="side"><b>Pointer top right</b></div>{capture("sumi/lean.png")}</div></div></section>')
+    + "\n".join(colour_slot(r, n, d) for r, n, d in SURFACES) + "\n</body></html>\n")
 
 # ---- wave 1 · the tabs (Z260): every room after Home, in Sumi; the Orbit gets colours only --------------------------
 # "Before" is the room as it is now in Sumi (the owner said yes to it), so each board shows only the half redesign.

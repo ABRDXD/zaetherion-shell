@@ -216,8 +216,20 @@ Singleton {
     // A raised surface's top and foot: the key's 3d3d3d → 1b1b1b, as a tint of any fill.
     function raisedTop(fill: color): color { return Qt.tint(fill, Qt.alpha("#ffffff", 0.18 * relief)); } // scale: the key's lit top
     function raisedFoot(fill: color): color { return Qt.tint(fill, Qt.alpha("#000000", 0.38 * relief)); } // scale: the key's dark foot
-    readonly property real shadowDrop: 3 * relief // scale: the key's 0 3px 0 shadow
-    readonly property color shadowInk: Qt.alpha("#000000", 0.85) // scale: the key's shadow, nearly black
+    // Depth, the three kinds together (owner: "COMBINE A B AND C"): a raised surface is a slab `slab` thick (its edge
+    // the fill in shadow), it throws a soft shadow `lift` below it that slides away from the pointer as if the light
+    // were in the hand (`lean`), and the room itself turns toward the pointer (Shell). The Orbit stays as it is.
+    readonly property real slab: 8 * relief // scale: the deck key's thickness
+    readonly property real lift: 18 * relief // scale: how far the soft shadow falls
+    function edgeOf(fill: color): color { return Qt.tint(fill, Qt.alpha("#000000", 0.62)); } // scale: the key's side in shade
+    // Where the pointer leans the room, −1…1 each way; 0 at rest (Shell sets it while a room shows).
+    property point lean: Qt.point(0, 0)
+    // The pointer in window coordinates and how far the panels follow it, 0…1 (Shell eases both): every raised Plane
+    // turns toward the pointer on its own (owner: "what if each panel tilted differently instead of one tilt").
+    property point pointer: Qt.point(0, 0)
+    property real tilt: 0
+    readonly property real tiltReach: 600 // scale: the pointer's pull reaches about a third of the screen
+    readonly property real tiltMost: 14 // scale: degrees, a small panel's furthest turn
     readonly property int radiusPanel: theme.radius ?? 24
     readonly property bool blur: theme.blur ?? false
     readonly property int radiusSmall: 0

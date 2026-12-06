@@ -1070,6 +1070,7 @@ FocusScope {
         onClicked: root.choose(0)
         background: Item {
             Plane {
+                standing: false // the Orbit stays flat (owner: "only change its colors")
                 id: homePlane
                 anchors.fill: parent
                 role: "ink"
@@ -1077,6 +1078,7 @@ FocusScope {
                 backing: true
             }
             Plane {
+                standing: false // the Orbit stays flat (owner: "only change its colors")
                 visible: home.lit > 0
                 width: homePlane.run + home.lit * (parent.width - homePlane.run)
                 height: parent.height
@@ -1260,6 +1262,7 @@ FocusScope {
             }
         }
         Plane {
+            standing: false // the Orbit stays flat (owner: "only change its colors")
             x: streakLayer.head.x - width / 2
             y: streakLayer.head.y - height / 2
             width: 30
@@ -1301,6 +1304,7 @@ FocusScope {
         Accessible.role: Accessible.Button
         Accessible.name: "Back to Home"
         Plane {
+            standing: false // the Orbit stays flat (owner: "only change its colors")
             anchors.fill: parent
             role: compass.hovered ? "signal" : "ink"
             slant: 3
@@ -1342,12 +1346,14 @@ FocusScope {
         width: enterLabel.implicitWidth + 40
         height: 28
         Plane {
+            standing: false // the Orbit stays flat (owner: "only change its colors")
             anchors.fill: parent
             role: "ink"
             slant: 3
             backing: true
         }
         Plane {
+            standing: false // the Orbit stays flat (owner: "only change its colors")
             width: height * Math.tan(12 * Math.PI / 180) + (parent.width - height * Math.tan(12 * Math.PI / 180)) * (enterHint.c?.progress ?? 0)
             height: parent.height
             role: "signal"
@@ -1387,6 +1393,7 @@ FocusScope {
                 Accessible.role: Accessible.Button
                 Accessible.name: modelData.label
                 Plane {
+                    standing: false // the Orbit stays flat (owner: "only change its colors")
                     anchors.fill: parent
                     role: zoomKey.hovered ? "signal" : "ink"
                     slant: 3
@@ -1463,6 +1470,7 @@ FocusScope {
             }
         }
         Plane {
+            standing: false // the Orbit stays flat (owner: "only change its colors")
             visible: !root.compact
             x: -8
             width: 6

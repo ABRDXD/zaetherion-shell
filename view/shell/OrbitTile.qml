@@ -70,6 +70,7 @@ AbstractButton {
 
     background: Item {
         Plane {
+            standing: false // the Orbit stays flat (owner: "only change its colors")
             id: plane
             anchors.fill: parent
             role: root.role
@@ -78,6 +79,7 @@ AbstractButton {
         }
         // The sweep: a signal parallelogram growing from the left edge, both edges at 78°.
         Plane {
+            standing: false // the Orbit stays flat (owner: "only change its colors")
             visible: root.lit > 0
             width: plane.run + root.lit * (parent.width - plane.run)
             height: parent.height
@@ -86,6 +88,7 @@ AbstractButton {
         }
         // The current room keeps an ink strip on its left edge while highlighted.
         Plane {
+            standing: false // the Orbit stays flat (owner: "only change its colors")
             visible: root.current && root.lit > 0.5
             width: 6
             height: parent.height
