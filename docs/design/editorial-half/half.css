@@ -1,0 +1,57 @@
+/* Half-redesign boards (docs/B_EDITORIAL_2_BRIEF.md), on top of the pilot's board.css: before | after pairs,
+   crop marks round the kept part, and the kept parts' own look (Roboto Condensed, the palette's lavender). */
+@import url("https://fonts.googleapis.com/css2?family=Roboto+Condensed:ital,wght@0,500;0,700;0,900;1,400;1,500&display=swap");
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.side{font:500 14px var(--sans);color:var(--ink2);margin:0 0 8px}.side b{color:#fff}
+.label em{font:700 15px var(--sans);font-style:normal;color:#ff2bd6;white-space:nowrap}
+.shot{position:absolute;left:0;top:0;width:1920px;height:1080px}
+.shotnote{font:500 14px var(--sans);color:var(--ink2);left:24px;bottom:24px}
+.mono{font:400 14px 'JetBrains Mono',monospace}
+
+/* Marks: magenta for kept, cyan for imported and new. Never animated. */
+.mark{position:absolute;pointer-events:none;z-index:50;--m:#ff2bd6}
+.mark.imported,.mark.new{--m:#19c3ff}
+.mark i{position:absolute;width:36px;height:36px;border:0 solid var(--m)}
+.mark .tl{left:-14px;top:-14px;border-left-width:4px;border-top-width:4px}
+.mark .tr{right:-14px;top:-14px;border-right-width:4px;border-top-width:4px}
+.mark .bl{left:-14px;bottom:-14px;border-left-width:4px;border-bottom-width:4px}
+.mark .br{right:-14px;bottom:-14px;border-right-width:4px;border-bottom-width:4px}
+.mark .tag{position:absolute;left:-14px;top:-50px;background:var(--m);color:#000;font:700 20px/1 var(--sans);padding:6px 12px;white-space:nowrap}
+.mark .tag b{font:800 20px/1 var(--min);margin-right:8px}
+
+/* Kept: the panel's room name (CutTitle's paper, hatching and condensed caps), set straight. */
+.spine{background:linear-gradient(180deg,rgb(192,201,229),rgb(178,185,211));overflow:hidden}
+.spine:before{content:"";position:absolute;left:0;top:0;bottom:0;width:34px;
+  background:repeating-linear-gradient(100deg,transparent 0 7px,rgba(28,28,42,.6) 7px 8px)}
+.spine .letters{position:absolute;left:34px;right:0;bottom:24px;text-align:center;color:rgb(28,28,42);
+  font-family:'Roboto Condensed',sans-serif;font-weight:900}
+/* Kept: the Media room's title. */
+.kept-title{font-family:'Roboto Condensed',sans-serif;font-weight:700;line-height:1;color:rgb(205,214,244);white-space:nowrap;letter-spacing:-.01em}
+/* Kept: Settings' numbered tabs; the selected one on a straight paper slip instead of the lavender slant. */
+.tab{display:flex;align-items:baseline;gap:10px;width:190px;height:46px;padding:4px 10px}
+.tab .n{font:400 italic 38px/1 'Roboto Condensed',sans-serif;color:rgb(146,152,177)}
+.tab .l{font:400 12px 'JetBrains Mono',monospace;color:rgb(205,210,232)}
+.tab.on{background:var(--paper)}.tab.on .n,.tab.on .l{color:#111}
+/* Kept: the desktop widget's lyric slip. */
+.kept-slip{background:#fff;clip-path:polygon(4% 0,100% 0,96% 100%,0 100%);display:flex;align-items:center;padding-left:24px}
+.kept-slip span{font:700 22px 'Roboto Condensed',sans-serif;color:rgb(20,53,87)}
+/* New parts */
+.slip{background:var(--paper)}
+.key.big .g{font-size:22px}.key.big .jp{font-size:14px}
+.longkey{width:150px;height:500px;border-radius:0 0 2px 2px;background:linear-gradient(180deg,#2a2a2a,#151515 70%,#0c0c0c);
+  box-shadow:inset 1px 0 0 rgba(255,255,255,.12),inset -1px 0 0 rgba(0,0,0,.8),0 4px 0 #000,0 24px 40px rgba(0,0,0,.6);color:#e8e8e8}
+.longkey .g{position:absolute;left:0;right:0;top:28px;text-align:center;font:600 28px var(--sans)}
+.longkey .jp{position:absolute;left:50%;top:90px;transform:translateX(-50%);font-size:56px;line-height:1.05}
+.longkey .en{position:absolute;left:0;right:0;bottom:24px;text-align:center;font:500 14px var(--sans);color:var(--ink2)}
+.longkey .lamp{position:absolute;left:68px;bottom:60px;width:14px;height:3px;background:#2a2a2a}
+.longkey.down{transform:translateY(12px);background:linear-gradient(180deg,#202020,#101010)}.longkey.down .lamp{background:#f4f4f4}
+.longkey.armed .lamp{background:var(--signal)}
+.board.play .longkey.down{transform:translateY(12px)}
+/* Motion beyond the pilot's: brushed in from the left along the line. */
+.board:not(.play) .brush-l{clip-path:inset(0 100% 0 0)}
+
+/* The wave's index */
+.index{list-style:none;margin:24px 40px;padding:0;display:grid;grid-template-columns:repeat(2,1fr);gap:32px}
+.index a{color:#fff;text-decoration:none;display:block}.index img{width:100%;display:block;border-top:1px solid var(--ink)}
+.index .num{font:500 14px var(--sans);color:var(--ink2);margin-right:12px}.index b{font:700 26px var(--sans);letter-spacing:-.02em}
+.index em{display:block;font:500 14px var(--sans);font-style:normal;color:var(--ink2);margin-top:4px}

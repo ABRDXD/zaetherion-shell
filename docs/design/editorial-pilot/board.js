@@ -3,4 +3,4 @@ function fit(){document.querySelectorAll('.frame').forEach(f=>{const s=f.clientW
 function play(b){b.classList.add('reset');b.classList.remove('play');void b.offsetWidth;b.classList.remove('reset');requestAnimationFrame(()=>requestAnimationFrame(()=>b.classList.add('play')));}
 addEventListener('resize',fit);
 // #still: every board at its end state at once (for captures).
-addEventListener('DOMContentLoaded',()=>{fit();if(location.hash==='#still'){document.querySelectorAll('.board').forEach(b=>b.classList.add('reset','play'));return;}document.querySelectorAll('.slot').forEach(s=>{const b=s.querySelector('.board');s.querySelector('button')?.addEventListener('click',()=>play(b));setTimeout(()=>play(b),400);});});
+addEventListener('DOMContentLoaded',()=>{fit();if(location.hash==='#still'){document.querySelectorAll('.board').forEach(b=>b.classList.add('reset','play'));return;}document.querySelectorAll('.slot').forEach(s=>{const bs=[...s.querySelectorAll('.board')];s.querySelector('button')?.addEventListener('click',()=>bs.forEach(play));setTimeout(()=>bs.forEach(play),400);});});
