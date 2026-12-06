@@ -3,7 +3,7 @@
 - **Owner picked Home** ("ooh i like the after one niiiiice"). Built on `b-editorial-half` (`5453755`): the portrait
   (pfp) top left of the lead page, the media strip (cover, title, previous · play · next · Media room) along the foot,
   in the lock's inks. Z258 in DECISIONS. Checks: HomeFoldTest `home.resident`, `home.signal`; Fluid HomeSwitch 32 PASS
-  (nested Hyprland); layout, ratchet OK. Full suite: see below once run.
+  (nested Hyprland); layout, ratchet OK. Full suite on `8760629`: `Ran 1639 tests`, one failure, `test_island ... test_fluid_island_springs_without_a_snap` (departure speed under six workers); it passes alone 3 of 3 and nothing here touches the island: load-flaky timing, not this branch.
 - **Not yet:** the navy behind Home is the panel's ground (the chrome board); it turns black with the chrome pick.
 - **Still to pick:** panel chrome (A/B), Media, Settings, session card (A/B), clips, desktop music widget.
 - **Sumi (墨), a palette in the lock's colours** (owner asked for one): `zaetherion:sumi`, in Settings → Palette after the merge. Board: `docs/design/editorial-half/sumi.html` (every room, now vs Sumi). Not the default; the owner picks it.
