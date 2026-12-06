@@ -23,7 +23,7 @@ ShellRoot {
       color: "#00a050"
       Rectangle { id: bar; width: 40; height: desk.height; color: "white"
         NumberAnimation on x { from: 0; to: desk.width - 40; duration: 2000; loops: Animation.Infinite } } // scale: about one quarter-scale pixel a frame
-      Text { anchors.centerIn: parent; text: "DESKTOP " + desk.modelData.name; color: "black"; font.pixelSize: 90 }
+      Text { anchors.centerIn: parent; text: "DESKTOP " + desk.modelData.name; color: "black"; font.pixelSize: 90 } // scale: a spike harness, read by eye in the recording
       ScreencopyView {
         id: freeze
         objectName: "freeze-" + desk.modelData.name
