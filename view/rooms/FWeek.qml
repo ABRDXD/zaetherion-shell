@@ -1,16 +1,17 @@
 import qs.view.cues
 import qs.view.strata
 import qs.view.ui
+import qs.view.fluid
+import qs.view.lock
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "WeekLedger.js" as Ledger
 
-// One week of the calendar (Home). Seven day tiles, Monday first. The selected day is a signal plane,
-// today carries a signal rule; ‹ › move by a week and the tiles fade and shift in (calendar.swap).
+// One week of the calendar (Home). Seven days on a rule, Monday first (Z256, the editorial spread): the selected day
+// is a paper slip, today carries a 2 px rule; ‹ › move by a week and the days are carried in (calendar.swap).
 ColumnLayout {
     id: root
-    property color accent: Design.calendarAccent
     property date selectedDate: Clock.date
     // The journey ({days: {date: {room: visits}}}): in Overdrive each past day is inked by its use (WeekLedger, §42).
     property var journey: null
@@ -47,40 +48,40 @@ ColumnLayout {
     // Z247: the new week is carried in from the side it lies on (later weeks from the right).
     property int way: 1
     Appear { id: swap; shown: true; name: "calendar.swap"; scope: root; fromX: root.way; fromY: 0; distance: 40 } // scale: a week's push, open for Astra
-    RowLayout {
-        Layout.fillWidth: true
-        spacing: 6
-        FText {
-            Layout.fillWidth: true
-            text: "WEEK " + String(root.weekNumber).padStart(2, "0") + "   ·   " + Qt.formatDate(root.week, "MMMM yyyy")
-            technical: true
-            font.pixelSize: Design.control
-            color: Design.muted
-        }
-        FButton {
-            visible: !root.thisWeek
-            label: "Today"
-            implicitHeight: 26
-            onClicked: root.today()
-        }
-        FButton {
-            implicitWidth: 26
-            implicitHeight: 26
-            symbol: "chevron_left"
-            hint: "Previous week"
-            onClicked: root.shiftWeek(-1)
-        }
-        FButton {
-            implicitWidth: 26
-            implicitHeight: 26
-            symbol: "chevron_right"
-            hint: "Next week"
-            onClicked: root.shiftWeek(1)
+    readonly property var ink: FluidTokens.deck
+    component Caption: Text {
+        textFormat: Text.PlainText
+        font.family: FluidTokens.deckSans
+        font.pixelSize: 14 // scale: the language's caption
+        font.features: { "tnum": 1 } // scale: tabular figures
+        color: Qt.alpha(root.ink.white, 0.6) // scale: the language's second ink
+    }
+    component StepKey: DeckKey {
+        id: step
+        implicitWidth: 36; implicitHeight: 30 // scale: a small key
+        property string glyph
+        Text {
+            text: step.glyph
+            textFormat: Text.PlainText
+            color: Qt.alpha(root.ink.white, step.enabled ? 0.85 : 0.35) // scale: the key's print
+            font.family: FluidTokens.deckSans
+            font.pixelSize: 14 // scale: the key's print
         }
     }
     RowLayout {
         Layout.fillWidth: true
-        spacing: 6
+        spacing: 2 // scale: joined keys
+        Caption {
+            Layout.fillWidth: true
+            text: qsTr("Week %1 · %2").arg(String(root.weekNumber).padStart(2, "0")).arg(Qt.formatDate(root.week, "MMMM yyyy"))
+        }
+        StepKey { visible: !root.thisWeek; implicitWidth: 64; glyph: qsTr("Today"); text: qsTr("This week"); onClicked: root.today() } // scale: a word key
+        StepKey { glyph: "‹"; text: qsTr("Previous week"); onClicked: root.shiftWeek(-1) }
+        StepKey { glyph: "›"; text: qsTr("Next week"); onClicked: root.shiftWeek(1) }
+    }
+    RowLayout {
+        Layout.fillWidth: true
+        spacing: 2 // scale: the days stand on one rule
         uniformCellSizes: true
         opacity: swap.value
         transform: swap.shift
@@ -94,27 +95,26 @@ ColumnLayout {
                 readonly property bool isToday: root.sameDay(date, Clock.date)
                 readonly property bool weekend: index > 4
                 Layout.fillWidth: true
-                implicitHeight: 54
+                implicitHeight: 60 // scale: a key's height
                 hoverEnabled: true
                 Accessible.name: Qt.formatDate(date, "dddd d MMMM")
                 onClicked: {
                     Feedback.play("ui.click");
                     root.selectedDate = date;
                 }
-                // A soft filled tile leaning on the −12° shear; the selected day is filled with the accent.
+                // A paper slip for the selected day; a hairline under a hovered one. Nothing leans, nothing is round.
                 background: Item {
                     id: tile
-                    readonly property color textColor: Design.onSignal ?? Design.background
+                    readonly property color textColor: root.ink.obiInk
                     Rectangle {
                         anchors.fill: parent
-                        radius: 12
-                        antialiasing: true
-                        color: day.selected ? Design.accent : day.hovered || day.down ? Design.hover : Design.surface
-                        border.width: day.isToday && !day.selected ? 1 : 0
-                        border.color: root.accent
-                        transform: Matrix4x4 {
-                            matrix: Qt.matrix4x4(1, Design.shear, 0, -Design.shear * day.height / 2, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
-                        }
+                        color: day.selected ? root.ink.obi : "transparent"
+                    }
+                    Rectangle {
+                        anchors.bottom: parent.bottom
+                        width: parent.width; height: 1 // scale: a hairline
+                        visible: !day.selected && (day.hovered || day.down)
+                        color: Qt.alpha(root.ink.white, 0.4) // scale: the mark ink
                     }
                     // Overdrive: the day as a ledger, inked from the bottom by how much FART was used that day, with the
                     // number of the room it was spent in most (docs/OVERDRIVE.md §42).
@@ -134,10 +134,7 @@ ColumnLayout {
                                 y: parent.height - 3 - height
                                 width: parent.width - 8
                                 height: Math.max(2, (parent.height - 6) * ledger.share)
-                                color: Qt.alpha(day.selected ? tile.textColor : root.accent, 0.24)
-                                transform: Matrix4x4 {
-                                    matrix: Qt.matrix4x4(1, Design.shear, 0, -Design.shear * (day.height - 6) / 2, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
-                                }
+                                color: Qt.alpha(day.selected ? tile.textColor : root.ink.white, 0.24) // scale: the ledger's ink
                             }
                             FText {
                                 anchors.right: parent.right
@@ -146,38 +143,36 @@ ColumnLayout {
                                 text: Ledger.dominant(root.journey?.days, ledger.key)
                                 technical: true
                                 font.pixelSize: Design.caption
-                                color: day.selected ? tile.textColor : root.accent
+                                color: day.selected ? tile.textColor : Qt.alpha(root.ink.white, 0.6) // scale: second ink
                             }
                         }
                     }
                 }
                 contentItem: Item {
-                    // The day name and the numeral share one baseline-led column that fills the tile.
-                    FText {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        y: 4
+                    Caption {
+                        x: 10; y: 6 // scale: the slip's inset
                         text: Qt.formatDate(day.date, "ddd")
-                        technical: true
-                        color: day.selected ? tile.textColor : day.weekend ? root.accent : Design.muted
+                        font.pixelSize: 13 // scale: the day's caption
+                        color: day.selected ? tile.textColor : Qt.alpha(root.ink.white, day.weekend ? 0.45 : 0.6) // scale: context / second ink
                     }
-                    FText {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        y: 14
+                    Text {
+                        x: 9; y: 22 // scale: the slip's inset
                         text: day.date.getDate()
-                        headline: true
-                        font.pixelSize: Design.figure
-                        font.weight: day.selected || day.isToday ? Font.Black : Font.Light
-                        color: day.selected ? tile.textColor : Design.ink
+                        textFormat: Text.PlainText
+                        font.family: FluidTokens.deckSans
+                        font.pixelSize: 26 // scale: the readout size
+                        font.weight: day.selected || day.isToday ? Font.ExtraBold : Font.Light
+                        font.letterSpacing: -0.8 // scale: −0.03em
+                        color: day.selected ? tile.textColor : root.ink.white
                     }
                     // Today, when another day is selected.
                     Rectangle {
-                        anchors.horizontalCenter: parent.horizontalCenter
+                        anchors.left: parent.left
+                        anchors.leftMargin: 10 // scale: the slip's inset
                         anchors.bottom: parent.bottom
-                        anchors.bottomMargin: 3
-                        width: 16
-                        height: 2
+                        width: 24; height: 2 // scale: today's rule
                         visible: day.isToday && !day.selected
-                        color: root.accent
+                        color: root.ink.white
                     }
                 }
             }

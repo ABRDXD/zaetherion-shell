@@ -86,9 +86,8 @@ Item {
         }
         return out;
     }
-    function ink(body) {
-        return body === "sun" ? Design.warm : body === "moon" ? Design.ink : Design.accent;
-    }
+    // Monochrome (Z256): every body in the one ink; the sun, moon and planets differ by their marks, not hue.
+    function ink(body) { return Design.ink; }
 
     Canvas {
         id: paths
@@ -182,7 +181,7 @@ Item {
                 text: root.labels[mark.modelData] + (mark.modelData === "moon" ? " " + Math.round(100 * (root.sky?.moon?.illumination ?? 0)) + "%" : "")
                 technical: true
                 font.pixelSize: Design.caption
-                color: mark.modelData === "sun" ? Design.warm : Design.faint
+                color: mark.modelData === "sun" ? Design.ink : Design.faint
             }
         }
     }
@@ -199,7 +198,7 @@ Item {
             Rectangle {
                 anchors.fill: parent
                 readonly property real sunAlt: root.sample("sun", root.lapse)?.alt ?? -90
-                color: sunAlt > 0 ? Design.accent : Design.warm
+                color: Design.ink
                 opacity: sweep.level * (sunAlt > 0 ? 0.04 + 0.06 * Math.min(1, sunAlt / 40) : Math.max(0, 0.07 * (1 + sunAlt / 12)))
             }
             FText {
@@ -214,7 +213,7 @@ Item {
                 }
                 technical: true
                 font.pixelSize: Design.caption
-                color: Design.accent
+                color: Design.ink
             }
         }
     }

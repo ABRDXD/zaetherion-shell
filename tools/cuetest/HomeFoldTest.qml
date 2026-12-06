@@ -53,10 +53,15 @@ Scope {
         }
     }
     function iso(h) { const d = new Date(); d.setHours(Math.floor(h), Math.round(h % 1 * 60), 0, 0); return d.toISOString(); }
-    function masthead() { return find(room, i => typeof i.text === "string" && (i.text === "TODAY" || i.text.includes("EDITION") || i.text.startsWith("LATE FINAL"))); }
+    // The masthead's words, upper-cased to compare (Z256 sets them in sentence case).
+    function masthead() {
+        const m = find(room, i => typeof i.text === "string" && /^(today|.* edition|late final)/i.test(i.text));
+        return m ? { text: m.text.toUpperCase() } : null;
+    }
     function cards() {
         const row = find(room, i => i.children && i.children.length >= 4 && i.children.filter(c => c.modelData?.room !== undefined).length === 4);
-        return row ? row.children.filter(c => c.modelData?.room !== undefined).sort((a, b) => a.x - b.x) : [];
+        // Side by side or ruled one under another (the Z256 spread): reading order.
+        return row ? row.children.filter(c => c.modelData?.room !== undefined).sort((a, b) => a.y - b.y || a.x - b.x) : [];
     }
     function sheet() { return find(stage, i => i.folds !== undefined && i.nowX !== undefined); }
     function hour() { const d = new Date(); return d.getHours() + d.getMinutes() / 60; }
@@ -80,8 +85,8 @@ Scope {
                       { sheet: !!s, folds: s?.folds, live: Strata.live });
                 const c = cards();
                 check("fold.edition", masthead()?.text === edition + " · 1ST PRINTING" && c[0].modelData.room === room.frontPage[0]
-                      && c[0].width > c[1].width * 1.4,
-                      { masthead: masthead()?.text, expected: edition, front: room.frontPage, widths: c.map(x => Math.round(x.width)) });
+                      && c[0].width * c[0].height > c[1].width * c[1].height * 1.4,
+                      { masthead: masthead()?.text, expected: edition, front: room.frontPage, sizes: c.map(x => Math.round(x.width) + "x" + Math.round(x.height)) });
                 shot("home-fold", () => {
                     // Opened again (the panel closed and opened), with a day spent in the inbox.
                     client.journeyData = { days: { [Qt.formatDate(new Date(), "yyyy-MM-dd")]: { notifications: 30, tasks: 1 } } };
