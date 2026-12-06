@@ -49,7 +49,7 @@ Item {
         y: root.lineY - 1
         width: root.px(root.set) - x
         height: 3
-        color: Design.calendarAccent
+        color: Design.ink
         opacity: 0.7
     }
     // Civil hours: a tick each, longer and labelled every six.
@@ -96,7 +96,7 @@ Item {
         }
     }
     // Now.
-    Rectangle { x: root.px(root.now) - 1; y: root.lineY - 3; width: 2; height: 9; color: Design.accent }
+    Rectangle { x: root.px(root.now) - 1; y: root.lineY - 3; width: 2; height: 9; color: Design.ink }
 
     // Overdrive: the sidereal margin above the line, and the time-lapse's cursor.
     Repeater {
@@ -107,7 +107,7 @@ Item {
             y: root.lineY - (modelData.k % 6 === 0 ? 5 : 3)
             width: 1
             height: modelData.k % 6 === 0 ? 5 : 3
-            color: Design.accent
+            color: Design.ink
             opacity: (modelData.k === 0 ? 1 : 0.5) * Motion.drive
         }
     }
@@ -118,7 +118,7 @@ Item {
         text: "SIDEREAL " + T.hhmm(root.lst)
         technical: true
         font.pixelSize: Design.caption   // D7: chart figures on the caption role
-        color: Design.accent
+        color: Design.ink
         opacity: 0.8 * Motion.drive
     }
     Rectangle {
@@ -130,7 +130,7 @@ Item {
         rotation: 45
         color: "transparent"
         border.width: 1
-        border.color: Design.accent
+        border.color: Design.ink
         opacity: Motion.drive
     }
     // The moment in three frames (W4).
@@ -141,7 +141,7 @@ Item {
             x: modelData.x * root.width
             width: 1
             height: root.implicitHeight
-            Rectangle { x: -0.5; y: root.lineY - 4; width: 1; height: 11; color: modelData.frame === "SOLAR" ? Design.calendarAccent : Design.accent; opacity: 0.85 }
+            Rectangle { x: -0.5; y: root.lineY - 4; width: 1; height: 11; color: modelData.frame === "SOLAR" ? Design.ink : Design.ink; opacity: 0.85 }
             HoverHandler { id: hover; margin: 4 }
             FText {
                 // A hover detail fades on the feedback beat instead of popping (quality-of-life pass).

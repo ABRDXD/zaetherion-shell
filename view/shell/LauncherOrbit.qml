@@ -336,15 +336,7 @@ Item {
         technical: true
         font.pixelSize: Design.caption
         color: Design.muted
-        text: {
-            const row = root.pick;
-            if (!row) return "";
-            if (row.blocked) return "> BLOCKED · SESSION";
-            const enter = { app: "LAUNCH", verb: "RUN", command: "RUN", search: "OPEN", calc: "COPY", convert: "COPY",
-                            file: "OPEN", setting: "OPEN", plugin: "RUN", clip: "PASTE", moon: "RUN" }[row.kind ?? "app"] ?? "GO";
-            const what = root.sum ? root.sumParts[0] : row.description;
-            return what + (row.ready === false ? "" : " · ↵ " + enter);
-        }
+        text: Layout.enterLine(root.pick)
     }
 
     // The wheel swings the orbit, a step per notch.

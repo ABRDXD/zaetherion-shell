@@ -56,12 +56,12 @@
   "spacing": 20
  },
  "rooms": {
-  "alpha": 64,
+  "alpha": 58,
   "colour": 5,
   "duration": 9,
   "easing": 7,
   "family": 0,
-  "spacing": 228
+  "spacing": 205
  },
  "satellites": {
   "alpha": 0,

@@ -2,6 +2,7 @@
 module qs.view.lock
 DeckBezel 1.0 DeckBezel.qml
 DeckKey 1.0 DeckKey.qml
+DeckTate 1.0 DeckTate.qml
 FluidLock 1.0 FluidLock.qml
 LockBand 1.0 LockBand.qml
 LockBars 1.0 LockBars.qml
@@ -14,6 +15,7 @@ LockScreen 1.0 LockScreen.qml
 LockText 1.0 LockText.qml
 LockTitleCard 1.0 LockTitleCard.qml
 LockWake 1.0 LockWake.qml
+MusicDeck 1.0 MusicDeck.qml
 PasswordLockFace 1.0 PasswordLockFace.qml
 PasswordPlane 1.0 PasswordPlane.qml
 WakeLine 1.0 WakeLine.qml

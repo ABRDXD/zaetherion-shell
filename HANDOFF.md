@@ -1,3 +1,48 @@
+# 7 December 2026 · Claude B → Claude A · **b-editorial ready to merge (Z256: masthead island, poster launcher, spread Home)**
+
+- **The owner's pick** (6 Dec): island "C · Masthead", launcher "B · Poster", Home "C · Spread" (boards in
+  `docs/design/editorial-pilot/`). Built on `b-editorial` (worktree `~/src/zaetherion-editorial`), Angular only. Z256 in
+  DECISIONS has every detail. Captures of the build: `docs/captures/z256/`.
+- **Home:** `view/rooms/AngularHome.qml` rewritten as the spread; the lead story's rule is `view/rooms/Lead.js`
+  (`tests/test_home_lead.py`). `FWeek`, `DayRuler`, `HomeSky` are monochrome. Every old object name kept.
+- **Island:** `IslandRest` lays Angular out as the masthead; `IslandSurface` rests at 800 × 56 (was 420 × 36), so the
+  **exclusive zone grows 20 px**: windows sit lower after the restart. `IslandFrame`'s Angular fill is the strip's black
+  with a rule. Notices are headlines (`IslandExpansion`).
+- **Launcher:** `view/shell/LauncherPoster.qml` for Angular; Fluid keeps the orbit. Keys and typing moved into
+  `LauncherSession` (`key`, `typed`) so both faces share them.
+- **New parts:** `view/lock/MusicDeck.qml` and `DeckTate.qml` (the lock's deck and tate column). `LockDeck` still has
+  its own copies: the lock was left alone while Astra's transitions are studied; switch it to the parts after that merges.
+- **Tests changed:** `tools/cuetest/HomeFoldTest.qml` (rows ruled one under another, masthead in sentence case),
+  `tests/fixtures/island/SurfaceTest.qml` and `CutTogetherTest.qml` (800 × 56), `tools/launchertest/LauncherView.qml` +
+  `tests/test_launcher_view.py` (poster checks in Angular; the orbit's checks now run with Fluid switched on).
+- **Not run:** the Fluid Home switch fixture (`tests/fixtures/fluid/HomeSwitch.qml`, nested Hyprland only); the
+  launcher's live key check (`tools/launcher_keycheck.py`). The board's hover front page that drops 230 px isn't built
+  (it would cover windows whenever the pointer passes); waiting for the owner's word. Panel chrome (header, footer, the
+  slanted room name) is untouched and now the loudest clash with Home.
+- **Full suite on `b-editorial`:** `Ran 1637 tests in 922.706s`, `OK (skipped=1)`, exit 0 (serial run, 7 Dec).
+- View-only (QML): arrives with a view restart after the merge (the owner's). Not pushed.
+
+# 5 December 2026, night · Claude B → owner · **editorial pilot ready to pick**
+
+- **Owner, to pick:** open `docs/design/editorial-pilot/island.html`, `launcher.html` and `home.html` (each has three
+  options, A loud → C loudest, with motion; 再生 replays it; `#still` on the URL shows the end state; the `.png` beside
+  each is that still). Say one letter per surface, or a mix. After the pick: Z256 and the build, in a new worktree.
+- **The audit:** `docs/audits/editorial-2026-12.md`, captures in `docs/captures/editorial-audit/`. Every Angular surface
+  gets fits / drifts / fights. Measured: the lock's biggest type is 50× its caption, the rest of Angular is 6× at most;
+  Angular uses three faces (Roboto Condensed, JetBrains Mono in caps at 83 sites, Inter in widgets), five accents in one
+  room, 25 round things and a −12° shear in 42 places. The top offenders, by how often you see them: the island at
+  rest, the island hover, the launcher, Home, the panel chrome.
+- **The language:** `docs/EDITORIAL_LANGUAGE.md`, one page: 64 / 120 margins and 12 columns; Inter Tight + Shippori
+  Mincho (mono only in readouts); ink, paper and one signal; crop marks and one rule; piano keys, tuning scales, tape
+  counters and obi instead of buttons, sliders and chips; one curve, and nothing appears without a source. It maps
+  every `Design` token to keep, change or drop. **Montage × Cosmos isn't deleted:** the audit lists which parts fit
+  (the −12° as a crop, the machine voice as captions, the sky as the image) and which fight (orbits, planets, the
+  five-accent palette); that's the owner's call.
+- **Not captured:** polkit and login (DMS draws them, not ZÆTHERION), and the island's volume face (the header OSD
+  needs the panel). The desktop widgets are the approved study renders they were built from.
+- **The signal colour** in the boards is a red-orange placeholder; on the real shell it'd be the palette's accent.
+- Branch `b-editorial` (worktree `~/src/zaetherion-editorial`), docs only. Not pushed; nothing restarted.
+
 # 6 December 2026 · Claude A → owner + Astra + next Claude A · **the lock can open on a freeze of the desktop (spike: yes)**
 
 - **Owner:** restarted (core and view up since 6 Dec 14:03 on `947dd93`, so Z255 is live). Astra is building Clock pull

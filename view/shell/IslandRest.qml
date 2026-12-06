@@ -3,7 +3,9 @@ import qs.view.cues
 import Quickshell
 import qs.view.contract
 import qs.view.ui
+import qs.view.fluid
 import "NetWords.js" as NetWords
+import "../fluid/Seasons.js" as Seasons
 
 // The island's row, at rest and hovered, balanced around the centred clock (Z124). Each side of the clock is one
 // run from the clock to a shoulder:
@@ -12,8 +14,11 @@ import "NetWords.js" as NetWords
 //   - actions (power, inbox) ride the shoulders, at rest and hovered.
 // Status glyphs are quiet (smaller, muted); actions and content are ink.
 // Framed (Z149): power | weather, tray, media · clock · status, hover status | inbox
+// Angular is a masthead (Z256, the owner's "C · Masthead"): power | the clock, set large · weather, tray · the day's
+// ruler with a needle at now (the playing track under it) · the season in Mincho · status, hover status | inbox.
 Item {
     id: root
+    readonly property bool masthead: !Design.fluid
     required property HostAdapter host
     required property bool wings
     property bool live: true
@@ -71,8 +76,9 @@ Item {
     readonly property int tight: 3 * Design.baseline
     readonly property real leftShoulder: edge - reach
     readonly property real rightShoulder: width + reach - edge
-    readonly property real clockLeft: clock.x
-    readonly property real clockRight: clock.x + clock.width
+    readonly property Item clockItem: masthead ? mastClock : clock
+    readonly property real clockLeft: clockItem.x
+    readonly property real clockRight: clockItem.x + clockItem.width
     // The title's share of the hovered width; any width the other side leaves goes to the title.
     readonly property real pillMinimum: 140
 
@@ -99,7 +105,12 @@ Item {
     readonly property real rightNeed: runWidth(right.parts, tight) + gap + actions.width
     // From the clock's centre to the shoulder on the fuller side. IslandSurface subtracts its target centre width,
     // never this item's animating width, so the hovered width does not loop through itself.
-    readonly property real sideNeed: Math.max(leftNeed, rightNeed) + edge + gap + clock.width / 2
+    readonly property real sideNeed: masthead ? mastNeed / 2 : Math.max(leftNeed, rightNeed) + edge + gap + clock.width / 2
+    // The masthead's whole width, in a row from shoulder to shoulder, with the ruler at least `rulerMinimum` long.
+    readonly property real rulerMinimum: 240 // scale: a readable 24-hour ruler
+    readonly property real mastNeed: 2 * edge + (leftPower.active ? leftPower.width + tight : 0) + mastClock.width + gap
+        + (leftInfo.width > 0 ? leftInfo.width + gap : 0) + rulerMinimum + gap + season.width + gap
+        + runWidth(right.parts, tight) + gap + actions.width
 
     HostLease {
         domain: root.host.media
@@ -198,7 +209,7 @@ Item {
     readonly property real afterPower: leftPower.active ? leftPower.x + leftPower.width + tight : leftShoulder
     Row {
         id: leftInfo
-        x: root.player ? root.afterPower : root.clockLeft - root.gap - width
+        x: root.masthead ? root.clockRight + root.gap : root.player ? root.afterPower : root.clockLeft - root.gap - width
         anchors.verticalCenter: parent.verticalCenter
         spacing: root.tight
         Loader {
@@ -212,10 +223,11 @@ Item {
     Item {
         id: pill
         visible: !!root.player && !root.compact
-        x: leftInfo.width > 0 ? leftInfo.x + leftInfo.width + root.tight : root.afterPower
-        width: root.compact ? Math.max(0, root.clockLeft - root.gap - x) : Math.max(104, root.clockLeft - root.gap - x)
+        // The masthead sets the track under the ruler, its width.
+        x: root.masthead ? ruler.x : leftInfo.width > 0 ? leftInfo.x + leftInfo.width + root.tight : root.afterPower
+        width: root.masthead ? ruler.width : root.compact ? Math.max(0, root.clockLeft - root.gap - x) : Math.max(104, root.clockLeft - root.gap - x)
         height: Design.minHit
-        anchors.verticalCenter: parent.verticalCenter
+        y: root.masthead ? root.height - height - 3 : (root.height - height) / 2 // scale: 3 px over the rule
 
         // The player's mark, inverted on signal as in the approved study (Z144).
         FPlate {
@@ -351,7 +363,7 @@ Item {
     RollingDigits {
         id: clock
         objectName: "islandClock"
-        visible: !root.mediaView
+        visible: !root.mediaView && !root.masthead
         anchors.centerIn: parent
         font.family: Design.sans
         font.weight: Font.Bold
@@ -364,6 +376,84 @@ Item {
         text: seconds.item ? Qt.formatTime(seconds.item.date, "HH:mm:ss") : Clock.hourStr + ":" + Clock.minuteStr
     }
 
+    // The masthead's clock: the hour heavy, the minutes (and seconds, hovered) thin, as on the lock.
+    Row {
+        id: mastClock
+        objectName: "islandMastClock"
+        visible: root.masthead
+        x: root.afterPower
+        anchors.verticalCenter: parent.verticalCenter
+        component Figures: RollingDigits {
+            font.family: FluidTokens.deckSans
+            font.pixelSize: 40 // scale: the masthead's hour
+            font.letterSpacing: -2 // scale: −0.05em
+            font.features: ({ "tnum": 1 })
+            color: Design.ink
+        }
+        Figures { font.weight: Font.ExtraBold; text: Clock.hourStr }
+        Figures {
+            font.weight: Font.Thin
+            text: ":" + (seconds.item ? Qt.formatTime(seconds.item.date, "mm:ss") : Clock.minuteStr)
+        }
+    }
+    // The day's ruler: a tick each hour, longer every six, and a needle at now (moved once a minute). Its hours are
+    // labelled while no track is set under it.
+    Item {
+        id: ruler
+        objectName: "islandRuler"
+        visible: root.masthead && width > 60 // scale: too short to read
+        readonly property real start: leftInfo.width > 0 ? leftInfo.x + leftInfo.width + root.gap : root.clockRight + root.gap
+        readonly property real now: { Clock.minuteStr; const d = new Date(); return (d.getHours() + d.getMinutes() / 60) / 24; }
+        x: start
+        y: 6 // scale: the ruler's top
+        width: Math.max(0, season.x - root.gap - start)
+        height: root.player ? 18 : 30 // scale: ticks alone, or ticks over their hours
+        Repeater {
+            model: 25
+            Rectangle {
+                required property int index
+                x: Math.round(index / 24 * ruler.width)
+                y: 14 - height // scale: ticks stand on one line
+                width: 1; height: index % 6 === 0 ? 11 : 5 // scale: the day's ticks, long every six hours
+                color: Qt.alpha(Design.ink, 0.5) // scale: the ruler's ink
+            }
+        }
+        Repeater {
+            model: root.player ? [] : [0, 6, 12, 18, 24]
+            Text {
+                required property int modelData
+                x: Math.round(modelData / 24 * ruler.width) - (modelData === 24 ? width : modelData === 0 ? 0 : width / 2)
+                y: 17 // scale: under the ticks
+                text: String(modelData).padStart(2, "0")
+                textFormat: Text.PlainText
+                font.family: FluidTokens.deckSans
+                font.pixelSize: 11 // scale: the ruler's figures
+                color: Qt.alpha(Design.ink, 0.45) // scale: context ink
+            }
+        }
+        Rectangle {
+            objectName: "islandNeedle"
+            x: Math.round(ruler.now * ruler.width) - 1
+            y: 0
+            width: 2; height: 16 // scale: the needle
+            color: Design.ink
+        }
+    }
+    // Today's micro-season (Seasons.js), in Mincho, as on the lock.
+    Text {
+        id: season
+        objectName: "islandSeason"
+        visible: root.masthead
+        x: right.x - root.gap - width
+        anchors.verticalCenter: parent.verticalCenter
+        text: root.masthead ? Seasons.at(Clock.date.getMonth() + 1, Clock.date.getDate()).kanji : ""
+        textFormat: Text.PlainText
+        font.family: FluidTokens.deckMincho
+        font.pixelSize: 24; font.weight: Font.ExtraBold // scale: the masthead's season
+        font.letterSpacing: 1 // scale: 0.04em
+        color: Design.ink
+    }
+
     // Right run: status from one gap past the clock, then (hovered) the hover status glyphs, packed at the shared
     // rhythm. The hovered width is set by the fuller side, so the
     // inbox at the shoulder follows straight on unless the left side is the fuller one.
@@ -374,7 +464,8 @@ Item {
         readonly property var parts: children
         readonly property real used: root.runWidth(parts, 0)
         readonly property int count: parts.filter(item => item.visible && item.width > 0).length
-        x: root.statusAtEdge ? root.rightShoulder - width : root.clockRight + root.gap
+        x: root.masthead ? (actions.width > 0 ? actions.x - root.gap : root.rightShoulder) - width
+           : root.statusAtEdge ? root.rightShoulder - width : root.clockRight + root.gap
         anchors.verticalCenter: parent.verticalCenter
         spacing: root.tight
 

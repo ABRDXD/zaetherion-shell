@@ -14,8 +14,11 @@ Item {
     property real shoulderDepth: height
     // Fluid: the radius of the two corners away from the screen edge.
     property real corner: Design.roundIsland
-    // The matte fill; a critical event's flash (Z161) draws a second frame in Design.danger over it.
-    property color fill: Design.islandFill
+    // The matte fill; a critical event's flash (Z161) draws a second frame in Design.danger over it. Angular is the
+    // masthead's black strip (Z256); Fluid keeps the palette's island colour.
+    property color fill: fluid ? Design.islandFill : "#050505" // scale: the deck strip's black (FluidTokens.deck.strip); qs.view.ui does not import Fluid
+    // Angular's masthead rule: 1 px of ink along the edge away from the screen's (the island itself sets it).
+    property bool rule: false
     implicitWidth: 420
     implicitHeight: 36
 
@@ -72,5 +75,13 @@ Item {
             PathArc { x: root.width; y: root.y0; radiusX: root.ear; radiusY: root.ear; direction: root.concave }
             PathLine { x: 0; y: root.y0 }
         }
+    }
+    Rectangle {
+        visible: root.rule && !root.fluid
+        x: root.shoulderRun
+        y: root.bottomEdge ? 0 : root.height - 1 // scale: a 1 px rule
+        width: root.width - 2 * root.shoulderRun
+        height: 1 // scale: a 1 px rule
+        color: Design.ink
     }
 }

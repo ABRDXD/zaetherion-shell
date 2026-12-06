@@ -34,22 +34,8 @@ LauncherSession {
             font.pixelSize: Design.readout
             clip: true
             focus: true
-            onTextChanged: {
-                if (!root.live) return;
-                root.refusal = "";
-                root.turn = 0;
-                root.query();
-            }
-            Keys.onPressed: event => {
-                const ctrl = event.modifiers & Qt.ControlModifier;
-                if (event.key === Qt.Key_Down || ctrl && (event.key === Qt.Key_J || event.key === Qt.Key_N)) root.move(1);
-                else if (event.key === Qt.Key_Up || ctrl && (event.key === Qt.Key_K || event.key === Qt.Key_P)) root.move(-1);
-                else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) root.launch(root.selected);
-                else if (event.key === Qt.Key_Escape) root.page ? root.closePage() : root.close();
-                else if (event.key === Qt.Key_Backspace && root.page && input.text === "") root.closePage();
-                else return;
-                event.accepted = true;
-            }
+            onTextChanged: root.typed()
+            Keys.onPressed: event => event.accepted = root.key(event)
         }
         FText {
             anchors.left: input.left

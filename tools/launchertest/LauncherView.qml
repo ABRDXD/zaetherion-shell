@@ -117,6 +117,22 @@ ShellRoot {
                     shot("01-open", next);
                 });
             },
+            // Angular's poster (Z256): the pick's name is the poster, the other five stand in the index under it.
+            () => root.untilIdle(() => {
+                const poster = root.find(island, "launcherPoster");
+                check("poster.names.pick", !!poster && poster.text === root.face.results[root.face.selected].name, poster?.text);
+                const index = [];
+                const walk = node => { if (!node) return; if (node.objectName === "launcherIndexRow") index.push(node); for (const c of node.children) walk(c); };
+                walk(island);
+                check("poster.index", index.length === 5 && index.every(e => e.modelData.index !== root.face.selected), index.length);
+                // The orbit is Fluid's now: the same launcher again in Fluid for the orbit's checks.
+                island.toggleLauncher();
+                until(() => !island.launcherOpen, 1000, () => {
+                    Design.form = "fluid";
+                    island.openLauncher();
+                    until(() => !!root.input && root.face.results.length === 6, 2000, next);
+                });
+            }),
             // The orbit (Z196): bodies mirror each other about the island's axis, and the selection wraps both ways.
             () => root.untilIdle(() => {
                 const orbit = root.find(island, "launcherOrbit");
@@ -134,7 +150,12 @@ ShellRoot {
                 root.face.move(1);
                 after(Math.max(400, 2 * 320), () => {
                     check("orbit.settles", Math.abs(orbit.spin - orbit.turn) < 1e-6, [orbit.spin, orbit.turn]);
-                    next();
+                    island.toggleLauncher();
+                    until(() => !island.launcherOpen, 1000, () => {
+                        Design.form = "angular";
+                        island.openLauncher();
+                        until(() => !!root.input && root.face.results.length === 6, 2000, next);
+                    });
                 });
             }),
             () => type("mon", () => {
@@ -266,7 +287,18 @@ ShellRoot {
                 const last = fixture.clipboard.calls[fixture.clipboard.calls.length - 1];
                 return last?.method === "copyText" && last.args[0] === "42";
             }, "05-calc"),
-            // A long sum (owner's, 15 Nov 2026): answered, and its labels stay within their width.
+            // A long sum (owner's, 15 Nov 2026): answered, and on the poster its answer fits the sheet (Angular).
+            () => {
+                island.openLauncher();
+                const sum = "((17^3-29*41+7^4)/(13^2+5*11))*((2^10+3^8+5^6)/(17^2-19))+((97^2-89^2)*(61^2+43^2))/(2^9+7^3)-((123^3-456^2)/(29^2+31^2))";
+                until(() => !!root.input, 2000, () => type(sum + "+" + sum, () => {
+                    const poster = root.find(island, "launcherPoster");
+                    check("poster.long.sum", !!poster && poster.text === "= 22254.0566996" && poster.contentWidth <= poster.width + 1, [poster?.text, poster?.contentWidth, poster?.width]);
+                    island.toggleLauncher();
+                    until(() => !island.launcherOpen, 1000, () => { Design.form = "fluid"; next(); });
+                }));
+            },
+            // The same long sum in Fluid's orbit: answered, and its labels stay within their width.
             () => {
                 island.openLauncher();
                 const sum = "((17^3-29*41+7^4)/(13^2+5*11))*((2^10+3^8+5^6)/(17^2-19))+((97^2-89^2)*(61^2+43^2))/(2^9+7^3)-((123^3-456^2)/(29^2+31^2))";
@@ -277,7 +309,7 @@ ShellRoot {
                     walk(island);
                     check("long.sum.labels.fit", labels.length === 2 && labels.every(l => l.width <= 200 && l.truncated === (l.text.length > 20)), labels.map(l => [l.width, l.truncated, l.text.length]));
                     island.toggleLauncher();
-                    until(() => !island.launcherOpen, 1000, next);
+                    until(() => !island.launcherOpen, 1000, () => { Design.form = "angular"; next(); });
                 }));
             },
             () => root.inline("10 km to mi", "convert", "inline.convert", () => {
