@@ -19,6 +19,7 @@ Scope {
         Plane { id: flat; width: 80; height: 40; role: "paper"; standing: false } // scale: an Orbit tile
         Plane { id: sheet; width: 1040; height: 40; role: "paper" } // scale: a room-wide sheet
         FFrame { id: frame; width: 80; height: 40 } // scale: a small key
+        FFrame { id: held; width: 80; height: 40; sunk: true } // scale: a small key, pressed
     }
     Component.onCompleted: {
         Design.source = fixture.palette;
@@ -35,6 +36,7 @@ Scope {
         Design.refresh();
         check("relief.raised", Design.relief === 1 && paper.raised && !clear.raised && frame.raised, { relief: Design.relief, paper: paper.raised, clear: clear.raised, frame: frame.raised });
         check("relief.flat", paper.raised && !flat.raised, { flat: flat.raised });
+        check("relief.sink", held.sink > 0 && held.sink < Design.slab && frame.sink === 0, { held: held.sink, frame: frame.sink });
         // Each panel turns toward the pointer on its own (owner: "each panel tilted differently"); big ones turn less,
         // the Orbit's don't, and nothing turns while the pointer is away (tilt 0).
         Design.tilt = 1;
@@ -53,7 +55,7 @@ Scope {
         fixture.palette.colors = plain;
         Design.refresh();
         check("grain.absent", Design.grain === 0, { grain: Design.grain });
-        check("relief.absent", Design.relief === 0 && !paper.raised && !frame.raised, { relief: Design.relief });
+        check("relief.absent", Design.relief === 0 && !paper.raised && !frame.raised && held.sink === 0, { relief: Design.relief });
         console.log("CUE_DONE");
         // Quit from the event loop: Qt.quit() during the first load does not end Quickshell.
         Qt.callLater(Qt.quit);

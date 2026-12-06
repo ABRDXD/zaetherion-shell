@@ -19,10 +19,15 @@ AbstractButton {
     opacity: enabled ? 1 : 0.45 // scale: FButton's disabled ink
     Accessible.name: hint
     onClicked: Feedback.play("ui.click")
-    background: Rectangle {
-        color: root.lit ? root.ink.white : Qt.alpha(root.ink.shade, 0.94) // scale: FButton's backed fill
-        border.width: 1
-        border.color: root.activeFocus ? root.ink.white : Qt.alpha(root.ink.white, 0.42) // scale: the old outline's ink
+    // With relief (Sumi) the key is a slab like FButton's: opaque, and `on` or held it sits pressed in.
+    background: CutCornerFrame {
+        id: frame
+        chamfered: false
+        radius: 0
+        relief: Design.relief
+        sunk: root.on || root.down
+        fillColor: root.lit ? root.ink.white : Qt.alpha(root.ink.shade, Design.relief > 0 ? 1 : 0.94) // scale: FButton's backed fill
+        lineColor: root.activeFocus ? root.ink.white : Qt.alpha(root.ink.white, 0.42) // scale: the old outline's ink
     }
     contentItem: Item {
         MaterialSymbol {
@@ -46,7 +51,7 @@ AbstractButton {
             }
         }
     }
-    transform: Translate { y: root.down ? Design.pressNudge : 0 }
+    transform: Translate { y: frame.sink || (root.down ? Design.pressNudge : 0) }
     ToolTip.visible: hovered && hint !== ""
     ToolTip.text: hint
     ToolTip.delay: 600 // scale: FButton's tooltip delay

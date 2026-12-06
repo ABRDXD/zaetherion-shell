@@ -20,6 +20,8 @@ Item {
     // Pressed in (a key held or chosen): the slab sinks, so only a sliver of its edge shows and its shadow tucks in.
     property bool sunk: false
     readonly property real thickness: sunk ? Design.slab * 0.25 : Design.slab // scale: a key pressed home
+    // How far a sunk key's face moves down into its slab (its control translates by it).
+    readonly property real sink: raised && sunk ? Design.slab - thickness : 0
     BorderImage {
         visible: root.raised
         readonly property real spread: 56 // scale: soft-shadow.png's ramp, half outside the frame

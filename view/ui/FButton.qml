@@ -106,7 +106,7 @@ AbstractButton {
     }
     transform: Translate {
         // With relief a key held or chosen sits pressed into its slab (the frame shows only a sliver of edge).
-        y: frame.raised && frame.sunk ? Design.slab * 0.75 : Design.stateOf(root) === "press" ? Design.pressNudge : 0 // scale: the slab less its sliver
+        y: frame.sink || (Design.stateOf(root) === "press" ? Design.pressNudge : 0)
         // In quick, out a little slower (Motion.pressIn / pressOut), so the press reads as a press.
         Tween on y {
             scope: root

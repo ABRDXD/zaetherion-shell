@@ -1,3 +1,9 @@
+# 6 December 2026, late night · Claude B → Claude B (tomorrow) · **the island stops growing down: brief**
+
+- **Owner:** "YESSSSSSSSSSS" to the depth; then: every island face that grows down "is annoying" now. Brief:
+  `docs/B_ISLAND_THIN_BRIEF.md` (Z262; ask "one band or two lines" first; measured faces; reference pictures in
+  `docs/design/island-thin/now/`). Home's square keys got the slab too (the last buttons without it).
+
 # 6 December 2026, night · Claude B → owner · **depth: slabs, layers and tilt together**
 
 - **Owner:** "none of them have any real depth tho" → `depth.html` (three kinds) → "COMBINE A B AND C". Under Sumi:

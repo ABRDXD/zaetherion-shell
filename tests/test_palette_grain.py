@@ -41,7 +41,7 @@ class PaletteGrain(unittest.TestCase):
         self.assertIn("CUE_DONE", output, output[-2000:])
         self.assertEqual([line for line in output.splitlines() if "CUE_FAIL" in line], [])
         for check in ("grain.follows", "grain.software", "grain.clamped", "grain.absent", "relief.raised", "relief.lit", "relief.absent",
-                      "relief.flat", "tilt.toward", "tilt.big", "tilt.flat", "tilt.rest"):
+                      "relief.flat", "relief.sink", "tilt.toward", "tilt.big", "tilt.flat", "tilt.rest"):
             self.assertIn(f"CUE_PASS {check}", output)
         self.assertFalse([e for e in ("ReferenceError:", "TypeError:", "Cannot assign", "Binding loop") if e in output], output[-2000:])
 
