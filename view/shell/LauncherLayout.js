@@ -39,3 +39,19 @@ const sky = [[0.06, 0.12, 2], [0.93, 0.08, 2], [0.81, 0.62, 1.5], [0.15, 0.7, 2]
 function depth(rows, edgePad) {
     return 2 * edgePad + inputHeight + notice + chartHeight;
 }
+
+// What the pick is and what Enter does with it: "Web browser · ↵ LAUNCH"; a sum names what was typed.
+function enterLine(row) {
+    if (!row) return "";
+    if (row.blocked) return "> BLOCKED · SESSION";
+    const enter = { app: "LAUNCH", verb: "RUN", command: "RUN", search: "OPEN", calc: "COPY", convert: "COPY",
+                    file: "OPEN", setting: "OPEN", plugin: "RUN", clip: "PASTE", moon: "RUN" }[row.kind ?? "app"] ?? "GO";
+    const sum = row.kind === "calc" || row.kind === "convert";
+    const what = sum ? String(row.name).split(" = ")[0] : row.description;
+    return what + (row.ready === false ? "" : " · ↵ " + enter);
+}
+
+// The Angular poster (Z256): the expansion's size, hanging from the masthead. As deep as the orbit, so the island's
+// window keeps its depth.
+const posterWidth = 1600;
+

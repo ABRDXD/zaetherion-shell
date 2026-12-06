@@ -76,7 +76,9 @@ Item {
         case "timer":
         case "done":
         case "track": return Qt.size(438, 49);
-        case "launcher": return Qt.size(LauncherLayout.contentWidth + 2 * launcherInset, LauncherLayout.depth(launcherRows, edgePad));
+        // Angular's launcher is a poster hanging from the masthead (Z256); Fluid's is the orbit.
+        case "launcher": return Qt.size(Design.fluid ? LauncherLayout.contentWidth + 2 * launcherInset : LauncherLayout.posterWidth,
+                                         LauncherLayout.depth(launcherRows, edgePad));
         case "session": return Qt.size(5 * 88 + 2 * 16 + (Design.fluid ? 0 : 2 * Math.ceil(12 + 76 / Math.tan(84 * Math.PI / 180))), 76);
         default: return Qt.size(420, 56);
         }
@@ -259,13 +261,32 @@ Item {
 
     Component {
         id: launcher
-        LauncherFace {
-            core: root.core
-            apps: root.apps
-            clipboard: root.clipboard
-            engine: root.launcherEngine
-            rows: root.launcherRows
-            onClose: root.launcherClose()
+        Loader {
+            sourceComponent: Design.fluid ? orbitFace : posterFace
+            // The session's own focus scope takes the keyboard through this loader.
+            focus: true
+            Component {
+                id: orbitFace
+                LauncherFace {
+                    core: root.core
+                    apps: root.apps
+                    clipboard: root.clipboard
+                    engine: root.launcherEngine
+                    rows: root.launcherRows
+                    onClose: root.launcherClose()
+                }
+            }
+            Component {
+                id: posterFace
+                LauncherPoster {
+                    core: root.core
+                    apps: root.apps
+                    clipboard: root.clipboard
+                    engine: root.launcherEngine
+                    rows: root.launcherRows
+                    onClose: root.launcherClose()
+                }
+            }
         }
     }
 

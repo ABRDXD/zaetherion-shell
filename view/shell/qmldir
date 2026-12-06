@@ -29,6 +29,7 @@ IslandWindow 1.0 IslandWindow.qml
 LauncherBody 1.0 LauncherBody.qml
 LauncherFace 1.0 LauncherFace.qml
 LauncherOrbit 1.0 LauncherOrbit.qml
+LauncherPoster 1.0 LauncherPoster.qml
 LauncherRoutes 1.0 LauncherRoutes.qml
 LauncherScenery 1.0 LauncherScenery.qml
 LauncherSession 1.0 LauncherSession.qml

@@ -16,7 +16,7 @@ Item {
     property real corner: Design.roundIsland
     // The matte fill; a critical event's flash (Z161) draws a second frame in Design.danger over it. Angular is the
     // masthead's black strip (Z256); Fluid keeps the palette's island colour.
-    property color fill: fluid ? Design.islandFill : "#050505"
+    property color fill: fluid ? Design.islandFill : "#050505" // scale: the deck strip's black (FluidTokens.deck.strip); qs.view.ui does not import Fluid
     // Angular's masthead rule: 1 px of ink along the edge away from the screen's (the island itself sets it).
     property bool rule: false
     implicitWidth: 420

@@ -102,6 +102,25 @@ FocusScope {
         if (results.length > 1)
             turn += by;
     }
+    // The line's text changed: a new question (each face's input calls this).
+    function typed(): void {
+        if (!live) return;
+        refusal = "";
+        turn = 0;
+        query();
+    }
+    // The line's keys, the same in every face: arrows or Ctrl+J/K/N/P move, Enter launches, Esc and an empty
+    // Backspace leave a page (Esc closes at the root). Returns whether the key was taken.
+    function key(event): bool {
+        const ctrl = event.modifiers & Qt.ControlModifier;
+        if (event.key === Qt.Key_Down || ctrl && (event.key === Qt.Key_J || event.key === Qt.Key_N)) move(1);
+        else if (event.key === Qt.Key_Up || ctrl && (event.key === Qt.Key_K || event.key === Qt.Key_P)) move(-1);
+        else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) launch(selected);
+        else if (event.key === Qt.Key_Escape) page ? closePage() : close();
+        else if (event.key === Qt.Key_Backspace && page && inputField.text === "") closePage();
+        else return false;
+        return true;
+    }
     function fail(reply): void {
         refusal = reply?.code === "blocked" ? reply.message : "> " + (reply?.message ?? "CANNOT START").toUpperCase();
         Feedback.play("ui.error");
