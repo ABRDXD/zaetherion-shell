@@ -80,22 +80,22 @@ class PaletteTests(unittest.TestCase):
     def test_missing_install_is_silent_and_studies_are_true_black(self):
         self.assertEqual(Counter(x["source"] for x in self.entries.values()), {"DMS": 1, "ZÆTHERION": 1, "AMOLED studies": 10})
         for entry in self.entries.values():
-            self.assertEqual(entry["colors"]["background"], "#000000")
-            # Sumi lifts its surfaces to the lock's key grey, so the Orbit's tiles and the cards stand off the black.
+            # Sumi, ZÆTHERION's own, is a toned print with a warm ground; the others are true black.
             if entry["source"] != "ZÆTHERION":
+                self.assertEqual(entry["colors"]["background"], "#000000")
                 self.assertEqual(entry["colors"]["surface"], "#000000")
         self.assertEqual(len(STUDIES), 10)
 
     def test_sumi_is_the_locks_inks(self):
         sumi = self.entries["zaetherion:sumi"]["colors"]
-        # The lock's colours: white ink on black, the deck's paper for what is chosen, the print's sepia for warnings and
-        # alarms, warm greys (tinted as Deck.js tones the lock); every ink stays readable.
-        self.assertEqual((sumi["background"], sumi["text"], sumi["accent"]), ("#000000", "#ffffff", "#f4f4f2"))
-        for role in ("textMuted", "textFaint", "line"):
+        # The lock's print in full: every ground, ink and rule is warm (red over green over blue, as Deck.js tones it),
+        # the ground is dark but not true black, and every ink stays readable on it.
+        for role in ("background", "surface", "surfaceRaised", "line", "text", "textMuted", "textFaint", "accent", "highlight"):
             red, green, blue = (int(sumi[role][i:i + 2], 16) for i in (1, 3, 5))
             self.assertTrue(red > green > blue, role)
-        self.assertEqual(sumi["warm"], sumi["danger"])
-        for role in ("text", "textMuted", "textFaint", "accent", "danger"):
+        self.assertNotEqual(sumi["background"], "#000000")
+        self.assertEqual(len({sumi["accent"], sumi["warm"], sumi["danger"], sumi["success"]}), 4)
+        for role in ("text", "textMuted", "textFaint", "accent", "warm", "danger", "success"):
             self.assertGreaterEqual(contrast(sumi[role], sumi["background"]), 4.5, role)
 
     def test_runtime_files_are_mapped_not_changed(self):

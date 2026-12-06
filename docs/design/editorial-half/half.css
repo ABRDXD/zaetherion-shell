@@ -1,7 +1,12 @@
 /* Half-redesign boards (docs/B_EDITORIAL_2_BRIEF.md), on top of the pilot's board.css: before | after pairs,
    crop marks round the kept part. Kept parts keep their shapes and type; every colour is the lock's (owner, 6 Dec). */
 @import url("https://fonts.googleapis.com/css2?family=Roboto+Condensed:ital,wght@0,500;0,700;0,900;1,300;1,400;1,500;1,700;1,900&display=swap");
-:root{--signal:#d9c6a5} /* Sumi: the print's sepia, not red (Z259) */
+:root{--ink:#f2ebde;--ink2:rgba(242,235,222,.62);--ink3:rgba(242,235,222,.45);--hair:rgba(242,235,222,.15);--paper:#efe4cf;--signal:#d9b98a}
+/* Sumi (Z259): the boards drawn as the toned print, like the shell in Sumi. */
+body,.frame,.board{background:#0e0c0a}
+.wall{filter:grayscale(1) sepia(.5) blur(10px) brightness(.8)}.scrim{background:rgba(14,12,10,.55)!important}
+.key{background:linear-gradient(180deg,#3a3229,#1c1814);color:#f2ebde}.key.down{background:linear-gradient(180deg,#2b251e,#141210)}
+.key.down .lamp{background:#d9b98a}.deckframe{background:#0b0908}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 .side{font:500 14px var(--sans);color:var(--ink2);margin:0 0 8px}.side b{color:#fff}
 .label em{font:700 15px var(--sans);font-style:normal;color:#ff2bd6;white-space:nowrap}
@@ -72,6 +77,9 @@
 /* Wave 1 · the tabs (Z260) */
 .ital{font-family:'Roboto Condensed',sans-serif;font-style:italic;line-height:1;white-space:nowrap}
 .row{position:absolute;border-bottom:1px solid var(--hair)}
-.sheet{position:absolute;background:#f4f4f2;color:#111;box-shadow:0 2px 4px #000,0 16px 32px rgba(0,0,0,.6)}
+.sheet{position:absolute;background:#efe4cf;color:#1c1814;box-shadow:0 2px 4px #000,0 16px 32px rgba(0,0,0,.6)}
 .sheet .obi{position:absolute;left:0;top:0;bottom:0;width:28px;background:#111;color:#f4f4f2;font-size:12px}
 .mini{width:auto;min-width:44px;height:34px;padding:0 10px}.mini .g{font-size:13px}.mini .jp{display:none}
+/* Sumi: what is chosen is sepia (the palette's accent): pressed keys, needles. */
+.key.down{background:linear-gradient(180deg,#e3c697,#b8976a)!important;color:#1c1814}.key.down .jp{color:rgba(28,24,20,.75)}
+.key.down .lamp{background:#1c1814}.scale .needle{background:#d9b98a}

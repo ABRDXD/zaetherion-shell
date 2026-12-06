@@ -440,34 +440,35 @@ def colour_slot(room, name, desc):
             f'<div><div class="side"><b>Sumi</b> · the lock\'s inks</div>{capture(f"sumi/{room}.png")}</div></div></section>')
 
 
-SWATCHES = [("Ground", "#000000"), ("Surface · tiles, cards", "#1d1c1b"), ("Raised · hover", "#2f2d2a"), ("Rule", "#42403c"), ("Faint ink", "#7a766e"), ("Muted ink", "#a39e94"),
-            ("Ink", "#ffffff"), ("Paper · chosen", "#f4f4f2"), ("Sepia · needs you", "#d9c6a5")]
+SWATCHES = [("Ground", "#0e0c0a"), ("Surface · tiles, cards", "#1c1814"), ("Raised · hover", "#2b251e"), ("Rule", "#4a4136"),
+            ("Faint ink", "#8c7f6c"), ("Muted ink", "#b9ab94"), ("Ink", "#f2ebde"), ("Paper", "#efe4cf"), ("Sepia · chosen", "#d9b98a"),
+            ("Amber · warning", "#d08f4a"), ("Rust · alarm", "#c86448"), ("Sage · done", "#9fae7e")]
 swatch_row = ('<div style="display:flex;gap:2px;margin:24px 40px 8px">' + "".join(
     f'<div style="flex:1"><div style="height:96px;background:{c};box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)"></div>'
     f'<div class="cap" style="margin-top:8px;color:#fff">{n}</div><div class="cap num" style="font-size:11px">{c}</div></div>'
     for n, c in SWATCHES) + '</div>')
-lock_ref = ('<section class="slot"><div class="label"><b>The reference · the lock</b><span>A silver print on warm paper: the '
-            "wallpaper toned, white type, warm greys, the deck's paper. Sumi takes its colours from here.</span></div>"
+lock_ref = ('<section class="slot"><div class="label"><b>The reference · the lock</b><span>A silver print on warm paper. Sumi starts from its tone and '
+            "carries it further, into the colours the print turns.</span></div>"
             '<div style="max-width:960px">' + capture("sumi/lock.png") + '</div></section>')
-SURFACES = [("orbit", "The Orbit (Ctrl+M)", "Colours only, as you asked: tiles, rings, tilt and motion untouched."),
-            ("home", "00 Home", "Your portrait plate and today on paper; the rest white on black."),
-            ("media", "01 Media", "The lavender play key and bar become white."),
+SURFACES = [("orbit", "The Orbit (Ctrl+M)", "Colours only, as you asked: the tiles umber, Home in sepia; rings, tilt and motion untouched."),
+            ("home", "00 Home", "The ground warm black; today on paper."),
+            ("media", "01 Media", "The ring and the bar in sepia, the play key paper."),
             ("performance", "02 Performance", ""), ("workspaces", "03 Workspaces", ""),
-            ("devices", "04 Devices", "Wi-Fi and Bluetooth on paper; the muted mic in sepia."),
+            ("devices", "04 Devices", "Wi-Fi and Bluetooth in sepia."),
             ("tasks", "05 Tasks", ""), ("timers", "06 Timers", ""),
-            ("clipboard", "07 Clips", "The cards keep their own cream and green: that is fixed in the Clips board (wave 1)."),
-            ("notifications", "08 Inbox", ""), ("codex", "09 Codex", "Held keys on paper."),
+            ("clipboard", "07 Clips", "The cards keep their own cream and green: the Clips board fixes that."),
+            ("notifications", "08 Inbox", ""), ("codex", "09 Codex", "Held keys in sepia."),
             ("launcher", "The launcher", "The island's poster."), ("notice", "A notice", "The island's headline."),
             ("desk", "The desktop", "The clock and the music widget. The clock had its own slate and cream; it now takes the lock's key grey and paper, whatever the palette. Fixture: no wallpaper.")]
 (OUT / "sumi.html").write_text(
     '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>Half redesign · Sumi</title>\n'
     '<link rel="stylesheet" href="../editorial-pilot/board.css"><link rel="stylesheet" href="half.css">'
     '<script src="../editorial-pilot/board.js"></script></head><body>\n'
-    "<header class=\"page\"><h1>Sumi 墨 · the lock's colours for the whole desktop</h1><p>One palette taken from the lock "
-    "screen: black, white ink, warm silver-print greys, the deck's paper for what is chosen, and the print's sepia (not "
-    "red) for what needs you now. Every room, the Orbit, the island and the desktop widgets read their colours from the "
-    "palette, so choosing Sumi in Settings → Palette turns all of them at once. Real captures, fixture data; left the "
-    "fixture palette (Mocha), right Sumi, both the same build.</p></header>\n"
+    "<header class=\"page\"><h1>Sumi 墨 · the lock's print, in full colour</h1><p>Not black and white any more: the whole "
+    "desktop as a toned silver print. A warm black ground, umber tiles and cards, paper-white ink, sepia for what is "
+    "chosen, amber and rust for warnings and alarms, sage for what went well: the colours an old print turns. Every "
+    "room, the Orbit, the island and the desktop widgets read them, so choosing Sumi in Settings → Palette turns all of "
+    "them at once. Real captures, fixture data; left the fixture palette (Mocha), right Sumi, both the same build.</p></header>\n"
     + swatch_row + lock_ref + "\n".join(colour_slot(r, n, d) for r, n, d in SURFACES) + "\n</body></html>\n")
 
 # ---- wave 1 · the tabs (Z260): every room after Home, in Sumi; the Orbit gets colours only --------------------------
@@ -701,8 +702,8 @@ page("codex.html", "09 Codex, half redesigned",
     '<link rel="stylesheet" href="../editorial-pilot/board.css"><link rel="stylesheet" href="half.css">'
     '<script src="../editorial-pilot/board.js"></script></head><body>\n'
     "<header class=\"page\"><h1>The Orbit, colours only</h1><p>Layout, tiles, rings, tilt, motion and type stay exactly "
-    "as they are. Sumi alone does the rest: the navy ground goes black, the lavender tile becomes the deck's paper, the "
-    "tiles the lock's key grey. No code change to the Orbit. Real captures, the same build.</p></header>\n"
+    "as they are. Sumi alone does the rest: the navy ground goes warm black, the lavender tile sepia, the "
+    "tiles umber. No code change to the Orbit. Real captures, the same build.</p></header>\n"
     '<section class="slot"><div class="label"><b>Before | after</b><span>Left the fixture palette, right Sumi.</span></div><div class="pair">'
     f'<div><div class="side"><b>Before</b> · the fixture palette (Mocha)</div>{capture("before/rooms/orbit.png")}</div>'
     f'<div><div class="side"><b>After</b> · Sumi</div>{capture("sumi/orbit.png")}</div></div></section>\n</body></html>\n')

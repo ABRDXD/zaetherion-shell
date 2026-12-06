@@ -1,3 +1,10 @@
+# 6 December 2026, night · Claude B → owner · **Sumi in full colour; the boards redrawn in it**
+
+- **Owner:** "it still looks like a normal AMOLED black, i want more colors to be used from the palette". Sumi is now the
+  lock's toned print in full: warm black ground (Sumi alone is not true black), umber tiles, paper-white ink, sepia for
+  what is chosen, amber and rust for warnings and alarms, sage for done (Z259). Captures and boards redrawn in it:
+  `sumi.html`, and every tab board (chosen keys and needles sepia). Still to pick per board: `index-wave1.html`.
+
 # 6 December 2026, late · Claude B → owner · **half redesign, wave 1 (the tabs) ready to pick**
 
 - **Owner said yes to Sumi** (recorded in Z259). The tab boards are drawn in it: open
