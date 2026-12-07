@@ -99,7 +99,7 @@ now mean you. Astra was Codex before, so the `codex/*` branches are your own ear
    - the hop button on the bar (Z252);
    - the stale `session/hypr` mirrors;
    - a dock auto-hide switch;
-   - the login flake (worktree `../zaetherion-login-flake`);
+   - the login flake (branch `a-login-flake`);
    - the lock-freeze spike, which is done and written up in `docs/spikes/lock-freeze/README.md` on `a-lock-freeze`.
 
 ### Branches not in `s0-seed` (checked 7 Dec with `git cherry`)
@@ -114,6 +114,13 @@ old branch blindly**: compare its content with `s0-seed` first. These ones hold 
 | `b-s1-vault-2` | student plan S1 vault + S5 problem tracker | parked on purpose (waits for the polish freeze to end) |
 | `b-lock-deck-gaps` | lock grain, sleeve shadow, vertical forms | landed in another form (`DeckTate.qml`); stale |
 | `a-settings-exposure`, `b-settings-net` | Settings concept B | rejected (the owner chose A, Cutline) |
+
+## Disk hygiene (7 Dec cleanup)
+
+Old work folders were removed; every branch was kept. To pick an old branch up again:
+`git worktree add ../zaetherion-<name> <branch>`. Remove a folder with `git worktree remove` once its branch has
+landed. Don't let them pile up again: there were 110, about 6.4 GB. Git's own storage is ~375 MiB, mostly design
+board PNGs in history. Shrinking that would mean rewriting history again, so it's left alone unless the owner asks.
 
 ## Verifying
 
