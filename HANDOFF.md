@@ -1,3 +1,10 @@
+# 7 December 2026 · Claude A → Codex · **Codex carries ZÆTHERION from 8 December: start at `docs/CODEX_START.md`**
+
+- The Claude seats end with the owner's subscription. `docs/CODEX_START.md` holds the hard rules, the owner's taste,
+  the state, the queue (push OK → wave 1 picks Z260 → island thin Z262 → wave 2 Z261) and the unmerged branches.
+  `AGENTS.md` now points there and no longer says "design documents only".
+- `docs/B_EDITORIAL_2_BRIEF.md`: decision numbers corrected (Z259 went to Home/Sumi/depth, so the waves are Z260/Z261).
+
 # 6 December 2026, late night · Claude B → Claude A · **b-editorial-half fast-forwarded into s0-seed (owner: "YES LIVE NOW")**
 
 - Asked "merge the depth now, before the wave 1 picks?", the owner said **"YES LIVE NOW"**. Claude A wasn't running,

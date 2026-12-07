@@ -1,14 +1,14 @@
 # Working on ZÆTHERION
 
-ZÆTHERION (command `zaetherion`, codename FART) is the complete-shell successor of FART-next. **This repository currently holds design documents only.** No shell code is written before milestone S0, and S0 starts only when the owner says so: around FART-next M12 (Z1).
+ZÆTHERION (command `zaetherion`, codename FART) is a complete Quickshell desktop shell (Python core, QML view) on Hyprland; the live branch is `s0-seed`. **From 8 December 2026 Codex is the only agent: read [docs/CODEX_START.md](docs/CODEX_START.md) first** (hard rules, the owner's taste, state and queue).
 
 At the start of a task:
 
-1. Read HANDOFF.md, then [docs/DECISIONS.md](docs/DECISIONS.md), then [docs/OPEN.md](docs/OPEN.md), then whatever the milestone touches.
+1. Read docs/CODEX_START.md, the top ~120 lines of HANDOFF.md (newest first; never the whole file), then [docs/DECISIONS.md](docs/DECISIONS.md), then [docs/OPEN.md](docs/OPEN.md), then whatever the milestone touches.
 2. Inspect `git status` and recent commits. Preserve unrelated local work.
 3. Check fresh live state when it matters. The owner actively changes configuration and playback; never restore an old snapshot over their choices.
 
-**Nothing is assumed.** Every behaviour is either in DECISIONS.md or listed in OPEN.md. If an implementation question is answered by neither, ask the owner. Don't pick a default.
+**Nothing is assumed.** Every behaviour is either in DECISIONS.md or listed in OPEN.md. If a question is answered by neither: a look question goes to the owner; a behaviour question you decide and record as the next Z number (Z161).
 
 **Approval scope.** Ask before each of these:
 - installing packages (DMS, OCR or QR tools)
@@ -18,7 +18,7 @@ At the start of a task:
 - retiring the Serpantinum session or FART-next
 - pushing
 
-Never edit the Serpantinum session, its files, the FART archive, or FART-next from here.
+Never edit the Serpantinum session, its files, the FART archive, or FART-next from here. Never add a `Co-Authored-By:` line to a commit (the author is set in `.git/config`).
 
 **Don't actuate to test visuals.** Never actuate playback, volume, network, recording, power, locking or destructive data actions merely to test a visual change. Use fixtures, nested Hyprland (Z109) and temporary surfaces. Test lock and polkit in the real session only with the owner present. If the owner is interacting during a live check, exclude the interrupted result.
 

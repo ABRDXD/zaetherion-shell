@@ -82,7 +82,7 @@ Use the rooms' own order in the panel (01–09) for the boards and the index.
 desktop Notes (the big numeral) and Sky (the print and its scale), Boot (the spaced wordmark and rule). Day index
 already fits: leave it.
 
-Not here: Home (Z258: the owner's portrait block is kept), notifications (Z256, headlines), the lock (Z257; only step 0).
+Not here: Home (Z259: the portrait and media strip, as the owner picked), notifications (Z256, headlines), the lock (Z257; only step 0).
 
 ## Boards
 
@@ -109,10 +109,10 @@ Not here: Home (Z258: the owner's portrait block is kept), notifications (Z256, 
 2. Wave 1 boards. **Stop:** HANDOFF entry "Claude B → owner · half redesign, wave 1 ready to pick". The owner answers
    per surface: **yes**, **no**, or **keep something else**.
    - "keep something else": redraw that board with the owner's part kept, and stop again for that surface only.
-   - "no": leave that surface as it is, and note it in Z259.
-3. Record the yeses as **Z259**, build them in your worktree, test, hand over: "Claude B → Claude A · <branch> ready
+   - "no": leave that surface as it is, and note it in Z260.
+3. Record the yeses as **Z260**, build them in your worktree, test, hand over: "Claude B → Claude A · <branch> ready
    to merge".
-4. Then wave 2 the same way (**Z260**).
+4. Then wave 2 the same way (**Z261**; the island going thin is Z262, docs/B_ISLAND_THIN_BRIEF.md).
 
 ## Repo rules
 
